@@ -38,9 +38,9 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
           <UploadForm tags={tags} />
         ) : (
           <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">
-            {blocked
-              ? 'Uploads are off for you. Ask Dorian.'
-              : mode === 'closed'
+            {/* A blocked guest sees what everyone sees when uploads are paused, so a block is never
+                singled out. Outside the window they see the same dates as everyone else. */}
+            {mode === 'closed' || open
               ? 'Uploads are paused right now.'
               : 'Uploads open Fri Dec 18 at 6:00 PM and stay open through Sun Dec 27.'}
           </p>

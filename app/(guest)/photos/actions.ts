@@ -8,7 +8,8 @@ import { db } from '@/lib/db';
 import { BUCKET, cleanCaption, cleanTag, cleanTakenAt, MAX_PER_UPLOAD, ownedPhotoId, photoPaths } from '@/lib/photos';
 import { isBlocked, uploadStatus } from '@/lib/uploads';
 
-const BLOCKED = 'Uploads are off for you. Ask Dorian.';
+// Same words as a paused upload, so a blocked guest is not singled out.
+const BLOCKED = 'Uploads are paused right now.';
 
 export type UploadTicket = { path: string; thumbPath: string; url: string; thumbUrl: string };
 export type TicketsResult = { tickets: UploadTicket[] } | { error: string };

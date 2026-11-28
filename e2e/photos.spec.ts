@@ -190,7 +190,8 @@ test('Dorian blocks one guest from uploading and allows them again, and their ph
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-photos-admin-block.png` });
 
   await guest.goto('/photos');
-  await expect(guest.getByText('Uploads are off for you. Ask Dorian.')).toBeVisible();
+  // The same words as a paused upload, so the guest is not singled out.
+  await expect(guest.getByText('Uploads are paused right now.')).toBeVisible();
   await expect(guest.getByLabel('Add photos')).toHaveCount(0);
   await expect(guest.getByRole('button', { name: 'Photo by Alex Weirth: Before the block' })).toBeVisible();
 
