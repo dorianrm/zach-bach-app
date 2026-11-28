@@ -4,8 +4,8 @@ import { Tag } from '@/components/Tag';
 import { requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
 import type { UploadMode } from '@/lib/photos';
-import { uploadStatus } from '@/lib/uploads';
-import { deleteAllPhotos, setUploadMode } from './actions';
+import { blockedGuests, uploadStatus } from '@/lib/uploads';
+import { deleteAllPhotos, setGuestBlocked, setUploadMode } from './actions';
 
 const choices: { mode: UploadMode; label: string; detail: string }[] = [
   { mode: 'auto', label: 'Auto', detail: 'Open Fri Dec 18 at 6:00 PM, closed after Sun Dec 27.' },
@@ -33,7 +33,14 @@ export default function AdminPhotosPage() {
 
 async function PhotosAdmin() {
   await requireAdmin('/admin/photos');
-  const [{ mode, open }, total, hidden] = await Promise.all([uploadStatus(), countPhotos(false), countPhotos(true)]);
+  const [{ mode, open }, total, hidden, guests, blocked] = await Promise.all([
+    uploadStatus(),
+    countPhotos(false),
+    countPhotos(true),
+    listGuests(),
+    blockedGuests(),
+  ]);
+  const blockedCount = guests.filter((g) => blocked.includes(g.id)).length;
 
   return (
     <>
@@ -68,6 +75,39 @@ async function PhotosAdmin() {
         })}
       </ul>
 
+      {/* The title counts blocked guests, so a block shows even while this is closed. Not opened
+          by code: a tap stays open after the refresh, even when it allows the last blocked guest. */}
+      <details className="rounded-xl bg-card p-[18px]">
+        <summary className="cursor-pointer text-base font-semibold text-link">
+          Block a guest from uploading{blockedCount > 0 ? ` (${blockedCount} blocked)` : ''}
+        </summary>
+        <p className="pt-3 text-[15px] text-body">Stops new uploads only. Their photos stay up. Hide one from the Photos tab.</p>
+        <ul className="flex flex-col divide-y divide-line pt-2">
+          {guests.map((g) => {
+            const isBlocked = blocked.includes(g.id);
+            return (
+              <li key={g.id} className="flex min-h-14 items-center justify-between gap-3">
+                <span className="flex items-center gap-2.5 text-[15px] font-semibold text-text">
+                  {g.name}
+                  {isBlocked && <Tag>Blocked</Tag>}
+                </span>
+                <form action={setGuestBlocked}>
+                  <input type="hidden" name="guest" value={g.id} />
+                  <input type="hidden" name="blocked" value={String(!isBlocked)} />
+                  <button
+                    type="submit"
+                    aria-label={`${isBlocked ? 'Allow' : 'Block'} ${g.name}`}
+                    className="min-h-11 rounded-full border border-line px-[18px] text-sm font-semibold text-link"
+                  >
+                    {isBlocked ? 'Allow' : 'Block'}
+                  </button>
+                </form>
+              </li>
+            );
+          })}
+        </ul>
+      </details>
+
       <p className="pt-2 text-[15px] text-body">
         {total === 1 ? '1 photo' : `${total} photos`} in the gallery{hidden > 0 ? `, ${hidden} hidden` : ''}. Hide, retag
         or delete one from its full view on the Photos tab.
@@ -101,4 +141,11 @@ async function countPhotos(hiddenOnly: boolean): Promise<number> {
   const { count, error } = await query;
   if (error) throw error;
   return count ?? 0;
+}
+
+// Everyone who can upload. Organizers are left out: they cannot be blocked.
+async function listGuests(): Promise<{ id: string; name: string }[]> {
+  const { data, error } = await db().from('guests').select('id, name').eq('is_admin', false).order('name');
+  if (error) throw error;
+  return data;
 }
