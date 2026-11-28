@@ -1,12 +1,31 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import type { BingoWinner } from '@/lib/bingo-card';
+import { usePolled } from '@/lib/poll';
 import { setMark } from './actions';
+import { ordinal, WinnersList } from './WinnersBanner';
 
-// `squares` holds tile text by position, null for the free center.
-export function BingoCard({ squares, initialMarks }: { squares: (string | null)[]; initialMarks: boolean[] }) {
+type Props = {
+  name: string;
+  squares: (string | null)[];
+  initialMarks: boolean[];
+  initialLine: boolean;
+  initialWinners: BingoWinner[];
+  children: ReactNode;
+};
+
+// `squares` holds tile text by position, null for the free center. `children` sits between
+// the winners and the card.
+export function BingoCard({ name, squares, initialMarks, initialLine, initialWinners, children }: Props) {
   const [marks, setMarks] = useState(initialMarks);
+  const [line, setLine] = useState(initialLine);
   const [failed, setFailed] = useState(false);
+  // One poll for the banner and this guest's place, so a confirm on /admin/bingo shows up
+  // here within ~5 s. Guest names are unique. The place stays even if the line is unmarked.
+  const { bingoWinners } = usePolled('/api/state', { bingoWinners: initialWinners });
+  const place = bingoWinners.find((w) => w.name === name)?.place;
+  const placesTaken = Math.max(0, ...bingoWinners.map((w) => w.place)) >= 3;
   // Taps that the server has not answered yet. Server actions run one at a time, so an
   // early answer does not know about later taps. Only the last answer replaces the card.
   const pending = useRef(0);
@@ -18,7 +37,10 @@ export function BingoCard({ squares, initialMarks }: { squares: (string | null)[
     pending.current++;
     try {
       const saved = await setMark(position, marked);
-      if (--pending.current === 0) setMarks(saved);
+      if (--pending.current === 0) {
+        setMarks(saved.marks);
+        setLine(saved.line);
+      }
     } catch {
       pending.current--;
       // Undo the tap on screen, so the card never shows a mark the server did not save.
@@ -29,6 +51,19 @@ export function BingoCard({ squares, initialMarks }: { squares: (string | null)[
 
   return (
     <>
+      <WinnersList winners={bingoWinners} />
+      {children}
+      {place ? (
+        <p role="status" className="text-base font-semibold text-highlight">
+          Bingo! You got {ordinal(place)}.
+        </p>
+      ) : (
+        line && (
+          <p role="status" className="text-base font-semibold text-text">
+            {placesTaken ? 'Bingo! The three places were already taken.' : 'Bingo! Find Dorian to check your card.'}
+          </p>
+        )
+      )}
       {/* Wider than the page padding, so long tiles get room on a small phone. */}
       <ol aria-label="Your bingo card" className="-mx-3 grid grid-cols-5 gap-1">
         {squares.map((text, i) => {

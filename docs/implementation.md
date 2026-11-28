@@ -32,8 +32,8 @@ Update this table when a thread's PR merges.
 | T3 Reveal teams + scoreboard | Live. Real squads not set yet. | #5 |
 | T4 Award + undo | Live | #7 |
 | T5 Stops, placements, bonus, final | Live. Placeholder stops, real ones not set yet. | #9 |
-| T6 Card + mark | Live. Placeholder tiles, real ones not set yet. | |
-| T7 Win + head start | Not started | |
+| T6 Card + mark | Live. Placeholder tiles, real ones not set yet. | #8 |
+| T7 Win + head start | Live | #11 |
 | T8 Upload + view | Live. Uploads open Dec 18 to 27 (Photos admin switch). | #10 |
 | T9 Tags, filter, delete, hide | Live | #12 |
 | T10 Testing and dry run | Not started | |
@@ -432,30 +432,41 @@ If missed: printed bingo cards, scored on paper at dessert.
 
 ### T7: Win + head start
 
-**Slice:** three test guests finish lines in order. Every phone shows 1st, 2nd, 3rd, and the scoreboard shows the head start.
+**Slice:** three test guests finish lines, and Dorian checks each card and confirms it. Every phone shows 1st, 2nd, 3rd, and the scoreboard shows the head start.
 
 **Adds**
 
-- Line check in `setMark`: 5 rows, 5 columns, 2 diagonals
+- Line check (`hasLine`): 5 rows, 5 columns, 2 diagonals
 - Migration `0008`: Postgres function `claim_bingo_place(guest_id)` (number reserved for the bingo track)
 - `/api/state` adds `bingoWinners`
 - Winners banner on `/bingo`
 
 **Winner order**
 
+- A line never wins on its own. Guests may try the card out, so a line only puts the guest at the top of the admin board, and their card says "Find Dorian to check your card."
+- Dorian checks the card with the guest, then taps confirm. Places go in the order he confirms, not the order lines were made. The confirm checks the line again, in case a tile was unmarked since the page loaded.
 - `claim_bingo_place` locks the table, counts existing places, and assigns the next place if fewer than 3 exist.
 - A unique index on `place` is the backstop. Two taps at the same moment cannot both be 1st.
 - In the same transaction it inserts an `awards` row for the guest's team: 3, 2, or 1 points, `source = 'bingo'`, note "Bingo 1st: <name>."
-- Unmarking a tile after winning does not remove the place. Honor system.
+- Unmarking a tile after a confirmed win does not remove the place.
 - A guest with no team still gets a place, but no award row. Dorian can add points by hand.
 - Bingo rows exist before the reveal but stay hidden until T3's reveal.
 
+**Admin (`/admin/bingo`, in More's Organizer section)**
+
+Dorian has only his phone on the weekend, so every bingo fix is a control here, not SQL.
+
+- Player board: lines to check first ("Check card", with the card and its marked tiles), then winners, then the rest. A count at the top says how many lines wait. It updates on reload.
+- "Confirm" (two taps) gives the next place. "Not a bingo" (two taps) clears the card, so the guest leaves the top of the list.
+- "Remove a win" (two taps): clears the place, undoes the head start (`undone_at`, never deleted), and clears that guest's marks. Without the clear, their next tap would win the place back. Other winners keep their places. A freed place goes to the next line only if no one holds a later place.
+- "Clear all bingo" (two taps): deletes every card, place and bingo award. For the reset after preview checks, before Dec 18.
+
 **Done when**
 
-- Three test guests win in order, and the banner shows on every phone
+- Three test guests are confirmed in order, and the banner shows on every phone
 - After the reveal, the scoreboard history shows "Bingo 1st: +3" and the others
 - Line detection covers all 12 lines and near misses (Vitest)
-- 5 concurrent `claim_bingo_place` calls give exactly places 1, 2, and 3 (Vitest)
+- 5 concurrent `claim_bingo_place` calls give exactly places 1, 2, and 3 (Playwright, against the test database: Vitest has no database)
 
 **Thickens later:** v2 adds an open and lock window and a "who's close" board.
 

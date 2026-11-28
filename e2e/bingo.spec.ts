@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import { resetBingo, resetPins } from './db';
-import { enter, join, secondPhone, signIn } from './helpers';
+import { bingoAwards, claimBingoPlace, giveFullLine, resetBingo, resetCrawl, resetPins } from './db';
+import { enter, join, secondPhone, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
-  await Promise.all([resetPins(), resetBingo()]);
+  await Promise.all([resetPins(), resetCrawl(), resetBingo()]);
   await enter(page);
 });
 
@@ -112,4 +112,141 @@ test('the tab bar never hides the last row of tiles', async ({ page }, testInfo)
   const tabBar = await page.getByRole('navigation', { name: 'Main' }).boundingBox();
   expect(last!.y + last!.height).toBeLessThanOrEqual(tabBar!.y);
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-bingo-bottom.png` });
+});
+
+// The middle row: positions 10, 11, 13, 14 around the free center. Buttons skip the
+// center, so they are buttons 10 to 13.
+async function finishMiddleRow(page: Page) {
+  for (const i of [10, 11, 12, 13]) await tapTile(page, i);
+}
+
+test('a line alone does not win: it waits for Dorian', async ({ page }) => {
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/bingo');
+  // Three taps is not a line yet.
+  for (const i of [10, 11, 12]) await tapTile(page, i);
+  await expect(page.getByText(/^Bingo!/)).toHaveCount(0);
+  await tapTile(page, 13);
+  await expect(page.getByText('Bingo! Find Dorian to check your card.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Bingo! Find Dorian to check your card.')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Bingo winners' })).toHaveCount(0);
+  expect(await bingoAwards()).toEqual([]);
+});
+
+test('three wins Dorian confirms show on every phone, in confirm order, with a head start', async ({ page, browser }, testInfo) => {
+  test.setTimeout(90_000);
+  // Zach watches. He has no card, only the banner.
+  const zach = page;
+  await signIn(zach, 'Zach Luis');
+  await zach.goto('/bingo');
+  await expect(zach.getByRole('list', { name: 'Bingo winners' })).toHaveCount(0);
+
+  const players: Page[] = [];
+  for (const name of ['Alex Weirth', 'Benjamin Burton', 'Chris Acosta']) {
+    const phone = await secondPhone(browser, testInfo);
+    await signIn(phone, name);
+    await phone.goto('/bingo');
+    await finishMiddleRow(phone);
+    await expect(phone.getByText('Bingo! Find Dorian to check your card.')).toBeVisible();
+    players.push(phone);
+  }
+  const [alex, ben, chris] = players;
+
+  // Dorian checks Ben first, so Ben gets 1st even though Alex finished first.
+  const dorian = await secondPhone(browser, testInfo);
+  await signIn(dorian, 'Dorian Raboy');
+  await dorian.goto('/admin/bingo');
+  for (const [name, place] of [['Benjamin Burton', '1st'], ['Alex Weirth', '2nd'], ['Chris Acosta', '3rd']]) {
+    await dorian.getByText(`Confirm ${name}'s bingo`).click();
+    await submitAction(dorian, `Yes, give ${name} ${place}`);
+    await expect(dorian.getByRole('status').filter({ hasText: name })).toHaveText(`${name} is ${place}. Everyone sees it now.`);
+  }
+  await expect(dorian.getByText('All three places are given.')).toBeVisible();
+
+  // Every phone, none reloaded, shows all three within ~5 s, and each winner sees their place.
+  for (const phone of [zach, alex, ben, chris]) {
+    await expect(phone.getByRole('list', { name: 'Bingo winners' }).getByRole('listitem')).toHaveText(
+      ['1st: Benjamin Burton', '2nd: Alex Weirth', '3rd: Chris Acosta'],
+      { timeout: 8_000 },
+    );
+  }
+  await expect(ben.getByText('Bingo! You got 1st.')).toBeVisible();
+  await expect(alex.getByText('Bingo! You got 2nd.')).toBeVisible();
+  await expect(chris.getByText('Bingo! You got 3rd.')).toBeVisible();
+  await alex.screenshot({ path: `test-results/screens/${testInfo.project.name}-bingo-win.png` });
+
+  // A 4th line has nothing left to wait for.
+  await dorian.goto('/bingo');
+  await finishMiddleRow(dorian);
+  await expect(dorian.getByText('Bingo! The three places were already taken.')).toBeVisible();
+
+  expect(await bingoAwards()).toEqual([
+    { team_id: 'gray', points: 3, note: 'Bingo 1st: Benjamin Burton' },
+    { team_id: 'red', points: 2, note: 'Bingo 2nd: Alex Weirth' },
+    { team_id: 'gray', points: 1, note: 'Bingo 3rd: Chris Acosta' },
+  ]);
+  // The head start stays hidden until the reveal.
+  const state = await alex.request.get('/api/state');
+  expect(await state.json()).toMatchObject({ teamsRevealed: false });
+
+  for (const phone of [...players, dorian]) await phone.context().close();
+});
+
+test('the head start shows on the scoreboard after the reveal', async ({ page }) => {
+  await giveFullLine('Alex Weirth');
+  await giveFullLine('Benjamin Burton');
+  expect(await claimBingoPlace('Alex Weirth')).toBe(1);
+  expect(await claimBingoPlace('Benjamin Burton')).toBe(2);
+
+  await signIn(page, 'Dorian Raboy');
+  await page.goto('/crawl');
+  await expect(page.getByText('Teams revealed soon.')).toBeVisible();
+  await page.goto('/admin/crawl');
+  await page.getByText('Reveal teams', { exact: true }).click();
+  await submitAction(page, 'Yes, reveal to everyone');
+  await page.goto('/crawl');
+  await expect(page.getByRole('listitem', { name: /Red Squad: 3 points, your squad/ })).toBeVisible();
+  await expect(page.getByRole('listitem', { name: /Gray Squad: 2 points$/ })).toBeVisible();
+});
+
+test('unmarking after a win keeps the place', async ({ page }) => {
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/bingo');
+  await finishMiddleRow(page);
+  expect(await claimBingoPlace('Alex Weirth')).toBe(1);
+  await page.reload();
+  await expect(page.getByText('Bingo! You got 1st.')).toBeVisible();
+  await tapTile(page, 10);
+  await page.reload();
+  await expect(page.getByText('Bingo! You got 1st.')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Bingo winners' }).getByRole('listitem')).toHaveText(['1st: Alex Weirth']);
+
+  // Finishing the line again does not claim a second place or a second award.
+  await tapTile(page, 10);
+  expect(await claimBingoPlace('Alex Weirth')).toBe(1);
+  expect(await bingoAwards()).toHaveLength(1);
+});
+
+test('5 claims at the same moment give exactly 1st, 2nd and 3rd', async () => {
+  const names = ['Dorian Raboy', 'Alex Weirth', 'Benjamin Burton', 'Chris Acosta', 'Zach Luis'];
+  for (const name of names) await giveFullLine(name);
+  const places = await Promise.all(names.map((name) => claimBingoPlace(name)));
+  expect(places.filter((p) => p !== null).sort()).toEqual([1, 2, 3]);
+  expect(places.filter((p) => p === null)).toHaveLength(2);
+  // One row per winner with a team, with that winner's points. Zach has no team.
+  const teams: Record<string, string | null> = { 'Dorian Raboy': 'red', 'Alex Weirth': 'red', 'Benjamin Burton': 'gray', 'Chris Acosta': 'gray', 'Zach Luis': null };
+  const expected = names.flatMap((name, i) => {
+    const place = places[i];
+    const team_id = teams[name];
+    if (!place || !team_id) return [];
+    return [{ team_id, points: 4 - place, note: `Bingo ${['1st', '2nd', '3rd'][place - 1]}: ${name}` }];
+  });
+  expect(await bingoAwards()).toEqual(expected.sort((a, b) => b.points - a.points));
+});
+
+test('a guest with no team gets a place but no award row', async () => {
+  await giveFullLine('Zach Luis');
+  expect(await claimBingoPlace('Zach Luis')).toBe(1);
+  expect(await bingoAwards()).toEqual([]);
 });

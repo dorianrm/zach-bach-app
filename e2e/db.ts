@@ -99,9 +99,40 @@ export async function fileSize(path: string): Promise<number> {
   return data!.size;
 }
 
-// Deletes every bingo card, so each bingo test starts before anyone opened /bingo.
+// Deletes every bingo card and bingo award, so each bingo test starts before anyone opened /bingo.
 export async function resetBingo() {
   check('clear bingo cards', (await db.from('bingo_cards').delete().not('guest_id', 'is', null)).error);
+  check('clear bingo awards', (await db.from('awards').delete().eq('source', 'bingo')).error);
+}
+
+// A card with the top row marked, written straight to the database, for claim tests.
+export async function giveFullLine(name: string) {
+  const marks = Array.from({ length: 25 }, (_, i) => i < 5 || i === 12);
+  const tile_order = Array.from({ length: 24 }, (_, i) => i);
+  check('insert card', (await db.from('bingo_cards').insert({ guest_id: await guestId(name), tile_order, marks })).error);
+}
+
+// Same as a guest's tap, for a line that breaks after Dorian loaded the admin page.
+export async function unmarkTile(name: string, position: number) {
+  check('unmark tile', (await db.rpc('set_bingo_mark', { p_guest: await guestId(name), p_position: position, p_marked: false })).error);
+}
+
+export async function claimBingoPlace(name: string): Promise<number | null> {
+  const { data, error } = await db.rpc('claim_bingo_place', { p_guest: await guestId(name) });
+  check('claim bingo place', error);
+  return data;
+}
+
+// Live bingo rows only: a removed win is undone, not deleted.
+export async function bingoAwards(): Promise<{ team_id: string; points: number; note: string }[]> {
+  const { data, error } = await db
+    .from('awards')
+    .select('team_id, points, note')
+    .eq('source', 'bingo')
+    .is('undone_at', null)
+    .order('points', { ascending: false });
+  check('bingo awards', error);
+  return data!;
 }
 
 // A photo row with both files in the bucket, as if the guest had uploaded it.
@@ -138,4 +169,10 @@ export async function setTeamsRevealed(value: boolean) {
 // An award row written straight to the database, for rows the admin page cannot make yet (bingo, T7).
 export async function insertAward(row: { team_id: string; points: number; source: string; note?: string; created_at?: string }) {
   check('insert award', (await db.from('awards').insert(row)).error);
+}
+
+export async function bingoCardCount(): Promise<number> {
+  const { count, error } = await db.from('bingo_cards').select('guest_id', { count: 'exact', head: true });
+  check('count bingo cards', error);
+  return count!;
 }
