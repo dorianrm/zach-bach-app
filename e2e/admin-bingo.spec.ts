@@ -1,17 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { bingoAwards, bingoCardCount, claimBingoPlace, giveFullLine, resetBingo, resetCrawl, resetPins, unmarkTile } from './db';
-import { ADMIN_PIN } from './env';
-import { enter, join, joinAsOrganizer, secondPhone, submitAction } from './helpers';
+import { enter, secondPhone, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
-  await resetPins();
-  await resetCrawl();
-  await resetBingo();
+  await Promise.all([resetPins(), resetCrawl(), resetBingo()]);
   await enter(page);
 });
 
 test('a guest cannot reach bingo admin', async ({ page }) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.goto('/admin/bingo');
   await expect(page).toHaveURL('/admin?next=%2Fadmin%2Fbingo');
 });
@@ -22,7 +19,7 @@ test('Dorian sees every player, and removing a wrong win keeps the other places'
     await claimBingoPlace(name);
   }
 
-  await joinAsOrganizer(page, ADMIN_PIN);
+  await signIn(page, 'Dorian Raboy');
   await page.goto('/more');
   await page.getByRole('link', { name: 'Bingo admin' }).click();
   const players = page.getByRole('list', { name: 'Players' }).getByRole('listitem');
@@ -64,11 +61,11 @@ test('Dorian checks a line on the card, then confirms it or clears it', async ({
   await giveFullLine('Chris Acosta');
   await giveFullLine('Benjamin Burton');
   const alex = await secondPhone(browser, testInfo);
-  await join(alex, 'Alex Weirth', '1234', { setup: true });
+  await signIn(alex, 'Alex Weirth');
   await alex.goto('/bingo');
   await expect(alex.getByText('Bingo! Find Dorian to check your card.')).toBeVisible();
 
-  await joinAsOrganizer(page, ADMIN_PIN);
+  await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/bingo');
   await expect(page.getByRole('status', { name: 'Lines to check' })).toHaveText('3 lines to check.');
   // Lines to check come first, each with its card.
@@ -112,7 +109,7 @@ test('clear all bingo deletes every card and bingo point', async ({ page }) => {
   await claimBingoPlace('Alex Weirth');
   await giveFullLine('Chris Acosta');
 
-  await joinAsOrganizer(page, ADMIN_PIN);
+  await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/bingo');
   await page.getByText('Clear all bingo').click();
   await submitAction(page, 'Yes, clear every card');

@@ -1,12 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { bingoAwards, claimBingoPlace, giveFullLine, resetBingo, resetCrawl, resetPins } from './db';
-import { ADMIN_PIN } from './env';
-import { enter, join, joinAsOrganizer, secondPhone, submitAction } from './helpers';
+import { enter, join, secondPhone, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
-  await resetPins();
-  await resetCrawl();
-  await resetBingo();
+  await Promise.all([resetPins(), resetCrawl(), resetBingo()]);
   await enter(page);
 });
 
@@ -26,7 +23,7 @@ test('the bingo tab asks a visitor to join first', async ({ page }) => {
 });
 
 test('a card has 24 tiles and a marked free center', async ({ page }) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.getByRole('link', { name: 'Bingo' }).click();
   await expect(tiles(page)).toHaveCount(24);
   await expect(card(page).getByText('Free', { exact: true })).toBeVisible();
@@ -34,12 +31,12 @@ test('a card has 24 tiles and a marked free center', async ({ page }) => {
 });
 
 test('two guests get different layouts, and a reload keeps the same one', async ({ page, browser }, testInfo) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.goto('/bingo');
   const alex = await tiles(page).allTextContents();
 
   const other = await secondPhone(browser, testInfo);
-  await join(other, 'Benjamin Burton', '1234', { setup: true });
+  await signIn(other, 'Benjamin Burton');
   await other.goto('/bingo');
   const ben = await tiles(other).allTextContents();
 
@@ -53,7 +50,7 @@ test('two guests get different layouts, and a reload keeps the same one', async 
 });
 
 test('marks survive a reload and a second browser, and a second tap undoes', async ({ page, browser }, testInfo) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.goto('/bingo');
   await tapTile(page, 0);
   await tapTile(page, 5);
@@ -81,7 +78,7 @@ test('marks survive a reload and a second browser, and a second tap undoes', asy
 });
 
 test('quick taps in a row all save', async ({ page }) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.goto('/bingo');
   let answered = 0;
   page.on('response', (r) => {
@@ -98,14 +95,14 @@ test('quick taps in a row all save', async ({ page }) => {
 });
 
 test('Zach gets no card', async ({ page }) => {
-  await join(page, 'Zach Luis', '1234', { setup: true });
+  await signIn(page, 'Zach Luis');
   await page.goto('/bingo');
   await expect(page.getByText('Winners show here.')).toBeVisible();
   await expect(card(page)).toHaveCount(0);
 });
 
 test('the tab bar never hides the last row of tiles', async ({ page }, testInfo) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.goto('/bingo');
   await tapTile(page, 0);
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-bingo.png` });
@@ -124,7 +121,7 @@ async function finishMiddleRow(page: Page) {
 }
 
 test('a line alone does not win: it waits for Dorian', async ({ page }) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.goto('/bingo');
   // Three taps is not a line yet.
   for (const i of [10, 11, 12]) await tapTile(page, i);
@@ -141,14 +138,14 @@ test('three wins Dorian confirms show on every phone, in confirm order, with a h
   test.setTimeout(90_000);
   // Zach watches. He has no card, only the banner.
   const zach = page;
-  await join(zach, 'Zach Luis', '1234', { setup: true });
+  await signIn(zach, 'Zach Luis');
   await zach.goto('/bingo');
   await expect(zach.getByRole('list', { name: 'Bingo winners' })).toHaveCount(0);
 
   const players: Page[] = [];
   for (const name of ['Alex Weirth', 'Benjamin Burton', 'Chris Acosta']) {
     const phone = await secondPhone(browser, testInfo);
-    await join(phone, name, '1234', { setup: true });
+    await signIn(phone, name);
     await phone.goto('/bingo');
     await finishMiddleRow(phone);
     await expect(phone.getByText('Bingo! Find Dorian to check your card.')).toBeVisible();
@@ -158,7 +155,7 @@ test('three wins Dorian confirms show on every phone, in confirm order, with a h
 
   // Dorian checks Ben first, so Ben gets 1st even though Alex finished first.
   const dorian = await secondPhone(browser, testInfo);
-  await joinAsOrganizer(dorian, ADMIN_PIN);
+  await signIn(dorian, 'Dorian Raboy');
   await dorian.goto('/admin/bingo');
   for (const [name, place] of [['Benjamin Burton', '1st'], ['Alex Weirth', '2nd'], ['Chris Acosta', '3rd']]) {
     await dorian.getByText(`Confirm ${name}'s bingo`).click();
@@ -202,11 +199,11 @@ test('the head start shows on the scoreboard after the reveal', async ({ page })
   expect(await claimBingoPlace('Alex Weirth')).toBe(1);
   expect(await claimBingoPlace('Benjamin Burton')).toBe(2);
 
-  await joinAsOrganizer(page, ADMIN_PIN);
+  await signIn(page, 'Dorian Raboy');
   await page.goto('/crawl');
   await expect(page.getByText('Teams revealed soon.')).toBeVisible();
   await page.goto('/admin/crawl');
-  await page.getByText('Reveal teams').click();
+  await page.getByText('Reveal teams', { exact: true }).click();
   await submitAction(page, 'Yes, reveal to everyone');
   await page.goto('/crawl');
   await expect(page.getByRole('listitem', { name: /Red Squad: 3 points, your squad/ })).toBeVisible();
@@ -214,7 +211,7 @@ test('the head start shows on the scoreboard after the reveal', async ({ page })
 });
 
 test('unmarking after a win keeps the place', async ({ page }) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.goto('/bingo');
   await finishMiddleRow(page);
   expect(await claimBingoPlace('Alex Weirth')).toBe(1);
