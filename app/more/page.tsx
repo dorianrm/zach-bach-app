@@ -14,7 +14,7 @@ export default function MorePage() {
   return (
     <PageShell active="more">
       <section className="flex flex-col gap-4">
-        <h2 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-highlight">Me</h2>
+        <h2 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-muted">Me</h2>
         <Suspense fallback={<p className="text-[15px] text-muted">Loading…</p>}>
           <MoreLinks />
         </Suspense>

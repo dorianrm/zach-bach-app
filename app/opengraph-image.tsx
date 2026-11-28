@@ -17,7 +17,7 @@ export default function OpenGraphImage() {
           justifyContent: 'center',
           gap: 24,
           padding: 96,
-          background: '#2d4f9e', // --color-hero
+          background: 'linear-gradient(180deg, #2d4f9e, #2c2a78)', // --color-hero to --color-hero-deep
           color: '#ffffff', // --color-hero-text
         }}
       >
@@ -25,7 +25,7 @@ export default function OpenGraphImage() {
           The bachelor weekend
         </div>
         <div style={{ fontSize: 140, fontWeight: 700, lineHeight: 1, textTransform: 'uppercase' }}>Zach Attack</div>
-        <div style={{ fontSize: 40, color: '#dbe5ff' /* --color-hero-muted */ }}>Dec 18-19 · Portland and Hillsboro</div>
+        <div style={{ fontSize: 40, color: '#dfe0ff' /* --color-hero-muted */ }}>Dec 18-19 · Portland and Hillsboro</div>
       </div>
     ),
     size,

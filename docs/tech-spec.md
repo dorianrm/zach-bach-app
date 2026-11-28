@@ -3,7 +3,7 @@
 Last updated: Tue Nov 24, 2026. Owner: Dorian.
 This file is the source of truth for scope.
 Implementation details: `docs/implementation.md`.
-Visual design is locked in the Design section of `docs/implementation.md`. Claude owns design and full-stack build choices.
+Visual design lives in the Design section of `docs/implementation.md`. Claude owns design and full-stack build choices.
 
 ## Overview
 

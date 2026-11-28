@@ -53,7 +53,8 @@ export function CrawlView({ initial, myTeamId, rules }: Props) {
                     <TeamChip name={team.name} color={team.color} />
                     {mine && <Tag>Your squad</Tag>}
                   </div>
-                  <span className="font-mono text-2xl font-medium text-highlight">{team.total}</span>
+                  {/* Yellow for your squad only, so it stands out from the others. */}
+                  <span className={`font-mono text-2xl font-medium ${mine ? 'text-highlight' : 'text-body'}`}>{team.total}</span>
                 </div>
                 <p className="text-[15px] leading-normal text-body">
                   {team.members.length > 0 ? team.members.join(', ') : 'No one yet'}

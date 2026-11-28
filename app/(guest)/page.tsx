@@ -23,6 +23,7 @@ export default function PlanPage() {
   return (
     <PageShell
       active="plan"
+      header="full"
       headerNote={<Countdown startMs={startMs} />}
       headerAside={
         <>
