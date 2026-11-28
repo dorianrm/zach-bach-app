@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { bingoAwards, bingoCardCount, claimBingoPlace, giveFullLine, resetBingo, resetCrawl, resetPins } from './db';
+import { bingoAwards, bingoCardCount, claimBingoPlace, giveFullLine, resetBingo, resetCrawl, resetPins, unmarkTile } from './db';
 import { ADMIN_PIN } from './env';
 import { enter, join, joinAsOrganizer, secondPhone, submitAction } from './helpers';
 
@@ -59,31 +59,52 @@ test('Dorian sees every player, and removing a wrong win keeps the other places'
   expect(await claimBingoPlace('Dorian Raboy')).toBe(2);
 });
 
-test('a removed winner does not win again on the next tap', async ({ page, browser }, testInfo) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
-  await page.goto('/bingo');
-  for (const i of [10, 11, 12, 13]) {
-    const done = page.waitForResponse((r) => r.request().method() === 'POST');
-    await page.getByRole('list', { name: 'Your bingo card' }).getByRole('button').nth(i).click();
-    await done;
-  }
-  await expect(page.getByText('Bingo! You got 1st.')).toBeVisible();
+test('Dorian checks a line on the card, then confirms it or clears it', async ({ page, browser }, testInfo) => {
+  await giveFullLine('Alex Weirth');
+  await giveFullLine('Chris Acosta');
+  await giveFullLine('Benjamin Burton');
+  const alex = await secondPhone(browser, testInfo);
+  await join(alex, 'Alex Weirth', '1234', { setup: true });
+  await alex.goto('/bingo');
+  await expect(alex.getByText('Bingo! Find Dorian to check your card.')).toBeVisible();
 
-  const dorian = await secondPhone(browser, testInfo);
-  await joinAsOrganizer(dorian, ADMIN_PIN);
-  await dorian.goto('/admin/bingo');
-  await dorian.getByText("Remove Alex Weirth's win").click();
-  await submitAction(dorian, 'Yes, remove 1st');
-  await dorian.context().close();
+  await joinAsOrganizer(page, ADMIN_PIN);
+  await page.goto('/admin/bingo');
+  await expect(page.getByRole('status', { name: 'Lines to check' })).toHaveText('3 lines to check.');
+  // Lines to check come first, each with its card.
+  const players = page.getByRole('list', { name: 'Players' }).locator(':scope > li');
+  for (const i of [0, 1, 2]) await expect(players.nth(i)).toContainText('Check card');
+  await expect(players.nth(3)).toContainText('Dorian RaboyNo card yet');
+  // The card as the guest sees it: the top row and the free center are marked.
+  const alexCard = page.getByRole('list', { name: "Alex Weirth's card" });
+  await expect(alexCard.getByRole('listitem')).toHaveCount(25);
+  await expect(alexCard.locator('[data-marked]')).toHaveCount(6);
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-admin-bingo-waiting.png` });
 
-  // The card on Alex's screen is out of date. One more tap brings back the cleared card, no win.
-  const done = page.waitForResponse((r) => r.request().method() === 'POST');
-  await page.getByRole('list', { name: 'Your bingo card' }).getByRole('button').nth(0).click();
-  await done;
-  await page.reload();
-  await expect(page.getByText(/^Bingo!/)).toHaveCount(0);
-  await expect(page.getByRole('list', { name: 'Your bingo card' }).getByRole('button', { pressed: true })).toHaveCount(1);
-  expect(await bingoAwards()).toEqual([]);
+  // Confirm: 1st, points, and Alex's phone shows it without a reload.
+  await page.getByText("Confirm Alex Weirth's bingo").click();
+  await submitAction(page, 'Yes, give Alex Weirth 1st');
+  await expect(page.getByRole('status').filter({ hasText: 'Alex' })).toHaveText('Alex Weirth is 1st. Everyone sees it now.');
+  await expect(alexCard).toHaveCount(0);
+  await expect(players.filter({ hasText: 'Alex Weirth' }).getByText('1st', { exact: true })).toBeVisible();
+  await expect(page.getByRole('status', { name: 'Lines to check' })).toHaveText('2 lines to check.');
+  await expect(alex.getByText('Bingo! You got 1st.')).toBeVisible({ timeout: 8_000 });
+  expect(await bingoAwards()).toEqual([{ team_id: 'red', points: 3, note: 'Bingo 1st: Alex Weirth' }]);
+
+  // Not a bingo: Chris's marks are cleared and Chris leaves the list.
+  await page.getByText('Not a bingo for Chris Acosta').click();
+  await submitAction(page, "Yes, clear Chris Acosta's card");
+  await expect(page.getByRole('status').filter({ hasText: 'Chris' })).toHaveText("Cleared Chris Acosta's card. Not a bingo.");
+  await expect(page.getByRole('list', { name: "Chris Acosta's card" })).toHaveCount(0);
+  await expect(page.getByRole('list', { name: 'Players' }).getByRole('listitem').filter({ hasText: 'Chris Acosta' })).toContainText('0 of 24 marked');
+
+  // Ben unmarks a tile after the page loaded: the confirm gives nothing.
+  await unmarkTile('Benjamin Burton', 0);
+  await page.getByText("Confirm Benjamin Burton's bingo").click();
+  await submitAction(page, 'Yes, give Benjamin Burton 2nd');
+  await expect(page.getByRole('status').filter({ hasText: 'Benjamin' })).toHaveText('Benjamin Burton has no line anymore. Nothing given.');
+  expect(await bingoAwards()).toHaveLength(1);
+  await alex.context().close();
 });
 
 test('clear all bingo deletes every card and bingo point', async ({ page }) => {

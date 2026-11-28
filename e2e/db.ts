@@ -112,6 +112,11 @@ export async function giveFullLine(name: string) {
   check('insert card', (await db.from('bingo_cards').insert({ guest_id: await guestId(name), tile_order, marks })).error);
 }
 
+// Same as a guest's tap, for a line that breaks after Dorian loaded the admin page.
+export async function unmarkTile(name: string, position: number) {
+  check('unmark tile', (await db.rpc('set_bingo_mark', { p_guest: await guestId(name), p_position: position, p_marked: false })).error);
+}
+
 export async function claimBingoPlace(name: string): Promise<number | null> {
   const { data, error } = await db.rpc('claim_bingo_place', { p_guest: await guestId(name) });
   check('claim bingo place', error);
