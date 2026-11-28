@@ -118,8 +118,14 @@ export async function claimBingoPlace(name: string): Promise<number | null> {
   return data;
 }
 
+// Live bingo rows only: a removed win is undone, not deleted.
 export async function bingoAwards(): Promise<{ team_id: string; points: number; note: string }[]> {
-  const { data, error } = await db.from('awards').select('team_id, points, note').eq('source', 'bingo').order('points', { ascending: false });
+  const { data, error } = await db
+    .from('awards')
+    .select('team_id, points, note')
+    .eq('source', 'bingo')
+    .is('undone_at', null)
+    .order('points', { ascending: false });
   check('bingo awards', error);
   return data!;
 }
@@ -158,4 +164,10 @@ export async function setTeamsRevealed(value: boolean) {
 // An award row written straight to the database, for rows the admin page cannot make yet (bingo, T7).
 export async function insertAward(row: { team_id: string; points: number; source: string; note?: string; created_at?: string }) {
   check('insert award', (await db.from('awards').insert(row)).error);
+}
+
+export async function bingoCardCount(): Promise<number> {
+  const { count, error } = await db.from('bingo_cards').select('guest_id', { count: 'exact', head: true });
+  check('count bingo cards', error);
+  return count!;
 }
