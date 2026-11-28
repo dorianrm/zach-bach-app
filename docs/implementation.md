@@ -35,7 +35,7 @@ Update this table when a thread's PR merges.
 | T6 Card + mark | Live. Placeholder tiles, real ones not set yet. | |
 | T7 Win + head start | Not started | |
 | T8 Upload + view | Live. Uploads open Dec 18 to 27 (Photos admin switch). | #10 |
-| T9 Tags, filter, delete, hide | In review | #12 |
+| T9 Tags, filter, delete, hide | Live | #12 |
 | T10 Testing and dry run | Not started | |
 
 ### Parallel tracks
