@@ -46,11 +46,12 @@ export function TabBar({ active }: { active: Tab }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 border-t border-line bg-bar pb-[env(safe-area-inset-bottom)]"
+      // Frosted glass: page content shows faintly through the bar as it scrolls under.
+      className="fixed inset-x-0 bottom-0 border-t border-line bg-bar/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg"
     >
       <div className="mx-auto grid h-[72px] max-w-xl grid-cols-5">
         {tabs.map((tab) => {
-          const className = `flex flex-col items-center justify-center gap-1 text-xs font-semibold no-underline ${
+          const className = `relative flex flex-col items-center justify-center gap-1 text-xs font-semibold no-underline transition-transform duration-150 active:scale-90 ${
             tab.id === active ? 'text-link' : 'text-muted'
           }`;
           if (!tab.ready) {
@@ -63,6 +64,10 @@ export function TabBar({ active }: { active: Tab }) {
           }
           return (
             <a key={tab.id} href={tab.href} aria-current={tab.id === active ? 'page' : undefined} className={className}>
+              {/* One pill per page with the same transition name, so it slides to the new tab. */}
+              {tab.id === active && (
+                <span aria-hidden="true" className="absolute inset-x-2 inset-y-2 -z-10 rounded-2xl bg-link/15 [view-transition-name:tab-pill]" />
+              )}
               {tab.icon}
               {tab.label}
             </a>
