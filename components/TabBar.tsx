@@ -32,13 +32,14 @@ const tabs: { id: Tab; label: string; href: string; ready: boolean; icon: ReactN
     ready: true,
     icon: icon(<><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="12" cy="12" r="3.5" /></>),
   },
-  // Sign-in and organizer pages (/join, /admin) live behind this tab.
+  // Sign-in and organizer pages (/join, /admin) live behind this tab. It shows as "Me", but
+  // the id and URL stay `more` so open branches that use them keep working.
   {
     id: 'more',
-    label: 'More',
+    label: 'Me',
     href: '/more',
     ready: true,
-    icon: icon(<><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></>),
+    icon: icon(<><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6" /></>),
   },
 ];
 

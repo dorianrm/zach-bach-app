@@ -72,6 +72,14 @@ export async function requireAdmin(next?: string): Promise<Guest> {
   redirect(next ? `/admin?next=${encodeURIComponent(next)}` : '/admin');
 }
 
+// Counts a wrong guest PIN. The 5th (10th for the organizer) locks the name for 10 minutes.
+// Returns the lock message once locked, else null.
+export async function recordPinFailure(guestId: string): Promise<string | null> {
+  const { data: lockedUntil, error } = await db().rpc('record_pin_failure', { p_guest: guestId });
+  if (error) throw error;
+  return lockedMessage(lockedUntil);
+}
+
 // Must match the interval in record_pin_failure() and record_admin_failure() (migration 0003).
 const LOCK_MINUTES = 10;
 

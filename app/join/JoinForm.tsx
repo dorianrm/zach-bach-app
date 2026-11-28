@@ -3,10 +3,9 @@
 import { useActionState, useState } from 'react';
 import { Button } from '@/components/Button';
 import { joinAsGuest, type JoinState } from './actions';
+import type { JoinOption as Option } from './options';
 
-type Option = { id: string; name: string; hasPin: boolean };
-
-const pinInput =
+export const pinInput =
   'h-14 w-full rounded-xl border border-line bg-card text-center font-mono text-2xl tracking-[0.5em] text-text focus-visible:outline-2 focus-visible:outline-link';
 
 export function JoinForm({ guests, next }: { guests: Option[]; next: string }) {

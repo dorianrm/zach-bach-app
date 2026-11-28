@@ -59,6 +59,16 @@ test('/join?next= returns to the page that asked', async ({ page }) => {
   await expect(page).toHaveURL('/more');
 });
 
+test('a signed-out guest joins straight from the Me tab', async ({ page }) => {
+  await page.goto('/more');
+  await page.getByRole('button', { name: 'Chris Acosta', exact: true }).click();
+  await page.getByLabel('New 4-digit PIN').fill('1111');
+  await page.getByLabel('Type it again').fill('1111');
+  await submitAction(page, 'Set PIN');
+  await expect(page).toHaveURL('/more');
+  await expect(page.getByText('Signed in as Chris Acosta.')).toBeVisible();
+});
+
 test('next= cannot send a guest to another site', async ({ page }) => {
   await page.goto('/join?next=//evil.example');
   await page.getByRole('button', { name: 'Chris Acosta', exact: true }).click();
@@ -89,4 +99,63 @@ test('a signed-in phone can switch only to names that have a PIN', async ({ page
 
   await join(page, 'Chris Acosta', '1111');
   await expectSignedInAs(page, 'Chris Acosta');
+});
+
+test('sign out on Me clears the session and shows the name grid', async ({ page }) => {
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/more');
+  await submitAction(page, 'Sign out');
+  await expect(page).toHaveURL('/more');
+  await expect(page.getByText('Not signed in yet.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Alex Weirth', exact: true })).toBeVisible();
+});
+
+test('change PIN checks the current PIN and signs out other phones', async ({ page, browser }, testInfo) => {
+  await signIn(page, 'Alex Weirth');
+  const phone2 = await secondPhone(browser, testInfo);
+  await join(phone2, 'Alex Weirth', '1234');
+  await expectSignedInAs(phone2, 'Alex Weirth');
+
+  await page.goto('/more');
+  await page.getByRole('link', { name: 'Change PIN' }).click();
+  const fill = async (current: string, pin: string, confirm = pin) => {
+    await page.getByLabel('Current PIN').fill(current);
+    await page.getByLabel('New 4-digit PIN').fill(pin);
+    await page.getByLabel('Type it again').fill(confirm);
+    await submitAction(page, 'Change PIN');
+  };
+
+  await fill('1234', '5678', '8765');
+  await expect(page.getByText('The two new PINs do not match.')).toBeVisible();
+  await fill('0000', '5678');
+  await expect(page.getByText('Wrong current PIN.')).toBeVisible();
+  await fill('1234', '5678');
+  await expect(page.getByText('Your PIN is changed.')).toBeVisible();
+
+  // This phone stays signed in. The other phone is out, and only the new PIN works there.
+  await expectSignedInAs(page, 'Alex Weirth');
+  await expectSignedInAs(phone2, null);
+  await join(phone2, 'Alex Weirth', '1234');
+  await expect(phone2.getByText('Wrong PIN.')).toBeVisible();
+  await join(phone2, 'Alex Weirth', '5678');
+  await expectSignedInAs(phone2, 'Alex Weirth');
+  await phone2.context().close();
+});
+
+test('a wrong current PIN counts toward the lock', async ({ page }) => {
+  await signIn(page, 'Alex Weirth');
+  await setFailedAttempts('Alex Weirth', 4);
+  await page.goto('/more/pin');
+  await page.getByLabel('Current PIN').fill('0000');
+  await page.getByLabel('New 4-digit PIN').fill('5678');
+  await page.getByLabel('Type it again').fill('5678');
+  await submitAction(page, 'Change PIN');
+  await expect(page.getByText(/Too many wrong tries/)).toBeVisible();
+});
+
+test('the organizer has no Change PIN', async ({ page }) => {
+  await signIn(page, 'Dorian Raboy');
+  await page.goto('/more');
+  await expect(page.getByRole('link', { name: 'Switch guest' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Change PIN' })).toHaveCount(0);
 });

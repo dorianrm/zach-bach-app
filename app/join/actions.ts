@@ -2,7 +2,7 @@
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { adminPinHash, currentGuest, hasEventCookie, lockedMessage, pinKey, safeNext, sessionSecret } from '@/lib/auth';
+import { adminPinHash, currentGuest, hasEventCookie, lockedMessage, pinKey, recordPinFailure, safeNext, sessionSecret } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { adminPinMatches, encryptPin, guestPinMatches, isAdminPin, isGuestPin, pinFingerprint } from '@/lib/pin';
 import { ADMIN_TTL, cookieOptions, SESSION_COOKIE, SESSION_TTL, signSession } from '@/lib/session';
@@ -69,11 +69,8 @@ export async function joinAsGuest(_prev: JoinState, form: FormData): Promise<Joi
   return signIn(guestId, pinFingerprint(stored), null, next);
 }
 
-// Counts the wrong try. The 5th (10th for the organizer) locks the name for 10 minutes.
 async function wrongPin(guestId: string): Promise<JoinState> {
-  const { data: lockedUntil, error } = await db().rpc('record_pin_failure', { p_guest: guestId });
-  if (error) throw error;
-  return { error: lockedMessage(lockedUntil) ?? 'Wrong PIN.' };
+  return { error: (await recordPinFailure(guestId)) ?? 'Wrong PIN.' };
 }
 
 async function signIn(guestId: string, pinVersion: string, adminUntil: number | null, next: string): Promise<never> {
