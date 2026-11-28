@@ -1,7 +1,7 @@
 // Test-only settings for the Playwright suite. Nothing here is used by the deployed site.
 // The suite talks to a separate Supabase project, read from .env.test.local.
 
-import { randomBytes, scryptSync } from 'node:crypto';
+import { scryptSync } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { devices } from '@playwright/test';
 import type { Challenge, Stop } from '../content/crawl';
@@ -79,6 +79,8 @@ function hashAdminPin(pin: string): string {
 // organizer session whose 12-hour admin window has already passed.
 export const SESSION_SECRET = Buffer.alloc(32, 1).toString('base64');
 export const ADMIN_PIN_HASH = hashAdminPin(ADMIN_PIN);
+// Fixed, so a test can store an encrypted guest PIN and sign that guest in. See signIn().
+export const PIN_ENCRYPTION_KEY = Buffer.alloc(32, 2).toString('base64');
 
 // Env for the server under test. Process env wins over .env.local in Next.js,
 // so these values replace the real ones for this server only.
@@ -89,7 +91,7 @@ export function serverEnv(): Record<string, string> {
     SUPABASE_SERVICE_ROLE_KEY: key,
     EVENT_CODE,
     SESSION_SECRET,
-    PIN_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
+    PIN_ENCRYPTION_KEY,
     ADMIN_PIN_HASH,
     E2E_INSECURE_COOKIES: '1',
     // Guest phones poll every 0.5 s instead of 5 s, so live-update tests wait less.

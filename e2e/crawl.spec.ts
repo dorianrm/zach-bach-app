@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { insertAward, resetCrawl, resetPins, setTeamsRevealed } from './db';
-import { ADMIN_PIN } from './env';
-import { enter, join, joinAsOrganizer, secondPhone, submitAction } from './helpers';
+import { enter, secondPhone, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await resetPins();
@@ -15,7 +14,7 @@ test('the crawl tab asks a visitor to join first', async ({ page }) => {
 });
 
 test('before the reveal, guests see no rosters, even in /api/state', async ({ page }) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.goto('/crawl');
   await expect(page.getByText('Teams revealed soon.')).toBeVisible();
 
@@ -29,7 +28,7 @@ test('/api/state needs a joined guest', async ({ page }) => {
 });
 
 test('a guest cannot reach crawl admin', async ({ page }) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.goto('/admin/crawl');
   await expect(page).toHaveURL('/admin?next=%2Fadmin%2Fcrawl');
   await expect(page.getByText('This page is for the organizer only.')).toBeVisible();
@@ -38,11 +37,11 @@ test('a guest cannot reach crawl admin', async ({ page }) => {
 test('Dorian reveals the teams, a guest phone shows them within ~5 s, and hiding takes them back', async ({ page, browser }, testInfo) => {
   // The guest phone stays on /crawl and is never reloaded.
   const guest = await secondPhone(browser, testInfo);
-  await join(guest, 'Alex Weirth', '1234', { setup: true });
+  await signIn(guest, 'Alex Weirth');
   await guest.goto('/crawl');
   await expect(guest.getByText('Teams revealed soon.')).toBeVisible();
 
-  await joinAsOrganizer(page, ADMIN_PIN);
+  await signIn(page, 'Dorian Raboy');
   await page.goto('/more');
   // One tap from More's Organizer section.
   await page.getByRole('link', { name: 'Crawl admin' }).click();
@@ -69,11 +68,11 @@ test('Dorian reveals the teams, a guest phone shows them within ~5 s, and hiding
 test('Dorian awards +2, a guest phone shows it within ~5 s, and undo takes it back', async ({ page, browser }, testInfo) => {
   await setTeamsRevealed(true);
   const guest = await secondPhone(browser, testInfo);
-  await join(guest, 'Alex Weirth', '1234', { setup: true });
+  await signIn(guest, 'Alex Weirth');
   await guest.goto('/crawl');
   await expect(guest.getByRole('listitem', { name: /Red Squad: 0 points, your squad/ })).toBeVisible();
 
-  await joinAsOrganizer(page, ADMIN_PIN);
+  await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/crawl');
   await expect(page.getByText('No awards to undo.')).toBeVisible();
   await page.getByRole('group', { name: 'Squad' }).getByText('Red Squad').click();
@@ -107,7 +106,7 @@ test('undo skips bingo rows, which come from guests', async ({ page }) => {
   await insertAward({ team_id: 'red', points: 1, source: 'bonus', created_at: '2026-12-19T05:00:00Z' });
   await insertAward({ team_id: 'gray', points: 3, source: 'bingo', note: 'Bingo 1st', created_at: '2026-12-19T05:10:00Z' });
 
-  await joinAsOrganizer(page, ADMIN_PIN);
+  await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/crawl');
   // The newest row is bingo, so undo offers the older bonus.
   await expect(page.getByText('Last award: +1 Red Squad: Bonus')).toBeVisible();
@@ -123,14 +122,14 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   test.setTimeout(90_000);
   await setTeamsRevealed(true);
   const guest = await secondPhone(browser, testInfo);
-  await join(guest, 'Alex Weirth', '1234', { setup: true });
+  await signIn(guest, 'Alex Weirth');
   await guest.goto('/crawl');
   await expect(guest.getByText('First stop revealed soon.')).toBeVisible();
   await expect(guest.getByText('Squad chant')).toBeVisible();
   // Upcoming stops never reach the browser.
   expect(JSON.stringify(await (await guest.request.get('/api/state')).json())).not.toContain('Test Stop');
 
-  await joinAsOrganizer(page, ADMIN_PIN);
+  await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/crawl');
   const toast = page.getByRole('status');
 
@@ -199,7 +198,7 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
 });
 
 test('stops stay locked until the teams are revealed', async ({ page }) => {
-  await joinAsOrganizer(page, ADMIN_PIN);
+  await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/crawl');
   await expect(page.getByText('Reveal teams first. Then you can reveal stops.')).toBeVisible();
   await expect(page.getByText('Reveal next stop: Test Stop A')).toHaveCount(0);
@@ -212,7 +211,7 @@ test('stops stay locked until the teams are revealed', async ({ page }) => {
 
 test('hiding the last stop takes it off guest phones', async ({ page }) => {
   await setTeamsRevealed(true);
-  await joinAsOrganizer(page, ADMIN_PIN);
+  await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/crawl');
   await page.getByText('Reveal next stop: Test Stop A').click();
   await submitAction(page, 'Yes, reveal the stop');
@@ -227,7 +226,7 @@ test('reset crawl hides everything and zeroes the totals, but keeps bingo head s
   await setTeamsRevealed(true);
   await insertAward({ team_id: 'red', points: 2, source: 'bonus' });
   await insertAward({ team_id: 'gray', points: 3, source: 'bingo', note: 'Bingo 1st' });
-  await joinAsOrganizer(page, ADMIN_PIN);
+  await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/crawl');
   await page.getByText('Reveal next stop: Test Stop A').click();
   await submitAction(page, 'Yes, reveal the stop');

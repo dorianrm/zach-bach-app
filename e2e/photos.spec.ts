@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fileExists, fileSize, photosOf, resetPhotos, resetPins, seedPhoto, setUploadMode } from './db';
-import { ADMIN_PIN, testDb } from './env';
-import { enter, join, joinAsOrganizer, secondPhone, submitAction } from './helpers';
+import { testDb } from './env';
+import { enter, secondPhone, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await resetPins();
@@ -66,7 +66,7 @@ test('the photos tab asks a visitor to join first', async ({ page }) => {
 });
 
 test('a guest uploads two tagged photos, and another guest sees them with name and caption', async ({ page, browser }, testInfo) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.getByRole('link', { name: 'Photos' }).click();
   await expect(page).toHaveURL('/photos');
   await expect(page.getByText('No photos yet.')).toBeVisible();
@@ -95,7 +95,7 @@ test('a guest uploads two tagged photos, and another guest sees them with name a
   expect(thumb).toBeLessThan(full / 4);
 
   const guest = await secondPhone(browser, testInfo);
-  await join(guest, 'Benjamin Burton', '5678', { setup: true });
+  await signIn(guest, 'Benjamin Burton', '5678');
   await guest.goto('/photos');
   const photo = guest.getByRole('button', { name: 'Photo by Alex Weirth: Zach at dinner' });
   await expect(photo).toBeVisible();
@@ -129,7 +129,7 @@ test('a guest uploads two tagged photos, and another guest sees them with name a
 });
 
 test('the bucket is private: a file cannot be read without a signed URL', async ({ page }) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.goto('/photos');
   await pick(page, [await cameraPhoto(page, 'a.jpg', '#2d4f9e', '2026:12:18 19:05:31')]);
   await page.getByRole('button', { name: 'Upload photo' }).click();
@@ -141,16 +141,16 @@ test('the bucket is private: a file cannot be read without a signed URL', async 
 });
 
 test('a guest cannot reach photos admin', async ({ page }) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.goto('/admin/photos');
   await expect(page).toHaveURL('/admin?next=%2Fadmin%2Fphotos');
 });
 
 test('Dorian closes, opens and sets uploads back to Auto from the phone', async ({ page, browser }, testInfo) => {
   const guest = await secondPhone(browser, testInfo);
-  await join(guest, 'Alex Weirth', '1234', { setup: true });
+  await signIn(guest, 'Alex Weirth');
 
-  await joinAsOrganizer(page, ADMIN_PIN);
+  await signIn(page, 'Dorian Raboy');
   await page.goto('/more');
   await page.getByRole('link', { name: 'Photos admin' }).click();
   await expect(page.getByText('Uploads are open right now.')).toBeVisible();
@@ -180,7 +180,7 @@ test('a guest deletes their own photo, files included, but not someone else\'s',
   const mine = await seedPhoto('Alex Weirth', jpeg, { caption: 'Mine' });
   await seedPhoto('Benjamin Burton', jpeg, { caption: 'Theirs' });
 
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.goto('/photos');
   await page.getByRole('button', { name: 'Photo by Benjamin Burton: Theirs' }).click();
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Delete' })).toHaveCount(0);
@@ -202,7 +202,7 @@ test('Dorian hides a photo and changes its tag, and guests stop seeing it', asyn
   const jpeg = (await cameraPhoto(page, 'x.jpg', '#ff6b5e', '2026:12:18 19:05:31')).buffer;
   await seedPhoto('Alex Weirth', jpeg, { caption: 'Blurry', tag: 'Dinner' });
 
-  await joinAsOrganizer(page, ADMIN_PIN);
+  await signIn(page, 'Dorian Raboy');
   await page.goto('/photos');
   await page.getByRole('button', { name: 'Photo by Alex Weirth: Blurry' }).click();
   const dialog = page.getByRole('dialog');
@@ -219,7 +219,7 @@ test('Dorian hides a photo and changes its tag, and guests stop seeing it', asyn
   expect((await photosOf('Alex Weirth'))[0]).toMatchObject({ tag: 'Pub', hidden: true });
 
   const guest = await secondPhone(browser, testInfo);
-  await join(guest, 'Benjamin Burton', '5678', { setup: true });
+  await signIn(guest, 'Benjamin Burton', '5678');
   await guest.goto('/photos');
   await expect(guest.getByText('No photos yet.')).toBeVisible();
   await guest.context().close();
@@ -230,7 +230,7 @@ test('Dorian clears every test photo from Photos admin', async ({ page }) => {
   const a = await seedPhoto('Alex Weirth', jpeg, { caption: 'Test 1' });
   await seedPhoto('Benjamin Burton', jpeg, { caption: 'Test 2', hidden: true });
 
-  await joinAsOrganizer(page, ADMIN_PIN);
+  await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/photos');
   await expect(page.getByText('2 photos in the gallery, 1 hidden.')).toBeVisible();
   await page.getByText('Delete all photos').click();

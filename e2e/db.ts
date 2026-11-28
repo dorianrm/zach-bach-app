@@ -38,6 +38,13 @@ export async function guestId(name: string): Promise<string> {
   return data!.id;
 }
 
+// Stores a guest PIN the way /join does. Returns the guest id and the stored value.
+export async function setGuestPin(name: string, pinEnc: string): Promise<{ id: string; isAdmin: boolean }> {
+  const { data, error } = await db.from('guests').update({ pin_enc: pinEnc }).eq('name', name).select('id, is_admin').single();
+  check('set guest pin', error);
+  return { id: data!.id, isAdmin: data!.is_admin };
+}
+
 // Hides the teams and stops again, clears every award and the final, so each crawl test
 // starts before the reveal.
 export async function resetCrawl() {

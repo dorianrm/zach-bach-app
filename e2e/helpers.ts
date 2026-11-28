@@ -1,5 +1,8 @@
 import { expect, type Browser, type Page, type TestInfo } from '@playwright/test';
-import { BASE_URL, DEVICES, EVENT_CODE } from './env';
+import { encryptPin, parseKey, pinFingerprint } from '../lib/pin';
+import { ADMIN_TTL, SESSION_COOKIE, signSession } from '../lib/session';
+import { setGuestPin } from './db';
+import { ADMIN_PIN_HASH, BASE_URL, DEVICES, EVENT_CODE, PIN_ENCRYPTION_KEY, SESSION_SECRET } from './env';
 
 // Tap the group-chat link.
 export async function enter(page: Page, path = '/') {
@@ -18,6 +21,21 @@ export async function join(page: Page, name: string, pin: string, opts: { setup?
     await page.getByLabel('Your PIN').fill(pin);
   }
   await submitAction(page, opts.setup ? 'Set PIN' : 'Join');
+}
+
+// Signs a guest in without the /join form: stores their PIN and sets a signed session cookie.
+// For tests about something else. Tests about joining use join(). The organizer gets an
+// open 12-hour admin window, like after the admin PIN.
+export async function signIn(page: Page, name: string, pin = '1234') {
+  const pinEnc = encryptPin(pin, parseKey(PIN_ENCRYPTION_KEY));
+  const { id, isAdmin } = await setGuestPin(name, pinEnc);
+  const session = await signSession(
+    isAdmin
+      ? { guestId: id, pinVersion: pinFingerprint(ADMIN_PIN_HASH), adminUntil: Math.floor(Date.now() / 1000) + ADMIN_TTL }
+      : { guestId: id, pinVersion: pinFingerprint(pinEnc), adminUntil: null },
+    Buffer.from(SESSION_SECRET, 'base64'),
+  );
+  await page.context().addCookies([{ name: SESSION_COOKIE, value: session, url: BASE_URL }]);
 }
 
 // The organizer uses the same form as any guest, with the 6-digit admin PIN.

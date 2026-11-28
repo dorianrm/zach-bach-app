@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { resetBingo, resetPins } from './db';
-import { enter, join, secondPhone } from './helpers';
+import { enter, join, secondPhone, signIn } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await resetPins();
@@ -24,7 +24,7 @@ test('the bingo tab asks a visitor to join first', async ({ page }) => {
 });
 
 test('a card has 24 tiles and a marked free center', async ({ page }) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.getByRole('link', { name: 'Bingo' }).click();
   await expect(tiles(page)).toHaveCount(24);
   await expect(card(page).getByText('Free', { exact: true })).toBeVisible();
@@ -32,12 +32,12 @@ test('a card has 24 tiles and a marked free center', async ({ page }) => {
 });
 
 test('two guests get different layouts, and a reload keeps the same one', async ({ page, browser }, testInfo) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.goto('/bingo');
   const alex = await tiles(page).allTextContents();
 
   const other = await secondPhone(browser, testInfo);
-  await join(other, 'Benjamin Burton', '1234', { setup: true });
+  await signIn(other, 'Benjamin Burton');
   await other.goto('/bingo');
   const ben = await tiles(other).allTextContents();
 
@@ -51,7 +51,7 @@ test('two guests get different layouts, and a reload keeps the same one', async 
 });
 
 test('marks survive a reload and a second browser, and a second tap undoes', async ({ page, browser }, testInfo) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.goto('/bingo');
   await tapTile(page, 0);
   await tapTile(page, 5);
@@ -79,7 +79,7 @@ test('marks survive a reload and a second browser, and a second tap undoes', asy
 });
 
 test('quick taps in a row all save', async ({ page }) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.goto('/bingo');
   let answered = 0;
   page.on('response', (r) => {
@@ -96,14 +96,14 @@ test('quick taps in a row all save', async ({ page }) => {
 });
 
 test('Zach gets no card', async ({ page }) => {
-  await join(page, 'Zach Luis', '1234', { setup: true });
+  await signIn(page, 'Zach Luis');
   await page.goto('/bingo');
   await expect(page.getByText('Winners show here.')).toBeVisible();
   await expect(card(page)).toHaveCount(0);
 });
 
 test('the tab bar never hides the last row of tiles', async ({ page }, testInfo) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.goto('/bingo');
   await tapTile(page, 0);
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-bingo.png` });
