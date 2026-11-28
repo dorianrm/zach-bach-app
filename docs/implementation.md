@@ -445,7 +445,7 @@ If missed: printed bingo cards, scored on paper at dessert.
 
 - A line never wins on its own. Guests may try the card out, so a line only puts the guest at the top of the admin board, and their card says "Find Dorian to check your card."
 - Dorian checks the card with the guest, then taps confirm. Places go in the order he confirms, not the order lines were made. The confirm checks the line again, in case a tile was unmarked since the page loaded.
-- `claim_bingo_place` locks the table, counts existing places, and assigns the next place if fewer than 3 exist.
+- `claim_bingo_place` locks the table and gives the next place (`max(place) + 1`) if it is 3 or less. `max`, not a count, so a deleted winner never makes two guests share a place.
 - A unique index on `place` is the backstop. Two taps at the same moment cannot both be 1st.
 - In the same transaction it inserts an `awards` row for the guest's team: 3, 2, or 1 points, `source = 'bingo'`, note "Bingo 1st: <name>."
 - Unmarking a tile after a confirmed win does not remove the place.
@@ -547,7 +547,7 @@ If missed: a shared Google Photos album link in the group chat.
 - [ ] iPhone Safari, Android Chrome, and the group chat app's in-app browser
 - [ ] Join on two browsers with the same PIN
 - [ ] Upload 5 photos on cell data, including an iPhone HEIC
-- [ ] Bingo: three test guests win in order. The head start shows after the reveal.
+- [ ] Bingo: three test guests finish lines, and Dorian confirms each on `/admin/bingo`. Their phones show the places. The head start shows after the reveal. Then "Clear all bingo".
 - [ ] Crawl: reveal, award, placement, bonus, undo, final, with a guest phone watching
 - [ ] Calendar file opens on iPhone and Android
 

@@ -17,7 +17,7 @@ Guests open one shared link on their phones. No accounts, no app install.
 | --- | --- | --- | --- |
 | Weekend itinerary | Static page with Friday and Saturday cards: times, venues, addresses, map links, a short description, and what to bring or wear. The crawl shows as one card, with no stops listed. | From the first link out, all weekend | Pinned group chat message |
 | Photo gallery | Guests upload photos from the weekend, with an optional one-line caption. Zach can view and download them all. | Uploads open Fri Dec 18, kept after the weekend | Shared Google Photos album |
-| Dinner bingo | Individual 5x5 card on each phone, shuffled per guest. Tap to mark, honor system. First three line finishers win a prize and a crawl head start for their team. | Fri dinner | Printed cards |
+| Dinner bingo | Individual 5x5 card on each phone, shuffled per guest. Tap to mark. Dorian checks each line, and the first three he confirms win a prize and a crawl head start for their team. | Fri dinner | Printed cards |
 | Crawl hub | Rules, team rosters, the itinerary, and the challenges at each stop with their point values. Guests view only. Dorian awards points. | Fri crawl | Passport card per guest |
 | Crawl scoreboard | Team standings for the crawl only. Dorian's awards add to it. | Fri crawl | Zach's tally sheet |
 
@@ -74,14 +74,14 @@ One shared album, for photos taken during the weekend only. Photos only, no vide
 ## Dinner bingo
 
 - 5x5 with a free center. Every guest gets the same 24 tiles, shuffled. A reload shows the same card.
-- Honor system for every tile. No confirmation step.
-- First three guests to finish a line win a prize. Their teams also get a crawl head start: 3, 2, and 1 points.
+- Honor system for every tile. A line does not win on its own: guests may try the card out, so Dorian checks the card with the guest and confirms it on the bingo admin page.
+- The first three lines Dorian confirms win a prize, in the order he confirms them. Their teams also get a crawl head start: 3, 2, and 1 points.
 - Each guest's team comes from the guest list, so guests do not need to know their team at dinner.
 - Zach does not play.
 - No open or lock window in v1.
 - Tiles are finalized during implementation. Draft tiles live in the project's weekend plan.
 
-**Page features (MVP):** shuffled card per guest, tap to mark and undo (saved on the server), auto bingo detection with a 1st/2nd/3rd banner, head start points posted to the crawl scoreboard automatically.
+**Page features (MVP):** shuffled card per guest, tap to mark and undo (saved on the server), line detection that sends the guest to Dorian, Dorian's confirm on the admin page, then a 1st/2nd/3rd banner on every phone and head start points posted to the crawl scoreboard.
 
 **Later:** open and lock window, Zach confirmation for Zach tiles, "who's close" board, witness tagging.
 

@@ -6,7 +6,7 @@ Bachelor-weekend site for Dec 18-19, 2026. Dorian builds it with an agent and ru
 
 - **What to build:** `docs/implementation.md` is the source of truth (one thread per slice, T1 to T10). `docs/tech-spec.md` is the scope. Read the thread's section before you start.
 - **Edge cases:** `docs/edge-cases.md`. Add a row for every new edge case, and update the status when a test lands.
-- **Status:** the Progress table in `docs/implementation.md` (T1 to T3 are live at `https://zach-bach-app.vercel.app`). Update it when a thread merges.
+- **Status:** the Progress table in `docs/implementation.md` (T1 to T9 are live at `https://zach-bach-app.vercel.app`). Update it when a thread merges.
 - **Inputs still owed by Dorian:** the Open questions list at the end of `docs/implementation.md` (real squads, crawl stops, bingo tiles). Build with placeholders and say so in the PR.
 
 ## Secrets
