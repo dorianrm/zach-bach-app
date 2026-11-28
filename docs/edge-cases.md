@@ -88,7 +88,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Bonus with no squad, points outside 1 to 10, or a note over 60 characters | Toast with the reason, nothing saved | Unit |
 | Blank note | History and toast say "Bonus" | Unit |
 | Award times | History shows Pacific time, whatever the phone's time zone | Unit |
-| After "Give points" | The form resets to the first squad and +1, so a second tap needs a fresh pick | Manual |
+| After "Give points" | Squad and points stay picked, the note clears. React's form reset is not used: it could land after the next pick and switch it back. | E2E |
 | Two teams tied | Content order (`teams.sort`) | Unit |
 | Guest with no team (Zach) | Not on any roster, no "Your squad" | Unit |
 | Guest reads `/api/state` after a stop reveal | Only revealed stops. Upcoming stops never leave the server. | E2E |

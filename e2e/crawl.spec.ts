@@ -167,15 +167,20 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-stop.png` });
 
   // A tie at the top blocks the final. A +1 tiebreaker clears it.
+  // The bonus form keeps the squad and points after an award, and clears the note.
   await page.getByRole('group', { name: 'Squad' }).getByText('Gray Squad').click();
   await page.getByRole('group', { name: 'Points' }).getByText('+2').click();
   await submitAction(page, 'Give points');
+  await expect(toast).toHaveText('+2 Gray Squad: Bonus');
   await page.getByText('Final', { exact: true }).click();
   await submitAction(page, 'Yes, end the crawl');
   await expect(toast).toContainText('Red Squad and Gray Squad are tied at 2');
-  await page.getByRole('group', { name: 'Squad' }).getByText('Gray Squad').click();
+  await expect(page.getByRole('group', { name: 'Squad' }).getByRole('radio', { name: 'Gray Squad' })).toBeChecked();
+  await expect(page.getByLabel('Note (optional)')).toHaveValue('');
+  await page.getByRole('group', { name: 'Points' }).getByText('+1').click();
   await page.getByLabel('Note (optional)').fill('Tiebreaker');
   await submitAction(page, 'Give points');
+  await expect(toast).toHaveText('+1 Gray Squad: Tiebreaker');
   await submitAction(page, 'Yes, end the crawl');
   await expect(page.getByText('The crawl is final. Points are locked.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Give points' })).toHaveCount(0);

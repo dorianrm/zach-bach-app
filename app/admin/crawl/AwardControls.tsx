@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { startTransition, useActionState, useState } from 'react';
 import { Button } from '@/components/Button';
 import { useToast } from '@/components/Toast';
 import { BONUS_CHIPS } from '@/lib/awards';
@@ -19,6 +19,9 @@ const PLACES = ['1st', '2nd', '3rd'];
 export function AwardControls({ teams, groups, undoText, final }: Props) {
   const [picked, setPicked] = useState<ChallengeView | null>(null);
   const toast = useToast();
+  const [bonusTeam, setBonusTeam] = useState(teams[0]?.id ?? '');
+  const [bonusPoints, setBonusPoints] = useState(String(BONUS_CHIPS[0]));
+  const [note, setNote] = useState('');
   type Action = (prev: AwardResult, form: FormData) => Promise<AwardResult>;
   // Every answer shows as a toast. A saved award also clears the pick, so the next tap on a
   // squad cannot repeat it by accident.
@@ -123,21 +126,39 @@ export function AwardControls({ teams, groups, undoText, final }: Props) {
         )}
       </div>
 
-      <form action={bonusAction} className="flex flex-col gap-4 rounded-xl bg-card p-[18px]">
+      {/* Sent by hand, not with `action`: React resets an action form when the action
+          lands, and that can be after Dorian has picked the next squad, switching it back.
+          The squad and points stay picked after an award. The note clears on submit. */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const form = new FormData(e.currentTarget);
+          setNote('');
+          startTransition(() => bonusAction(form));
+        }}
+        className="flex flex-col gap-4 rounded-xl bg-card p-[18px]"
+      >
         <h3 className="text-base font-semibold text-text">Bonus points</h3>
         <fieldset className="flex flex-col gap-2">
           <legend className="pb-2 text-sm text-body">Squad</legend>
           <div className="flex flex-wrap gap-2">
-            {teams.map((t, i) => (
-              <Chip key={t.id} name="teamId" value={t.id} label={t.name} defaultChecked={i === 0} />
+            {teams.map((t) => (
+              <Chip key={t.id} name="teamId" value={t.id} label={t.name} checked={bonusTeam === t.id} onPick={setBonusTeam} />
             ))}
           </div>
         </fieldset>
         <fieldset className="flex flex-col gap-2">
           <legend className="pb-2 text-sm text-body">Points</legend>
           <div className="flex flex-wrap gap-2">
-            {BONUS_CHIPS.map((n, i) => (
-              <Chip key={n} name="points" value={String(n)} label={`+${n}`} defaultChecked={i === 0} />
+            {BONUS_CHIPS.map((n) => (
+              <Chip
+                key={n}
+                name="points"
+                value={String(n)}
+                label={`+${n}`}
+                checked={bonusPoints === String(n)}
+                onPick={setBonusPoints}
+              />
             ))}
           </div>
         </fieldset>
@@ -148,6 +169,8 @@ export function AwardControls({ teams, groups, undoText, final }: Props) {
             maxLength={60}
             autoComplete="off"
             placeholder="Groom's choice"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
             className="h-11 rounded-xl border border-line bg-bg px-3 text-[15px] text-text placeholder:text-muted focus-visible:outline-2 focus-visible:outline-link"
           />
         </label>
