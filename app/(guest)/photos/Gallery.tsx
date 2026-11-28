@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { startTransition, useState, useTransition, ViewTransition, type ReactNode } from 'react';
 import { Button } from '@/components/Button';
 import { Tag } from '@/components/Tag';
 import { deletePhoto, setHidden, setTag } from './actions';
@@ -31,17 +31,18 @@ export function Gallery({ photos, tags, isAdmin }: { photos: GalleryPhoto[]; tag
           <li key={photo.id}>
             <button
               type="button"
-              onClick={() => setOpenId(photo.id)}
+              onClick={() => startTransition(() => setOpenId(photo.id))}
               aria-label={`Photo by ${photo.by}${photo.caption ? `: ${photo.caption}` : ''}${photo.hidden ? ', hidden' : ''}`}
               className="relative flex w-full flex-col gap-1.5 text-left"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={photo.thumbUrl}
-                alt=""
-                loading="lazy"
-                className={`aspect-square w-full rounded-xl bg-card object-cover ${photo.hidden ? 'opacity-40' : ''}`}
-              />
+              {/* The open photo hands its name to the full view, so only one element has it. */}
+              {openId === photo.id ? (
+                <Thumb photo={photo} />
+              ) : (
+                <PhotoMorph id={photo.id}>
+                  <Thumb photo={photo} />
+                </PhotoMorph>
+              )}
               {photo.hidden && (
                 <span className="absolute top-2 left-2">
                   <Tag>Hidden</Tag>
@@ -55,9 +56,31 @@ export function Gallery({ photos, tags, isAdmin }: { photos: GalleryPhoto[]; tag
       </ul>
 
       {open && (
-        <PhotoView key={open.id} photo={open} tags={tags} isAdmin={isAdmin} onClose={() => setOpenId(null)} />
+        <PhotoView key={open.id} photo={open} tags={tags} isAdmin={isAdmin} onClose={() => startTransition(() => setOpenId(null))} />
       )}
     </>
+  );
+}
+
+// The thumbnail grows into the full photo, and shrinks back on close. Opening and closing run
+// in a transition, which is what starts the morph. `default="none"` keeps other updates still.
+function PhotoMorph({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <ViewTransition name={`photo-${id}`} share="morph" default="none">
+      {children}
+    </ViewTransition>
+  );
+}
+
+function Thumb({ photo }: { photo: GalleryPhoto }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={photo.thumbUrl}
+      alt=""
+      loading="lazy"
+      className={`aspect-square w-full rounded-xl bg-card object-cover ${photo.hidden ? 'opacity-40' : ''}`}
+    />
   );
 }
 
@@ -83,8 +106,10 @@ function PhotoView(props: { photo: GalleryPhoto; tags: string[]; isAdmin: boolea
     >
       <div className="flex min-h-0 flex-1 items-center justify-center">
         {/* Long-press saves it on a phone. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo.fullUrl} alt={photo.caption ?? `Photo by ${photo.by}`} className="max-h-full max-w-full object-contain" />
+        <PhotoMorph id={photo.id}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photo.fullUrl} alt={photo.caption ?? `Photo by ${photo.by}`} className="max-h-full max-w-full object-contain" />
+        </PhotoMorph>
       </div>
       <div className="mx-auto flex w-full max-w-xl flex-col gap-3 px-6 py-4">
         <div className="flex items-end justify-between gap-4">

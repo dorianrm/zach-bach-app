@@ -45,7 +45,7 @@ export function EventCard({ card, number, now = false }: Props) {
 
   return (
     <article
-      className={`grid grid-cols-[84px_minmax(0,1fr)] gap-4 rounded-xl bg-card ${now ? 'border-2 border-highlight p-4' : 'p-[18px]'}`}
+      className={`grid grid-cols-[84px_minmax(0,1fr)] gap-4 rounded-xl bg-card ${now ? 'glow border-2 border-highlight p-4' : 'p-[18px]'}`}
     >
       <TimeColumn card={card} />
       <div className="flex flex-col gap-1.5">

@@ -55,3 +55,19 @@ export function formatStamp(local: string): string {
 export function formatInstant(iso: string): string {
   return clockFormat.format(new Date(iso));
 }
+
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+
+// Time left until the weekend starts: '20 days to go', 'Starts in 5h 12m', 'Starts in 8 min'.
+// Null once it has started.
+export function countdown(nowMs: number, startMs: number): string | null {
+  const left = startMs - nowMs;
+  if (left <= 0) return null;
+  const days = Math.floor(left / DAY);
+  if (days >= 1) return `${days} ${days === 1 ? 'day' : 'days'} to go`;
+  const hours = Math.floor(left / HOUR);
+  const minutes = Math.floor((left % HOUR) / 60_000);
+  // Under a minute still reads as 1 min, never 0.
+  return hours >= 1 ? `Starts in ${hours}h ${minutes}m` : `Starts in ${Math.max(1, minutes)} min`;
+}

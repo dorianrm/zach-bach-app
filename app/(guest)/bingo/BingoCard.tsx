@@ -1,7 +1,9 @@
 'use client';
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { Confetti, confettiPieces, type ConfettiPiece } from '@/components/Confetti';
 import type { BingoWinner } from '@/lib/bingo-card';
+import { finishedLines } from '@/lib/bingo-lines';
 import { usePolled } from '@/lib/poll';
 import { setMark } from './actions';
 import { ordinal, WinnersList } from './WinnersBanner';
@@ -21,6 +23,10 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initialWin
   const [marks, setMarks] = useState(initialMarks);
   const [line, setLine] = useState(initialLine);
   const [failed, setFailed] = useState(false);
+  // Tiles tapped on this visit turn over. Tiles marked before stay still on load.
+  const [tapped, setTapped] = useState<ReadonlySet<number>>(new Set());
+  const [burst, setBurst] = useState<ConfettiPiece[] | null>(null);
+  const endBurst = useCallback(() => setBurst(null), []);
   // One poll for the banner and this guest's place, so a confirm on /admin/bingo shows up
   // here within ~5 s. Guest names are unique. The place stays even if the line is unmarked.
   const { bingoWinners } = usePolled('/api/state', { bingoWinners: initialWinners });
@@ -32,6 +38,11 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initialWin
 
   async function tap(position: number) {
     const marked = !marks[position];
+    const next = marks.map((v, i) => (i === position ? marked : v));
+    // Confetti when this tap finishes a new line. Not with Reduce Motion on.
+    const newLine = finishedLines(next).length > finishedLines(marks).length;
+    if (newLine && !matchMedia('(prefers-reduced-motion: reduce)').matches) setBurst(confettiPieces());
+    setTapped((t) => new Set(t).add(position));
     setMarks((m) => m.map((v, i) => (i === position ? marked : v)));
     setFailed(false);
     pending.current++;
@@ -49,8 +60,12 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initialWin
     }
   }
 
+  // Squares in a finished line glow.
+  const lit = new Set(finishedLines(marks).flat());
+
   return (
     <>
+      {burst && <Confetti pieces={burst} onDone={endBurst} />}
       <WinnersList winners={bingoWinners} />
       {children}
       {place ? (
@@ -68,7 +83,8 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initialWin
       <ol aria-label="Your bingo card" className="-mx-3 grid grid-cols-5 gap-1">
         {squares.map((text, i) => {
           const on = marks[i];
-          const base = 'flex aspect-square w-full items-center justify-center rounded-lg p-1 text-center';
+          const flip = tapped.has(i) ? (on ? 'animate-flip-on' : 'animate-flip-off') : '';
+          const base = `flex aspect-square w-full items-center justify-center rounded-lg p-1 text-center ${lit.has(i) ? 'glow' : ''}`;
           const look = on ? 'bg-highlight text-on-highlight' : 'bg-card text-body';
           return (
             <li key={i}>
@@ -79,7 +95,7 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initialWin
                   type="button"
                   aria-pressed={on}
                   onClick={() => tap(i)}
-                  className={`${base} ${look} text-[11px] leading-[1.15] font-semibold hyphens-auto [overflow-wrap:break-word] focus-visible:outline-2 focus-visible:outline-link`}
+                  className={`${base} ${look} ${flip} text-[11px] leading-[1.15] font-semibold hyphens-auto [overflow-wrap:break-word] focus-visible:outline-2 focus-visible:outline-link`}
                 >
                   {text}
                 </button>

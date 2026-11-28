@@ -3,11 +3,12 @@ import { TabBar, type Tab } from './TabBar';
 
 type Props = {
   active?: Tab; // Omit to hide the tab bar (gate and join pages).
+  headerNote?: ReactNode; // A line under the dates, e.g. the countdown.
   headerAside?: ReactNode; // Bottom row of the header, e.g. updated stamp + Venmo.
   children: ReactNode;
 };
 
-export function PageShell({ active, headerAside, children }: Props) {
+export function PageShell({ active, headerNote, headerAside, children }: Props) {
   return (
     <>
       <header className="relative isolate overflow-hidden border-b border-line bg-hero text-hero-text">
@@ -22,6 +23,7 @@ export function PageShell({ active, headerAside, children }: Props) {
             Zach Attack
           </h1>
           <p className="text-[15px] text-hero-muted">Dec 18-19 · Portland and Hillsboro</p>
+          {headerNote}
           {headerAside && <div className="flex items-center justify-between gap-3 pt-2">{headerAside}</div>}
         </div>
       </header>
