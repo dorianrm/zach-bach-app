@@ -121,7 +121,7 @@ Palette "Twilight", picked Nov 28 from the directions canvas (https://claude.ai/
 
 ### Direction
 
-- **Name:** "Zach Attack" (from his handle). Subtitle "The bachelor weekend."
+- **Name:** "Zachelor Luis" (Zach Luis + bachelor), picked Nov 28. Subtitle "Zach's bachelor weekend." Before that the site was "Zach Attack", from his handle.
 - **Dark theme for night use, on the lighter side.** Slate indigo, not black. Bright text and vivid accents so nothing is hard to read in a bar.
 - **Header:** cobalt fading into indigo, with a slow violet glow. The full header (title, dates, countdown) is on Plan and the gate only. Every other page gets a compact header, so content starts higher.
 - **Two accents, two jobs.** Cobalt is for things you tap (links, map addresses, the active tab). Yellow is for what matters now: times, "Now", your squad's score, primary buttons. Section labels stay quiet in muted lavender-gray.
@@ -162,7 +162,7 @@ Fonts load with `next/font/google`, so there is no layout shift.
 
 | Role | Font | Size / weight |
 | --- | --- | --- |
-| Site title | Archivo, 75% width | 52px / 700, uppercase (32px in the compact header) |
+| Site title | Archivo, 75% width | 48px / 700, uppercase (32px in the compact header) |
 | Event time | Archivo, 75% width | 34px / 700, `--color-highlight` |
 | Event title | Archivo | 20px / 600 |
 | Body | Archivo | 15px / 400, line height 1.5 |

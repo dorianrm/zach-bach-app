@@ -15,8 +15,8 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Zach Attack",
-  description: "The bachelor weekend. Dec 18-19, Portland and Hillsboro.",
+  title: "Zachelor Luis",
+  description: "Zach's bachelor weekend. Dec 18-19, Portland and Hillsboro.",
   // The site is shared by link only. Keep addresses out of search engines.
   robots: { index: false, follow: false },
 };

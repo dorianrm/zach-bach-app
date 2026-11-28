@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Zach Attack. The bachelor weekend, Dec 18-19.';
+export const alt = 'Zachelor Luis. Zach\'s bachelor weekend, Dec 18-19.';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -22,9 +22,9 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ fontSize: 32, letterSpacing: 6, textTransform: 'uppercase', color: '#ffd84d' /* --color-highlight */ }}>
-          The bachelor weekend
+          Zach&apos;s bachelor weekend
         </div>
-        <div style={{ fontSize: 140, fontWeight: 700, lineHeight: 1, textTransform: 'uppercase' }}>Zach Attack</div>
+        <div style={{ fontSize: 104, fontWeight: 700, lineHeight: 1, textTransform: 'uppercase' }}>Zachelor Luis</div>
         <div style={{ fontSize: 40, color: '#dfe0ff' /* --color-hero-muted */ }}>Dec 18-19 · Portland and Hillsboro</div>
       </div>
     ),

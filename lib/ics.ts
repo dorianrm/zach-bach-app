@@ -72,10 +72,10 @@ export function buildCalendar(cards: Card[], lastUpdated: string): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Zach Attack//Weekend//EN',
+    'PRODID:-//Zachelor Luis//Weekend//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    'X-WR-CALNAME:Zach Attack',
+    'X-WR-CALNAME:Zachelor Luis',
     ...events,
     'END:VCALENDAR',
   ];

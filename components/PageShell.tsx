@@ -23,9 +23,9 @@ export function PageShell({ active, headerNote, headerAside, header = 'compact',
         />
         {full ? (
           <div className="mx-auto flex max-w-xl flex-col gap-3.5 px-6 pt-9 pb-7">
-            <p className="text-[13px] font-medium uppercase tracking-[0.16em] text-highlight">The bachelor weekend</p>
-            <h1 className="text-[52px] leading-[0.95] font-bold font-stretch-condensed uppercase tracking-[0.01em]">
-              Zach Attack
+            <p className="text-[13px] font-medium uppercase tracking-[0.16em] text-highlight">Zach&apos;s bachelor weekend</p>
+            <h1 className="text-[48px] leading-[0.95] font-bold font-stretch-condensed uppercase tracking-[0.01em]">
+              Zachelor Luis
             </h1>
             <p className="text-[15px] text-hero-muted">Dec 18-19 · Portland and Hillsboro</p>
             {headerNote}
@@ -34,9 +34,9 @@ export function PageShell({ active, headerNote, headerAside, header = 'compact',
         ) : (
           <div className="mx-auto flex max-w-xl items-end justify-between gap-3 px-6 pt-7 pb-4">
             <div className="flex flex-col gap-1">
-              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-highlight">The bachelor weekend</p>
+              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-highlight">Zach&apos;s bachelor weekend</p>
               <h1 className="text-[32px] leading-none font-bold font-stretch-condensed uppercase tracking-[0.01em]">
-                Zach Attack
+                Zachelor Luis
               </h1>
             </div>
             <p className="pb-0.5 text-[13px] text-hero-muted">Dec 18-19</p>
