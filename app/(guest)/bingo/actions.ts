@@ -4,11 +4,11 @@ import { requireGuest } from '@/lib/auth';
 import { hasLine, isMarkable } from '@/lib/bingo';
 import { db } from '@/lib/db';
 
-export type MarkResult = { marks: boolean[]; line: boolean; place: number | null };
+export type MarkResult = { marks: boolean[]; line: boolean };
 
-// Marks or unmarks one tile on the guest's own card. Returns the saved marks, whether the
-// card has a full line, and the guest's place once a mark finishes a line (null after three
-// winners). Unmarking after a win keeps the place: honor system.
+// Marks or unmarks one tile on the guest's own card. Returns the saved marks and whether the
+// card has a full line. A line never wins on its own: Dorian checks the card and confirms
+// the place on /admin/bingo, so guests can try the card out without taking a place.
 export async function setMark(position: number, marked: boolean): Promise<MarkResult> {
   const me = await requireGuest('/bingo');
   if (!me.playsBingo) throw new Error('This guest does not play bingo.');
@@ -16,11 +16,5 @@ export async function setMark(position: number, marked: boolean): Promise<MarkRe
   const { data: marks, error } = await db().rpc('set_bingo_mark', { p_guest: me.id, p_position: position, p_marked: marked });
   if (error) throw error;
   if (!marks) throw new Error('No card yet. Reload the page.');
-
-  const line = hasLine(marks);
-  // Unmarking never wins, and it must not make a guest wait on the claim's table lock.
-  if (!marked || !line) return { marks, line, place: null };
-  const { data: place, error: claimError } = await db().rpc('claim_bingo_place', { p_guest: me.id });
-  if (claimError) throw claimError;
-  return { marks, line, place };
+  return { marks, line: hasLine(marks) };
 }

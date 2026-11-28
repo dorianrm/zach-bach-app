@@ -35,15 +35,16 @@ async function BingoContent() {
   }
   const card = await getOrCreateCard(me.id);
   return (
-    <>
-      <WinnersBanner initial={winners} />
-      <p className="text-[15px] leading-normal text-body">Tap a square when it happens. Tap again to undo. First three lines win.</p>
-      <BingoCard
-        squares={cardSquares(card.tileOrder, bingoTiles)}
-        initialMarks={card.marks}
-        initialLine={hasLine(card.marks)}
-        initialPlace={card.place}
-      />
-    </>
+    <BingoCard
+      name={me.name}
+      squares={cardSquares(card.tileOrder, bingoTiles)}
+      initialMarks={card.marks}
+      initialLine={hasLine(card.marks)}
+      initialWinners={winners}
+    >
+      <p className="text-[15px] leading-normal text-body">
+        Tap a square when it happens. Tap again to undo. Got a line? Dorian checks your card. First three confirmed lines win.
+      </p>
+    </BingoCard>
   );
 }

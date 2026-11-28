@@ -1,18 +1,31 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import type { BingoWinner } from '@/lib/bingo-card';
+import { usePolled } from '@/lib/poll';
 import { setMark } from './actions';
-import { ordinal } from './WinnersBanner';
+import { ordinal, WinnersList } from './WinnersBanner';
 
-type Props = { squares: (string | null)[]; initialMarks: boolean[]; initialLine: boolean; initialPlace: number | null };
+type Props = {
+  name: string;
+  squares: (string | null)[];
+  initialMarks: boolean[];
+  initialLine: boolean;
+  initialWinners: BingoWinner[];
+  children: ReactNode;
+};
 
-// `squares` holds tile text by position, null for the free center.
-export function BingoCard({ squares, initialMarks, initialLine, initialPlace }: Props) {
+// `squares` holds tile text by position, null for the free center. `children` sits between
+// the winners and the card.
+export function BingoCard({ name, squares, initialMarks, initialLine, initialWinners, children }: Props) {
   const [marks, setMarks] = useState(initialMarks);
   const [line, setLine] = useState(initialLine);
-  // A place is kept for good, even if the guest unmarks the line later.
-  const [place, setPlace] = useState(initialPlace);
   const [failed, setFailed] = useState(false);
+  // One poll for the banner and this guest's place, so a confirm on /admin/bingo shows up
+  // here within ~5 s. Guest names are unique. The place stays even if the line is unmarked.
+  const { bingoWinners } = usePolled('/api/state', { bingoWinners: initialWinners });
+  const place = bingoWinners.find((w) => w.name === name)?.place;
+  const placesTaken = Math.max(0, ...bingoWinners.map((w) => w.place)) >= 3;
   // Taps that the server has not answered yet. Server actions run one at a time, so an
   // early answer does not know about later taps. Only the last answer replaces the card.
   const pending = useRef(0);
@@ -24,7 +37,6 @@ export function BingoCard({ squares, initialMarks, initialLine, initialPlace }: 
     pending.current++;
     try {
       const saved = await setMark(position, marked);
-      if (saved.place) setPlace(saved.place);
       if (--pending.current === 0) {
         setMarks(saved.marks);
         setLine(saved.line);
@@ -39,6 +51,8 @@ export function BingoCard({ squares, initialMarks, initialLine, initialPlace }: 
 
   return (
     <>
+      <WinnersList winners={bingoWinners} />
+      {children}
       {place ? (
         <p role="status" className="text-base font-semibold text-highlight">
           Bingo! You got {ordinal(place)}.
@@ -46,7 +60,7 @@ export function BingoCard({ squares, initialMarks, initialLine, initialPlace }: 
       ) : (
         line && (
           <p role="status" className="text-base font-semibold text-text">
-            Bingo! The three places were already taken.
+            {placesTaken ? 'Bingo! The three places were already taken.' : 'Bingo! Find Dorian to check your card.'}
           </p>
         )
       )}
