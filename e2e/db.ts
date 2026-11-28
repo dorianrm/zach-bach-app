@@ -39,6 +39,12 @@ export async function guestId(name: string): Promise<string> {
 }
 
 // Stores a guest PIN the way /join does. Returns the guest id and the stored value.
+// Sets a guest's wrong-PIN count, so a lockout test starts near the limit.
+// The last tries still go through /join and record_pin_failure().
+export async function setFailedAttempts(name: string, count: number) {
+  check('set failed attempts', (await db.from('guests').update({ failed_attempts: count }).eq('name', name)).error);
+}
+
 export async function setGuestPin(name: string, pinEnc: string): Promise<{ id: string; isAdmin: boolean }> {
   const { data, error } = await db.from('guests').update({ pin_enc: pinEnc }).eq('name', name).select('id, is_admin').single();
   check('set guest pin', error);
