@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bingoTiles } from '@/content/bingo-tiles';
+import { finishedLines } from './bingo-lines';
 import { cardSquares, emptyMarks, FREE, hasLine, isMarkable, LINES, shuffleTiles, TILE_COUNT } from './bingo';
 
 describe('bingo tiles', () => {
@@ -112,5 +113,20 @@ describe('hasLine', () => {
     // Blank: 0, 8, 14, 16, 22. One per row, one per column, and one on each diagonal.
     const blank = [0, 8, 14, 16, 22];
     expect(hasLine(marked(...Array.from({ length: 25 }, (_, i) => i).filter((p) => !blank.includes(p))))).toBe(false);
+  });
+});
+
+describe('finishedLines', () => {
+  it('finds no line on an empty card', () => {
+    expect(finishedLines(emptyMarks())).toEqual([]);
+  });
+
+  it('finds every finished line, crossing lines included', () => {
+    const marks = emptyMarks();
+    for (const p of [0, 1, 2, 3, 4, 2, 7, 17, 22]) marks[p] = true;
+    expect(finishedLines(marks)).toEqual([
+      [0, 1, 2, 3, 4],
+      [2, 7, 12, 17, 22],
+    ]);
   });
 });
