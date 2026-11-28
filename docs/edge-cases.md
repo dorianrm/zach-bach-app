@@ -44,7 +44,14 @@ A running list of edge cases found while building, and how each one is covered. 
 | Set PIN button on a small iPhone | Above the tab bar, no scroll | E2E |
 | `/join?next=//evil.example` | Goes to `/`, never off site | E2E |
 | `/join?next=/more` | Returns to `/more` | E2E |
-| Guest removed from `content/guests.ts` while signed in | Signed out, back to "Not signed in yet." | Not tested |
+| Signed-out guest opens the Me tab | Name grid shows there. After joining, stays on Me. | E2E |
+| Sign out on Me | Session cleared, event cookie kept, name grid shows | E2E |
+| Change PIN with a wrong current PIN | "Wrong current PIN." Counts toward the 5-try lock | E2E |
+| Change PIN, new PINs differ | "The two new PINs do not match." | E2E |
+| Change PIN succeeds | This phone stays signed in. Other phones of that guest are signed out. | E2E |
+| Admin resets the PIN while the guest changes it | Reset wins: "Your PIN was just reset. Sign in again." | Not tested |
+| Organizer on Me | No Change PIN (the admin PIN is a Vercel env hash) | E2E |
+| Guest removed from `content/guests.ts` while signed in | Signed out, the Me tab shows the name grid again | Not tested |
 | Tampered, re-signed, `alg: none`, expired or wrong-type session cookie | Rejected | Unit |
 | Session without a PIN fingerprint | Rejected | Unit |
 | Same digits set again after a reset | New fingerprint, old sessions stay signed out | Unit |
@@ -54,7 +61,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Edge case | Expected | Status |
 |---|---|---|
 | Guest opens `/admin` or `/admin/pins` | "This page is for the organizer only." or sent back to `/admin` | E2E |
-| Organizer section on More | Shows only for Dorian, one link per admin page | E2E |
+| Organizer section on Me | Shows only for Dorian, one link per admin page | E2E |
 | Admin window ended, Dorian opens an organizer page | PIN prompt, then back to that page | E2E |
 | Dorian on `/join` | Same label ("Your PIN") and messages as any guest | E2E |
 | Wrong admin PIN at `/join` | "Wrong PIN." | E2E |

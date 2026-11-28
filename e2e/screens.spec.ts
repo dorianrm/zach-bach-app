@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { resetPins } from './db';
-import { enter } from './helpers';
+import { enter, signIn } from './helpers';
 
 // Phone-screen screenshots for a visual check: test-results/screens/
 // Viewport shots, not full-page: full-page capture misplaces the fixed tab bar.
@@ -29,4 +29,12 @@ test('phone screenshots', async ({ page }, testInfo) => {
   await page.goto('/more');
   await expect(page.getByText('Not signed in yet.')).toBeVisible();
   await shot('more');
+
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/more/pin');
+  await expect(page.getByRole('button', { name: 'Change PIN' })).toBeVisible();
+  await shot('change-pin');
+  // Same rule as Set PIN: the submit button ends above the fixed tab bar.
+  const change = await page.getByRole('button', { name: 'Change PIN' }).boundingBox();
+  expect(change!.y + change!.height).toBeLessThanOrEqual(tabBar!.y);
 });
