@@ -48,17 +48,18 @@ export async function setGuestPin(name: string, pinEnc: string): Promise<{ id: s
 // Hides the teams and stops again, clears every award and the final, so each crawl test
 // starts before the reveal.
 export async function resetCrawl() {
-  check('clear awards', (await db.from('awards').delete().not('id', 'is', null)).error);
-  check('hide stops', (await db.from('stops').update({ revealed_at: null }).not('id', 'is', null)).error);
-  check(
-    'reset settings',
-    (
-      await db.from('settings').upsert([
-        { key: 'teams_revealed', value: false },
-        { key: 'crawl_final', value: false },
-      ])
-    ).error,
-  );
+  // Separate tables, so the three calls run at the same time.
+  const [awards, stops, settings] = await Promise.all([
+    db.from('awards').delete().not('id', 'is', null),
+    db.from('stops').update({ revealed_at: null }).not('id', 'is', null),
+    db.from('settings').upsert([
+      { key: 'teams_revealed', value: false },
+      { key: 'crawl_final', value: false },
+    ]),
+  ]);
+  check('clear awards', awards.error);
+  check('hide stops', stops.error);
+  check('reset settings', settings.error);
 }
 
 // Deletes every photo row and every file in the test bucket. Files are listed per guest
@@ -68,12 +69,13 @@ export async function resetPhotos() {
   const bucket = db.storage.from('photos');
   const folders = await bucket.list('', { limit: 1000 });
   check('list folders', folders.error);
-  for (const folder of folders.data ?? []) {
-    const files = await bucket.list(folder.name, { limit: 1000 });
+  // Lists every folder at the same time, then removes all files in one call.
+  const lists = await Promise.all((folders.data ?? []).map((folder) => bucket.list(folder.name, { limit: 1000 })));
+  const paths = lists.flatMap((files, i) => {
     check('list files', files.error);
-    const paths = (files.data ?? []).map((f) => `${folder.name}/${f.name}`);
-    if (paths.length > 0) check('remove files', (await bucket.remove(paths)).error);
-  }
+    return (files.data ?? []).map((f) => `${folders.data![i].name}/${f.name}`);
+  });
+  if (paths.length > 0) check('remove files', (await bucket.remove(paths)).error);
 }
 
 // The organizer's upload switch (settings.uploads_mode).

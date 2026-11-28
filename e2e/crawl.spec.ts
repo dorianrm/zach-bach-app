@@ -3,8 +3,7 @@ import { insertAward, resetCrawl, resetPins, setTeamsRevealed } from './db';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
-  await resetPins();
-  await resetCrawl();
+  await Promise.all([resetPins(), resetCrawl()]);
   await enter(page);
 });
 

@@ -3,8 +3,7 @@ import { resetBingo, resetPins } from './db';
 import { enter, join, secondPhone, signIn } from './helpers';
 
 test.beforeEach(async ({ page }) => {
-  await resetPins();
-  await resetBingo();
+  await Promise.all([resetPins(), resetBingo()]);
   await enter(page);
 });
 

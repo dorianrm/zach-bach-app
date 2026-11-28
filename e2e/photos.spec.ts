@@ -4,10 +4,8 @@ import { testDb } from './env';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
-  await resetPins();
-  await resetPhotos();
   // Open, so the upload tests can run any day. The switch test below sets its own.
-  await setUploadMode('open');
+  await Promise.all([resetPins(), resetPhotos(), setUploadMode('open')]);
   await enter(page);
 });
 
