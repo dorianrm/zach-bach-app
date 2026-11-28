@@ -3,7 +3,8 @@
 import { refresh } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { BUCKET, UPLOAD_MODES } from '@/lib/photos';
+import { BUCKET, UPLOAD_MODES, withBlocked } from '@/lib/photos';
+import { blockedGuests } from '@/lib/uploads';
 
 // Opens or closes uploads for every guest. Guest pages read it on their next load.
 export async function setUploadMode(form: FormData): Promise<void> {
@@ -12,6 +13,22 @@ export async function setUploadMode(form: FormData): Promise<void> {
   if (!mode) return;
   const { error } = await db().from('settings').upsert({ key: 'uploads_mode', value: mode });
   if (error) throw error;
+  refresh();
+}
+
+// Stops one guest from uploading, or lets them again. Their photos stay in the gallery.
+// Organizers cannot be blocked, so Dorian never locks himself out.
+export async function setGuestBlocked(form: FormData): Promise<void> {
+  await requireAdmin('/admin/photos');
+  const guestId = form.get('guest');
+  if (typeof guestId !== 'string') return;
+  const { data: guest, error } = await db().from('guests').select('is_admin').eq('id', guestId).maybeSingle();
+  if (error) throw error;
+  if (!guest || guest.is_admin) return;
+
+  const list = withBlocked(await blockedGuests(), guestId, form.get('blocked') === 'true');
+  const saved = await db().from('settings').upsert({ key: 'uploads_blocked', value: list });
+  if (saved.error) throw saved.error;
   refresh();
 }
 

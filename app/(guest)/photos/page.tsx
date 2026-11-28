@@ -5,7 +5,7 @@ import { cards } from '@/content/itinerary';
 import { requireGuest, type Guest } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { BUCKET, photoTags } from '@/lib/photos';
-import { uploadStatus } from '@/lib/uploads';
+import { isBlocked, uploadStatus } from '@/lib/uploads';
 import { Gallery, type GalleryPhoto } from './Gallery';
 import { UploadForm } from './UploadForm';
 
@@ -28,17 +28,19 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
   const asked = (await searchParams).tag;
   // An unknown ?tag= shows every photo.
   const tag = typeof asked === 'string' && tags.includes(asked) ? asked : null;
-  const [photos, { mode, open }] = await Promise.all([listPhotos(me, tag), uploadStatus()]);
+  const [photos, { mode, open }, blocked] = await Promise.all([listPhotos(me, tag), uploadStatus(), isBlocked(me.id)]);
 
   return (
     <>
       <section className="flex flex-col gap-3">
         <DayHeading>Photos</DayHeading>
-        {open ? (
+        {open && !blocked ? (
           <UploadForm tags={tags} />
         ) : (
           <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">
-            {mode === 'closed'
+            {/* A blocked guest sees what everyone sees when uploads are paused, so a block is never
+                singled out. Outside the window they see the same dates as everyone else. */}
+            {mode === 'closed' || open
               ? 'Uploads are paused right now.'
               : 'Uploads open Fri Dec 18 at 6:00 PM and stay open through Sun Dec 27.'}
           </p>

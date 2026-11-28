@@ -7,11 +7,13 @@ import {
   exifToIso,
   fitSize,
   ownedPhotoId,
+  parseBlocked,
   parseUploadMode,
   photoPaths,
   photoTags,
   suggestTag,
   uploadsOpen,
+  withBlocked,
 } from './photos';
 import { pacificToUtc } from './time';
 
@@ -43,6 +45,21 @@ describe('uploadsOpen', () => {
     expect(parseUploadMode(true)).toBe('auto');
     expect(parseUploadMode('open')).toBe('open');
     expect(parseUploadMode('closed')).toBe('closed');
+  });
+});
+
+describe('upload block list', () => {
+  it('reads a missing or bad setting as nobody blocked', () => {
+    expect(parseBlocked(undefined)).toEqual([]);
+    expect(parseBlocked('x')).toEqual([]);
+    expect(parseBlocked([GUEST, 3, null])).toEqual([GUEST]);
+  });
+
+  it('blocks and allows one guest without touching the others', () => {
+    expect(withBlocked([], GUEST, true)).toEqual([GUEST]);
+    expect(withBlocked([GUEST], GUEST, true)).toEqual([GUEST]);
+    expect(withBlocked([GUEST, OTHER], GUEST, false)).toEqual([OTHER]);
+    expect(withBlocked([OTHER], GUEST, false)).toEqual([OTHER]);
   });
 });
 

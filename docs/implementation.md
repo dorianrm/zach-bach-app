@@ -35,7 +35,7 @@ Update this table when a thread's PR merges.
 | T6 Card + mark | Live. Placeholder tiles, real ones not set yet. | #8 |
 | T7 Win + head start | Live | #11 |
 | T8 Upload + view | Live. Uploads open Dec 18 to 27 (Photos admin switch). | #10 |
-| T9 Tags, filter, delete, hide | Live | #12 |
+| T9 Tags, filter, delete, hide | Live. Includes a per-guest upload block (Photos admin). | #12, #18 |
 | T10 Testing and dry run | Not started | |
 
 ### Parallel tracks
@@ -519,6 +519,7 @@ If missed: a shared Google Photos album link in the group chat.
 - Server actions `deletePhoto(id)`, `setHidden(id, bool)`, `setTag(id, tag)`
 - Admin controls on each photo, in its full view on `/photos`: tag picker, Hide or Unhide, Delete
 - "Delete all photos" on `/admin/photos` (two taps), to clear test photos before Dec 18 with no SQL. Vercel previews use the real database, so phone checks leave photos there.
+- "Block a guest from uploading" on `/admin/photos`: one Block or Allow tap per guest, stored in `settings.uploads_blocked` (a list of guest ids). Added after T9 merged, in its own PR.
 
 **Rules**
 
@@ -527,6 +528,7 @@ If missed: a shared Google Photos album link in the group chat.
 - No free-text tags.
 - Delete: owner or admin. It removes the row and both files.
 - Hide and edit tag: admin only. Hidden photos are left out for guests.
+- Block: admin only. It stops new uploads (both the upload URLs and the save) for that guest. Their photos stay up. Organizers are not in the list.
 
 **Done when**
 
@@ -560,7 +562,7 @@ If missed: a shared Google Photos album link in the group chat.
 
 - [ ] Real guest names and teams in `content/guests.ts`, then seed
 - [ ] Real Vercel env vars, including a fresh `ADMIN_PIN_HASH`
-- [ ] Photos admin upload switch set back to Auto
+- [ ] Photos admin upload switch set back to Auto, and no guest left blocked from uploading
 - [ ] Health cron confirmed running
 - [ ] Paper fallbacks printed: bingo cards, crawl passports, tally sheet
 - [ ] Code freeze

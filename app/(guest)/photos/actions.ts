@@ -6,7 +6,10 @@ import { cards } from '@/content/itinerary';
 import { requireAdmin, requireGuest } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { BUCKET, cleanCaption, cleanTag, cleanTakenAt, MAX_PER_UPLOAD, ownedPhotoId, photoPaths } from '@/lib/photos';
-import { uploadStatus } from '@/lib/uploads';
+import { isBlocked, uploadStatus } from '@/lib/uploads';
+
+// Same words as a paused upload, so a blocked guest is not singled out.
+const BLOCKED = 'Uploads are paused right now.';
 
 export type UploadTicket = { path: string; thumbPath: string; url: string; thumbUrl: string };
 export type TicketsResult = { tickets: UploadTicket[] } | { error: string };
@@ -16,6 +19,7 @@ export type TicketsResult = { tickets: UploadTicket[] } | { error: string };
 export async function createUploadUrls(count: number): Promise<TicketsResult> {
   const me = await requireGuest('/photos');
   if (!(await uploadStatus()).open) return { error: 'Uploads are closed right now.' };
+  if (await isBlocked(me.id)) return { error: BLOCKED };
   if (!Number.isInteger(count) || count < 1 || count > MAX_PER_UPLOAD) {
     return { error: `Pick up to ${MAX_PER_UPLOAD} photos at a time.` };
   }
@@ -37,8 +41,10 @@ export type SaveInput = { path: string; thumbPath: string; caption: string; take
 
 // Adds the photo to the gallery once both files are in the bucket.
 // Not limited to the upload window: a guest who got URLs before it closed can still finish.
+// A block does stop it, so a guest blocked mid-upload cannot add the photo.
 export async function savePhoto(input: SaveInput): Promise<{ error?: string }> {
   const me = await requireGuest('/photos');
+  if (await isBlocked(me.id)) return { error: BLOCKED };
   const id = ownedPhotoId(me.id, input?.path, input?.thumbPath);
   if (!id) return { error: 'That upload is not yours.' };
   const tag = cleanTag(cards, input.tag);

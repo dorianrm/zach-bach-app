@@ -52,7 +52,7 @@ One shared album, for photos taken during the weekend only. Photos only, no vide
 **Decisions**
 
 - Uploads open Fri Dec 18 at 6:00 PM and close at the end of Sun Dec 27, so guests have a week to upload.
-- Every guest sees all photos right away. Dorian hides anything that should not be there.
+- Every guest sees all photos right away. Dorian hides anything that should not be there, and can stop one guest from uploading.
 - Zach can see the gallery at any time.
 - Upload prompt: "Anything from this weekend." No upload cap.
 - Each photo shows its uploader. Guests can delete only their own photos.
@@ -65,7 +65,7 @@ One shared album, for photos taken during the weekend only. Photos only, no vide
 - A photo taken outside the weekend gets no tag. Dorian can hide it.
 - Manual override at upload from the fixed list. No free-text tags. Dorian can edit any tag.
 
-**Page features (MVP):** multi-photo upload, resize on the phone before upload (also converts HEIC to JPEG), thumbnails in the grid with full size on tap, caption and uploader name, filter by tag, download one photo, admin hide.
+**Page features (MVP):** multi-photo upload, resize on the phone before upload (also converts HEIC to JPEG), thumbnails in the grid with full size on tap, caption and uploader name, filter by tag, download one photo, admin hide, admin block of one guest's uploads.
 
 **Later:** download all as a zip, reactions, video.
 

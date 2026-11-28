@@ -21,6 +21,18 @@ export function parseUploadMode(value: unknown): UploadMode {
   return UPLOAD_MODES.find((m) => m === value) ?? 'auto';
 }
 
+// settings.uploads_blocked: guest ids the organizer stopped from uploading. Anything else
+// (no row, a bad value) blocks nobody.
+export function parseBlocked(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+}
+
+// The new list after one Block or Allow tap. Setting, not flipping, so a double tap is harmless.
+export function withBlocked(list: string[], guestId: string, blocked: boolean): string[] {
+  const rest = list.filter((id) => id !== guestId);
+  return blocked ? [...rest, guestId] : rest;
+}
+
 export function uploadsOpen(now: number, mode: UploadMode): boolean {
   if (mode !== 'auto') return mode === 'open';
   return now >= OPENS && now < CLOSES;

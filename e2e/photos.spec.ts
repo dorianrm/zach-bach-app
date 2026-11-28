@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fileExists, fileSize, photosOf, resetPhotos, resetPins, seedPhoto, setUploadMode } from './db';
+import { fileExists, fileSize, photosOf, resetPhotos, resetPins, seedPhoto, setUploadBlocked, setUploadMode } from './db';
 import { testDb } from './env';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   // Open, so the upload tests can run any day. The switch test below sets its own.
-  await Promise.all([resetPins(), resetPhotos(), setUploadMode('open')]);
+  await Promise.all([resetPins(), resetPhotos(), setUploadMode('open'), setUploadBlocked([])]);
   await enter(page);
 });
 
@@ -168,6 +168,42 @@ test('Dorian closes, opens and sets uploads back to Auto from the phone', async 
   await expect(guest.getByText('Uploads open Fri Dec 18 at 6:00 PM and stay open through Sun Dec 27.')).toBeVisible();
 
   await submitAction(page, 'Open now');
+  await guest.reload();
+  await expect(guest.getByLabel('Add photos')).toBeVisible();
+  await guest.context().close();
+});
+
+test('Dorian blocks one guest from uploading and allows them again, and their photos stay up', async ({ page, browser }, testInfo) => {
+  const jpeg = (await cameraPhoto(page, 'x.jpg', '#2d4f9e', '2026:12:18 19:05:31')).buffer;
+  await seedPhoto('Alex Weirth', jpeg, { caption: 'Before the block' });
+  const guest = await secondPhone(browser, testInfo);
+  await signIn(guest, 'Alex Weirth');
+
+  await signIn(page, 'Dorian Raboy');
+  await page.goto('/admin/photos');
+  // Organizers are not in the list, so Dorian cannot block himself.
+  await page.getByText('Block a guest from uploading').click();
+  await expect(page.getByRole('button', { name: 'Block Dorian Raboy' })).toHaveCount(0);
+  await submitAction(page, 'Block Alex Weirth');
+  await expect(page.getByRole('button', { name: 'Allow Alex Weirth' })).toBeVisible();
+  await expect(page.getByText('Block a guest from uploading (1 blocked)')).toBeVisible();
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-photos-admin-block.png` });
+
+  await guest.goto('/photos');
+  // The same words as a paused upload, so the guest is not singled out.
+  await expect(guest.getByText('Uploads are paused right now.')).toBeVisible();
+  await expect(guest.getByLabel('Add photos')).toHaveCount(0);
+  await expect(guest.getByRole('button', { name: 'Photo by Alex Weirth: Before the block' })).toBeVisible();
+
+  // Another guest can still upload.
+  const other = await secondPhone(browser, testInfo);
+  await signIn(other, 'Benjamin Burton', '5678');
+  await other.goto('/photos');
+  await expect(other.getByLabel('Add photos')).toBeVisible();
+  await other.context().close();
+
+  await submitAction(page, 'Allow Alex Weirth');
+  await expect(page.getByRole('button', { name: 'Block Alex Weirth' })).toBeVisible();
   await guest.reload();
   await expect(guest.getByLabel('Add photos')).toBeVisible();
   await guest.context().close();
