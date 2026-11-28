@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { resetPins } from './db';
-import { enter, expectSignedInAs, join, secondPhone, submitAction } from './helpers';
+import { resetPins, setFailedAttempts } from './db';
+import { enter, expectSignedInAs, join, secondPhone, setPin, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await resetPins();
@@ -23,7 +23,7 @@ test('the setup screen shows the simple copy', async ({ page }) => {
 });
 
 test('a second phone signs in with the same PIN', async ({ page, browser }, testInfo) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await expectSignedInAs(page, 'Alex Weirth');
 
   const phone2 = await secondPhone(browser, testInfo);
@@ -33,14 +33,14 @@ test('a second phone signs in with the same PIN', async ({ page, browser }, test
   await phone2.context().close();
 });
 
-test('5 wrong PINs lock the name, even for the right PIN', async ({ page, browser }, testInfo) => {
-  await join(page, 'Benjamin Burton', '2468', { setup: true });
+test('5 wrong PINs lock the name, even for the right PIN', async ({ browser }, testInfo) => {
+  await setPin('Benjamin Burton', '2468');
+  // Starts at 3 wrong tries. The 4th must not lock, the 5th must.
+  await setFailedAttempts('Benjamin Burton', 3);
 
   const phone2 = await secondPhone(browser, testInfo);
-  for (let i = 1; i <= 4; i++) {
-    await join(phone2, 'Benjamin Burton', '0000');
-    await expect(phone2.getByText('Wrong PIN.')).toBeVisible();
-  }
+  await join(phone2, 'Benjamin Burton', '0000');
+  await expect(phone2.getByText('Wrong PIN.')).toBeVisible();
   await join(phone2, 'Benjamin Burton', '0000');
   await expect(phone2.getByText(/Too many wrong tries\. Try again in 10 minutes/)).toBeVisible();
 
@@ -68,17 +68,15 @@ test('next= cannot send a guest to another site', async ({ page }) => {
   await expect(page).toHaveURL('/');
 });
 
-test('a signed-in phone can switch only to names that have a PIN', async ({ page, browser }, testInfo) => {
-  const phone2 = await secondPhone(browser, testInfo);
-  await join(phone2, 'Chris Acosta', '1111', { setup: true });
-  await phone2.context().close();
+test('a signed-in phone can switch only to names that have a PIN', async ({ page }) => {
+  await setPin('Chris Acosta', '1111');
 
   // Tab 1 opens the setup form for Benjamin Burton before the phone signs in.
   const tab1 = await page.context().newPage();
   await tab1.goto('/join');
   await tab1.getByRole('button', { name: 'Benjamin Burton', exact: true }).click();
 
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
   await page.goto('/join');
   await expect(page.getByRole('button', { name: 'Chris Acosta', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Benjamin Burton', exact: true })).toHaveCount(0);

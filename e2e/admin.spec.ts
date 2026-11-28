@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { pinFingerprint } from '../lib/pin';
 import { signSession, SESSION_COOKIE } from '../lib/session';
-import { guestId, resetPins } from './db';
+import { guestId, resetPins, setFailedAttempts } from './db';
 import { ADMIN_PIN, ADMIN_PIN_HASH, SESSION_SECRET } from './env';
-import { enter, expectSignedInAs, join, joinAsOrganizer, secondPhone, submitAction } from './helpers';
+import { enter, expectSignedInAs, joinAsOrganizer, secondPhone, setPin, signIn, submitAction } from './helpers';
 
 async function signInAsOrganizer(page: Page) {
   await joinAsOrganizer(page, ADMIN_PIN);
@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('a guest cannot reach admin', async ({ page }) => {
-  await join(page, 'Alex Weirth', '1234', { setup: true });
+  await signIn(page, 'Alex Weirth');
 
   await page.goto('/more');
   await expect(page.getByRole('heading', { name: 'Organizer' })).toHaveCount(0);
@@ -67,12 +67,11 @@ test('10 wrong tries at /join lock the organizer, but not the re-prompt on their
   await page.context().addCookies([{ name: SESSION_COOKIE, value: expired, url: page.url() }]);
   await expectSignedInAs(page, 'Dorian Raboy');
 
-  // A troll on another phone.
+  // A troll on another phone, 8 wrong tries in. The 9th must not lock, the 10th must.
+  await setFailedAttempts('Dorian Raboy', 8);
   const troll = await secondPhone(browser, testInfo);
-  for (let i = 1; i <= 9; i++) {
-    await joinAsOrganizer(troll, '000000');
-    await expect(troll.getByText('Wrong PIN.')).toBeVisible();
-  }
+  await joinAsOrganizer(troll, '000000');
+  await expect(troll.getByText('Wrong PIN.')).toBeVisible();
   await joinAsOrganizer(troll, '000000');
   await expect(troll.getByText(/Too many wrong tries/)).toBeVisible();
   await joinAsOrganizer(troll, ADMIN_PIN);
@@ -88,13 +87,11 @@ test('10 wrong tries at /join lock the organizer, but not the re-prompt on their
   await expect(page.getByRole('heading', { name: 'Crawl admin' })).toBeVisible();
 });
 
-test('the organizer views a guest PIN', async ({ page, browser }, testInfo) => {
-  const phone2 = await secondPhone(browser, testInfo);
-  await join(phone2, 'Benjamin Burton', '2468', { setup: true });
-  await phone2.context().close();
+test('the organizer views a guest PIN', async ({ page }) => {
+  await setPin('Benjamin Burton', '2468');
 
-  await signInAsOrganizer(page);
-  await page.getByRole('link', { name: 'Guest PINs' }).click();
+  await signIn(page, 'Dorian Raboy');
+  await page.goto('/admin/pins');
   const blair = page.getByRole('listitem').filter({ hasText: 'Benjamin Burton' });
   await blair.getByText('Show PIN').click();
   await expect(blair.getByText('2468')).toBeVisible();
@@ -103,10 +100,10 @@ test('the organizer views a guest PIN', async ({ page, browser }, testInfo) => {
 
 test('reset clears the PIN and signs the guest out on their phone', async ({ page, browser }, testInfo) => {
   const phone2 = await secondPhone(browser, testInfo);
-  await join(phone2, 'Chris Acosta', '1111', { setup: true });
+  await signIn(phone2, 'Chris Acosta', '1111');
   await expectSignedInAs(phone2, 'Chris Acosta');
 
-  await signInAsOrganizer(page);
+  await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/pins');
   const casey = page.getByRole('listitem').filter({ hasText: 'Chris Acosta' });
   await casey.getByRole('button', { name: 'Reset' }).click();

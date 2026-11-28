@@ -26,9 +26,14 @@ export async function join(page: Page, name: string, pin: string, opts: { setup?
 // Signs a guest in without the /join form: stores their PIN and sets a signed session cookie.
 // For tests about something else. Tests about joining use join(). The organizer gets an
 // open 12-hour admin window, like after the admin PIN.
-export async function signIn(page: Page, name: string, pin = '1234') {
+// Stores a guest PIN the way /join does, without a phone. Returns what signIn() needs.
+export async function setPin(name: string, pin = '1234') {
   const pinEnc = encryptPin(pin, parseKey(PIN_ENCRYPTION_KEY));
-  const { id, isAdmin } = await setGuestPin(name, pinEnc);
+  return { pinEnc, ...(await setGuestPin(name, pinEnc)) };
+}
+
+export async function signIn(page: Page, name: string, pin = '1234') {
+  const { pinEnc, id, isAdmin } = await setPin(name, pin);
   const session = await signSession(
     isAdmin
       ? { guestId: id, pinVersion: pinFingerprint(ADMIN_PIN_HASH), adminUntil: Math.floor(Date.now() / 1000) + ADMIN_TTL }
