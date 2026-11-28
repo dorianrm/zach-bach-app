@@ -28,6 +28,7 @@ Bachelor-weekend site for Dec 18-19, 2026. Dorian builds it with an agent and ru
 
 - `npm test`: Vitest, `lib/**/*.test.ts` only.
 - `npm run e2e`: Playwright on iPhone 16 (WebKit) and Pixel 9 (Chromium). It builds and starts its own server on port 3020 with test-only env (`e2e/env.ts`), and loads fixtures into the test database. It refuses to run if `.env.test.local` points at the real database.
+- While you work, run one device: `npm run e2e -- --project=iphone` (half the time). Run both devices before you push.
 - New tables need fixture and reset updates in `e2e/db.ts`.
 - `E2E_INSECURE_COOKIES=1` exists only for the test server, because WebKit refuses `Secure` cookies on `http://localhost`. Never set it in Vercel.
 - Wait for a server action's POST before the next step (`submitAction` in `e2e/helpers.ts`), or the navigation aborts it.
