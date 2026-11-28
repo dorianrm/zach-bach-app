@@ -89,6 +89,11 @@ export async function setUploadMode(mode: 'auto' | 'open' | 'closed') {
   check('upload mode', (await db.from('settings').upsert({ key: 'uploads_mode', value: mode })).error);
 }
 
+// The organizer's upload block list (settings.uploads_blocked). Empty blocks nobody.
+export async function setUploadBlocked(ids: string[]) {
+  check('upload blocked', (await db.from('settings').upsert({ key: 'uploads_blocked', value: ids })).error);
+}
+
 export async function photosOf(name: string) {
   const { data, error } = await db
     .from('photos')
