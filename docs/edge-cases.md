@@ -217,6 +217,19 @@ A running list of edge cases found while building, and how each one is covered. 
 | Card with no end | "Now" until the next card starts | Unit |
 | TBD card | Never marked "now" | Unit |
 
+## Motion
+
+| Edge case | Expected | Status |
+|---|---|---|
+| Phone has Reduce Motion on | No fades, flips, glow pulse, confetti or photo morph. Everything still works | E2E (the suite runs with Reduce Motion on) |
+| Browser without view transitions (iOS before 18.2) | Hard cut between tabs, photo opens without the morph | Accepted |
+| Countdown before the page's script runs | Empty line of the same height, so the header does not jump | Not tested |
+| Countdown once the first card starts | Line is gone | E2E |
+| Bingo tap that finishes a new line | Line glows, one confetti burst, then it clears | E2E |
+| Bingo tap that does not finish a line, or a card loaded with a line already | No confetti | E2E (tap), Not tested (load) |
+| Tiles marked before the page loads | Do not flip on load. Only tapped tiles flip | Not tested |
+| Photo opened then closed with motion on | Thumbnail grows to full size and shrinks back | E2E |
+
 ## Operations
 
 | Edge case | Expected | Status |

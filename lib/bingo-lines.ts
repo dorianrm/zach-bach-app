@@ -1,0 +1,16 @@
+// Kept apart from bingo.ts, which imports node:crypto, so the bingo card in the browser can
+// use it too.
+
+// The 12 ways to win: 5 rows, 5 columns, 2 diagonals. Positions 0 to 24 row by row.
+const range = Array.from({ length: 5 }, (_, i) => i);
+export const LINES: number[][] = [
+  ...range.map((r) => range.map((c) => r * 5 + c)),
+  ...range.map((c) => range.map((r) => r * 5 + c)),
+  range.map((i) => i * 6),
+  range.map((i) => (i + 1) * 4),
+];
+
+// Every line that is fully marked.
+export function finishedLines(marks: boolean[]): number[][] {
+  return LINES.filter((line) => line.every((p) => marks[p]));
+}
