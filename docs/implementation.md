@@ -1,7 +1,7 @@
 # Zach Bach Weekend Site: Implementation
 
 Last updated: Wed Nov 25, 2026 (rev 4). Owner: Dorian.
-This file is the source of truth. Scope lives in `docs/tech-spec.md`. Claude owns design and build choices. Dorian reviews and deploys. The visual design is locked in the Design section.
+This file is the source of truth. Scope lives in `docs/tech-spec.md`. Claude owns design and build choices. Dorian reviews and deploys. The visual design lives in the Design section.
 
 ## How this doc is organized
 
@@ -117,15 +117,17 @@ CLAUDE.md          how to work in this repo (secrets, migrations, tests)
 
 ## Design
 
-Locked Nov 25. Mockup: board E, palette "Cobalt night", on the design canvas (https://claude.ai/artifact/Gc77KtHiRPGu1FttjEFmUR).
+Palette "Twilight", picked Nov 28 from the directions canvas (https://claude.ai/artifact/VNGoYeuRyiQULPnJC351uv). The first palette, "Cobalt night" (Nov 25), is on the earlier canvas (https://claude.ai/artifact/Gc77KtHiRPGu1FttjEFmUR).
 
 ### Direction
 
-- **Name:** "Zach Attack" (from his handle). Subtitle "The bachelor weekend."
-- **Dark theme for night use.** Slate navy, not black. Bright text and vivid accents so nothing is hard to read in a bar.
-- **Two accents, two jobs.** Cobalt is for things you tap (links, map addresses, the active tab). Yellow is for highlights (times, day labels, "Now", "Final round").
+- **Name:** "Zachelor Luis" (Zach Luis + bachelor), picked Nov 28. Subtitle "Zach's bachelor weekend." Before that the site was "Zach Attack", from his handle.
+- **Dark theme for night use, on the lighter side.** Slate indigo, not black. Bright text and vivid accents so nothing is hard to read in a bar.
+- **Header:** cobalt fading into indigo, with a slow violet glow. The full header (title, dates, countdown) is on Plan and the gate only. Every other page gets a compact header, so content starts higher.
+- **Two accents, two jobs.** Cobalt is for things you tap (links, map addresses, the active tab). Yellow is for what matters now: times, "Now", your squad's score, primary buttons. Section labels stay quiet in muted lavender-gray.
+- **Raised cards.** Rounder corners (20px), a thin outline, a faint top light and a soft violet shadow, so cards separate from the page.
 - **Mature, lightly themed.** Events are numbered 01-05. Airsoft is the "Final round." Teams are "squads." No game UI chrome, no "OBJ" or "Operation" language.
-- **Palette source:** Zach's colorway: cement gray, black, and cobalt (his Tacoma colors and a custom controller). The header is a muted steel blue.
+- **Palette source:** Zach's colorway (cobalt, from his Tacoma and a custom controller), warmed toward indigo and violet for a night out.
 
 ### Tokens
 
@@ -133,19 +135,24 @@ Defined once in `app/globals.css` with a Tailwind `@theme` block. Pages use toke
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--color-hero` | `#2d4f9e` | Header band |
+| `--color-hero` | `#2d4f9e` | Header, top of the fade |
+| `--color-hero-deep` | `#2c2a78` | Header, bottom of the fade |
+| `--color-hero-light` | `#4a6fd0` | Cobalt light drifting on the header |
+| `--color-glow` | `#8b5cf6` | Violet glow on the header and card shadows |
 | `--color-hero-text` | `#ffffff` | Title on the header |
-| `--color-hero-muted` | `#dbe5ff` | Date and updated stamp on the header |
-| `--color-bg` | `#1b2230` | Page background |
-| `--color-card` | `#252e40` | Event cards and panels |
-| `--color-bar` | `#151b27` | Tab bar |
-| `--color-line` | `#34405a` | Dividers, outline buttons |
-| `--color-text` | `#f4f6fa` | Headings |
-| `--color-body` | `#d5dbe5` | Body text |
-| `--color-muted` | `#a9b3c2` | Small details, inactive tabs |
-| `--color-link` | `#7aa5ff` | Links, active tab |
-| `--color-highlight` | `#ffd84d` | Times, day labels, "Now", primary buttons |
+| `--color-hero-muted` | `#dfe0ff` | Date and updated stamp on the header |
+| `--color-bg` | `#1e2040` | Page background |
+| `--color-card` | `#2b2e55` | Event cards and panels |
+| `--color-bar` | `#1a1c38` | Tab bar |
+| `--color-line` | `#3d4272` | Dividers, card outlines, outline buttons |
+| `--color-text` | `#f5f5ff` | Headings |
+| `--color-body` | `#dcdcf2` | Body text, other squads' scores |
+| `--color-muted` | `#aaacd2` | Section labels, small details, inactive tabs |
+| `--color-link` | `#a6bbff` | Links, active tab |
+| `--color-highlight` | `#ffd84d` | Times, "Now", your squad's score, primary buttons |
 | `--color-on-highlight` | `#14161a` | Text on yellow |
+
+`--radius-xl` is 20px, so every `rounded-xl` card and photo thumbnail matches. All text pairs pass 4.5:1 contrast.
 
 Team colors are data in the `teams` table, not tokens.
 
@@ -155,7 +162,7 @@ Fonts load with `next/font/google`, so there is no layout shift.
 
 | Role | Font | Size / weight |
 | --- | --- | --- |
-| Site title | Archivo, 75% width | 52px / 700, uppercase |
+| Site title | Archivo, 75% width | 48px / 700, uppercase (32px in the compact header) |
 | Event time | Archivo, 75% width | 34px / 700, `--color-highlight` |
 | Event title | Archivo | 20px / 600 |
 | Body | Archivo | 15px / 400, line height 1.5 |

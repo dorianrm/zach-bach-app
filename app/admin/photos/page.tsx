@@ -18,7 +18,7 @@ export default function AdminPhotosPage() {
     <PageShell active="more">
       <section className="flex flex-col gap-4">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-highlight">Photos admin</h2>
+          <h2 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-muted">Photos admin</h2>
           <a href="/admin" className="text-sm text-link">
             Admin
           </a>
