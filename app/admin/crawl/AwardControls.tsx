@@ -1,10 +1,12 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useState } from 'react';
 import { Button } from '@/components/Button';
+import { useToast } from '@/components/Toast';
 import { BONUS_CHIPS } from '@/lib/awards';
 import type { ChallengeView } from '@/lib/crawl';
 import { award, bonus, finalize, placement, undoLast, type AwardResult } from './actions';
+import { Spinner } from './ConfirmAction';
 
 type Team = { id: string; name: string };
 type Group = { label: string; challenges: ChallengeView[] };
@@ -16,27 +18,28 @@ const PLACES = ['1st', '2nd', '3rd'];
 // Dorian can check it without reading the scoreboard. After the final, points are locked.
 export function AwardControls({ teams, groups, undoText, final }: Props) {
   const [picked, setPicked] = useState<ChallengeView | null>(null);
-  // A saved award clears the pick, so the next tap on a squad cannot repeat it by accident.
-  const clearOnSuccess =
-    (action: (prev: AwardResult, form: FormData) => Promise<AwardResult>) => async (prev: AwardResult, form: FormData) => {
+  const toast = useToast();
+  type Action = (prev: AwardResult, form: FormData) => Promise<AwardResult>;
+  // Every answer shows as a toast. A saved award also clears the pick, so the next tap on a
+  // squad cannot repeat it by accident.
+  const withToast =
+    (action: Action, clearPick = false): Action =>
+    async (prev, form) => {
       const result = await action(prev, form);
-      if (result.message) setPicked(null);
+      if (clearPick && result.message) setPicked(null);
+      toast(result);
       return result;
     };
-  const [awardResult, awardAction, awardPending] = useActionState(clearOnSuccess(award), {});
-  const [placeResult, placeAction, placePending] = useActionState(clearOnSuccess(placement), {});
-  const [bonusResult, bonusAction, bonusPending] = useActionState<AwardResult, FormData>(bonus, {});
-  const [undoResult, undoAction, undoPending] = useActionState<AwardResult, FormData>(undoLast, {});
-  const [finalResult, finalAction, finalPending] = useActionState<AwardResult, FormData>(finalize, {});
-  const latest = [awardResult, placeResult, bonusResult, undoResult, finalResult].reduce((a, b) =>
-    (b.at ?? 0) > (a.at ?? 0) ? b : a,
-  );
+  const [, awardAction, awardPending] = useActionState(withToast(award, true), {});
+  const [, placeAction, placePending] = useActionState(withToast(placement, true), {});
+  const [, bonusAction, bonusPending] = useActionState(withToast(bonus), {});
+  const [, undoAction, undoPending] = useActionState(withToast(undoLast), {});
+  const [, finalAction, finalPending] = useActionState(withToast(finalize), {});
 
   if (final) {
     return (
       <>
         <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">The crawl is final. Points are locked.</p>
-        <Toast result={latest} />
       </>
     );
   }
@@ -55,7 +58,7 @@ export function AwardControls({ teams, groups, undoText, final }: Props) {
               {g.challenges.map((c) => (
                 <label
                   key={c.id}
-                  className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line px-4 py-2 text-sm font-semibold text-text has-checked:border-highlight has-checked:bg-highlight has-checked:text-on-highlight has-focus-visible:outline-2 has-focus-visible:outline-link"
+                  className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line px-4 py-2 text-sm font-semibold text-text has-checked:border-highlight has-checked:bg-highlight has-checked:text-on-highlight has-focus-visible:outline-2 has-focus-visible:outline-link transition active:scale-95"
                 >
                   <input
                     type="radio"
@@ -83,9 +86,9 @@ export function AwardControls({ teams, groups, undoText, final }: Props) {
                   <button
                     type="submit"
                     disabled={awardPending}
-                    className="min-h-11 rounded-full bg-highlight px-[18px] text-sm font-semibold text-on-highlight disabled:opacity-60"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-highlight px-[18px] text-sm font-semibold text-on-highlight transition active:scale-[0.97] disabled:opacity-60"
                   >
-                    +{picked.points} {t.name}
+                    {awardPending && <Spinner />}+{picked.points} {t.name}
                   </button>
                 </form>
               ))}
@@ -111,8 +114,9 @@ export function AwardControls({ teams, groups, undoText, final }: Props) {
             <button
               type="submit"
               disabled={placePending}
-              className="min-h-11 rounded-full bg-highlight px-[18px] text-sm font-semibold text-on-highlight disabled:opacity-60"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-highlight px-[18px] text-sm font-semibold text-on-highlight transition active:scale-[0.97] disabled:opacity-60"
             >
+              {placePending && <Spinner />}
               {placePending ? 'Saving…' : 'Save placement'}
             </button>
           </form>
@@ -148,6 +152,7 @@ export function AwardControls({ teams, groups, undoText, final }: Props) {
           />
         </label>
         <Button type="submit" disabled={bonusPending}>
+          {bonusPending && <Spinner />}
           {bonusPending ? 'Saving…' : 'Give points'}
         </Button>
       </form>
@@ -155,6 +160,7 @@ export function AwardControls({ teams, groups, undoText, final }: Props) {
       <form action={undoAction} className="flex flex-col gap-3 rounded-xl bg-card p-[18px]">
         <p className="text-[15px] text-body">{undoText ? `Last award: ${undoText}` : 'No awards to undo.'}</p>
         <Button type="submit" variant="secondary" disabled={undoPending || !undoText}>
+          {undoPending && <Spinner />}
           {undoPending ? 'Undoing…' : 'Undo last'}
         </Button>
       </form>
@@ -166,54 +172,30 @@ export function AwardControls({ teams, groups, undoText, final }: Props) {
             Every phone shows the winning squad, and points lock. A tie at the top is refused.
           </p>
           <Button type="submit" disabled={finalPending}>
+            {finalPending && <Spinner />}
             {finalPending ? 'Checking…' : 'Yes, end the crawl'}
           </Button>
         </form>
       </details>
-
-      <Toast result={latest} />
     </>
   );
 }
 
-// A radio styled as a rounded chip, 44px tall.
-function Chip(props: { name: string; value: string; label: string; defaultChecked: boolean }) {
+// A radio styled as a rounded chip, 44px tall. Controlled when given `checked`.
+type ChipProps = { name: string; value: string; label: string } & (
+  | { checked: boolean; onPick: (value: string) => void }
+  | { defaultChecked: boolean }
+);
+
+function Chip(props: ChipProps) {
+  const control =
+    'checked' in props
+      ? { checked: props.checked, onChange: () => props.onPick(props.value) }
+      : { defaultChecked: props.defaultChecked };
   return (
-    <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line px-4 text-sm font-semibold text-text has-checked:border-highlight has-checked:bg-highlight has-checked:text-on-highlight has-focus-visible:outline-2 has-focus-visible:outline-link">
-      <input type="radio" name={props.name} value={props.value} defaultChecked={props.defaultChecked} className="sr-only" />
+    <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line px-4 text-sm font-semibold text-text has-checked:border-highlight has-checked:bg-highlight has-checked:text-on-highlight has-focus-visible:outline-2 has-focus-visible:outline-link transition active:scale-95">
+      <input type="radio" name={props.name} value={props.value} {...control} className="sr-only" />
       {props.label}
     </label>
-  );
-}
-
-const TOAST_MS = 4_000;
-
-// Sits just above the tab bar, then fades after 4 s.
-function Toast({ result }: { result: AwardResult }) {
-  const [hiddenAt, setHiddenAt] = useState<number | undefined>(undefined);
-  useEffect(() => {
-    if (!result.at) return;
-    const timer = setTimeout(() => setHiddenAt(result.at), TOAST_MS);
-    return () => clearTimeout(timer);
-  }, [result.at]);
-
-  const text = result.error ?? result.message;
-  const visible = Boolean(text) && hiddenAt !== result.at;
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(72px+12px+env(safe-area-inset-bottom))] flex justify-center px-6"
-    >
-      {visible && (
-        <p
-          className={`max-w-xl rounded-full px-[18px] py-3 text-[15px] font-semibold shadow-lg ${
-            result.error ? 'border border-highlight bg-card text-text' : 'bg-highlight text-on-highlight'
-          }`}
-        >
-          {text}
-        </p>
-      )}
-    </div>
   );
 }

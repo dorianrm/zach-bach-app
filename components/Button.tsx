@@ -16,7 +16,7 @@ const variants = {
 // Fully rounded, 44px minimum tap target. A link when given href, else a <button>.
 export function Button(props: LinkProps | ButtonProps) {
   const { variant = 'primary', className = '', children } = props;
-  const classes = `inline-flex min-h-11 items-center justify-center rounded-full font-semibold no-underline disabled:opacity-60 ${variants[variant]} ${className}`;
+  const classes = `inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-semibold no-underline transition active:scale-[0.97] disabled:opacity-60 disabled:active:scale-100 ${variants[variant]} ${className}`;
   if (props.href !== undefined) {
     return (
       <a href={props.href} className={classes}>

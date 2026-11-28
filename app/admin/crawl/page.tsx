@@ -4,9 +4,11 @@ import { TeamChip } from '@/components/TeamChip';
 import { TeamHistory } from '@/components/TeamHistory';
 import { requireAdmin } from '@/lib/auth';
 import { Banner } from '@/components/Banner';
+import { ToastProvider } from '@/components/Toast';
 import { crawlFinal, lastUndoable, loadRoute, loadStandings, teamsRevealed } from '@/lib/crawl';
 import { hideLastStop, hideTeams, reopenCrawl, resetCrawl, revealNextStop, revealTeams } from './actions';
 import { AwardControls } from './AwardControls';
+import { ConfirmAction } from './ConfirmAction';
 
 export default function AdminCrawlPage() {
   return (
@@ -49,37 +51,40 @@ async function CrawlAdmin() {
   ].filter((g) => g.challenges.length > 0);
 
   return (
-    <>
+    <ToastProvider>
       <p className="text-[15px] text-body">
         {revealed ? 'Teams are revealed. Guests see rosters and scores.' : 'Teams are hidden. Guests see "Teams revealed soon."'}
       </p>
       {/* Two taps either way, so a stray tap in a bar does not change what guests see.
           Each panel has its own key, so the open reveal panel is not reused as an open hide panel. */}
       {revealed ? (
-        <Confirm
+        <ConfirmAction
           key="hide"
           summary="Hide teams"
           body={'Every phone goes back to "Teams revealed soon." within a few seconds. Guests who already looked have seen the squads.'}
           button="Yes, hide from everyone"
+          done="Teams hidden."
           action={hideTeams}
         />
       ) : (
-        <Confirm
+        <ConfirmAction
           key="reveal"
           summary="Reveal teams"
           body="Every phone shows the rosters and the scoreboard within a few seconds."
           button="Yes, reveal to everyone"
+          done="Teams revealed."
           action={revealTeams}
         />
       )}
 
       {final && <Banner>Final: {teams[0]?.name} wins with {teams[0]?.total} points.</Banner>}
       {final && (
-        <Confirm
+        <ConfirmAction
           key="reopen"
           summary="Reopen crawl"
           body="Every phone stops showing the winner within a few seconds, and the award controls come back. Points stay as they are."
           button="Yes, reopen the crawl"
+          done="Crawl reopened."
           action={reopenCrawl}
         />
       )}
@@ -101,20 +106,22 @@ async function CrawlAdmin() {
           <p className="rounded-xl bg-card p-[18px] text-[15px] text-muted">Reveal teams first. Then you can reveal stops.</p>
         )}
         {next && revealed && (
-          <Confirm
+          <ConfirmAction
             key={`reveal-${next.id}`}
             summary={`Reveal next stop: ${next.name}`}
             body="Every phone shows this stop, its address and its challenges within a few seconds."
             button="Yes, reveal the stop"
+            done={`${next.name} revealed.`}
             action={revealNextStop}
           />
         )}
         {current && (
-          <Confirm
+          <ConfirmAction
             key={`hide-${current.id}`}
             summary={`Hide last stop: ${current.name}`}
             body="Phones stop showing it within a few seconds. Points already given stay."
             button="Yes, hide the stop"
+            done={`${current.name} hidden.`}
             action={hideLastStop}
           />
         )}
@@ -142,32 +149,14 @@ async function CrawlAdmin() {
       </ul>
 
       {/* Last on the page and two taps, so it is hard to hit by accident in a bar. */}
-      <Confirm
+      <ConfirmAction
         key="reset"
         summary="Reset crawl"
         body="Hides the teams and every stop, clears the final and takes back every award, so all totals go to 0. Bingo head starts stay. Use it after a test run, not during the crawl."
         button="Yes, reset the crawl"
+        done="Crawl reset. Every total is 0."
         action={resetCrawl}
       />
-    </>
-  );
-}
-
-function Confirm(props: { summary: string; body: string; button: string; action: () => Promise<void> }) {
-  return (
-    <details className="rounded-xl bg-card p-[18px]">
-      <summary className="cursor-pointer text-base font-semibold text-link">{props.summary}</summary>
-      <div className="flex flex-col gap-3 pt-3">
-        <p className="text-[15px] text-body">{props.body}</p>
-        <form action={props.action}>
-          <button
-            type="submit"
-            className="min-h-11 w-full rounded-full bg-highlight px-[18px] text-sm font-semibold text-on-highlight"
-          >
-            {props.button}
-          </button>
-        </form>
-      </div>
-    </details>
+    </ToastProvider>
   );
 }
