@@ -1,29 +1,14 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
 import { days, type Card, type Day } from '@/content/itinerary';
 import { currentCardIndex } from '@/lib/itinerary';
+import { useNow } from '@/lib/now';
 import { DayHeading } from './DayHeading';
 import { EventCard } from './EventCard';
 
-const MINUTE = 60_000;
-
-function subscribe(onChange: () => void) {
-  const id = setInterval(onChange, 15_000);
-  document.addEventListener('visibilitychange', onChange);
-  return () => {
-    clearInterval(id);
-    document.removeEventListener('visibilitychange', onChange);
-  };
-}
-
-// Rounded to the minute so the snapshot stays stable between ticks.
-const getNow = () => Math.floor(Date.now() / MINUTE) * MINUTE;
-// The server cannot know the phone's clock, so it renders no "now" card.
-const getServerNow = () => null;
-
 export function Itinerary({ cards }: { cards: Card[] }) {
-  const now = useSyncExternalStore(subscribe, getNow, getServerNow);
+  // Null on the server, so it renders no "now" card.
+  const now = useNow();
   const nowIndex = now === null ? -1 : currentCardIndex(cards, now);
 
   const groups = (Object.keys(days) as Day[])
