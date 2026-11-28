@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 
-const INTERVAL = 5_000;
+// NEXT_PUBLIC_POLL_MS is set only by the Playwright test server, so tests wait less.
+// Next.js inlines it at build time. Vercel never sets it.
+const INTERVAL = Number(process.env.NEXT_PUBLIC_POLL_MS) || 5_000;
 
 // Live data for guest phones: fetches `url` every 5 s while the tab is visible, and once
 // right away when the phone comes back to the tab. A failed fetch keeps the last value.

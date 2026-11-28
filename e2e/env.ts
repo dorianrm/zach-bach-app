@@ -92,5 +92,7 @@ export function serverEnv(): Record<string, string> {
     PIN_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
     ADMIN_PIN_HASH,
     E2E_INSECURE_COOKIES: '1',
+    // Guest phones poll every 0.5 s instead of 5 s, so live-update tests wait less.
+    NEXT_PUBLIC_POLL_MS: '500',
   };
 }
