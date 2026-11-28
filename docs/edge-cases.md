@@ -153,6 +153,10 @@ A running list of edge cases found while building, and how each one is covered. 
 | Admin window ended, Dorian taps Hide | PIN prompt, then back to `/photos` | Not tested |
 | Tag select on iPhone | 44 points tall (WebKit ignores `min-height` on `<select>`) | E2E (screenshot) |
 | Test photos left from phone checks | "Delete all photos" on Photos admin, two taps, also removes stray files | E2E |
+| Dorian blocks a guest from uploading | Guest sees "Uploads are off for you. Ask Dorian.", no picker. Their photos stay up. Others still upload | E2E |
+| Dorian unblocks the guest | Picker back on their next load | E2E |
+| Guest blocked mid-upload | `savePhoto` refuses, the photo is not added (files stay as strays, cleared by "Delete all photos") | Not tested |
+| Dorian tries to block himself | Organizers are not in the list, and the action ignores them | E2E (list only) |
 | Guest removed from `content/guests.ts` | Their photo rows go with them (files stay in the bucket for the export) | Accepted |
 
 ## Bingo
