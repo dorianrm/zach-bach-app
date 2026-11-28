@@ -422,6 +422,8 @@ If missed: printed bingo cards, scored on paper at dessert.
 - Guests with `plays_bingo = false` (Zach) see the winners banner only (T7).
 - `tile_order` stores indexes. After cards exist, edit tile text only, never the order or count.
 - Long tile text: small font, up to 4 lines per tile. Tune while building.
+- Every card uses the same 24 tiles. A larger pool (24 of N per card) was simulated and did not change the pace or pileups, and it would leave the best tiles off some cards.
+- Tile mix: 12 easy, 8 medium, 4 hard. In a simulation of 16 players, this gives the 3 winners at about 7:36, 7:47 and 7:55 PM, with a 2% chance of fewer than 3 winners by 9:30. 14/7/3 ends too early, and harder than 10/10/4 risks no 3rd winner.
 
 **Done when**
 
@@ -574,7 +576,7 @@ If missed: a shared Google Photos album link in the group chat.
 - [ ] Guest list with team assignments. Needed for T7 testing by Dec 10.
 - [ ] Crawl stops, challenges, points and rules. Needed for T5 by Dec 6. T5 ships with placeholders in `content/crawl.ts`.
 - [ ] Team names and colors. T3 shipped with placeholders (Red, Gray, Gold Squad). Needed before the reveal.
-- [ ] Final 24 bingo tiles, plus Zach's catchphrase and usual drink order. Needed for T6.
+- [ ] Final 24 bingo tiles (12 easy, 8 medium, 4 hard). Draft and open items in `docs/bingo-tiles.md`. Needed for T6.
 - [ ] Bingo prize
 - [ ] Saturday start times and pub name for the itinerary
 - [ ] Venmo handle. The "Pay Dorian" button stays hidden until it is set.
