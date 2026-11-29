@@ -34,6 +34,7 @@ Update this table when a thread's PR merges.
 | T5 Stops, placements, bonus, final | Live. Placeholder stops, real ones not set yet. | #9 |
 | T6 Card + mark | Live. Placeholder tiles, real ones not set yet. | #8 |
 | T7 Win + head start | Live | #11 |
+| Bingo blackout (extra, T7 area) | In progress | |
 | T8 Upload + view | Live. Uploads open Dec 18 to 27 (Photos admin switch). | #10 |
 | T9 Tags, filter, delete, hide | Live. Includes a per-guest upload block (Photos admin). | #12, #18 |
 | T10 Testing and dry run | Not started | |
@@ -45,7 +46,7 @@ After T3, the remaining threads form three tracks that can be built at the same 
 | Track | Threads, in order | Needs | Migrations |
 | --- | --- | --- | --- |
 | Crawl | T4, then T5 | T3 | T5: `0005` |
-| Bingo | T6, then T7 | T2. T7 also writes `awards` (T3). | T6: `0006`, T7: `0008` |
+| Bingo | T6, then T7 | T2. T7 also writes `awards` (T3). | T6: `0006`, T7: `0008`, blackout: `0009` |
 | Gallery | T8, then T9 | T2 | T8: `0007` |
 
 T10 runs last, after all three tracks merge.
@@ -479,6 +480,21 @@ Dorian has only his phone on the weekend, so every bingo fix is a control here, 
 - After the reveal, the scoreboard history shows "Bingo 1st: +3" and the others
 - Line detection covers all 12 lines and near misses (Vitest)
 - 5 concurrent `claim_bingo_place` calls give exactly places 1, 2, and 3 (Playwright, against the test database: Vitest has no database)
+
+**Blackout (extra)**
+
+Lines are the early icebreaker, and the 3rd line comes at about 7:31. The blackout keeps the card alive for the rest of dinner. Simulation and reasons: `docs/bingo-tiles.md`.
+
+- The first guest to mark all 24 tiles, once Dorian confirms it, gets +3 for their squad (the same as 1st line). There is one blackout only.
+- A line winner can also win the blackout. The fastest players are the ones most likely to chase it.
+- Migration `0009`: `bingo_cards.blackout_at`, a unique index so only one card can hold it, `'blackout'` added to the `awards.source` check, and `claim_bingo_blackout(guest_id)`. It locks the table, gives the blackout only if no one holds it, and inserts the award (note "Bingo blackout: <name>").
+- The award has its own source, not `'bingo'`. Removing 1st place undoes the live `'bingo'` row worth 3 points. With the same source, it would also take back the blackout.
+- `hasBlackout(marks)` in `lib/bingo.ts`: all 25 squares marked.
+- The guest card says "Blackout! Find Dorian to check your card." The winners banner adds "Blackout: <name>".
+- `/admin/bingo`: a full card waits at the top with "Check blackout" and 3 random marked tiles to check with their witnesses (Dorian does not check all 24). "Confirm blackout", "Not a blackout" (clears the marks, keeps any line place) and "Remove blackout" (undoes the award, clears the marks, keeps any line place). Each takes two taps.
+- "Clear all bingo" also clears the blackout. "Reset crawl" and the crawl undo leave it alone, the same as the line head starts.
+- The confirm checks the card again, in case a tile was unmarked since the page loaded. Unmarking after the confirm keeps the blackout.
+- A guest with no team gets the blackout, but no award row.
 
 **Thickens later:** v2 adds an open and lock window and a "who's close" board.
 
