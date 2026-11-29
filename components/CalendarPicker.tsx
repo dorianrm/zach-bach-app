@@ -87,7 +87,7 @@ export function CalendarPicker({ events }: { events: CalendarEvent[] }) {
             <div className="flex flex-col gap-3">
               <a
                 href={`/api/calendar.ics?events=${chosen.map((e) => encodeURIComponent(e.tag)).join(',')}`}
-                className={`${sheetButton} bg-highlight text-on-highlight`}
+                className={`${sheetButton} bg-primary text-hero-text`}
               >
                 Apple Calendar ({chosen.length})
               </a>

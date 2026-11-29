@@ -17,7 +17,7 @@ export default function OpenGraphImage() {
           justifyContent: 'center',
           gap: 24,
           padding: 96,
-          background: 'linear-gradient(180deg, #2d4f9e, #2c2a78)', // --color-hero to --color-hero-deep
+          background: 'linear-gradient(180deg, #2f2a7a, #241f62)', // --color-hero to --color-hero-deep
           color: '#ffffff', // --color-hero-text
         }}
       >
@@ -25,7 +25,7 @@ export default function OpenGraphImage() {
           Zach&apos;s bachelor weekend
         </div>
         <div style={{ fontSize: 104, fontWeight: 700, lineHeight: 1, textTransform: 'uppercase' }}>Zachelor Luis</div>
-        <div style={{ fontSize: 40, color: '#dfe0ff' /* --color-hero-muted */ }}>Dec 18-19 · Portland and Hillsboro</div>
+        <div style={{ fontSize: 40, color: '#e2ddff' /* --color-hero-muted */ }}>Dec 18-19 · Portland and Hillsboro</div>
       </div>
     ),
     size,

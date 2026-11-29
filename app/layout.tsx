@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   // Mirrors --color-hero. Metadata cannot read CSS variables.
-  themeColor: "#2d4f9e",
+  themeColor: "#2f2a7a",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

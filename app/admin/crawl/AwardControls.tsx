@@ -89,7 +89,7 @@ export function AwardControls({ teams, groups, undoText, final }: Props) {
                   <button
                     type="submit"
                     disabled={awardPending}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-highlight px-[18px] text-sm font-semibold text-on-highlight transition active:scale-[0.97] disabled:opacity-60"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-[18px] text-sm font-semibold text-hero-text transition active:scale-[0.97] disabled:opacity-60"
                   >
                     {awardPending && <Spinner />}+{picked.points} {t.name}
                   </button>
@@ -117,7 +117,7 @@ export function AwardControls({ teams, groups, undoText, final }: Props) {
             <button
               type="submit"
               disabled={placePending}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-highlight px-[18px] text-sm font-semibold text-on-highlight transition active:scale-[0.97] disabled:opacity-60"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-[18px] text-sm font-semibold text-hero-text transition active:scale-[0.97] disabled:opacity-60"
             >
               {placePending && <Spinner />}
               {placePending ? 'Saving…' : 'Save placement'}

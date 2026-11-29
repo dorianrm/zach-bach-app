@@ -186,7 +186,7 @@ export function UploadForm({ tags }: { tags: string[] }) {
       <div className="flex flex-wrap gap-3">
         <label
           className={`inline-flex min-h-11 items-center justify-center rounded-full px-6 text-[15px] font-semibold ${
-            ready.length > 0 ? 'border border-line text-text' : 'bg-highlight text-on-highlight'
+            ready.length > 0 ? 'border border-line text-text' : 'bg-primary text-hero-text'
           } ${pickerOff ? 'pointer-events-none opacity-60' : ''}`}
         >
           {items.length > 0 ? 'Add more' : 'Add photos'}

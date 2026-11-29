@@ -26,7 +26,7 @@ export function ConfirmAction({ summary, body, button, done, action }: Props) {
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-highlight px-[18px] text-sm font-semibold text-on-highlight transition active:scale-[0.97] disabled:opacity-60"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-[18px] text-sm font-semibold text-hero-text transition active:scale-[0.97] disabled:opacity-60"
           >
             {pending && <Spinner />}
             {pending ? 'Working…' : button}
