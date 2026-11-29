@@ -58,14 +58,15 @@ test('Dorian reveals the teams, a guest phone shows them within ~5 s, and hiding
   await guest.context().close();
 });
 
-test('undo skips bingo rows, which come from guests', async ({ page }) => {
+test('undo skips bingo and blackout rows, which come from guests', async ({ page }) => {
   await setTeamsRevealed(true);
   await insertAward({ team_id: 'red', points: 1, source: 'bonus', created_at: '2026-12-19T05:00:00Z' });
   await insertAward({ team_id: 'gray', points: 3, source: 'bingo', note: 'Bingo 1st', created_at: '2026-12-19T05:10:00Z' });
+  await insertAward({ team_id: 'red', points: 3, source: 'blackout', note: 'Bingo blackout', created_at: '2026-12-19T05:20:00Z' });
 
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/crawl');
-  // The newest row is bingo, so undo offers the older bonus.
+  // The newest rows are bingo, so undo offers the older bonus.
   await expect(page.getByText('Last award: +1 Red Squad: Bonus')).toBeVisible();
   await submitAction(page, 'Undo last');
   await expect(page.getByRole('status')).toHaveText('Undid +1 Red Squad: Bonus');
@@ -74,6 +75,8 @@ test('undo skips bingo rows, which come from guests', async ({ page }) => {
 
   const gray = page.getByRole('listitem').filter({ hasText: 'Gray Squad' }).filter({ hasText: 'Point history' });
   await expect(gray.getByText('3', { exact: true })).toBeVisible();
+  const red = page.getByRole('listitem').filter({ hasText: 'Red Squad' }).filter({ hasText: 'Point history' });
+  await expect(red.getByText('3', { exact: true })).toBeVisible();
 });
 
 test('a mock crawl runs end to end with a guest phone watching', async ({ page, browser }, testInfo) => {
@@ -204,10 +207,11 @@ test('hiding the last stop takes it off guest phones', async ({ page }) => {
   await expect(page.getByText('First stop revealed soon.')).toBeVisible();
 });
 
-test('reset crawl hides everything and zeroes the totals, but keeps bingo head starts', async ({ page }) => {
+test('reset crawl hides everything and zeroes the totals, but keeps bingo head starts and the blackout', async ({ page }) => {
   await setTeamsRevealed(true);
   await insertAward({ team_id: 'red', points: 2, source: 'bonus' });
   await insertAward({ team_id: 'gray', points: 3, source: 'bingo', note: 'Bingo 1st' });
+  await insertAward({ team_id: 'red', points: 3, source: 'blackout', note: 'Bingo blackout' });
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/crawl');
   await page.getByText('Reveal next stop: Test Stop A').click();
@@ -221,6 +225,7 @@ test('reset crawl hides everything and zeroes the totals, but keeps bingo head s
 
   const red = page.getByRole('listitem').filter({ hasText: 'Alex Weirth, Dorian Raboy' });
   const gray = page.getByRole('listitem').filter({ hasText: 'Benjamin Burton, Chris Acosta' });
-  await expect(red.getByText('0', { exact: true })).toBeVisible();
+  // Red keeps only the blackout, gray only the 1st-line head start.
+  await expect(red.getByText('3', { exact: true })).toBeVisible();
   await expect(gray.getByText('3', { exact: true })).toBeVisible();
 });

@@ -1,6 +1,6 @@
 // Rules for Dorian's award buttons (T4). Pure, so they are unit tested.
 
-export type AwardSource = 'bonus' | 'challenge' | 'placement' | 'bingo';
+export type AwardSource = 'bonus' | 'challenge' | 'placement' | 'bingo' | 'blackout';
 
 // The bonus chips on /admin/crawl. The server accepts any whole number from 1 to MAX_BONUS.
 export const BONUS_CHIPS = [1, 2, 3, 5];
@@ -24,6 +24,7 @@ const SOURCE_LABELS: Record<AwardSource, string> = {
   challenge: 'Challenge',
   placement: 'Placement',
   bingo: 'Bingo',
+  blackout: 'Blackout',
 };
 
 // What a history line and a toast call an award: its note, else its kind.
