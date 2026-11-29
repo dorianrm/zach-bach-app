@@ -9,7 +9,7 @@ type LinkProps = Common & { href: string };
 type ButtonProps = Common & { href?: undefined; type?: 'button' | 'submit'; disabled?: boolean; onClick?: () => void };
 
 const variants = {
-  primary: 'bg-highlight text-on-highlight px-[18px] text-sm',
+  primary: 'bg-primary text-hero-text px-[18px] text-sm',
   secondary: 'border border-line text-text px-6 text-[15px]',
 };
 

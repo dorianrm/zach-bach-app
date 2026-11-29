@@ -5,21 +5,24 @@
   /* Drop Tailwind's default palette so only the tokens below exist. */
   --color-*: initial;
 
-  /* Palette "Twilight": cobalt fading into indigo, with a violet glow. */
-  --color-hero: #2d4f9e;
-  --color-hero-deep: #2c2a78;
-  --color-hero-light: #4a6fd0;
+  /* Palette "Dusk": deep indigo with a strong violet and blue glow. */
+  --color-hero: #2f2a7a;
+  --color-hero-deep: #241f62;
+  --color-hero-light: #5b7cff;
   --color-glow: #8b5cf6;
   --color-hero-text: #ffffff;
-  --color-hero-muted: #dfe0ff;
-  --color-bg: #1e2040;
-  --color-card: #2b2e55;
-  --color-bar: #1a1c38;
-  --color-line: #3d4272;
-  --color-text: #f5f5ff;
-  --color-body: #dcdcf2;
-  --color-muted: #aaacd2;
-  --color-link: #a6bbff;
+  --color-hero-muted: #e2ddff;
+  --color-bg: #1c1b3a;
+  --color-card: #2a2850;
+  --color-bar: #19183a;
+  --color-line: #3e3c68;
+  --color-text: #f7f5ff;
+  --color-body: #dedbf2;
+  --color-muted: #b0acd0;
+  --color-link: #a9bdff;
+  /* Primary buttons: a blue-to-violet gradient with white text. */
+  --color-primary-from: #4a63f0;
+  --color-primary-to: #7b45e0;
   --color-highlight: #ffd84d;
   --color-on-highlight: #14161a;
 
@@ -79,6 +82,11 @@
       opacity: 0.35;
     }
   }
+}
+
+/* Primary buttons: the blue-to-violet gradient. Use with text-hero-text. */
+@utility bg-primary {
+  background-image: linear-gradient(135deg, var(--color-primary-from), var(--color-primary-to));
 }
 
 /* A soft yellow glow that breathes: the "Now" card and a finished bingo line. Only the

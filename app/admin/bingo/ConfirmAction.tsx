@@ -36,7 +36,7 @@ export function ConfirmAction(props: Props) {
               <button
                 type="submit"
                 disabled={pending}
-                className="min-h-11 w-full rounded-full bg-highlight px-[18px] text-sm font-semibold text-on-highlight disabled:opacity-60"
+                className="min-h-11 w-full rounded-full bg-primary px-[18px] text-sm font-semibold text-hero-text disabled:opacity-60"
               >
                 {pending ? props.pendingLabel : props.button}
               </button>

@@ -117,14 +117,14 @@ CLAUDE.md          how to work in this repo (secrets, migrations, tests)
 
 ## Design
 
-Palette "Twilight", picked Nov 28 from the directions canvas (https://claude.ai/artifact/VNGoYeuRyiQULPnJC351uv). The first palette, "Cobalt night" (Nov 25), is on the earlier canvas (https://claude.ai/artifact/Gc77KtHiRPGu1FttjEFmUR).
+Palette "Dusk", picked Nov 29 after trying it on a preview, from the directions canvas (https://claude.ai/artifact/VNGoYeuRyiQULPnJC351uv). It replaced "Twilight" (Nov 28). The first palette, "Cobalt night" (Nov 25), is on the earlier canvas (https://claude.ai/artifact/Gc77KtHiRPGu1FttjEFmUR).
 
 ### Direction
 
 - **Name:** "Zachelor Luis" (Zach Luis + bachelor), picked Nov 28. Subtitle "Zach's bachelor weekend." Before that the site was "Zach Attack", from his handle.
-- **Dark theme for night use, on the lighter side.** Slate indigo, not black. Bright text and vivid accents so nothing is hard to read in a bar.
-- **Header:** cobalt fading into indigo, with a slow violet glow. The full header (title, dates, countdown) is on Plan and the gate only. Every other page gets a compact header, so content starts higher.
-- **Two accents, two jobs.** Cobalt is for things you tap (links, map addresses, the active tab). Yellow is for what matters now: times, "Now", your squad's score, primary buttons. Section labels stay quiet in muted lavender-gray.
+- **Dark theme for night use, on the lighter side.** Deep indigo, not black. Bright text and vivid accents so nothing is hard to read in a bar.
+- **Header:** deep indigo with a strong violet and blue glow that drifts slowly. The full header (title, dates, countdown) is on Plan and the gate only. Every other page gets a compact header, so content starts higher.
+- **Two accents, two jobs.** Cobalt is for things you tap (links, map addresses, the active tab). Yellow is for what matters now: times, "Now", your squad's score, marked bingo squares. Primary buttons are a blue-to-violet gradient with white text (`bg-primary text-hero-text`). Section labels stay quiet in muted lavender-gray.
 - **Raised cards.** Rounder corners (20px), a thin outline, a faint top light and a soft violet shadow, so cards separate from the page.
 - **Mature, lightly themed.** Events are numbered 01-05. Airsoft is the "Final round." Teams are "squads." No game UI chrome, no "OBJ" or "Operation" language.
 - **Palette source:** Zach's colorway (cobalt, from his Tacoma and a custom controller), warmed toward indigo and violet for a night out.
@@ -135,21 +135,23 @@ Defined once in `app/globals.css` with a Tailwind `@theme` block. Pages use toke
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--color-hero` | `#2d4f9e` | Header, top of the fade |
-| `--color-hero-deep` | `#2c2a78` | Header, bottom of the fade |
-| `--color-hero-light` | `#4a6fd0` | Cobalt light drifting on the header |
+| `--color-hero` | `#2f2a7a` | Header, top of the fade |
+| `--color-hero-deep` | `#241f62` | Header, bottom of the fade |
+| `--color-hero-light` | `#5b7cff` | Blue light drifting on the header |
 | `--color-glow` | `#8b5cf6` | Violet glow on the header and card shadows |
 | `--color-hero-text` | `#ffffff` | Title on the header |
-| `--color-hero-muted` | `#dfe0ff` | Date and updated stamp on the header |
-| `--color-bg` | `#1e2040` | Page background |
-| `--color-card` | `#2b2e55` | Event cards and panels |
-| `--color-bar` | `#1a1c38` | Tab bar |
-| `--color-line` | `#3d4272` | Dividers, card outlines, outline buttons |
-| `--color-text` | `#f5f5ff` | Headings |
-| `--color-body` | `#dcdcf2` | Body text, other squads' scores |
-| `--color-muted` | `#aaacd2` | Section labels, small details, inactive tabs |
-| `--color-link` | `#a6bbff` | Links, active tab |
-| `--color-highlight` | `#ffd84d` | Times, "Now", your squad's score, primary buttons |
+| `--color-hero-muted` | `#e2ddff` | Date and updated stamp on the header |
+| `--color-bg` | `#1c1b3a` | Page background |
+| `--color-card` | `#2a2850` | Event cards and panels |
+| `--color-bar` | `#19183a` | Tab bar |
+| `--color-line` | `#3e3c68` | Dividers, card outlines, outline buttons |
+| `--color-text` | `#f7f5ff` | Headings |
+| `--color-body` | `#dedbf2` | Body text, other squads' scores |
+| `--color-muted` | `#b0acd0` | Section labels, small details, inactive tabs |
+| `--color-link` | `#a9bdff` | Links, active tab |
+| `--color-primary-from` | `#4a63f0` | Primary button gradient, start |
+| `--color-primary-to` | `#7b45e0` | Primary button gradient, end (white text on both passes 4.5:1) |
+| `--color-highlight` | `#ffd84d` | Times, "Now", your squad's score, marked bingo squares, toasts |
 | `--color-on-highlight` | `#14161a` | Text on yellow |
 
 `--radius-xl` is 20px, so every `rounded-xl` card and photo thumbnail matches. All text pairs pass 4.5:1 contrast.
