@@ -52,6 +52,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Admin resets the PIN while the guest changes it | Reset wins: "Your PIN was just reset. Sign in again." | Not tested |
 | Organizer on Me | No Change PIN (the admin PIN is a Vercel env hash) | E2E |
 | Guest removed from `content/guests.ts` while signed in | Signed out, the Me tab shows the name grid again | Not tested |
+| Guest renamed (Zach to Zachelor) | Rename the row first (`update guests set name = ...`), then `content/guests.ts`. The seed upserts by name and deletes names missing from content, so content first would delete the row (PIN, photos, sign-in) and add an empty one. Same row id keeps everything. | Not tested |
 | Tampered, re-signed, `alg: none`, expired or wrong-type session cookie | Rejected | Unit |
 | Session without a PIN fingerprint | Rejected | Unit |
 | Same digits set again after a reset | New fingerprint, old sessions stay signed out | Unit |
