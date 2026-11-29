@@ -25,6 +25,8 @@
   --color-primary-to: #7b45e0;
   --color-highlight: #ffd84d;
   --color-on-highlight: #14161a;
+  /* The red LIVE badge on Plan during the weekend. */
+  --color-live: #ff6b6b;
 
   /* Rounder cards. Every rounded-xl element (cards, photo thumbnails) follows. */
   --radius-xl: 1.25rem;
