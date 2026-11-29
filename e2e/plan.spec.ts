@@ -2,21 +2,22 @@ import { expect, test } from '@playwright/test';
 import { insertAward, resetBingo, resetCrawl, resetPhotos, resetPins, setTeamsRevealed } from './db';
 import { enter, signIn } from './helpers';
 
+// Plan follows the phone's clock, so tests set it.
+const at = (page: import('@playwright/test').Page, pacific: string) => page.clock.setFixedTime(new Date(`${pacific}-08:00`));
+
 test.beforeEach(async ({ page }) => {
   await Promise.all([resetCrawl(), resetPins(), resetBingo(), resetPhotos()]);
   await enter(page);
 });
 
-test('the squads card shows until Dorian reveals the squads, then goes', async ({ page }) => {
+test('before the weekend, the yellow border marks the next event only', async ({ page }) => {
+  await at(page, '2026-12-18T15:00:00');
   await page.goto('/');
-  const teaser = page.getByRole('link', { name: /Squads revealed soon/ });
-  await expect(teaser).toBeVisible();
-  await expect(teaser).toHaveAttribute('href', '/crawl');
-
-  await setTeamsRevealed(true);
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'Friday, Dec 18' })).toBeVisible();
-  await expect(teaser).toHaveCount(0);
+  const next = page.getByRole('article').filter({ has: page.getByText('Next', { exact: true }) });
+  await expect(next).toHaveCount(1);
+  await expect(next.getByRole('heading', { name: 'Dinner at Fogo de Chao' })).toBeVisible();
+  // The Final round keeps its badge, not the border.
+  await expect(page.getByRole('article').filter({ hasText: 'Private airsoft' })).not.toHaveClass(/border-highlight/);
 });
 
 test('the itinerary keeps every detail: time hints, addresses and arrive early', async ({ page }) => {
@@ -29,8 +30,6 @@ test('the itinerary keeps every detail: time hints, addresses and arrive early',
   await expect(page.getByText('Pay Dorian')).toHaveCount(0);
 });
 
-// The live view follows the phone's clock, so these set it.
-const at = (page: import('@playwright/test').Page, pacific: string) => page.clock.setFixedTime(new Date(`${pacific}-08:00`));
 
 test('during the crawl, Plan shows it big with the race, what is next, and your tiles', async ({ page }) => {
   await setTeamsRevealed(true);

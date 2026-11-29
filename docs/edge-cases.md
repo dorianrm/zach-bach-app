@@ -229,8 +229,9 @@ A running list of edge cases found while building, and how each one is covered. 
 | Card with no end | "Now" until the next card starts | Unit |
 | TBD card | Never marked "now" | Unit |
 | TBD card with a time hint | Shows the hint big ("afternoon") and "time TBD" | E2E |
-| Squads not revealed yet | Plan shows a "Squads revealed soon" card that links to Crawl | E2E |
-| Squads revealed | The card is gone | E2E |
+| Before the weekend | The next event gets the yellow border and a "Next" badge. No other card has the border | E2E |
+| During the weekend | The yellow border and a "Now" badge move to the event happening now | E2E |
+| Final round card | Keeps its badge and violet glow, never the border on its own | E2E |
 | Countdown, a minute or more left | Three tiles: days, hours, minutes. Screen readers hear one line ("Starts in 4h 12m") | Unit, E2E |
 | Weekend live (first start to last end, by the phone's clock) | Plan shows the Now card, Up next, tiles and a short timeline. The header is compact | E2E |
 | Between events (Saturday morning) | The big card shows the next event as "Next up" | E2E |
