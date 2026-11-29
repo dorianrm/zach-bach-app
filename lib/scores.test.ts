@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { standings, type AwardRow, type TeamRow } from './scores';
+import { placeOf, standings, type AwardRow, type Standing, type TeamRow } from './scores';
 
 const teams: TeamRow[] = [
   { id: 'red', name: 'Red Squad', color: '#ff6b5e', sort: 0 },
@@ -71,5 +71,21 @@ describe('standings', () => {
       { id: 'second', points: 1, label: 'Bonus', time: '9:30 PM' },
       { id: 'first', points: 2, label: "Groom's choice", time: '9:14 PM' },
     ]);
+  });
+});
+
+describe('placeOf', () => {
+  const row = (id: string, total: number): Standing => ({ id, name: id, color: '#fff', total, members: [], history: [] });
+  const list = [row('red', 12), row('blue', 9), row('gray', 9), row('green', 3)];
+
+  it('ranks the leader first and shares a place on a tie', () => {
+    expect(placeOf(list, 'red')).toBe(1);
+    expect(placeOf(list, 'blue')).toBe(2);
+    expect(placeOf(list, 'gray')).toBe(2);
+    expect(placeOf(list, 'green')).toBe(4);
+  });
+
+  it('is null for a team not in the list', () => {
+    expect(placeOf(list, 'none')).toBeNull();
   });
 });

@@ -52,3 +52,11 @@ export function standings(teams: TeamRow[], awards: AwardRow[], guests: RosterGu
         .map((a) => ({ id: a.id, points: a.points, label: awardLabel(a), time: formatInstant(a.created_at) })),
     }));
 }
+
+// A team's place in standings (already highest first): 1 for the leader. Teams on the same
+// total share a place. Null when the team is not in the list.
+export function placeOf(list: Standing[], teamId: string): number | null {
+  const team = list.find((s) => s.id === teamId);
+  if (!team) return null;
+  return 1 + list.filter((s) => s.total > team.total).length;
+}

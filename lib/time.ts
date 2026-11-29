@@ -82,3 +82,12 @@ export function countdown(nowMs: number, startMs: number): string | null {
   // Under a minute still reads as 1 min, never 0.
   return hours >= 1 ? `Starts in ${hours}h ${minutes}m` : `Starts in ${Math.max(1, minutes)} min`;
 }
+
+// How long until a later start, short: 'in 2h 05m', 'in 12 min'. 'now' once it has started.
+export function startsIn(nowMs: number, startMs: number): string {
+  const left = startMs - nowMs;
+  if (left <= 0) return 'now';
+  const hours = Math.floor(left / HOUR);
+  const minutes = Math.floor((left % HOUR) / 60_000);
+  return hours >= 1 ? `in ${hours}h ${String(minutes).padStart(2, '0')}m` : `in ${Math.max(1, minutes)} min`;
+}

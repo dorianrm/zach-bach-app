@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countdown, countdownParts, formatClock, formatStamp, pacificToUtc } from './time';
+import { countdown, countdownParts, formatClock, formatStamp, pacificToUtc, startsIn } from './time';
 
 describe('pacificToUtc', () => {
   it('converts PST (UTC-8) wall clock to UTC', () => {
@@ -62,5 +62,17 @@ describe('countdownParts', () => {
 
   it('is null once the weekend has started', () => {
     expect(countdownParts(start, start)).toBeNull();
+  });
+});
+
+describe('startsIn', () => {
+  const start = pacificToUtc('2026-12-19T20:30');
+  it('counts hours and padded minutes, then minutes', () => {
+    expect(startsIn(start - (2 * 60 + 5) * 60_000, start)).toBe('in 2h 05m');
+    expect(startsIn(start - 12 * 60_000, start)).toBe('in 12 min');
+    expect(startsIn(start - 10_000, start)).toBe('in 1 min');
+  });
+  it('says now once it has started', () => {
+    expect(startsIn(start, start)).toBe('now');
   });
 });
