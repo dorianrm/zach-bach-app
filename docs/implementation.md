@@ -434,7 +434,8 @@ If missed: printed bingo cards, scored on paper at dessert.
 - `tile_order` stores indexes. After cards exist, edit tile text only, never the order or count.
 - Long tile text: small font, up to 4 lines per tile. Tune while building.
 - Every card uses the same 24 tiles. A larger pool (24 of N per card) was simulated and did not change the pace or pileups, and it would leave the best tiles off some cards.
-- Tile mix: 12 easy, 8 medium, 4 hard. In a simulation of 16 players, this gives the 3 winners at about 7:36, 7:47 and 7:55 PM, with a 2% chance of fewer than 3 winners by 9:30. 14/7/3 ends too early, and harder than 10/10/4 risks no 3rd winner.
+- Tiles are dares. Each tile has a type, a gate (8 instant, 14 service, 2 slow), a difficulty tag (14 easy, 8 medium, 2 hard) and a witness Dorian can ask before he confirms. List and pace: `docs/bingo-tiles.md`.
+- 1 line wins (1st to 3rd). A first blackout is planned as a 4th award. Open item: points and code (detection, confirm with undo, scoreboard).
 
 **Done when**
 
@@ -602,7 +603,7 @@ If missed: a shared Google Photos album link in the group chat.
 - [ ] Guest list with team assignments. Needed for T7 testing by Dec 10.
 - [ ] Crawl stops, challenges, points and rules. Needed for T5 by Dec 6. T5 ships with placeholders in `content/crawl.ts`.
 - [ ] Team names and colors. T3 shipped with placeholders (Red, Gray, Gold Squad). Needed before the reveal.
-- [ ] Final 24 bingo tiles (12 easy, 8 medium, 4 hard). Draft and open items in `docs/bingo-tiles.md`. Needed for T6.
+- [ ] Bingo tiles: final draft in `docs/bingo-tiles.md`. Owed: booking manager checks (Malagueta peppers, Feijoada Bar), mocktails on drink tiles, blackout points. Then copy to `content/bingo-tiles.ts`.
 - [ ] Bingo prize
 - [ ] Saturday start times and pub name for the itinerary
 - [x] Repo host: `dorianrm/zach-bach-app`, Dorian's personal GitHub
