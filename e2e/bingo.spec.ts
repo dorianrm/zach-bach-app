@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bingoAwards, claimBingoPlace, giveFullLine, resetBingo, resetCrawl, resetPins } from './db';
+import { bingoAwards, blackoutAwards, claimBingoBlackout, claimBingoPlace, giveFullCard, giveFullLine, resetBingo, resetCrawl, resetPins } from './db';
 import { enter, join, secondPhone, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -305,4 +305,30 @@ test('a guest with no team gets a place but no award row', { tag: '@one-device' 
   await giveFullLine('Zach Luis');
   expect(await claimBingoPlace('Zach Luis')).toBe(1);
   expect(await bingoAwards()).toEqual([]);
+});
+
+test('4 blackout claims at the same moment give exactly one blackout', async () => {
+  const names = ['Dorian Raboy', 'Alex Weirth', 'Benjamin Burton', 'Chris Acosta'];
+  for (const name of names) await giveFullCard(name);
+  const won = await Promise.all(names.map((name) => claimBingoBlackout(name)));
+  expect(won.filter(Boolean)).toHaveLength(1);
+  const winner = names[won.indexOf(true)];
+  const team_id = winner === 'Dorian Raboy' || winner === 'Alex Weirth' ? 'red' : 'gray';
+  expect(await blackoutAwards()).toEqual([{ team_id, points: 3, note: `Bingo blackout: ${winner}` }]);
+  // The holder claiming again keeps it, with no second award.
+  expect(await claimBingoBlackout(winner)).toBe(true);
+  expect(await blackoutAwards()).toHaveLength(1);
+});
+
+test('a line winner can also win the blackout, and a guest with no team gets no blackout award', async () => {
+  await giveFullCard('Alex Weirth');
+  expect(await claimBingoPlace('Alex Weirth')).toBe(1);
+  expect(await claimBingoBlackout('Alex Weirth')).toBe(true);
+  expect(await bingoAwards()).toEqual([{ team_id: 'red', points: 3, note: 'Bingo 1st: Alex Weirth' }]);
+  expect(await blackoutAwards()).toEqual([{ team_id: 'red', points: 3, note: 'Bingo blackout: Alex Weirth' }]);
+
+  await resetBingo();
+  await giveFullCard('Zach Luis');
+  expect(await claimBingoBlackout('Zach Luis')).toBe(true);
+  expect(await blackoutAwards()).toEqual([]);
 });

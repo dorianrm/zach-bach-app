@@ -120,15 +120,22 @@ export async function fileSize(path: string): Promise<number> {
   return data!.size;
 }
 
-// Deletes every bingo card and bingo award, so each bingo test starts before anyone opened /bingo.
+// Deletes every bingo card and bingo award (lines and blackout), so each bingo test starts before anyone opened /bingo.
 export async function resetBingo() {
   check('clear bingo cards', (await db.from('bingo_cards').delete().not('guest_id', 'is', null)).error);
-  check('clear bingo awards', (await db.from('awards').delete().eq('source', 'bingo')).error);
+  check('clear bingo awards', (await db.from('awards').delete().in('source', ['bingo', 'blackout'])).error);
 }
 
 // A card with the top row marked, written straight to the database, for claim tests.
 export async function giveFullLine(name: string) {
   const marks = Array.from({ length: 25 }, (_, i) => i < 5 || i === 12);
+  const tile_order = Array.from({ length: 24 }, (_, i) => i);
+  check('insert card', (await db.from('bingo_cards').insert({ guest_id: await guestId(name), tile_order, marks })).error);
+}
+
+// A card with all 24 tiles marked (a blackout, which also has every line), for claim tests.
+export async function giveFullCard(name: string) {
+  const marks = Array.from({ length: 25 }, () => true);
   const tile_order = Array.from({ length: 24 }, (_, i) => i);
   check('insert card', (await db.from('bingo_cards').insert({ guest_id: await guestId(name), tile_order, marks })).error);
 }
@@ -142,6 +149,19 @@ export async function claimBingoPlace(name: string): Promise<number | null> {
   const { data, error } = await db.rpc('claim_bingo_place', { p_guest: await guestId(name) });
   check('claim bingo place', error);
   return data;
+}
+
+export async function claimBingoBlackout(name: string): Promise<boolean> {
+  const { data, error } = await db.rpc('claim_bingo_blackout', { p_guest: await guestId(name) });
+  check('claim bingo blackout', error);
+  return data;
+}
+
+// Live blackout rows only: a removed blackout is undone, not deleted.
+export async function blackoutAwards(): Promise<{ team_id: string; points: number; note: string }[]> {
+  const { data, error } = await db.from('awards').select('team_id, points, note').eq('source', 'blackout').is('undone_at', null);
+  check('blackout awards', error);
+  return data!;
 }
 
 // Live bingo rows only: a removed win is undone, not deleted.

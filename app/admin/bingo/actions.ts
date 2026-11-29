@@ -2,7 +2,7 @@
 
 import { refresh } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
-import { emptyMarks, hasLine } from '@/lib/bingo';
+import { emptyMarks, hasBlackout, hasLine } from '@/lib/bingo';
 import { db } from '@/lib/db';
 
 // What the admin page says after a tap, so Dorian sees the result without scrolling.
@@ -14,16 +14,21 @@ const done = (message: string): AdminResult => {
   return { message, at: Date.now() };
 };
 
-// The guest's marks, place and name, or null before their first visit.
+// The guest's marks, place, blackout and name, or null before their first visit.
 const guestCard = async (guestId: string) => {
   const { data, error } = await db()
     .from('bingo_cards')
-    .select('marks, place, guests (name)')
+    .select('marks, place, blackout_at, guests (name)')
     .eq('guest_id', guestId)
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  return { marks: data.marks as boolean[], place: data.place as number | null, name: (data.guests as unknown as { name: string }).name };
+  return {
+    marks: data.marks as boolean[],
+    place: data.place as number | null,
+    blackout: data.blackout_at !== null,
+    name: (data.guests as unknown as { name: string }).name,
+  };
 };
 
 // After Dorian checked the card at the table: gives the next free place and the team's
@@ -93,13 +98,75 @@ export async function removeBingoWinner(_prev: AdminResult, form: FormData): Pro
   return done(`Removed ${card.name}'s ${ordinal(card.place)}. Points taken back, card cleared.`);
 }
 
-// Before the weekend: deletes every card, place and bingo award, for example after checks
+// After Dorian spot-checked 3 tiles at the table: gives the one blackout and +3 for the
+// guest's team. A line winner can win it too. The card is checked again here, in case the
+// guest unmarked a tile since the page loaded.
+export async function confirmBlackout(_prev: AdminResult, form: FormData): Promise<AdminResult> {
+  await requireAdmin();
+  const guestId = String(form.get('guestId') ?? '');
+  const card = await guestCard(guestId);
+  if (!card) return done('No card yet.');
+  if (card.blackout) return done(`${card.name} already has the blackout.`);
+  if (!hasBlackout(card.marks)) return done(`${card.name} has no blackout anymore. Nothing given.`);
+  const { data: won, error } = await db().rpc('claim_bingo_blackout', { p_guest: guestId });
+  if (error) throw error;
+  if (!won) return done('Someone already has the blackout. Nothing given.');
+  return done(`${card.name} has the blackout. Everyone sees it now.`);
+}
+
+// A full card Dorian does not accept. Clears the marks, so the guest leaves the waiting list.
+// A line place the guest already holds stays.
+export async function rejectBlackout(_prev: AdminResult, form: FormData): Promise<AdminResult> {
+  await requireAdmin();
+  const guestId = String(form.get('guestId') ?? '');
+  const card = await guestCard(guestId);
+  if (!card) return done('No card yet.');
+  const cleared = await db()
+    .from('bingo_cards')
+    .update({ marks: emptyMarks() })
+    .eq('guest_id', guestId)
+    .is('blackout_at', null)
+    .select('guest_id');
+  if (cleared.error) throw cleared.error;
+  if (cleared.data.length === 0) return done(`${card.name} already has the blackout. Use remove instead.`);
+  return done(`Cleared ${card.name}'s card. Not a blackout.`);
+}
+
+// Takes back a wrong blackout: clears it, undoes the +3, and clears the guest's marks, so the
+// card leaves the waiting list. A line place the guest holds stays. The next full card can win.
+export async function removeBlackout(_prev: AdminResult, form: FormData): Promise<AdminResult> {
+  await requireAdmin();
+  const guestId = String(form.get('guestId') ?? '');
+  const card = await guestCard(guestId);
+  if (!card?.blackout) return done('Already removed.');
+
+  // Only if the blackout is still there, so a double tap undoes one award.
+  const cleared = await db()
+    .from('bingo_cards')
+    .update({ blackout_at: null, marks: emptyMarks() })
+    .eq('guest_id', guestId)
+    .not('blackout_at', 'is', null)
+    .select('guest_id');
+  if (cleared.error) throw cleared.error;
+  if (cleared.data.length === 0) return done('Already removed.');
+
+  // One live blackout row at most. Undone, never deleted, so the team history stays readable.
+  const undone = await db()
+    .from('awards')
+    .update({ undone_at: new Date().toISOString() })
+    .eq('source', 'blackout')
+    .is('undone_at', null);
+  if (undone.error) throw undone.error;
+  return done(`Removed ${card.name}'s blackout. Points taken back, card cleared.`);
+}
+
+// Before the weekend: deletes every card, place, blackout and bingo award, for example after checks
 // on a Vercel preview (which uses the real database). Cards are shuffled again on the next visit.
 export async function clearAllBingo(): Promise<AdminResult> {
   await requireAdmin();
   const cards = await db().from('bingo_cards').delete({ count: 'exact' }).not('guest_id', 'is', null);
   if (cards.error) throw cards.error;
-  const awards = await db().from('awards').delete({ count: 'exact' }).eq('source', 'bingo');
+  const awards = await db().from('awards').delete({ count: 'exact' }).in('source', ['bingo', 'blackout']);
   if (awards.error) throw awards.error;
   const n = (count: number | null, word: string) => `${count ?? 0} ${word}${count === 1 ? '' : 's'}`;
   if (!cards.count && !awards.count) return done('Nothing to clear. No one has a card yet.');
