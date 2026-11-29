@@ -232,6 +232,13 @@ A running list of edge cases found while building, and how each one is covered. 
 | Squads not revealed yet | Plan shows a "Squads revealed soon" card that links to Crawl | E2E |
 | Squads revealed | The card is gone | E2E |
 | Countdown, a minute or more left | Three tiles: days, hours, minutes. Screen readers hear one line ("Starts in 4h 12m") | Unit, E2E |
+| Weekend live (first start to last end, by the phone's clock) | Plan shows the Now card, Up next, tiles and a short timeline. The header is compact | E2E |
+| Between events (Saturday morning) | The big card shows the next event as "Next up" | E2E |
+| After the weekend | Plan goes back to the full itinerary, with no countdown | E2E |
+| Visitor not signed in, during the weekend | One tile asks them to sign in | E2E |
+| Squads not revealed, or guest with no squad | No squad tile | Not tested |
+| No bingo card yet (Bingo tab never opened) | No bingo tile. Plan never creates a card | Not tested |
+| First load during the weekend | The page shows the itinerary for a moment, then the live view once the page script runs | Accepted |
 
 ## Motion
 
