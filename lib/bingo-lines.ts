@@ -10,6 +10,11 @@ export const LINES: number[][] = [
   range.map((i) => (i + 1) * 4),
 ];
 
+// All 25 squares marked: the 24 tiles plus the free center.
+export function hasBlackout(marks: boolean[]): boolean {
+  return marks.length === 25 && marks.every(Boolean);
+}
+
 // Every line that is fully marked.
 export function finishedLines(marks: boolean[]): number[][] {
   return LINES.filter((line) => line.every((p) => marks[p]));

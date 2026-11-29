@@ -235,6 +235,20 @@ A running list of edge cases found while building, and how each one is covered. 
 | Another player marks a tile | Their "Who is close" row updates within ~5 s, no reload. Your own row updates on the tap. | E2E |
 | Long winner name on the podium | Cut with an ellipsis in its column | Not tested |
 | Tile text edited after cards exist | Cards show the new text. Reordering or adding tiles would scramble cards. | Accepted |
+| Guest marks all 24 tiles | No blackout yet. "Blackout! Find Dorian to check your card." Shows at the top of the admin board with "Check blackout" and 3 random marked tiles to check. | Not tested |
+| Dorian confirms a blackout | "Blackout: <name>" on every phone within ~5 s. +3 for the squad, source `blackout`. | Not tested |
+| Line winner blacks out | Keeps the line place and also gets the blackout | Not tested |
+| Second full card after a confirmed blackout | No "Check blackout", no points | Not tested |
+| Two blackout confirms at the same moment | Table lock gives it to one. Unique index on `blackout_at` is the backstop. | Not tested |
+| Guest unmarks a tile after Dorian loaded the page, then he confirms the blackout | "No blackout anymore. Nothing given." | Not tested |
+| Fake blackout | "Not a blackout" clears the marks. A line place stays. | Not tested |
+| Wrong blackout | "Remove blackout": award undone, marks cleared, a line place stays. The next full card can win it. | Not tested |
+| Dorian removes 1st place while a blackout stands | Only the 1st-place +3 is undone. The blackout +3 stays (different source). | Not tested |
+| Blackout winner with no team | Blackout, no award row | Not tested |
+| "Clear all bingo" after a blackout | Blackout and its award deleted too | Not tested |
+| "Reset crawl" or the crawl undo after a blackout | The blackout award stays, the same as the line head starts | Not tested |
+| Blackout pattern | All 25 squares, the free center counts, 24 of 24 needed | Unit |
+| Spot-check tiles | 3 different random marked tiles, never the free center, in card order. Fewer when fewer are marked. | Unit |
 
 ## Calendar
 
