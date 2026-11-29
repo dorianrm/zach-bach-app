@@ -4,7 +4,8 @@ import { mapUrl } from '@/lib/itinerary';
 import { formatClock } from '@/lib/time';
 import { Tag } from './Tag';
 
-type Props = { card: Card; now?: boolean };
+// `mark`: the one card to go to. 'now' while it happens, else 'next' for the next one.
+type Props = { card: Card; mark?: 'now' | 'next' };
 
 const icon = (path: ReactNode) => (
   <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -51,8 +52,9 @@ function Place({ card }: { card: Card }) {
   );
 }
 
-// Shows only the fields that are filled in. A card with a label (the Final round) stands out.
-export function EventCard({ card, now = false }: Props) {
+// Shows only the fields that are filled in. The yellow border means one thing: go here next
+// (or now). A card with a label (the Final round) gets its badge and a violet glow.
+export function EventCard({ card, mark }: Props) {
   const details = [card.gettingThere && `Getting there: ${card.gettingThere}`, card.bring && `Bring: ${card.bring}`].filter(
     Boolean,
   ) as string[];
@@ -60,14 +62,14 @@ export function EventCard({ card, now = false }: Props) {
 
   return (
     <article
-      className={`flex flex-col gap-1.5 rounded-xl bg-card p-4 ${now ? 'glow ' : ''}${
-        now || featured ? 'border-2 border-highlight' : ''
+      className={`flex flex-col gap-1.5 rounded-xl bg-card p-4 ${mark === 'now' ? 'glow ' : ''}${
+        mark ? 'border-2 border-highlight' : ''
       } ${featured ? 'bg-[radial-gradient(90%_90%_at_100%_0%,color-mix(in_srgb,var(--color-glow)_40%,transparent),transparent_60%)]' : ''}`}
     >
       <div className="flex items-center justify-between gap-3">
         <Time card={card} />
         <div className="flex items-center gap-2">
-          {now && <Tag>Now</Tag>}
+          {mark && <Tag>{mark === 'now' ? 'Now' : 'Next'}</Tag>}
           {card.label ? (
             <Tag>{card.label}</Tag>
           ) : (

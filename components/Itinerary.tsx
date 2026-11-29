@@ -1,7 +1,7 @@
 'use client';
 
 import { days, type Card, type Day } from '@/content/itinerary';
-import { currentCardIndex } from '@/lib/itinerary';
+import { cardStatuses } from '@/lib/itinerary';
 import { useNow } from '@/lib/now';
 import { EventCard } from './EventCard';
 
@@ -14,9 +14,12 @@ function dotClass(card: Card) {
 }
 
 export function Itinerary({ cards }: { cards: Card[] }) {
-  // Null on the server, so it renders no "now" card.
+  // The one card to go to: the one happening now, else the next one. None after the weekend.
+  // `now` is null on the server, so the mark appears once the page script runs.
   const now = useNow();
-  const nowIndex = now === null ? -1 : currentCardIndex(cards, now);
+  const statuses = now === null ? null : cardStatuses(cards, now);
+  const nowIndex = statuses ? statuses.indexOf('now') : -1;
+  const markIndex = statuses ? (nowIndex >= 0 ? nowIndex : statuses.indexOf('upcoming')) : -1;
 
   const groups = (Object.keys(days) as Day[])
     .map((day) => ({ day, items: cards.map((card, index) => ({ card, index })).filter((c) => c.card.day === day) }))
@@ -36,7 +39,7 @@ export function Itinerary({ cards }: { cards: Card[] }) {
           {items.map(({ card, index }) => (
             <li key={index} className="relative">
               <span aria-hidden="true" className={`absolute rounded-full ${dotClass(card)}`} />
-              <EventCard card={card} now={index === nowIndex} />
+              <EventCard card={card} mark={index === markIndex ? (index === nowIndex ? 'now' : 'next') : undefined} />
             </li>
           ))}
         </ol>
