@@ -9,7 +9,6 @@ import { PhaseSwitch } from '@/components/PhaseSwitch';
 import { TonightTiles } from '@/components/TonightTiles';
 import { cards, lastUpdated } from '@/content/itinerary';
 import { currentGuest } from '@/lib/auth';
-import { teamsRevealed } from '@/lib/crawl';
 import { googleCalendarUrl } from '@/lib/ics';
 import { weekendWindow } from '@/lib/itinerary';
 import { loadTonight } from '@/lib/tonight';
@@ -41,9 +40,6 @@ export default function PlanPage() {
         {...live}
         before={
           <>
-            <Suspense fallback={null}>
-              <SquadsTeaser />
-            </Suspense>
             <Itinerary cards={cards} />
             <p className="text-center font-mono text-[11px] text-muted">Updated {formatStamp(lastUpdated)}</p>
           </>
@@ -60,28 +56,6 @@ export default function PlanPage() {
         }
       />
     </PageShell>
-  );
-}
-
-// Until Dorian reveals the squads, a nudge toward the Crawl tab. Gone after the reveal.
-async function SquadsTeaser() {
-  await connection();
-  if (await teamsRevealed()) return null;
-  return (
-    <a
-      href="/crawl"
-      className="flex items-center gap-3.5 rounded-xl bg-card px-4 py-3.5 text-text no-underline shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-highlight)_35%,transparent)]"
-    >
-      <span aria-hidden="true" className="flex size-[38px] shrink-0 items-center justify-center rounded-xl bg-highlight/20 text-highlight">
-        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={2}>
-          <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
-        </svg>
-      </span>
-      <span className="flex flex-col gap-0.5">
-        <span className="text-[15px] font-bold">Squads revealed soon</span>
-        <span className="text-[13px] text-muted">Points at every stop of Friday&apos;s bar crawl.</span>
-      </span>
-    </a>
   );
 }
 
