@@ -28,6 +28,9 @@ This file holds the tile brainstorm for T6. The tiles go live in `content/bingo-
 | Types | Wholesome with Zach, involves Zach, eating challenges suited to Fogo, easy to medium drinking challenges, guest mixing. |
 | Food tiles use items that are almost sure to be there | Fogo's site marks some Market Table items as seasonal. Those are out. Menus are "specific to each location", so the booking manager confirms the rest. |
 | Keep 1 line to win, add a blackout | Lines are the early icebreaker. The blackout keeps the card alive for the rest of dinner. |
+| The first blackout gives the squad +3 | Same as the 1st line. The median blackout comes only about 30 minutes after the lines, so a bigger prize would make the lines feel small. |
+| A line winner can also win the blackout | The fastest line winners are the most likely to chase it. If they cannot win it, their cards are dead after 7:30. |
+| A mocktail counts on the drink tiles, and the tile says so | Otherwise a non-drinker can never black out. Tile 22 already says "drink", which covers a mocktail. |
 
 ### Every tile can happen up to 15 times
 
@@ -126,9 +129,9 @@ Gate: **Instant** (anyone can do it at 7:05), **Service** (waits on drinks, side
 | 17 | Try 10 different cuts. | Eating | Slow | H | Tablemate | Was "all 15". The seasonal cut may never come around. |
 | 18 | Eat a Malagueta pepper. | Eating | Instant | M | Tablemate | Hot Brazilian chili on the Market Table antipasti (national site). Confirm for Portland, and whether whole or sliced. |
 | 19 | Cheers with 5 different guests. | Drinking | Instant | E | Those guests | Any drink, water too. |
-| 20 | Order a caipirinha (1). | Drinking | Service | E | Tablemate |  |
-| 21 | Do a shot with 3+ guests (1). | Drinking | Service | E | Those guests |  |
-| 22 | Order a drink Zach suggests (1). | Drinking | Service | M | Zach |  |
+| 20 | Order a caipirinha or mocktail. | Drinking | Service | E | Tablemate |  |
+| 21 | Shot or mocktail with 3+ guests (1). | Drinking | Service | E | Those guests |  |
+| 22 | Order a drink Zach suggests (1). | Drinking | Service | M | Zach | A mocktail counts. Zach can suggest one. |
 | 23 | Learn how a guest met Zach. | Mixing | Instant | E | That guest |  |
 | 24 | Get a guest to try a cut you picked. | Mixing | Service | M | That guest |  |
 
@@ -136,10 +139,12 @@ Counts: 2 wholesome, 4 involves Zach, 12 eating, 4 drinking, 2 mixing. 8 instant
 
 ## Open items
 
-- [ ] Blackout: points (suggested +3, equal to 1st line), and whether a line winner can also win it (suggested yes). Needs code: blackout detection in `lib/bingo.ts`, a separate confirm with undo on `/admin/bingo`, and points on the scoreboard. Add to T7.
+- [x] Blackout rules: +3 for the squad, and a line winner can also win it. See Decisions.
+- [ ] Blackout code: detection in `lib/bingo.ts`, a separate confirm with undo on `/admin/bingo`, and points on the scoreboard. Add to T7.
 - [ ] Blackout confirm: spot-check 3 tiles with their witnesses, not all 24.
-- [ ] Booking manager: Malagueta peppers on the Portland Market Table (whole or sliced)? Feijoada Bar with rice and farofa? Are drinks and dessert in the package? Fish or cauliflower option needed? Cheese bread basket size?
-- [ ] Non-drinkers: 3 tiles need alcohol (20, 21, 22). Decide whether a mocktail counts as the "(1)". Otherwise a non-drinker can't black out.
+- [ ] Booking manager: Malagueta peppers on the Portland Market Table (whole or sliced)? Feijoada Bar with rice and farofa? Are drinks and dessert in the package? Fish or cauliflower option needed? Cheese bread basket size? Is there a mocktail menu?
+- [x] Non-drinkers: a mocktail counts on tiles 20, 21 and 22. See Decisions.
+- [ ] Check that tile 21 (36 characters) fits on a 375-point phone once the tiles are in `content/bingo-tiles.ts`.
 - [ ] Bingo prize.
 
 ## Rejected ideas
