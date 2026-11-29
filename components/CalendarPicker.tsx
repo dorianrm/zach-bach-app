@@ -12,7 +12,8 @@ const sheetButton =
 // Apple: one calendar file holds every ticked event.
 // Google: a link holds one event, and phones block opening several tabs from one tap,
 // so the Google button opens the ticked events one at a time.
-export function CalendarPicker({ events }: { events: CalendarEvent[] }) {
+// `variant` styles the opening button: primary on the Plan header.
+export function CalendarPicker({ events, variant = 'secondary' }: { events: CalendarEvent[]; variant?: 'primary' | 'secondary' }) {
   const sheet = useRef<HTMLDialogElement>(null);
   const [picked, setPicked] = useState(() => new Set(events.map((e) => e.tag)));
   const [googleStep, setGoogleStep] = useState(0);
@@ -36,7 +37,7 @@ export function CalendarPicker({ events }: { events: CalendarEvent[] }) {
 
   return (
     <>
-      <Button variant="secondary" onClick={open} className="h-12 w-full">
+      <Button variant={variant} onClick={open} className="h-12 w-full">
         Add to calendar
       </Button>
 

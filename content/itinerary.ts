@@ -24,9 +24,6 @@ export type Card = {
 
 export const lastUpdated = '2026-11-25T21:00';
 
-// Set to the Venmo username (no '@') to show the "Pay Dorian" button.
-export const venmoHandle: string | null = null;
-
 export const days: Record<Day, string> = {
   fri: 'Friday, Dec 18',
   sat: 'Saturday, Dec 19',

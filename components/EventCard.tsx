@@ -1,28 +1,41 @@
+import type { ReactNode } from 'react';
 import type { Card } from '@/content/itinerary';
 import { mapUrl } from '@/lib/itinerary';
 import { formatClock } from '@/lib/time';
 import { Tag } from './Tag';
 
-type Props = { card: Card; number: number; now?: boolean };
+type Props = { card: Card; now?: boolean };
 
-function TimeColumn({ card }: { card: Card }) {
+const icon = (path: ReactNode) => (
+  <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2}>
+    {path}
+  </svg>
+);
+const pin = icon(<><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>);
+const clock = icon(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>);
+
+// The big time, with the end (or AM/PM) beside it. A card with no start shows its time hint.
+function Time({ card }: { card: Card }) {
   if (!card.start) {
     return (
-      <div className="flex flex-col gap-1">
-        <p className="text-[34px] leading-none font-bold font-stretch-condensed text-highlight">TBD</p>
-        {card.timeHint && <p className="text-xs text-muted">{card.timeHint}</p>}
-      </div>
+      <p className="flex items-baseline gap-1.5">
+        <span className="text-[22px] leading-none font-bold font-stretch-condensed uppercase text-highlight">
+          {card.timeHint ?? 'TBD'}
+        </span>
+        {card.timeHint && <span className="text-xs text-muted">time TBD</span>}
+      </p>
     );
   }
   const start = formatClock(card.start);
   const end = card.end ? formatClock(card.end) : null;
   return (
-    <div className="flex flex-col gap-1">
-      <p className="text-[34px] leading-none font-bold font-stretch-condensed text-highlight">{start.clock}</p>
-      <p className="text-xs text-muted">
-        {end ? `to ${card.endApprox ? '~' : ''}${end.clock} ${end.period}` : start.period}
-      </p>
-    </div>
+    <p className="flex items-baseline gap-1.5">
+      <span className="text-[30px] leading-none font-bold font-stretch-condensed text-highlight">{start.clock}</span>
+      <span className="text-xs text-muted">
+        {start.period}
+        {end && ` to ${card.endApprox ? '~' : ''}${end.clock}${end.period !== start.period ? ` ${end.period}` : ''}`}
+      </span>
+    </p>
   );
 }
 
@@ -31,48 +44,59 @@ function Place({ card }: { card: Card }) {
   if (!text) return null;
   if (!card.address) return <p className="text-sm text-body">{text}</p>;
   return (
-    <a href={mapUrl(card.address)} target="_blank" rel="noopener noreferrer" className="text-sm text-link">
+    <a href={mapUrl(card.address)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-link">
+      {pin}
       {text}
     </a>
   );
 }
 
-// Shows only the fields that are filled in.
-export function EventCard({ card, number, now = false }: Props) {
-  const details = [card.arriveEarly, card.gettingThere && `Getting there: ${card.gettingThere}`, card.bring && `Bring: ${card.bring}`].filter(
+// Shows only the fields that are filled in. A card with a label (the Final round) stands out.
+export function EventCard({ card, now = false }: Props) {
+  const details = [card.gettingThere && `Getting there: ${card.gettingThere}`, card.bring && `Bring: ${card.bring}`].filter(
     Boolean,
   ) as string[];
+  const featured = Boolean(card.label);
 
   return (
     <article
-      className={`grid grid-cols-[84px_minmax(0,1fr)] gap-4 rounded-xl bg-card ${now ? 'glow border-2 border-highlight p-4' : 'p-[18px]'}`}
+      className={`flex flex-col gap-1.5 rounded-xl bg-card p-4 ${now ? 'glow ' : ''}${
+        now || featured ? 'border-2 border-highlight' : ''
+      } ${featured ? 'bg-[radial-gradient(90%_90%_at_100%_0%,color-mix(in_srgb,var(--color-glow)_40%,transparent),transparent_60%)]' : ''}`}
     >
-      <TimeColumn card={card} />
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center gap-2.5">
-          <p className={`font-mono text-xs font-medium ${card.label ? 'text-highlight' : 'text-muted'}`}>
-            {String(number).padStart(2, '0')}
-            {card.label && ` · ${card.label}`}
-          </p>
+      <div className="flex items-center justify-between gap-3">
+        <Time card={card} />
+        <div className="flex items-center gap-2">
           {now && <Tag>Now</Tag>}
+          {card.label ? (
+            <Tag>{card.label}</Tag>
+          ) : (
+            <span className="rounded-full bg-link/15 px-2.5 py-[3px] text-[11px] font-semibold text-link">{card.tag}</span>
+          )}
         </div>
-        <h3 className="text-xl font-semibold text-text">{card.title}</h3>
-        <Place card={card} />
-        {card.description && <p className="text-[15px] leading-normal text-body">{card.description}</p>}
-        {details.map((line) => (
-          <p key={line} className="text-[15px] leading-normal text-body">
-            {line}
-          </p>
-        ))}
-        {card.notes && card.notes.length > 0 && (
-          <ul className="list-disc pl-4 text-[13px] text-muted">
-            {card.notes.map((note) => (
-              <li key={note}>{note}</li>
-            ))}
-          </ul>
-        )}
-        {card.cost && <p className="text-[13px] text-muted">{card.cost} (estimate)</p>}
       </div>
+      <h3 className={`${featured ? 'text-[22px] font-bold' : 'text-xl font-semibold'} text-text`}>{card.title}</h3>
+      <Place card={card} />
+      {card.description && <p className="text-[15px] leading-normal text-body">{card.description}</p>}
+      {details.map((line) => (
+        <p key={line} className="text-[15px] leading-normal text-body">
+          {line}
+        </p>
+      ))}
+      {card.arriveEarly && (
+        <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-highlight">
+          {clock}
+          {card.arriveEarly}
+        </p>
+      )}
+      {card.notes && card.notes.length > 0 && (
+        <ul className="list-disc pl-4 text-[13px] text-muted">
+          {card.notes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      )}
+      {card.cost && <p className="text-[13px] text-muted">{card.cost} (estimate)</p>}
     </article>
   );
 }

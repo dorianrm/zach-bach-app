@@ -11,7 +11,8 @@ test.beforeEach(async ({ page }) => {
   await enter(page);
 });
 
-const countdown = (page: Page) => page.getByText(/days? to go|Starts in/);
+// The countdown tiles read as one timer; its label holds the time left.
+const countdown = (page: Page) => page.getByRole('timer');
 
 const shot = (page: Page, name: string) =>
   page.screenshot({ path: `test-results/screens/${test.info().project.name}-${name}.png` });
@@ -20,7 +21,9 @@ test('the plan header counts down to the first card, then the line goes', async 
   // 4 h 12 min before the 7:00 PM dinner.
   await page.clock.setFixedTime(new Date('2026-12-18T14:48:00-08:00'));
   await page.goto('/');
-  await expect(countdown(page)).toHaveText('Starts in 4h 12m');
+  await expect(countdown(page)).toHaveAttribute('aria-label', 'Starts in 4h 12m');
+  await expect(countdown(page).getByText('04', { exact: true })).toBeVisible();
+  await expect(countdown(page).getByText('12', { exact: true })).toBeVisible();
 
   await page.clock.setFixedTime(new Date('2026-12-18T19:01:00-08:00'));
   await page.reload();

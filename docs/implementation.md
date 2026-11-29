@@ -253,7 +253,6 @@ type Card = {
 - Map link: `https://maps.google.com/?q=` plus the encoded address.
 - Link preview: title, description, and a static image through Next.js `metadata`.
 - "Last updated": a `lastUpdated` constant in `content/itinerary.ts`. Bump it on every edit.
-- Venmo link at the top: `https://venmo.com/u/<handle>`.
 - Calendar file: every card with a start time. TBD cards are left out.
 - Add to calendar: one button opens a sheet. The guest ticks the events they attend, then picks a calendar. Apple Calendar: one file holds every ticked event. Google Calendar: a Google link holds one event, so the button opens the ticked events one at a time ("1 of 2").
 - The crawl card lists no stops. The crawl hub owns them (T5).
@@ -588,5 +587,4 @@ If missed: a shared Google Photos album link in the group chat.
 - [ ] Final 24 bingo tiles (12 easy, 8 medium, 4 hard). Draft and open items in `docs/bingo-tiles.md`. Needed for T6.
 - [ ] Bingo prize
 - [ ] Saturday start times and pub name for the itinerary
-- [ ] Venmo handle. The "Pay Dorian" button stays hidden until it is set.
 - [x] Repo host: `dorianrm/zach-bach-app`, Dorian's personal GitHub
