@@ -240,6 +240,11 @@ A running list of edge cases found while building, and how each one is covered. 
 | Squads not revealed, or guest with no squad | No squad tile | Not tested |
 | No bingo card yet (Bingo tab never opened) | No bingo tile. Plan never creates a card | Not tested |
 | First load during the weekend | The page shows the itinerary for a moment, then the live view once the page script runs | Accepted |
+| Plan view set to Live view now | Every phone shows the live view, even before or after the weekend (Next up before it starts) | E2E |
+| Plan view set to Itinerary only | Every phone shows the itinerary, even during the weekend | E2E |
+| Plan view back to Auto | Plan follows the clock again on the next load | E2E |
+| Plan view changed while a guest has Plan open | The guest sees it on their next load | Accepted |
+| A guest opens /admin/plan | "This page is for the organizer only." | E2E |
 
 ## Motion
 

@@ -84,6 +84,11 @@ export async function resetPhotos() {
   if (paths.length > 0) check('remove files', (await bucket.remove(paths)).error);
 }
 
+// The organizer's Plan view switch (settings.plan_view).
+export async function setPlanView(view: 'auto' | 'live' | 'before') {
+  check('plan view', (await db.from('settings').upsert({ key: 'plan_view', value: view })).error);
+}
+
 // The organizer's upload switch (settings.uploads_mode).
 export async function setUploadMode(mode: 'auto' | 'open' | 'closed') {
   check('upload mode', (await db.from('settings').upsert({ key: 'uploads_mode', value: mode })).error);
