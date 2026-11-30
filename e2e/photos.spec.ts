@@ -315,7 +315,9 @@ test('the roll: newest photo as a big card, tag counts, a wall, and the add butt
   // The add button sits above the tab bar, at both phone widths.
   const add = page.locator('label', { hasText: 'Add photos' });
   for (const width of [393, 375]) {
-    await page.setViewportSize({ width, height: 852 });
+    // Width only. Changing the height too can leave WebKit's tab bar at the old height for a
+    // while, so it and the button disagree about where the bottom is.
+    await page.setViewportSize({ width, height: page.viewportSize()!.height });
     // Polled: right after a resize the layout may not have settled.
     await expect
       .poll(async () => {
