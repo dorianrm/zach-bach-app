@@ -26,9 +26,17 @@ const RIGHT = ['aspect-[8/7]', 'aspect-[3/4]', 'aspect-square'];
 
 // Every photo is on the wall. The newest also show as cards above it. Tap for full size.
 // Plain <img> tags: photos are already resized, and next/image would use Vercel's image quota.
-// `filter` (the tag chips) sits between the cards and the wall.
-export function Gallery(props: { photos: GalleryPhoto[]; tags: string[]; isAdmin: boolean; empty: string; filter: ReactNode }) {
-  const { photos, tags, isAdmin, empty, filter } = props;
+// `filter` (the tag chips) sits between the cards and the wall. With a tag chosen the guest is
+// browsing, so `filtered` turns the cards off and leaves the wall.
+export function Gallery(props: {
+  photos: GalleryPhoto[];
+  tags: string[];
+  isAdmin: boolean;
+  empty: string;
+  filter: ReactNode;
+  filtered: boolean;
+}) {
+  const { photos, tags, isAdmin, empty, filter, filtered } = props;
   // Which photo is open, and whether it was tapped on a card or on the wall, so the view
   // grows from (and shrinks back to) the one that was tapped.
   const [opened, setOpened] = useState<Opened | null>(null);
@@ -36,7 +44,7 @@ export function Gallery(props: { photos: GalleryPhoto[]; tags: string[]; isAdmin
   // photo (or one that left the current filter) closes the view.
   const open = photos.find((p) => p.id === opened?.id);
   const show = (id: string, from: Place) => startTransition(() => setOpened({ id, from }));
-  const latest = photos.filter((p) => p.recent).slice(0, LATEST);
+  const latest = filtered ? [] : photos.filter((p) => p.recent).slice(0, LATEST);
   const columns = [photos.filter((_, i) => i % 2 === 0), photos.filter((_, i) => i % 2 === 1)];
 
   return (

@@ -347,6 +347,11 @@ test('the roll: newest photos as cards, tag counts, a wall, and the add button a
   const cards = page.getByRole('region', { name: 'Latest photos' }).getByRole('list');
   await cards.evaluate((el) => el.scrollBy({ left: 200 }));
   await expect.poll(() => latest.nth(1).evaluate((b) => Math.round(b.getBoundingClientRect().left))).toBe(24);
+
+  // With a tag chosen, the guest is browsing: no cards, only that tag on the wall.
+  await page.goto('/photos?tag=Crawl');
+  await expect(wall(page).getByRole('button')).toHaveCount(5);
+  await expect(page.getByRole('region', { name: 'Latest photos' })).toHaveCount(0);
 });
 
 test('photos older than an hour are only on the wall, and no cards show', async ({ page }) => {

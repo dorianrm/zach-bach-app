@@ -62,6 +62,7 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
         tags={tags}
         isAdmin={me.isAdmin}
         empty={tag ? `No ${tag} photos yet.` : 'No photos yet.'}
+        filtered={tag !== null}
         filter={
           <nav aria-label="Filter by tag" className="-mx-6 flex gap-2 overflow-x-auto px-6 [scrollbar-width:none]">
             {[null, ...tags].map((t) => {

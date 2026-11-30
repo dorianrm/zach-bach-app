@@ -171,7 +171,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | More than 4 photos from the last hour | The 4 newest are swipe cards. Every photo is on the wall too | E2E |
 | Card turns an hour old | Leaves the cards on the next load. It stays in place on the wall | Not tested |
 | Same photo open from a card or the wall | The view grows from, and shrinks back to, the one tapped | E2E (both open and close) |
-| Tag filter on the roll | Filters the cards and the wall. The header and chip counts stay for the whole roll | E2E (counts) |
+| Tag filter on the roll | No cards, only that tag on the wall. The header and chip counts stay for the whole roll | E2E |
 | Tag with no photos | Chip shows no count | Not tested |
 | Header count for Dorian | Includes hidden photos, the same set he sees | Not tested |
 | Floating "Add photos" at 375 and 393 points | Ends above the tab bar, inside the screen | E2E |
