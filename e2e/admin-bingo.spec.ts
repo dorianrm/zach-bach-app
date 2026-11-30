@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   await enter(page);
 });
 
-test('a guest cannot reach bingo admin', async ({ page }) => {
+test('a guest cannot reach bingo admin', { tag: '@one-device' }, async ({ page }) => {
   await signIn(page, 'Alex Weirth');
   await page.goto('/admin/bingo');
   await expect(page).toHaveURL('/admin?next=%2Fadmin%2Fbingo');

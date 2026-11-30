@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
   await enter(page);
 });
 
-test('a guest cannot reach admin', async ({ page }) => {
+test('a guest cannot reach admin', { tag: '@one-device' }, async ({ page }) => {
   await signIn(page, 'Alex Weirth');
 
   await page.goto('/more');

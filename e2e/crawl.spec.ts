@@ -7,12 +7,12 @@ test.beforeEach(async ({ page }) => {
   await enter(page);
 });
 
-test('the crawl tab asks a visitor to join first', async ({ page }) => {
+test('the crawl tab asks a visitor to join first', { tag: '@one-device' }, async ({ page }) => {
   await page.goto('/crawl');
   await expect(page).toHaveURL('/join?next=%2Fcrawl');
 });
 
-test('before the reveal, guests see no rosters, even in /api/state', async ({ page }) => {
+test('before the reveal, guests see no rosters, even in /api/state', { tag: '@one-device' }, async ({ page }) => {
   await signIn(page, 'Alex Weirth');
   await page.goto('/crawl');
   await expect(page.getByText('Teams revealed soon.')).toBeVisible();
@@ -22,12 +22,12 @@ test('before the reveal, guests see no rosters, even in /api/state', async ({ pa
   expect(await state.json()).toEqual({ teamsRevealed: false, bingoWinners: expect.any(Array) });
 });
 
-test('/api/state needs a joined guest', async ({ page }) => {
+test('/api/state needs a joined guest', { tag: '@one-device' }, async ({ page }) => {
   const res = await page.request.get('/api/state');
   expect(res.status()).toBe(401);
 });
 
-test('a guest cannot reach crawl admin', async ({ page }) => {
+test('a guest cannot reach crawl admin', { tag: '@one-device' }, async ({ page }) => {
   await signIn(page, 'Alex Weirth');
   await page.goto('/admin/crawl');
   await expect(page).toHaveURL('/admin?next=%2Fadmin%2Fcrawl');

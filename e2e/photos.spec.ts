@@ -61,7 +61,7 @@ function withExifDate(jpeg: Buffer, taken: string): Buffer {
   return Buffer.concat([jpeg.subarray(0, 2), header, Buffer.from('Exif\0\0', 'ascii'), tiff, jpeg.subarray(2)]);
 }
 
-test('the photos tab asks a visitor to join first', async ({ page }) => {
+test('the photos tab asks a visitor to join first', { tag: '@one-device' }, async ({ page }) => {
   await page.goto('/photos');
   await expect(page).toHaveURL('/join?next=%2Fphotos');
 });
@@ -141,7 +141,7 @@ test('the bucket is private: a file cannot be read without a signed URL', async 
   expect(res.ok()).toBe(false);
 });
 
-test('a guest cannot reach photos admin', async ({ page }) => {
+test('a guest cannot reach photos admin', { tag: '@one-device' }, async ({ page }) => {
   await signIn(page, 'Alex Weirth');
   await page.goto('/admin/photos');
   await expect(page).toHaveURL('/admin?next=%2Fadmin%2Fphotos');

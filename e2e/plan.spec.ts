@@ -115,7 +115,7 @@ test('Dorian forces the live view and the itinerary from Plan admin, then sets A
   await guest.context().close();
 });
 
-test('a guest cannot reach Plan admin', async ({ page }) => {
+test('a guest cannot reach Plan admin', { tag: '@one-device' }, async ({ page }) => {
   await signIn(page, 'Alex Weirth');
   await page.goto('/admin/plan');
   await expect(page.getByText('This page is for the organizer only.')).toBeVisible();

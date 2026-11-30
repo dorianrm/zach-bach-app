@@ -13,7 +13,14 @@ export default defineConfig({
   globalSetup: './e2e/global-setup.ts',
   // Reduced motion turns off the rise-in and page fades, so screenshots never catch a half-faded card.
   use: { baseURL: BASE_URL, trace: 'retain-on-failure', contextOptions: { reducedMotion: 'reduce' } },
-  projects: Object.entries(DEVICES).map(([name, device]) => ({ name, use: { ...device } })),
+  // Tests tagged @one-device check a server rule and only open pages, so the browser engine
+  // cannot change the result. They run on iPhone only. Anything that taps, uploads, polls,
+  // checks layout or takes a screenshot runs on both.
+  projects: Object.entries(DEVICES).map(([name, device]) => ({
+    name,
+    use: { ...device },
+    ...(name === 'android' && { grepInvert: /@one-device/ }),
+  })),
   webServer: {
     command: `npm run build && npx next start -p ${PORT}`,
     url: `${BASE_URL}/api/health`,

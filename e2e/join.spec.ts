@@ -153,7 +153,7 @@ test('a wrong current PIN counts toward the lock', async ({ page }) => {
   await expect(page.getByText(/Too many wrong tries/)).toBeVisible();
 });
 
-test('the organizer has no Change PIN', async ({ page }) => {
+test('the organizer has no Change PIN', { tag: '@one-device' }, async ({ page }) => {
   await signIn(page, 'Dorian Raboy');
   await page.goto('/more');
   await expect(page.getByRole('link', { name: 'Switch guest' })).toBeVisible();
