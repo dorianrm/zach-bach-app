@@ -28,7 +28,7 @@ Bachelor-weekend site for Dec 18-19, 2026. Dorian builds it with an agent and ru
 The agent can run DDL on the local stack, never on the hosted projects.
 
 1. Write the migration in `supabase/migrations/NNNN_name.sql` (your track's reserved number).
-2. Apply it locally: `supabase migration up`. If you edit a migration that already ran locally, run `supabase db reset` instead: `migration up` skips migrations it has applied, so the local database would keep the old version.
+2. Apply it locally: `supabase migration up`. If you edit a migration that already ran locally, reset both stacks instead (`supabase db reset`, then `supabase db reset --workdir .e2e-stack-2`): `migration up` skips migrations it has applied, so the local database would keep the old version.
 3. If it changes a table that has rows, rehearse it on data: `supabase db reset --version <previous>`, add rows with SQL (`docker exec supabase_db_zach-bach-app psql -U postgres -c "insert ..."`), then `supabase migration up`. Do not use `npm run e2e` to add the rows: its setup applies the new migration first. An empty table hides errors like a new `not null` column.
 4. Run the full local suite.
 5. Ask Dorian to paste it into the SQL editor of **both** hosted projects. Check it landed with a read through supabase-js.
@@ -39,10 +39,10 @@ The agent can run DDL on the local stack, never on the hosted projects.
 | Command | What | Time |
 |---|---|---|
 | `npm test` | Vitest, `lib/**/*.test.ts` only | about 1 s |
-| `npm run e2e` | Playwright, full suite, local Supabase stack. The default. | about 4 min |
+| `npm run e2e` | Playwright, full suite, two local Supabase stacks, two workers. The default. | about 2 min |
 | `npm run e2e:hosted` | Same suite against the hosted test project | about 10 min |
 
-Both e2e commands run on iPhone 16 (WebKit) and Pixel 9 (Chromium). They build and start their own server on port 3020 with test-only env (`e2e/env.ts`), and load fixtures into the test database.
+Both e2e commands run on iPhone 16 (WebKit) and Pixel 9 (Chromium). They build once and start one server per worker (ports 3020 and 3021 locally, 3020 only for hosted) with test-only env (`e2e/env.ts`), and load fixtures into each test database.
 
 ### When to run what
 
@@ -52,12 +52,14 @@ Both e2e commands run on iPhone 16 (WebKit) and Pixel 9 (Chromium). They build a
 
 ### The local stack (default)
 
-- The Supabase CLI runs Postgres, PostgREST, Storage and Auth in Docker (Colima). Config: `supabase/config.jsonc`. Database calls take a few ms instead of about 300 ms to the hosted project, which makes the suite about 3 times faster.
-- Before a run: `colima start`, then `npm run db:start` (about 12 s). After: `colima stop` stops both. If the stack is not running, the suite stops and says so.
-- Always start with `npm run db:start`, not plain `supabase start`. It first creates the stack's Docker network bound to `127.0.0.1`, so the database is not reachable from the local network. Plain `supabase start` listens on every interface.
+- The Supabase CLI runs Postgres, PostgREST, Storage and Auth in Docker (Colima). Config: `supabase/config.jsonc`. Database calls take a few ms instead of about 300 ms to the hosted project.
+- Two stacks, one per Playwright worker: stack 1 from `supabase/` (ports 543xx) and stack 2 from `.e2e-stack-2/` (ports 544xx, gitignored). `npm run db:start` rebuilds stack 2's folder from `supabase/` on every start: same config, pins and migrations. Each worker uses only its own stack and server (`TEST_PARALLEL_INDEX`), so tests never share data and two files run at a time. Hosted runs use one worker, because the hosted test project is one database.
+- To run a Supabase CLI command on stack 2, add `--workdir .e2e-stack-2`. The e2e setup applies new migrations to both stacks. `supabase db reset` after editing a migration resets only stack 1: run `supabase db reset --workdir .e2e-stack-2` too.
+- Before a run: `colima start`, then `npm run db:start` (about 20 s for both stacks). After: `colima stop` stops everything. If a stack is not running, the suite stops and says which one.
+- Always start with `npm run db:start` (`scripts/db-start.sh`), not plain `supabase start`. It first creates each stack's Docker network bound to `127.0.0.1`, so the databases are not reachable from the local network. Plain `supabase start` listens on every interface, and does not start stack 2.
 - The suite accepts only a `127.0.0.1` or `localhost` URL, so a local run never touches a hosted database.
 - The e2e setup runs `supabase migration up` before it loads fixtures, so new migration files are applied by themselves.
-- One stack per Mac. Every worktree shares it, so a migration from one branch stays applied when another branch runs.
+- The two stacks are per Mac. Every worktree shares them, so a migration from one branch stays applied when another branch runs. Together they use about 2 to 4 GB of RAM.
 - PostgREST and Storage are pinned to the hosted test project's versions in `supabase/.temp/rest-version` and `supabase/.temp/storage-version`. Postgres follows `db.major_version` in `supabase/config.jsonc`. When Supabase upgrades the hosted project (Dashboard > Settings > Infrastructure), update the pins. After `brew upgrade supabase`, run the full local suite once.
 - One-time setup per Mac: `brew install supabase/tap/supabase colima docker`, then `network.hostAddresses: true` in `~/.colima/default/colima.yaml`.
 
@@ -108,7 +110,7 @@ The remaining threads run as three tracks (Crawl, Bingo, Gallery). See "Parallel
 
 - One session per track, each in its own worktree and branch. `.worktreeinclude` copies `.env.local` and `.env.test.local` into new worktrees. If a worktree has no env files, stop and say so.
 - Use only your track's reserved migration number. Do not edit another track's files beyond the shared ones listed there.
-- **One e2e run at a time.** All tracks share the local stack (one per Mac), the hosted test project and port 3020, and the suite wipes the test guests. Before `npm run e2e` or `npm run e2e:hosted`, check that no other run is going: `pgrep -f "node.*playwright test"`. If one is, wait for it to finish. (Plain `pgrep -f "playwright test"` also matches any shell that is waiting for a run, including your own.)
+- **One e2e run at a time.** All tracks share the two local stacks, the hosted test project and ports 3020 and 3021, and the suite wipes the test guests. Before `npm run e2e` or `npm run e2e:hosted`, check that no other run is going: `pgrep -f "node.*playwright test"`. If one is, wait for it to finish. (Plain `pgrep -f "playwright test"` also matches any shell that is waiting for a run, including your own.)
 - Before merging, rebase on `main` and run `npm run e2e` once more.
 - Migrations still need Dorian to paste them into both hosted projects. Batch them: tell Dorian as soon as a migration file is final.
 

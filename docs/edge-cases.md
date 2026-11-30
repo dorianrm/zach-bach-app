@@ -282,5 +282,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | E2E run with the local stack stopped | Suite refuses to run and says to run `npm run db:start` | Not tested (guard in `e2e/env.ts`) |
 | Local stack URL not on this Mac | Suite refuses to run | Not tested (guard in `e2e/env.ts`) |
 | Someone on the same network tries the local database | Ports listen on `127.0.0.1` only (`npm run db:start`) | Checked by hand (`lsof`, and the LAN address refuses) |
+| Two e2e workers run at the same time | Each uses only its own stack and server, so neither sees the other's data | E2E (full suite passes with 2 workers) |
+| Local stack 2 not running | Suite refuses to run and names the stack | Not tested (guard in `e2e/env.ts`) |
 | Migration forgets a grant | Local suite fails with "permission denied", like hosted | Checked by hand in the spike |
 | Traffic flood | Vercel blocks basic floods. Hobby pauses, never bills. | Accepted |
