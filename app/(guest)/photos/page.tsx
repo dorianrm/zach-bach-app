@@ -1,10 +1,9 @@
 import { Suspense } from 'react';
-import { DayHeading } from '@/components/DayHeading';
 import { PageShell } from '@/components/PageShell';
 import { cards } from '@/content/itinerary';
 import { requireGuest, type Guest } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { BUCKET, photoTags } from '@/lib/photos';
+import { BUCKET, photoAge, photoTags } from '@/lib/photos';
 import { isBlocked, uploadStatus } from '@/lib/uploads';
 import { Gallery, type GalleryPhoto } from './Gallery';
 import { UploadForm } from './UploadForm';
@@ -28,15 +27,25 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
   const asked = (await searchParams).tag;
   // An unknown ?tag= shows every photo.
   const tag = typeof asked === 'string' && tags.includes(asked) ? asked : null;
-  const [photos, { mode, open }, blocked] = await Promise.all([listPhotos(me, tag), uploadStatus(), isBlocked(me.id)]);
+  const [rows, { mode, open }, blocked] = await Promise.all([listRows(me), uploadStatus(), isBlocked(me.id)]);
+  const photos = await withUrls(me, tag ? rows.filter((r) => r.tag === tag) : rows);
+  const people = new Set(rows.map((r) => r.guest_id)).size;
+  const counts = new Map<string, number>();
+  for (const r of rows) if (r.tag) counts.set(r.tag, (counts.get(r.tag) ?? 0) + 1);
 
+  // Direct children of <main>: each one rises in on load, and the floating button (UploadForm)
+  // must not sit inside a section that moves while it does.
   return (
     <>
       <section className="flex flex-col gap-3">
-        <DayHeading>Photos</DayHeading>
-        {open && !blocked ? (
-          <UploadForm tags={tags} />
-        ) : (
+        <div className="flex flex-col gap-0.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-highlight">
+            {rows.length} {rows.length === 1 ? 'photo' : 'photos'}
+            {people > 0 && ` · ${people} ${people === 1 ? 'person' : 'people'}`}
+          </p>
+          <h2 className="text-[52px] leading-[0.9] font-bold font-stretch-condensed uppercase">The roll</h2>
+        </div>
+        {!(open && !blocked) && (
           <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">
             {/* A blocked guest sees what everyone sees when uploads are paused, so a block is never
                 singled out. Outside the window they see the same dates as everyone else. */}
@@ -46,65 +55,77 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
           </p>
         )}
       </section>
-      <section className="flex flex-col gap-4">
-        <nav aria-label="Filter by tag" className="-mx-6 flex gap-2 overflow-x-auto px-6">
-          {[null, ...tags].map((t) => {
-            const active = t === tag;
-            return (
-              <a
-                key={t ?? 'all'}
-                href={t ? `/photos?tag=${encodeURIComponent(t)}` : '/photos'}
-                aria-current={active ? 'page' : undefined}
-                className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold no-underline ${
-                  active ? 'bg-link text-on-highlight' : 'border border-line text-text'
-                }`}
-              >
-                {t ?? 'All'}
-              </a>
-            );
-          })}
-        </nav>
-        {photos.length === 0 ? (
-          <p className="text-[15px] text-muted">{tag ? `No ${tag} photos yet.` : 'No photos yet.'}</p>
-        ) : (
-          <Gallery photos={photos} tags={tags} isAdmin={me.isAdmin} />
-        )}
-      </section>
+      <Gallery
+        photos={photos}
+        tags={tags}
+        isAdmin={me.isAdmin}
+        empty={tag ? `No ${tag} photos yet.` : 'No photos yet.'}
+        filter={
+          <nav aria-label="Filter by tag" className="-mx-6 flex gap-2 overflow-x-auto px-6 [scrollbar-width:none]">
+            {[null, ...tags].map((t) => {
+              const active = t === tag;
+              const count = t ? counts.get(t) : undefined;
+              return (
+                <a
+                  key={t ?? 'all'}
+                  href={t ? `/photos?tag=${encodeURIComponent(t)}` : '/photos'}
+                  aria-current={active ? 'page' : undefined}
+                  className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm no-underline ${
+                    active ? 'bg-text font-bold text-bg' : 'font-semibold text-body ring-1 ring-line ring-inset'
+                  }`}
+                >
+                  {t ?? 'All'}
+                  {/* Hidden from the link name, so "Crawl" still names the Crawl chip. */}
+                  {count && <span aria-hidden="true" className={active ? 'text-bg/70' : 'text-muted'}>{count}</span>}
+                </a>
+              );
+            })}
+          </nav>
+        }
+      />
+      {open && !blocked && <UploadForm tags={tags} />}
     </>
   );
 }
 
-// Newest first, with signed URLs for both sizes in one Storage call.
-// The full-size file is only downloaded when a guest taps the photo.
-// Guests never get hidden photos. The organizer sees them, marked, to unhide.
-async function listPhotos(me: Guest, tag: string | null): Promise<GalleryPhoto[]> {
+type Row = { id: string; guest_id: string; path: string; thumb_path: string; caption: string | null; tag: string | null; hidden: boolean; created_at: string; by: string };
+
+// Newest first. Guests never get hidden photos. The organizer sees them, marked, to unhide.
+// Every row comes back, so the header and the chips can count them all.
+async function listRows(me: Guest): Promise<Row[]> {
   let query = db()
     .from('photos')
-    .select('id, guest_id, path, thumb_path, caption, tag, hidden, guests(name)')
+    .select('id, guest_id, path, thumb_path, caption, tag, hidden, created_at, guests(name)')
     .order('created_at', { ascending: false });
   if (!me.isAdmin) query = query.eq('hidden', false);
-  if (tag) query = query.eq('tag', tag);
   const { data, error } = await query;
   if (error) throw error;
-  if (data.length === 0) return [];
+  return data.map(({ guests, ...p }) => {
+    // One guest per photo. The generated type allows an array, so take the first.
+    const guest = Array.isArray(guests) ? guests[0] : guests;
+    return { ...p, by: guest?.name ?? 'A guest' };
+  });
+}
 
-  const paths = data.flatMap((p) => [p.thumb_path, p.path]);
+// Signed URLs for both sizes in one Storage call, only for the photos on screen.
+// The full-size file is only downloaded when a guest taps the photo, or for the big newest cards.
+async function withUrls(me: Guest, rows: Row[]): Promise<GalleryPhoto[]> {
+  if (rows.length === 0) return [];
+  const paths = rows.flatMap((p) => [p.thumb_path, p.path]);
   const signed = await db().storage.from(BUCKET).createSignedUrls(paths, VIEW_SECONDS);
   if (signed.error) throw signed.error;
   const urls = new Map(signed.data.map((s) => [s.path, s.signedUrl]));
+  const now = Date.now();
 
-  return data.map((p) => {
-    // One guest per photo. The generated type allows an array, so take the first.
-    const guest = Array.isArray(p.guests) ? p.guests[0] : p.guests;
-    return {
-      id: p.id,
-      thumbUrl: urls.get(p.thumb_path) ?? '',
-      fullUrl: urls.get(p.path) ?? '',
-      caption: p.caption,
-      by: guest?.name ?? 'A guest',
-      tag: p.tag,
-      hidden: p.hidden,
-      mine: p.guest_id === me.id,
-    };
-  });
+  return rows.map((p) => ({
+    id: p.id,
+    thumbUrl: urls.get(p.thumb_path) ?? '',
+    fullUrl: urls.get(p.path) ?? '',
+    caption: p.caption,
+    by: p.by,
+    tag: p.tag,
+    hidden: p.hidden,
+    mine: p.guest_id === me.id,
+    age: photoAge(Date.parse(p.created_at), now),
+  }));
 }
