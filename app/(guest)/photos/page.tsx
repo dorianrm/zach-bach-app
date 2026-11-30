@@ -10,7 +10,7 @@ import { UploadForm } from './UploadForm';
 
 // Signed view URLs last 1 hour. A page left open longer needs a pull to refresh.
 const VIEW_SECONDS = 60 * 60;
-// Photos this new also show as the big "just now" cards above the wall.
+// The newest photo this new is also the big card above the wall.
 const RECENT_MS = 60 * 60 * 1000;
 
 export default function PhotosPage(props: PageProps<'/photos'>) {
@@ -111,7 +111,7 @@ async function listRows(me: Guest): Promise<Row[]> {
 }
 
 // Signed URLs for both sizes in one Storage call, only for the photos on screen.
-// The full-size file is only downloaded when a guest taps the photo, or for the big newest cards.
+// The full-size file is only downloaded when a guest taps the photo.
 async function withUrls(me: Guest, rows: Row[]): Promise<GalleryPhoto[]> {
   if (rows.length === 0) return [];
   const paths = rows.flatMap((p) => [p.thumb_path, p.path]);

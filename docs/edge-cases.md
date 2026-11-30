@@ -166,12 +166,12 @@ A running list of edge cases found while building, and how each one is covered. 
 | Guest blocked mid-upload | `savePhoto` refuses, the photo is not added (files stay as strays, cleared by "Delete all photos") | Not tested |
 | Dorian tries to block himself | Organizers are not in the list, and the action ignores them | E2E (list only) |
 | Guest removed from `content/guests.ts` | Their photo rows go with them (files stay in the bucket for the export) | Accepted |
-| Every photo older than an hour | No cards. Every photo is on the wall | E2E |
-| One photo from the last hour | One card that fills the width, and the same photo on the wall | Not tested |
-| More than 4 photos from the last hour | The 4 newest are swipe cards. Every photo is on the wall too | E2E |
-| Card turns an hour old | Leaves the cards on the next load. It stays in place on the wall | Not tested |
-| Same photo open from a card or the wall | The view grows from, and shrinks back to, the one tapped | E2E (both open and close) |
-| Tag filter on the roll | No cards, only that tag on the wall. The header and chip counts stay for the whole roll | E2E |
+| Every photo older than an hour | No big card. Every photo is on the wall | E2E |
+| One photo from the last hour | The big card says "New · 5 min", with no count. The same photo is on the wall | E2E |
+| Several photos from the last hour | The newest is the big card, "New · 5 min · 8 this hour". Every photo is on the wall too | E2E |
+| Big card turns an hour old | Leaves on the next load. It stays in place on the wall | Not tested |
+| Same photo open from the card or the wall | The view grows from, and shrinks back to, the one tapped | E2E (both open and close) |
+| Tag filter on the roll | No big card, only that tag on the wall. The header and chip counts stay for the whole roll | E2E |
 | Tag with no photos | Chip shows no count | Not tested |
 | Header count for Dorian | Includes hidden photos, the same set he sees | Not tested |
 | Floating "Add photos" at 375 and 393 points | Ends above the tab bar, inside the screen | E2E |
@@ -180,7 +180,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Picked photos | Captions, tags and Upload open in a sheet over the tab bar | E2E |
 | Sheet closed (×, Clear, backdrop or Escape) before uploading | Picked photos are dropped. Closing is off during an upload | Not tested |
 | Upload finished | Sheet closes, "Photo added." shows above the button for 4 s | E2E |
-| Newest card on a 3x phone | Uses the 400 px thumbnail, so it is a little soft. Tap for full size | Accepted |
+| Big card on a 3x phone | Uses the 400 px thumbnail, so it is a little soft. Tap for full size | Accepted |
 
 ## Bingo
 

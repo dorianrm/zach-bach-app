@@ -3,7 +3,7 @@ import { fileExists, fileSize, photosOf, resetPhotos, resetPins, seedPhoto, setU
 import { testDb } from './env';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
 
-// A new photo is both a card and a wall tile. Tests find it on the wall, where every photo is.
+// The newest photo is both the card and a wall tile. Tests find photos on the wall, where every photo is.
 const wall = (p: Page) => p.getByRole('region', { name: 'More photos' });
 
 test.beforeEach(async ({ page }) => {
@@ -278,7 +278,7 @@ test('Dorian clears every test photo from Photos admin', async ({ page }) => {
   await expect(page.getByText('No photos yet.')).toBeVisible();
 });
 
-test('the roll: newest photos as cards, tag counts, a wall, and the add button above the tab bar', async ({ page }, testInfo) => {
+test('the roll: newest photo as a big card, tag counts, a wall, and the add button above the tab bar', async ({ page }, testInfo) => {
   const colors = ['#ff8a5c', '#5b7cff', '#7b45e0', '#ffb347', '#3fa0a0', '#ff6b5e', '#c3cad6', '#b4407a'];
   const jpegs = await page.evaluate((fills) =>
     fills.map((fill, i) => {
@@ -300,12 +300,12 @@ test('the roll: newest photos as cards, tag counts, a wall, and the add button a
   await expect(page.getByRole('heading', { name: 'The roll' })).toBeVisible();
   await expect(page.getByText('8 photos · 2 people')).toBeVisible();
 
-  // All eight are from the last hour, so the four newest are cards, the newest first.
+  // All eight are from the last hour: the newest is the big card, which counts the rest.
   // Every photo is on the wall too.
-  const latest = page.getByRole('region', { name: 'Latest photos' }).getByRole('button');
-  await expect(latest).toHaveCount(4);
-  await expect(latest.first()).toHaveAccessibleName('Photo by Benjamin Burton: Newest');
-  await expect(latest.first()).toContainText('New · Just now');
+  const hero = page.getByRole('region', { name: 'Newest photo' }).getByRole('button');
+  await expect(hero).toHaveCount(1);
+  await expect(hero).toHaveAccessibleName('Photo by Benjamin Burton: Newest');
+  await expect(hero).toContainText('New · Just now · 8 this hour');
   await expect(wall(page).getByRole('button')).toHaveCount(8);
 
   // Counts on the chips, left out of the link names.
@@ -343,18 +343,13 @@ test('the roll: newest photos as cards, tag counts, a wall, and the add button a
     .toBe(true);
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-roll-end.png` });
 
-  // The cards swipe sideways and snap to the next one.
-  const cards = page.getByRole('region', { name: 'Latest photos' }).getByRole('list');
-  await cards.evaluate((el) => el.scrollBy({ left: 200 }));
-  await expect.poll(() => latest.nth(1).evaluate((b) => Math.round(b.getBoundingClientRect().left))).toBe(24);
-
-  // With a tag chosen, the guest is browsing: no cards, only that tag on the wall.
+  // With a tag chosen, the guest is browsing: no card, only that tag on the wall.
   await page.goto('/photos?tag=Crawl');
   await expect(wall(page).getByRole('button')).toHaveCount(5);
-  await expect(page.getByRole('region', { name: 'Latest photos' })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Newest photo' })).toHaveCount(0);
 });
 
-test('photos older than an hour are only on the wall, and no cards show', async ({ page }) => {
+test('photos older than an hour are only on the wall, and no card shows', async ({ page }) => {
   const dataUrl = await page.evaluate(() => {
     const canvas = Object.assign(document.createElement('canvas'), { width: 40, height: 30 });
     canvas.getContext('2d')!.fillRect(0, 0, 40, 30);
@@ -366,5 +361,5 @@ test('photos older than an hour are only on the wall, and no cards show', async 
   await signIn(page, 'Alex Weirth');
   await page.goto('/photos');
   await expect(wall(page).getByRole('button', { name: 'Photo by Benjamin Burton: Old one' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Latest photos' })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Newest photo' })).toHaveCount(0);
 });
