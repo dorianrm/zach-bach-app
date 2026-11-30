@@ -1,6 +1,7 @@
 // Test-only settings for the Playwright suite. Nothing here is used by the deployed site.
-// The suite talks to a separate Supabase project, read from .env.test.local.
+// The suite talks to a test database: the local Supabase stack, or the hosted test project.
 
+import { execSync } from 'node:child_process';
 import { scryptSync } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { devices } from '@playwright/test';
@@ -52,8 +53,34 @@ function readEnvFile(path: string): Record<string, string> {
   );
 }
 
+// Which test database. Local by default: the Supabase CLI stack on this Mac (`supabase start`).
+// E2E_DB=hosted uses the hosted test project from .env.test.local, for PRs that change a
+// migration or Storage (npm run e2e:hosted).
+export const HOSTED = process.env.E2E_DB === 'hosted';
+
+function localStack(): Record<string, string> {
+  try {
+    return Object.fromEntries(
+      execSync('supabase status -o env', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+        .split('\n')
+        .map((line) => line.match(/^([A-Z_]+)="?([^"]*)"?$/))
+        .filter((m): m is RegExpMatchArray => m !== null)
+        .map((m) => [m[1], m[2]]),
+    );
+  } catch {
+    return {};
+  }
+}
+
 // The test database. Refuses to run against the real one, because the suite wipes guests.
 export function testDb(): { url: string; key: string } {
+  if (!HOSTED) {
+    const { API_URL: url, SERVICE_ROLE_KEY: key } = localStack();
+    if (!url || !key) throw new Error('The local Supabase stack is not running. Run `colima start`, then `supabase start`.');
+    // Only this Mac: a local run never touches a hosted database.
+    if (!['127.0.0.1', 'localhost'].includes(new URL(url).hostname)) throw new Error(`The local stack URL is not on this Mac: ${url}`);
+    return { url, key };
+  }
   const test = readEnvFile('.env.test.local');
   const real = readEnvFile('.env.local');
   const url = test.SUPABASE_URL;
