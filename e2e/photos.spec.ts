@@ -274,3 +274,73 @@ test('Dorian clears every test photo from Photos admin', async ({ page }) => {
   await page.goto('/photos');
   await expect(page.getByText('No photos yet.')).toBeVisible();
 });
+
+test('the roll: newest photos as cards, tag counts, a wall, and the add button above the tab bar', async ({ page }, testInfo) => {
+  const colors = ['#ff8a5c', '#5b7cff', '#7b45e0', '#ffb347', '#3fa0a0', '#ff6b5e', '#c3cad6', '#b4407a'];
+  const jpegs = await page.evaluate((fills) =>
+    fills.map((fill, i) => {
+      const canvas = Object.assign(document.createElement('canvas'), { width: i % 2 ? 400 : 533, height: i % 2 ? 533 : 400 });
+      const ctx = canvas.getContext('2d')!;
+      ctx.fillStyle = fill;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg').split(',')[1];
+    }),
+  colors);
+  // Oldest first, so "Newest" ends up first.
+  for (const [i, b64] of jpegs.entries()) {
+    const by = i % 2 ? 'Benjamin Burton' : 'Alex Weirth';
+    await seedPhoto(by, Buffer.from(b64, 'base64'), { caption: i === 7 ? 'Newest' : undefined, tag: i < 3 ? 'Dinner' : 'Crawl' });
+  }
+
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/photos');
+  await expect(page.getByRole('heading', { name: 'The roll' })).toBeVisible();
+  await expect(page.getByText('8 photos · 2 people')).toBeVisible();
+
+  // The four newest are cards, the newest first. The other four are on the wall.
+  const latest = page.getByRole('region', { name: 'Latest photos' }).getByRole('button');
+  await expect(latest).toHaveCount(4);
+  await expect(latest.first()).toHaveAccessibleName('Photo by Benjamin Burton: Newest');
+  await expect(latest.first()).toContainText('New · Just now');
+  await expect(page.getByRole('region', { name: 'More photos' }).getByRole('button')).toHaveCount(4);
+
+  // Counts on the chips, left out of the link names.
+  const filter = page.getByRole('navigation', { name: 'Filter by tag' });
+  await expect(filter.getByRole('link', { name: 'Dinner', exact: true })).toContainText('3');
+  await expect(filter.getByRole('link', { name: 'Crawl', exact: true })).toContainText('5');
+
+  // The add button sits above the tab bar, at both phone widths.
+  const add = page.locator('label', { hasText: 'Add photos' });
+  for (const width of [393, 375]) {
+    await page.setViewportSize({ width, height: 852 });
+    // Polled: right after a resize the layout may not have settled.
+    await expect
+      .poll(async () => {
+        const button = (await add.boundingBox())!;
+        const tabBar = (await page.getByRole('navigation', { name: 'Main' }).boundingBox())!;
+        return button.y + button.height <= tabBar.y && button.x + button.width <= width;
+      })
+      .toBe(true);
+    await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-roll-${width}.png` });
+  }
+
+  // The last photo on the wall scrolls clear of the add button.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  // The wall's thumbnails load lazily. Wait for them before the shot.
+  await expect
+    .poll(() => page.getByRole('region', { name: 'More photos' }).locator('img').evaluateAll((imgs: HTMLImageElement[]) => imgs.every((i) => i.complete && i.naturalWidth > 0)))
+    .toBe(true);
+  await expect
+    .poll(async () => {
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      const last = (await page.getByRole('region', { name: 'More photos' }).boundingBox())!;
+      return last.y + last.height <= (await add.boundingBox())!.y;
+    })
+    .toBe(true);
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-roll-end.png` });
+
+  // The cards swipe sideways and snap to the next one.
+  const cards = page.getByRole('region', { name: 'Latest photos' }).getByRole('list');
+  await cards.evaluate((el) => el.scrollBy({ left: 200 }));
+  await expect.poll(() => latest.nth(1).evaluate((b) => Math.round(b.getBoundingClientRect().left))).toBe(24);
+});
