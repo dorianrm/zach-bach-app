@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Card } from '../content/itinerary';
-import { cardStatuses, currentCardIndex, mapUrl, timeRange, weekendWindow } from './itinerary';
+import { cardStatuses, currentCardIndex, mapUrl, parsePlanView, showsLive, timeRange, weekendWindow } from './itinerary';
 import { pacificToUtc } from './time';
 
 const cards: Card[] = [
@@ -90,5 +90,30 @@ describe('timeRange', () => {
   it('falls back to the time hint, then TBD', () => {
     expect(timeRange({ ...cards[2], timeHint: 'afternoon' })).toBe('afternoon');
     expect(timeRange(cards[2])).toBe('TBD');
+  });
+});
+
+describe('Plan view switch', () => {
+  const window = weekendWindow(cards);
+  const before = at('2026-12-01T12:00');
+  const during = at('2026-12-18T22:00');
+
+  it('follows the clock on auto', () => {
+    expect(showsLive('auto', before, window)).toBe(false);
+    expect(showsLive('auto', during, window)).toBe(true);
+    expect(showsLive('auto', window.endMs, window)).toBe(false);
+    expect(showsLive('auto', null, window)).toBe(false);
+  });
+
+  it('forces the live view or the itinerary', () => {
+    expect(showsLive('live', before, window)).toBe(true);
+    expect(showsLive('live', null, window)).toBe(true);
+    expect(showsLive('before', during, window)).toBe(false);
+  });
+
+  it('reads anything unknown as auto', () => {
+    expect(parsePlanView('live')).toBe('live');
+    expect(parsePlanView(undefined)).toBe('auto');
+    expect(parsePlanView('nope')).toBe('auto');
   });
 });

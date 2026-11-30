@@ -60,6 +60,22 @@ export function timeRange(card: Card): string {
   return `${start.clock} ${start.period} to ${card.endApprox ? '~' : ''}${end.clock}${endPeriod}`;
 }
 
+// The organizer's Plan view switch (settings.plan_view). 'auto' follows the phone's clock.
+export const PLAN_VIEWS = ['auto', 'live', 'before'] as const;
+export type PlanView = (typeof PLAN_VIEWS)[number];
+
+export function parsePlanView(value: unknown): PlanView {
+  return PLAN_VIEWS.find((v) => v === value) ?? 'auto';
+}
+
+// Whether Plan shows the live view. Auto: from the first start to the last end. `nowMs` is
+// null before the page script runs, which counts as not live.
+export function showsLive(view: PlanView, nowMs: number | null, window: { startMs: number; endMs: number }): boolean {
+  if (view === 'live') return true;
+  if (view === 'before') return false;
+  return nowMs !== null && nowMs >= window.startMs && nowMs < window.endMs;
+}
+
 export function mapUrl(address: string): string {
   return `https://maps.google.com/?q=${encodeURIComponent(address)}`;
 }

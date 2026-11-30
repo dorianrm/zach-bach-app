@@ -6,11 +6,13 @@ import { Itinerary } from '@/components/Itinerary';
 import { LiveNow } from '@/components/LiveNow';
 import { PageShell } from '@/components/PageShell';
 import { PhaseSwitch } from '@/components/PhaseSwitch';
+import { PlanViewSync } from '@/components/PlanViewSync';
 import { TonightTiles } from '@/components/TonightTiles';
 import { cards, lastUpdated } from '@/content/itinerary';
 import { currentGuest } from '@/lib/auth';
 import { googleCalendarUrl } from '@/lib/ics';
 import { weekendWindow } from '@/lib/itinerary';
+import { planView } from '@/lib/plan-view';
 import { loadTonight } from '@/lib/tonight';
 import { formatClock, formatStamp } from '@/lib/time';
 
@@ -35,6 +37,9 @@ export default function PlanPage() {
       headerAside={<CalendarPicker events={calendarEvents} variant="primary" />}
       liveWindow={live}
     >
+      <Suspense fallback={null}>
+        <PlanViewLoader />
+      </Suspense>
       {/* Before (and after) the weekend: the full itinerary. During it: the live view. */}
       <PhaseSwitch
         {...live}
@@ -64,4 +69,10 @@ async function Tiles() {
   await connection();
   const me = await currentGuest();
   return <TonightTiles tonight={me ? await loadTonight(me) : null} />;
+}
+
+// The organizer's Plan view switch, read per request so a change shows on the next load.
+async function PlanViewLoader() {
+  await connection();
+  return <PlanViewSync view={await planView()} />;
 }
