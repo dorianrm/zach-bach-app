@@ -3,15 +3,13 @@ import { PageShell } from '@/components/PageShell';
 import { cards } from '@/content/itinerary';
 import { requireGuest, type Guest } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { BUCKET, photoAge, photoTags } from '@/lib/photos';
+import { BUCKET, photoTags, photoTime } from '@/lib/photos';
 import { isBlocked, uploadStatus } from '@/lib/uploads';
 import { Gallery, type GalleryPhoto } from './Gallery';
 import { UploadForm } from './UploadForm';
 
 // Signed view URLs last 1 hour. A page left open longer needs a pull to refresh.
 const VIEW_SECONDS = 60 * 60;
-// The newest photo this new is also the big card above the wall.
-const RECENT_MS = 60 * 60 * 1000;
 
 export default function PhotosPage(props: PageProps<'/photos'>) {
   return (
@@ -118,7 +116,6 @@ async function withUrls(me: Guest, rows: Row[]): Promise<GalleryPhoto[]> {
   const signed = await db().storage.from(BUCKET).createSignedUrls(paths, VIEW_SECONDS);
   if (signed.error) throw signed.error;
   const urls = new Map(signed.data.map((s) => [s.path, s.signedUrl]));
-  const now = Date.now();
 
   return rows.map((p) => ({
     id: p.id,
@@ -129,7 +126,6 @@ async function withUrls(me: Guest, rows: Row[]): Promise<GalleryPhoto[]> {
     tag: p.tag,
     hidden: p.hidden,
     mine: p.guest_id === me.id,
-    age: photoAge(Date.parse(p.created_at), now),
-    recent: now - Date.parse(p.created_at) < RECENT_MS,
+    time: photoTime(p.created_at),
   }));
 }

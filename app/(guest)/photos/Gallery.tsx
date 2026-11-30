@@ -14,16 +14,14 @@ export type GalleryPhoto = {
   tag: string | null;
   hidden: boolean;
   mine: boolean;
-  age: string; // "5 min", for the hero card
-  recent: boolean; // From the last hour
+  time: string; // 'Fri 9:42 PM', for the hero card
 };
 
 // Mixed heights on the wall, by place in each column. Thumbnails are cropped to fit.
 const LEFT = ['aspect-[4/5]', 'aspect-[8/7]', 'aspect-[9/10]'];
 const RIGHT = ['aspect-[8/7]', 'aspect-[3/4]', 'aspect-square'];
 
-// Every photo is on the wall. The newest one from the last hour is also a big card above it.
-// Tap for full size.
+// Every photo is on the wall. The newest is also a big card above it. Tap for full size.
 // Plain <img> tags: photos are already resized, and next/image would use Vercel's image quota.
 // `filter` (the tag chips) sits between the card and the wall. With a tag chosen the guest is
 // browsing, so `filtered` turns the card off and leaves the wall.
@@ -43,13 +41,13 @@ export function Gallery(props: {
   // photo (or one that left the current filter) closes the view.
   const open = photos.find((p) => p.id === opened?.id);
   const show = (id: string, from: Place) => startTransition(() => setOpened({ id, from }));
-  const recent = filtered ? [] : photos.filter((p) => p.recent);
+  const newest = filtered ? undefined : photos[0];
   const columns = [photos.filter((_, i) => i % 2 === 0), photos.filter((_, i) => i % 2 === 1)];
 
   return (
     // One block, so the viewer inside it does not get the rise-in animation of <main>'s children.
     <div className="-mt-3 flex flex-col gap-4">
-      {recent[0] && <Hero photo={recent[0]} recent={recent.length} opened={opened} onOpen={() => show(recent[0].id, 'card')} />}
+      {newest && <Hero photo={newest} opened={opened} onOpen={() => show(newest.id, 'card')} />}
       {filter}
       {photos.length === 0 && <p className="text-[15px] text-muted">{empty}</p>}
       {photos.length > 0 && (
@@ -103,10 +101,9 @@ export function Gallery(props: {
 const photoLabel = (photo: GalleryPhoto) =>
   `Photo by ${photo.by}${photo.caption ? `: ${photo.caption}` : ''}${photo.hidden ? ', hidden' : ''}`;
 
-// The newest photo from the last hour, big. The badge says how fresh it is, and how many
-// more came in this hour (they are at the top of the wall).
-function Hero(props: { photo: GalleryPhoto; recent: number; opened: Opened | null; onOpen: () => void }) {
-  const { photo, recent, opened, onOpen } = props;
+// The newest photo, big, with the time it went up.
+function Hero(props: { photo: GalleryPhoto; opened: Opened | null; onOpen: () => void }) {
+  const { photo, opened, onOpen } = props;
   return (
     <section aria-label="Newest photo">
       <button
@@ -125,8 +122,7 @@ function Hero(props: { photo: GalleryPhoto; recent: number; opened: Opened | nul
         </Morph>
         <span className="absolute top-4 left-4 flex gap-2">
           <span className="rounded-full bg-bar/50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em]">
-            New · {photo.age}
-            {recent > 1 && ` · ${recent} this hour`}
+            {photo.time}
           </span>
           {photo.hidden && <Tag>Hidden</Tag>}
         </span>
