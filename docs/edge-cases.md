@@ -166,8 +166,11 @@ A running list of edge cases found while building, and how each one is covered. 
 | Guest blocked mid-upload | `savePhoto` refuses, the photo is not added (files stay as strays, cleared by "Delete all photos") | Not tested |
 | Dorian tries to block himself | Organizers are not in the list, and the action ignores them | E2E (list only) |
 | Guest removed from `content/guests.ts` | Their photo rows go with them (files stay in the bucket for the export) | Accepted |
-| The roll with 1 to 4 photos | All of them are cards (one card fills the width), no wall | Not tested |
-| The roll with more than 4 photos | The 4 newest are swipe cards, the rest are on the wall. Each photo shows once | E2E |
+| Every photo older than an hour | No cards. Every photo is on the wall | E2E |
+| One photo from the last hour | One card that fills the width, and the same photo on the wall | Not tested |
+| More than 4 photos from the last hour | The 4 newest are swipe cards. Every photo is on the wall too | E2E |
+| Card turns an hour old | Leaves the cards on the next load. It stays in place on the wall | Not tested |
+| Same photo open from a card or the wall | The view grows from, and shrinks back to, the one tapped | E2E (both open and close) |
 | Tag filter on the roll | Filters the cards and the wall. The header and chip counts stay for the whole roll | E2E (counts) |
 | Tag with no photos | Chip shows no count | Not tested |
 | Header count for Dorian | Includes hidden photos, the same set he sees | Not tested |
