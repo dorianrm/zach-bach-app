@@ -9,9 +9,9 @@ import {
   ownedPhotoId,
   parseBlocked,
   parseUploadMode,
-  photoAge,
   photoPaths,
   photoTags,
+  photoTime,
   suggestTag,
   uploadsOpen,
   withBlocked,
@@ -173,17 +173,9 @@ describe('tags', () => {
   });
 });
 
-describe('photoAge', () => {
-  const NOW = pacificToUtc('2026-12-19T22:00');
-  const ago = (minutes: number) => photoAge(NOW - minutes * 60_000, NOW);
-
-  it('counts minutes, then hours, then names the day', () => {
-    expect(ago(0)).toBe('Just now');
-    expect(ago(0.9)).toBe('Just now');
-    expect(ago(1)).toBe('1 min');
-    expect(ago(59)).toBe('59 min');
-    expect(ago(60)).toBe('1 hr');
-    expect(ago(23 * 60 + 59)).toBe('23 hr');
-    expect(ago(24 * 60)).toBe('Fri');
+describe('photoTime', () => {
+  it('shows the Pacific day and clock time', () => {
+    expect(photoTime('2026-12-19T05:42:00Z')).toBe('Fri 9:42 PM');
+    expect(photoTime('2026-12-19T20:05:00Z')).toBe('Sat 12:05 PM');
   });
 });
