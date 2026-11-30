@@ -16,6 +16,7 @@ const live = (team_id: string, points: number, extra: Partial<AwardRow> = {}): A
     points,
     source: 'bonus',
     note: null,
+    challenge_id: null,
     created_at: new Date(Date.UTC(2026, 11, 19, 5, seq)).toISOString(),
     undone_at: null,
     ...extra,
@@ -68,8 +69,8 @@ describe('standings', () => {
     ];
     const red = standings(teams, awards, []).find((s) => s.id === 'red')!;
     expect(red.history).toEqual([
-      { id: 'second', points: 1, label: 'Bonus', time: '9:30 PM' },
-      { id: 'first', points: 2, label: "Groom's choice", time: '9:14 PM' },
+      { id: 'second', points: 1, label: 'Bonus', time: '9:30 PM', at: '2026-12-19T05:30:00.123456+00:00', challengeId: null },
+      { id: 'first', points: 2, label: "Groom's choice", time: '9:14 PM', at: '2026-12-19T05:14:00Z', challengeId: null },
     ]);
   });
 });

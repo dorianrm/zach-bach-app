@@ -8,10 +8,18 @@ export type StopView = { id: string; name: string; address: string; revealed: bo
 
 // What guest phones poll from GET /api/state. Before the reveal it holds no rosters, scores
 // or stops, so a guest cannot read them early from the network tab. After it, only revealed
-// stops are sent: the last one is the current stop.
+// stops are sent: the last one is the current stop. `totalStops` counts every stop, so the
+// route strip can draw the ones still to come without their names.
 export type CrawlState =
   | { teamsRevealed: false }
-  | { teamsRevealed: true; standings: Standing[]; stops: StopView[]; anytime: ChallengeView[]; crawlFinal: boolean };
+  | {
+      teamsRevealed: true;
+      standings: Standing[];
+      stops: StopView[];
+      totalStops: number;
+      anytime: ChallengeView[];
+      crawlFinal: boolean;
+    };
 
 async function setting(key: string): Promise<boolean> {
   const { data, error } = await db().from('settings').select('value').eq('key', key).maybeSingle();
@@ -26,7 +34,7 @@ export const crawlFinal = () => setting('crawl_final');
 export async function loadStandings(): Promise<Standing[]> {
   const [teams, awards, guests] = await Promise.all([
     db().from('teams').select('id, name, color, sort'),
-    db().from('awards').select('id, team_id, points, source, note, created_at, undone_at').is('undone_at', null),
+    db().from('awards').select('id, team_id, points, source, note, challenge_id, created_at, undone_at').is('undone_at', null),
     db().from('guests').select('name, team_id'),
   ]);
   for (const r of [teams, awards, guests]) if (r.error) throw r.error;
@@ -62,9 +70,9 @@ export async function loadRoute(): Promise<{ stops: StopView[]; anytime: Challen
 export async function crawlState(): Promise<CrawlState> {
   if (!(await teamsRevealed())) return { teamsRevealed: false };
   const [standings, route, final] = await Promise.all([loadStandings(), loadRoute(), crawlFinal()]);
-  // Upcoming stops never leave the server.
+  // Upcoming stops never leave the server, only their count.
   const stops = route.stops.filter((s) => s.revealed);
-  return { teamsRevealed: true, standings, stops, anytime: route.anytime, crawlFinal: final };
+  return { teamsRevealed: true, standings, stops, totalStops: route.stops.length, anytime: route.anytime, crawlFinal: final };
 }
 
 // What "Undo last" takes back: the newest live award that Dorian gave, with every row of
