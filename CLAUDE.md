@@ -20,6 +20,7 @@ Bachelor-weekend site for Dec 18-19, 2026. Dorian builds it with an agent and ru
 
 - Two Supabase projects: the real one (`.env.local`, also used by Vercel previews) and a test one (`.env.test.local`, used by `npm run e2e:hosted`). Plain `npm run e2e` uses a local Supabase stack in Docker (`supabase/config.jsonc`).
 - The agent cannot run DDL on the hosted projects. Write the migration in `supabase/migrations/NNNN_name.sql` and test it on the local stack first: `supabase migration up`. For a change to a table that has rows, rehearse it on data: `supabase db reset --version <previous>`, add rows, then `supabase migration up`.
+- After editing a migration that already ran locally, run `supabase db reset`. `supabase migration up` (also run by the e2e setup) skips migrations it has applied, so the local database would keep the old version.
 - Then ask Dorian to paste it into the SQL editor of **both** hosted projects. Check it landed with a read through supabase-js.
 - This project turns off automatic API grants. Every new table needs RLS on, no policies, and `grant select, insert, update, delete ... to service_role`. Every new function needs `revoke execute ... from public, anon, authenticated` and `grant execute ... to service_role`.
 - `npm run seed` loads `content/guests.ts` into the real database. It deletes rows that are no longer in content, so ask before running it.
