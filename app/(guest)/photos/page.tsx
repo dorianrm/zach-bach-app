@@ -10,6 +10,8 @@ import { UploadForm } from './UploadForm';
 
 // Signed view URLs last 1 hour. A page left open longer needs a pull to refresh.
 const VIEW_SECONDS = 60 * 60;
+// Photos this new also show as the big "just now" cards above the wall.
+const RECENT_MS = 60 * 60 * 1000;
 
 export default function PhotosPage(props: PageProps<'/photos'>) {
   return (
@@ -127,5 +129,6 @@ async function withUrls(me: Guest, rows: Row[]): Promise<GalleryPhoto[]> {
     hidden: p.hidden,
     mine: p.guest_id === me.id,
     age: photoAge(Date.parse(p.created_at), now),
+    recent: now - Date.parse(p.created_at) < RECENT_MS,
   }));
 }

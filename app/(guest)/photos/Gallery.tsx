@@ -15,35 +15,37 @@ export type GalleryPhoto = {
   hidden: boolean;
   mine: boolean;
   age: string; // "5 min", for the newest card
+  recent: boolean; // From the last hour: also shows as a card
 };
 
-// The newest photos are big cards that swipe sideways. The rest fill a two-column wall.
+// Photos from the last hour are big cards that swipe sideways, at most this many.
 const LATEST = 4;
 // Mixed heights on the wall, by place in each column. Thumbnails are cropped to fit.
 const LEFT = ['aspect-[4/5]', 'aspect-[8/7]', 'aspect-[9/10]'];
 const RIGHT = ['aspect-[8/7]', 'aspect-[3/4]', 'aspect-square'];
 
-// Each photo shows once: in the cards or on the wall. Tap for full size.
+// Every photo is on the wall. The newest also show as cards above it. Tap for full size.
 // Plain <img> tags: photos are already resized, and next/image would use Vercel's image quota.
 // `filter` (the tag chips) sits between the cards and the wall.
 export function Gallery(props: { photos: GalleryPhoto[]; tags: string[]; isAdmin: boolean; empty: string; filter: ReactNode }) {
   const { photos, tags, isAdmin, empty, filter } = props;
-  const [openId, setOpenId] = useState<string | null>(null);
+  // Which photo is open, and whether it was tapped on a card or on the wall, so the view
+  // grows from (and shrinks back to) the one that was tapped.
+  const [opened, setOpened] = useState<Opened | null>(null);
   // Read from the latest server data, so a hide or a tag change shows at once. A deleted
   // photo (or one that left the current filter) closes the view.
-  const open = photos.find((p) => p.id === openId);
-  const show = (id: string) => startTransition(() => setOpenId(id));
-  const latest = photos.slice(0, LATEST);
-  const wall = photos.slice(LATEST);
-  const columns = [wall.filter((_, i) => i % 2 === 0), wall.filter((_, i) => i % 2 === 1)];
+  const open = photos.find((p) => p.id === opened?.id);
+  const show = (id: string, from: Place) => startTransition(() => setOpened({ id, from }));
+  const latest = photos.filter((p) => p.recent).slice(0, LATEST);
+  const columns = [photos.filter((_, i) => i % 2 === 0), photos.filter((_, i) => i % 2 === 1)];
 
   return (
     // One block, so the viewer inside it does not get the rise-in animation of <main>'s children.
     <div className="-mt-3 flex flex-col gap-4">
-      {latest.length > 0 && <Latest photos={latest} openId={openId} onOpen={show} />}
+      {latest.length > 0 && <Latest photos={latest} opened={opened} onOpen={(id) => show(id, 'card')} />}
       {filter}
       {photos.length === 0 && <p className="text-[15px] text-muted">{empty}</p>}
-      {wall.length > 0 && (
+      {photos.length > 0 && (
         <section aria-label="More photos" className="grid grid-cols-2 items-start gap-2">
           {columns.map((column, c) => (
             <ul key={c} className="flex flex-col gap-2">
@@ -51,11 +53,11 @@ export function Gallery(props: { photos: GalleryPhoto[]; tags: string[]; isAdmin
                 <li key={photo.id}>
                   <button
                     type="button"
-                    onClick={() => show(photo.id)}
+                    onClick={() => show(photo.id, 'wall')}
                     aria-label={photoLabel(photo)}
                     className="relative block w-full"
                   >
-                    <Morph photo={photo} openId={openId}>
+                    <Morph photo={photo} place="wall" opened={opened}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={photo.thumbUrl}
@@ -77,7 +79,16 @@ export function Gallery(props: { photos: GalleryPhoto[]; tags: string[]; isAdmin
         </section>
       )}
 
-      {open && <PhotoView key={open.id} photo={open} tags={tags} isAdmin={isAdmin} onClose={() => startTransition(() => setOpenId(null))} />}
+      {open && opened && (
+        <PhotoView
+          key={open.id}
+          photo={open}
+          name={morphName(open.id, opened.from)}
+          tags={tags}
+          isAdmin={isAdmin}
+          onClose={() => startTransition(() => setOpened(null))}
+        />
+      )}
     </div>
   );
 }
@@ -86,7 +97,7 @@ const photoLabel = (photo: GalleryPhoto) =>
   `Photo by ${photo.by}${photo.caption ? `: ${photo.caption}` : ''}${photo.hidden ? ', hidden' : ''}`;
 
 // Big cards that swipe sideways and snap, with dots for the card in view.
-function Latest({ photos, openId, onOpen }: { photos: GalleryPhoto[]; openId: string | null; onOpen: (id: string) => void }) {
+function Latest({ photos, opened, onOpen }: { photos: GalleryPhoto[]; opened: Opened | null; onOpen: (id: string) => void }) {
   const [current, setCurrent] = useState(0);
   const onScroll = (e: UIEvent<HTMLUListElement>) => {
     const list = e.currentTarget;
@@ -108,7 +119,7 @@ function Latest({ photos, openId, onOpen }: { photos: GalleryPhoto[]; openId: st
               aria-label={photoLabel(photo)}
               className="relative flex aspect-[4/5] w-full items-end overflow-hidden rounded-3xl bg-card text-left text-hero-text shadow-[0_0_0_1px_var(--color-line),0_24px_44px_-20px_color-mix(in_srgb,var(--color-glow)_70%,transparent)]"
             >
-              <Morph photo={photo} openId={openId}>
+              <Morph photo={photo} place="card" opened={opened}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={photo.thumbUrl}
@@ -148,22 +159,28 @@ function Latest({ photos, openId, onOpen }: { photos: GalleryPhoto[]; openId: st
 
 // The photo grows into the full view, and shrinks back on close. Opening and closing run in a
 // transition, which is what starts the morph. `default="none"` keeps other updates still.
-// The open photo hands its name to the full view, so only one element has it.
-function Morph({ photo, openId, children }: { photo: GalleryPhoto; openId: string | null; children: ReactNode }) {
-  if (openId === photo.id) return children;
-  return <PhotoMorph id={photo.id}>{children}</PhotoMorph>;
+// A new photo is both a card and a wall tile, so each place has its own name. The tapped one
+// hands its name to the full view, so only one element has it.
+type Place = 'card' | 'wall';
+type Opened = { id: string; from: Place };
+const morphName = (id: string, place: Place) => `photo-${place}-${id}`;
+
+function Morph(props: { photo: GalleryPhoto; place: Place; opened: Opened | null; children: ReactNode }) {
+  const { photo, place, opened, children } = props;
+  if (opened?.id === photo.id && opened.from === place) return children;
+  return <PhotoMorph name={morphName(photo.id, place)}>{children}</PhotoMorph>;
 }
 
-function PhotoMorph({ id, children }: { id: string; children: ReactNode }) {
+function PhotoMorph({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <ViewTransition name={`photo-${id}`} share="morph" default="none">
+    <ViewTransition name={name} share="morph" default="none">
       {children}
     </ViewTransition>
   );
 }
 
-function PhotoView(props: { photo: GalleryPhoto; tags: string[]; isAdmin: boolean; onClose: () => void }) {
-  const { photo, tags, isAdmin, onClose } = props;
+function PhotoView(props: { photo: GalleryPhoto; name: string; tags: string[]; isAdmin: boolean; onClose: () => void }) {
+  const { photo, name, tags, isAdmin, onClose } = props;
   const [pending, start] = useTransition();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -184,7 +201,7 @@ function PhotoView(props: { photo: GalleryPhoto; tags: string[]; isAdmin: boolea
     >
       <div className="flex min-h-0 flex-1 items-center justify-center">
         {/* Long-press saves it on a phone. */}
-        <PhotoMorph id={photo.id}>
+        <PhotoMorph name={name}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={photo.fullUrl} alt={photo.caption ?? `Photo by ${photo.by}`} className="max-h-full max-w-full object-contain" />
         </PhotoMorph>
