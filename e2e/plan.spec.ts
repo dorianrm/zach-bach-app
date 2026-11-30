@@ -115,12 +115,6 @@ test('Dorian forces the live view and the itinerary from Plan admin, then sets A
   await guest.context().close();
 });
 
-test('a guest cannot reach Plan admin', async ({ page }) => {
-  await signIn(page, 'Alex Weirth');
-  await page.goto('/admin/plan');
-  await expect(page.getByText('This page is for the organizer only.')).toBeVisible();
-});
-
 test('the Plan tab gets a live dot while Plan shows the live view, on every tab', async ({ page }) => {
   const dot = page.getByRole('navigation', { name: 'Main' }).getByTestId('live-dot');
 

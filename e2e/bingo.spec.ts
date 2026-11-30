@@ -22,11 +22,6 @@ async function tapTile(page: Page, index: number) {
   await done;
 }
 
-test('the bingo tab asks a visitor to join first', async ({ page }) => {
-  await page.goto('/bingo');
-  await expect(page).toHaveURL('/join?next=%2Fbingo');
-});
-
 test('a card has 24 tiles and a marked free center', async ({ page }) => {
   await signIn(page, 'Alex Weirth');
   await page.getByRole('link', { name: 'Bingo' }).click();
@@ -99,7 +94,7 @@ test('quick taps in a row all save', async ({ page }) => {
   await expect(card(page).getByRole('button', { pressed: true })).toHaveCount(5);
 });
 
-test('Zach gets no card', async ({ page }) => {
+test('Zach gets no card', { tag: '@one-device' }, async ({ page }) => {
   await signIn(page, 'Zach Luis');
   await page.goto('/bingo');
   await expect(page.getByText('Winners show here.')).toBeVisible();
@@ -233,7 +228,7 @@ test('unmarking after a win keeps the place', async ({ page }) => {
   expect(await bingoAwards()).toHaveLength(1);
 });
 
-test('5 claims at the same moment give exactly 1st, 2nd and 3rd', async () => {
+test('5 claims at the same moment give exactly 1st, 2nd and 3rd', { tag: '@one-device' }, async () => {
   const names = ['Dorian Raboy', 'Alex Weirth', 'Benjamin Burton', 'Chris Acosta', 'Zach Luis'];
   for (const name of names) await giveFullLine(name);
   const places = await Promise.all(names.map((name) => claimBingoPlace(name)));
@@ -250,7 +245,7 @@ test('5 claims at the same moment give exactly 1st, 2nd and 3rd', async () => {
   expect(await bingoAwards()).toEqual(expected.sort((a, b) => b.points - a.points));
 });
 
-test('a guest with no team gets a place but no award row', async () => {
+test('a guest with no team gets a place but no award row', { tag: '@one-device' }, async () => {
   await giveFullLine('Zach Luis');
   expect(await claimBingoPlace('Zach Luis')).toBe(1);
   expect(await bingoAwards()).toEqual([]);

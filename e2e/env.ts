@@ -1,13 +1,26 @@
 // Test-only settings for the Playwright suite. Nothing here is used by the deployed site.
-// The suite talks to a separate Supabase project, read from .env.test.local.
+// The suite talks to a test database: the local Supabase stack, or the hosted test project.
 
+import { execSync } from 'node:child_process';
 import { scryptSync } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { devices } from '@playwright/test';
 import type { Challenge, Stop } from '../content/crawl';
 
-export const PORT = 3020;
-export const BASE_URL = `http://localhost:${PORT}`;
+// Which test database. Local by default: the Supabase CLI stacks on this Mac (`npm run db:start`).
+// E2E_DB=hosted uses the hosted test project from .env.test.local, for PRs that change a
+// migration or Storage (npm run e2e:hosted).
+export const HOSTED = process.env.E2E_DB === 'hosted';
+
+// Local runs use two workers, each with its own stack and server, so tests never share a
+// database. The hosted test project is only one database, so hosted runs use one worker.
+export const WORKERS = HOSTED ? 1 : 2;
+// Playwright sets TEST_PARALLEL_INDEX (0 to WORKERS - 1) in each worker. The config and the
+// global setup also run outside the workers, where this is slot 0.
+export const SLOT = Number(process.env.TEST_PARALLEL_INDEX ?? 0);
+export const portFor = (slot: number) => 3020 + slot;
+export const baseUrlFor = (slot: number) => `http://localhost:${portFor(slot)}`;
+export const BASE_URL = baseUrlFor(SLOT);
 export const EVENT_CODE = 'e2e-event-code';
 export const ADMIN_PIN = '135790';
 
@@ -52,8 +65,38 @@ function readEnvFile(path: string): Record<string, string> {
   );
 }
 
+// The Supabase CLI folder of each local stack. scripts/db-start.sh makes stack 2.
+export const stackDir = (slot: number) => (slot === 0 ? '.' : `.e2e-stack-${slot + 1}`);
+
+const stacks = new Map<number, Record<string, string>>();
+function localStack(slot: number): Record<string, string> {
+  if (!stacks.has(slot)) stacks.set(slot, readStack(slot));
+  return stacks.get(slot)!;
+}
+
+function readStack(slot: number): Record<string, string> {
+  try {
+    return Object.fromEntries(
+      execSync(`supabase status --workdir ${stackDir(slot)} -o env`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+        .split('\n')
+        .map((line) => line.match(/^([A-Z_]+)="?([^"]*)"?$/))
+        .filter((m): m is RegExpMatchArray => m !== null)
+        .map((m) => [m[1], m[2]]),
+    );
+  } catch {
+    return {};
+  }
+}
+
 // The test database. Refuses to run against the real one, because the suite wipes guests.
-export function testDb(): { url: string; key: string } {
+export function testDb(slot = SLOT): { url: string; key: string } {
+  if (!HOSTED) {
+    const { API_URL: url, SERVICE_ROLE_KEY: key } = localStack(slot);
+    if (!url || !key) throw new Error(`Local Supabase stack ${slot + 1} is not running. Run \`colima start\`, then \`npm run db:start\`.`);
+    // Only this Mac: a local run never touches a hosted database.
+    if (!['127.0.0.1', 'localhost'].includes(new URL(url).hostname)) throw new Error(`The local stack URL is not on this Mac: ${url}`);
+    return { url, key };
+  }
   const test = readEnvFile('.env.test.local');
   const real = readEnvFile('.env.local');
   const url = test.SUPABASE_URL;
@@ -84,8 +127,8 @@ export const PIN_ENCRYPTION_KEY = Buffer.alloc(32, 2).toString('base64');
 
 // Env for the server under test. Process env wins over .env.local in Next.js,
 // so these values replace the real ones for this server only.
-export function serverEnv(): Record<string, string> {
-  const { url, key } = testDb();
+export function serverEnv(slot = SLOT): Record<string, string> {
+  const { url, key } = testDb(slot);
   return {
     SUPABASE_URL: url,
     SUPABASE_SERVICE_ROLE_KEY: key,

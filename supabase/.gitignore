@@ -1,0 +1,12 @@
+# Supabase
+.branches
+.temp/*
+# Pinned to the hosted test project's versions, so local e2e runs match it. The CLI reads these.
+# Check them in the dashboard (Settings > Infrastructure) when Supabase upgrades the project.
+!.temp/rest-version
+!.temp/storage-version
+
+# dotenvx
+.env.keys
+.env.local
+.env.*.local

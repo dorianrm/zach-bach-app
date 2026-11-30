@@ -75,7 +75,7 @@ Rules every thread follows. No schema lives here.
 | Files | Supabase Storage, private bucket | Signed URLs, no public access |
 | Sessions | Signed JWT in an httpOnly cookie (`jose`) | No auth provider needed |
 | Crypto | Node `crypto` | AES-256-GCM for guest PINs, `scrypt` for the admin PIN |
-| Tests | Vitest, Playwright | Vitest for logic that can fail quietly. Playwright e2e on iPhone (WebKit) and Android (Chromium) against a test Supabase project |
+| Tests | Vitest, Playwright | Vitest for logic that can fail quietly. Playwright e2e on iPhone (WebKit) and Android (Chromium) against a local Supabase stack (Docker), or the hosted test project with `npm run e2e:hosted` |
 | Hosting | Vercel Hobby, deploy on push to `main` | Preview URL for every branch |
 
 ### Repo layout

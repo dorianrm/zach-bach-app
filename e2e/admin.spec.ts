@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { organizerPages } from '../lib/organizer';
 import { pinFingerprint } from '../lib/pin';
 import { signSession, SESSION_COOKIE } from '../lib/session';
 import { guestId, resetPins, setFailedAttempts } from './db';
@@ -16,7 +17,7 @@ test.beforeEach(async ({ page }) => {
   await enter(page);
 });
 
-test('a guest cannot reach admin', async ({ page }) => {
+test('a guest cannot reach admin or any organizer page', { tag: '@one-device' }, async ({ page }) => {
   await signIn(page, 'Alex Weirth');
 
   await page.goto('/more');
@@ -26,9 +27,12 @@ test('a guest cannot reach admin', async ({ page }) => {
   await page.goto('/admin');
   await expect(page.getByText('This page is for the organizer only.')).toBeVisible();
 
-  await page.goto('/admin/pins');
-  await expect(page).toHaveURL('/admin?next=%2Fadmin%2Fpins');
-  await expect(page.getByText('This page is for the organizer only.')).toBeVisible();
+  // Every page in lib/organizer.ts, so a new admin page is checked as soon as it is listed.
+  for (const { href } of organizerPages) {
+    await page.goto(href);
+    await expect(page, href).toHaveURL(`/admin?next=${encodeURIComponent(href)}`);
+    await expect(page.getByText('This page is for the organizer only.'), href).toBeVisible();
+  }
 });
 
 test('the organizer signs in with the admin PIN, which also unlocks admin', async ({ page }) => {

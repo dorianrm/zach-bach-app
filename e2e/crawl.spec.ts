@@ -7,12 +7,7 @@ test.beforeEach(async ({ page }) => {
   await enter(page);
 });
 
-test('the crawl tab asks a visitor to join first', async ({ page }) => {
-  await page.goto('/crawl');
-  await expect(page).toHaveURL('/join?next=%2Fcrawl');
-});
-
-test('before the reveal, guests see no rosters, even in /api/state', async ({ page }) => {
+test('before the reveal, guests see no rosters, even in /api/state', { tag: '@one-device' }, async ({ page }) => {
   await signIn(page, 'Alex Weirth');
   await page.goto('/crawl');
   await expect(page.getByText('Teams revealed soon.')).toBeVisible();
@@ -22,16 +17,9 @@ test('before the reveal, guests see no rosters, even in /api/state', async ({ pa
   expect(await state.json()).toEqual({ teamsRevealed: false, bingoWinners: expect.any(Array) });
 });
 
-test('/api/state needs a joined guest', async ({ page }) => {
+test('/api/state needs a joined guest', { tag: '@one-device' }, async ({ page }) => {
   const res = await page.request.get('/api/state');
   expect(res.status()).toBe(401);
-});
-
-test('a guest cannot reach crawl admin', async ({ page }) => {
-  await signIn(page, 'Alex Weirth');
-  await page.goto('/admin/crawl');
-  await expect(page).toHaveURL('/admin?next=%2Fadmin%2Fcrawl');
-  await expect(page.getByText('This page is for the organizer only.')).toBeVisible();
 });
 
 test('Dorian reveals the teams, a guest phone shows them within ~5 s, and hiding takes them back', async ({ page, browser }, testInfo) => {
@@ -65,42 +53,6 @@ test('Dorian reveals the teams, a guest phone shows them within ~5 s, and hiding
   await guest.context().close();
 });
 
-test('Dorian awards +2, a guest phone shows it within ~5 s, and undo takes it back', async ({ page, browser }, testInfo) => {
-  await setTeamsRevealed(true);
-  const guest = await secondPhone(browser, testInfo);
-  await signIn(guest, 'Alex Weirth');
-  await guest.goto('/crawl');
-  await expect(guest.getByRole('listitem', { name: /Red Squad: 0 points, your squad/ })).toBeVisible();
-
-  await signIn(page, 'Dorian Raboy');
-  await page.goto('/admin/crawl');
-  await expect(page.getByText('No awards to undo.')).toBeVisible();
-  await page.getByRole('group', { name: 'Squad' }).getByText('Red Squad').click();
-  await page.getByRole('group', { name: 'Points' }).getByText('+2').click();
-  await page.getByLabel('Note (optional)').fill("Groom's choice");
-  await submitAction(page, 'Give points');
-  await expect(page.getByRole('status')).toHaveText("+2 Red Squad: Groom's choice");
-  await expect(page.getByText("Last award: +2 Red Squad: Groom's choice")).toBeVisible();
-  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-admin.png` });
-
-  // The guest phone is never reloaded.
-  const red = guest.getByRole('listitem', { name: /Red Squad: 2 points, your squad/ });
-  await expect(red).toBeVisible({ timeout: 8_000 });
-  await red.getByText('Point history (1)').click();
-  await expect(red.getByRole('list', { name: 'Red Squad point history' })).toContainText("Groom's choice+2");
-  await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-history.png` });
-
-  await submitAction(page, 'Undo last');
-  await expect(page.getByRole('status')).toHaveText("Undid +2 Red Squad: Groom's choice");
-  await expect(page.getByText('No awards to undo.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Undo last' })).toBeDisabled();
-
-  await expect(guest.getByRole('listitem', { name: /Red Squad: 0 points, your squad/ })).toBeVisible({ timeout: 8_000 });
-  // Undone rows leave the history too.
-  await expect(guest.getByText('Point history')).toHaveCount(0);
-  await guest.context().close();
-});
-
 test('undo skips bingo rows, which come from guests', async ({ page }) => {
   await setTeamsRevealed(true);
   await insertAward({ team_id: 'red', points: 1, source: 'bonus', created_at: '2026-12-19T05:00:00Z' });
@@ -113,6 +65,7 @@ test('undo skips bingo rows, which come from guests', async ({ page }) => {
   await submitAction(page, 'Undo last');
   await expect(page.getByRole('status')).toHaveText('Undid +1 Red Squad: Bonus');
   await expect(page.getByText('No awards to undo.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Undo last' })).toBeDisabled();
 
   const gray = page.getByRole('listitem').filter({ hasText: 'Gray Squad' }).filter({ hasText: 'Point history' });
   await expect(gray.getByText('3', { exact: true })).toBeVisible();
@@ -131,6 +84,7 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
 
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/crawl');
+  await expect(page.getByText('No awards to undo.')).toBeVisible();
   const toast = page.getByRole('status');
 
   // Reveal stop A: two taps.
@@ -145,6 +99,7 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   await page.getByText('Photo with the bartender · +2').click();
   await submitAction(page, '+2 Red Squad');
   await expect(toast).toHaveText('+2 Red Squad: Photo with the bartender');
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-admin.png` });
 
   // Placement: Gray 1st (+3), Red 2nd (+2). Then undo takes back both rows at once.
   await page.getByText('Darts · 3/2/1').click();
@@ -155,8 +110,13 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   await expect(guest.getByRole('listitem', { name: /Red Squad: 4 points, your squad/ })).toBeVisible({ timeout: 8_000 });
   await submitAction(page, 'Undo last');
   await expect(toast).toHaveText('Undid +3 Gray Squad: 1st: Darts, +2 Red Squad: 2nd: Darts');
-  await expect(guest.getByRole('listitem', { name: /Red Squad: 2 points, your squad/ })).toBeVisible({ timeout: 8_000 });
+  const red = guest.getByRole('listitem', { name: /Red Squad: 2 points, your squad/ });
+  await expect(red).toBeVisible({ timeout: 8_000 });
   await expect(guest.getByRole('listitem', { name: /Gray Squad: 0 points$/ })).toBeVisible();
+  // The undone Darts row leaves the history too: only the bartender award is listed.
+  await red.getByText('Point history (1)').click();
+  await expect(red.getByRole('list', { name: 'Red Squad point history' })).toContainText('Photo with the bartender+2');
+  await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-history.png` });
 
   // Stop B: stop A moves to past stops on the guest phone.
   await page.getByText('Reveal next stop: Test Stop B').click();

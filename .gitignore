@@ -44,3 +44,6 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# second local Supabase stack for e2e (scripts/db-start.sh)
+/.e2e-stack-2/

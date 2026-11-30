@@ -18,23 +18,76 @@ Bachelor-weekend site for Dec 18-19, 2026. Dorian builds it with an agent and ru
 
 ## Database
 
-- Two Supabase projects: the real one (`.env.local`, also used by Vercel previews) and a test one (`.env.test.local`, e2e only).
-- The agent cannot run DDL. Write the migration in `supabase/migrations/NNNN_name.sql`, then ask Dorian to paste it into the SQL editor of **both** projects. Check it landed with a read through supabase-js.
-- This project turns off automatic API grants. Every new table needs RLS on, no policies, and `grant select, insert, update, delete ... to service_role`. Every new function needs `revoke execute ... from public, anon, authenticated` and `grant execute ... to service_role`.
+- Two hosted Supabase projects: the real one (`.env.local`, also used by Vercel previews) and a test one (`.env.test.local`, used only by `npm run e2e:hosted`). Plain `npm run e2e` uses a local Supabase stack on this Mac instead. See "Tests".
+- This project turns off automatic API grants. Every new table needs RLS on, no policies, and `grant select, insert, update, delete ... to service_role`. Every new function needs `revoke execute ... from public, anon, authenticated` and `grant execute ... to service_role`. The local stack has the same rule (`auto_expose_new_tables: false`), so a missing grant fails the local suite with "permission denied".
 - `npm run seed` loads `content/guests.ts` into the real database. It deletes rows that are no longer in content, so ask before running it.
 - To unlock Dorian from a phone, Dorian runs a saved SQL snippet in Supabase (clears `failed_attempts`, `locked_until`, `admin_failed_attempts`, `admin_locked_until`).
 
+### Migrations
+
+The agent can run DDL on the local stack, never on the hosted projects.
+
+1. Write the migration in `supabase/migrations/NNNN_name.sql` (your track's reserved number).
+2. Apply it locally: `supabase migration up`. If you edit a migration that already ran locally, reset both stacks instead (`supabase db reset`, then `supabase db reset --workdir .e2e-stack-2`): `migration up` skips migrations it has applied, so the local database would keep the old version.
+3. If it changes a table that has rows, rehearse it on data: `supabase db reset --version <previous>`, add rows with SQL (`docker exec supabase_db_zach-bach-app psql -U postgres -c "insert ..."`), then `supabase migration up`. Do not use `npm run e2e` to add the rows: its setup applies the new migration first. An empty table hides errors like a new `not null` column.
+4. Run the full local suite.
+5. Ask Dorian to paste it into the SQL editor of **both** hosted projects. Check it landed with a read through supabase-js.
+6. Run `npm run e2e:hosted` once (see "When to run the hosted suite").
+
 ## Tests
 
-- `npm test`: Vitest, `lib/**/*.test.ts` only.
-- `npm run e2e`: Playwright on iPhone 16 (WebKit) and Pixel 9 (Chromium). It builds and starts its own server on port 3020 with test-only env (`e2e/env.ts`), and loads fixtures into the test database. It refuses to run if `.env.test.local` points at the real database.
-- Run e2e only when a PR is about to merge: the full suite on both devices, after a rebase on `main` (about 8 minutes). Before each push, run `npx tsc --noEmit`, `npx eslint` on the changed files and `npm test`.
-- Run a quick e2e check only when Dorian asks: one file on one device, `npx playwright test e2e/crawl.spec.ts --project=iphone`. It skips the other files, so shared code (`proxy.ts`, `lib/`, `e2e/helpers.ts`) can break a page it never opens.
+| Command | What | Time |
+|---|---|---|
+| `npm test` | Vitest, `lib/**/*.test.ts` only | about 1 s |
+| `npm run e2e` | Playwright, full suite, two local Supabase stacks, two workers. The default. | about 2 min |
+| `npm run e2e:hosted` | Same suite against the hosted test project | about 10 min |
+
+Both e2e commands run on iPhone 16 (WebKit) and Pixel 9 (Chromium). They build once and start one server per worker (ports 3020 and 3021 locally, 3020 only for hosted) with test-only env (`e2e/env.ts`), and load fixtures into each test database.
+
+### When to run what
+
+- Before each push: `npx tsc --noEmit`, `npx eslint` on the changed files and `npm test`.
+- When a PR is about to merge: `npm run e2e`, the full suite on both devices, after a rebase on `main`.
+- A quick e2e check, only when Dorian asks: one file on one device, `npx playwright test e2e/crawl.spec.ts --project=iphone`. It skips the other files, so shared code (`proxy.ts`, `lib/`, `e2e/helpers.ts`) can break a page it never opens.
+
+### The local stack (default)
+
+- The Supabase CLI runs Postgres, PostgREST, Storage and Auth in Docker (Colima). Config: `supabase/config.jsonc`. Database calls take a few ms instead of about 300 ms to the hosted project.
+- Two stacks, one per Playwright worker: stack 1 from `supabase/` (ports 543xx) and stack 2 from `.e2e-stack-2/` (ports 544xx, gitignored). `npm run db:start` rebuilds stack 2's folder from `supabase/` on every start: same config, pins and migrations. Each worker uses only its own stack and server (`TEST_PARALLEL_INDEX`), so tests never share data and two files run at a time. Hosted runs use one worker, because the hosted test project is one database.
+- To run a Supabase CLI command on stack 2, add `--workdir .e2e-stack-2`. The e2e setup applies new migrations to both stacks. `supabase db reset` after editing a migration resets only stack 1: run `supabase db reset --workdir .e2e-stack-2` too.
+- Before a run: `colima start`, then `npm run db:start` (about 20 s for both stacks). After: `colima stop` stops everything. If a stack is not running, the suite stops and says which one.
+- Always start with `npm run db:start` (`scripts/db-start.sh`), not plain `supabase start`. It first creates each stack's Docker network bound to `127.0.0.1`, so the databases are not reachable from the local network. Plain `supabase start` listens on every interface, and does not start stack 2.
+- The suite accepts only a `127.0.0.1` or `localhost` URL, so a local run never touches a hosted database.
+- The e2e setup runs `supabase migration up` before it loads fixtures, so new migration files are applied by themselves.
+- The two stacks are per Mac. Every worktree shares them, so a migration from one branch stays applied when another branch runs. Together they use about 2 to 4 GB of RAM.
+- PostgREST and Storage are pinned to the hosted test project's versions in `supabase/.temp/rest-version` and `supabase/.temp/storage-version`. Postgres follows `db.major_version` in `supabase/config.jsonc`. When Supabase upgrades the hosted project (Dashboard > Settings > Infrastructure), update the pins. After `brew upgrade supabase`, run the full local suite once.
+- One-time setup per Mac: `brew install supabase/tap/supabase colima docker`, then `network.hostAddresses: true` in `~/.colima/default/colima.yaml`.
+
+### When to run the hosted suite
+
+`npm run e2e:hosted` runs only by hand, and only in these cases. It is not part of a normal merge.
+
+- The PR adds or changes a migration. Run it after Dorian pastes the migration into the hosted test project. It catches settings and data that exist only on hosted.
+- The PR changes Storage: the bucket, uploads or signed URLs (`lib/uploads.ts`, `lib/photos.ts`, `app/(guest)/photos/`, `app/admin/photos/`). Hosted Storage has its own CORS, TLS and limits.
+- The PR upgrades `@supabase/supabase-js`, or changes how the app connects (`lib/db.ts`).
+- A test passes locally but the bug shows on the deployed site, or the two setups disagree.
+- Once before the weekend (Dec 18-19), as a final check.
+
+It refuses to run if `.env.test.local` points at the real database. Put the run in the PR's "Before merge" checklist.
+
+### What the local stack cannot catch
+
+- Hosted-only behavior: Storage CORS and TLS, network delay, settings changed by hand in the dashboard. The hosted suite covers these.
+- Races that only show on a slow network: local calls are fast. Real phones on cell data are slower than both setups.
+- The deployed Vercel build (previews sit behind Vercel login and use the real database) and other phone apps (Calendar). Those are Dorian's phone checks.
+
+### Writing e2e tests
+
+- Tag a test `{ tag: '@one-device' }` when it checks a server rule and only opens pages (access checks, the gate, `/api/state`, database-only tests). It then runs on iPhone only. Anything that taps, uploads, polls, checks layout or takes a screenshot runs on both devices.
 - New tables need fixture and reset updates in `e2e/db.ts`.
 - `E2E_INSECURE_COOKIES=1` exists only for the test server, because WebKit refuses `Secure` cookies on `http://localhost`. Never set it in Vercel.
 - Wait for a server action's POST before the next step (`submitAction` in `e2e/helpers.ts`), or the navigation aborts it.
 - Screenshots go to `test-results/screens/`. Take viewport shots, not full-page (full-page misplaces the fixed tab bar).
-- What tests cannot cover: the deployed Vercel build (previews sit behind Vercel login and use the real database) and other phone apps (Calendar). Those are Dorian's phone checks.
 
 ## Next.js 16 quirks
 
@@ -57,14 +110,14 @@ The remaining threads run as three tracks (Crawl, Bingo, Gallery). See "Parallel
 
 - One session per track, each in its own worktree and branch. `.worktreeinclude` copies `.env.local` and `.env.test.local` into new worktrees. If a worktree has no env files, stop and say so.
 - Use only your track's reserved migration number. Do not edit another track's files beyond the shared ones listed there.
-- **One e2e run at a time.** All tracks share the test Supabase project and port 3020, and the suite wipes the test guests. Before `npm run e2e`, check that no other run is going (`pgrep -f "playwright test"`). If one is, wait for it to finish.
-- Before merging, rebase on `main` and run the full e2e suite once more.
-- Migrations still need Dorian to paste them into both projects. Batch them: tell Dorian as soon as a migration file is final.
+- **One e2e run at a time.** All tracks share the two local stacks, the hosted test project and ports 3020 and 3021, and the suite wipes the test guests. Before `npm run e2e` or `npm run e2e:hosted`, check that no other run is going: `pgrep -f "node.*playwright test"`. If one is, wait for it to finish. (Plain `pgrep -f "playwright test"` also matches any shell that is waiting for a run, including your own.)
+- Before merging, rebase on `main` and run `npm run e2e` once more.
+- Migrations still need Dorian to paste them into both hosted projects. Batch them: tell Dorian as soon as a migration file is final.
 
 ## Git and PRs
 
 - Repo: `dorianrm/zach-bach-app` (Dorian's personal GitHub). The local git config holds the noreply email. Never use a work email.
 - One branch and one draft PR per thread. Conventional, atomic commits. Never push to `main`.
 - Ask before committing, pushing, editing a PR description or merging.
-- The PR description ends with a "Before merge" checklist (migrations applied, env vars, phone checks).
+- The PR description ends with a "Before merge" checklist (migrations applied, `npm run e2e:hosted` if the PR needs it, env vars, phone checks).
 - PRs merge with a merge commit. Vercel deploys `main` to production.
