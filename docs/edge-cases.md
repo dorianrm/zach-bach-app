@@ -5,7 +5,7 @@ A running list of edge cases found while building, and how each one is covered. 
 **Status**
 
 - **Unit:** Vitest, `npm test`
-- **E2E:** Playwright on iPhone 16 (WebKit) and Pixel 9 (Chromium), `npm run e2e`. Runs against the test Supabase project, not the deployed site.
+- **E2E:** Playwright on iPhone 16 (WebKit) and Pixel 9 (Chromium), `npm run e2e`. Runs against a local Supabase stack, or the hosted test project with `npm run e2e:hosted`. Never the deployed site.
 - **Manual:** checked by hand in a browser (phone size)
 - **Phone:** checked by Dorian on a real phone, on the Vercel preview or the live site
 - **Not tested:** known, no test yet
@@ -279,4 +279,7 @@ A running list of edge cases found while building, and how each one is covered. 
 |---|---|---|
 | Free Supabase project idle for 1 week | Daily cron on `/api/health` keeps it awake | Phone (cron active in Vercel) |
 | E2E run with `.env.test.local` pointing at the real database | Suite refuses to run | Not tested (guard in `e2e/env.ts`) |
+| E2E run with the local stack stopped | Suite refuses to run and says to run `supabase start` | Not tested (guard in `e2e/env.ts`) |
+| Local stack URL not on this Mac | Suite refuses to run | Not tested (guard in `e2e/env.ts`) |
+| Migration forgets a grant | Local suite fails with "permission denied", like hosted | Checked by hand in the spike |
 | Traffic flood | Vercel blocks basic floods. Hobby pauses, never bills. | Accepted |
