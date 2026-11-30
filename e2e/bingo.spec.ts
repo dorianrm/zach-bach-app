@@ -8,6 +8,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 const card = (page: Page) => page.getByRole('list', { name: 'Your bingo card' });
+const podium = (page: Page) => page.getByRole('list', { name: 'Bingo winners' }).getByRole('listitem');
+const close = (page: Page) => page.getByRole('list', { name: 'Who is close' }).getByRole('listitem');
+const NO_WINNERS = ['1st: Open', '2nd: Open', '3rd: Open'];
 const tiles = (page: Page) => card(page).getByRole('button');
 // The card streams in after the page loads, so wait for all 24 tiles before reading them.
 async function tileTexts(page: Page) {
@@ -130,8 +133,59 @@ test('a line alone does not win: it waits for Dorian', async ({ page }) => {
   await expect(page.getByText('Bingo! Find Dorian to check your card.')).toBeVisible();
   await page.reload();
   await expect(page.getByText('Bingo! Find Dorian to check your card.')).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Bingo winners' })).toHaveCount(0);
+  await expect(podium(page)).toHaveText(NO_WINNERS);
   expect(await bingoAwards()).toEqual([]);
+});
+
+test('one tap from a line: the title says 1 away and the finishing square is dashed', async ({ page }, testInfo) => {
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/bingo');
+  const badge = page.getByText('1 away!');
+  await tapTile(page, 10);
+  await tapTile(page, 11);
+  await expect(badge).toHaveCount(0);
+  await expect(card(page).locator('[data-near]')).toHaveCount(0);
+  // With the free center, the middle row is 4 of 5. Button 13 (position 14) finishes it.
+  await tapTile(page, 12);
+  await expect(badge).toBeVisible();
+  await expect(card(page).locator('[data-near]')).toHaveCount(1);
+  await expect(tiles(page).nth(13)).toHaveAttribute('data-near', 'true');
+  // Each marked tile and the free center carry a stamp.
+  await expect(card(page).locator('[data-stamp]')).toHaveCount(4);
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-bingo-near.png` });
+
+  await tapTile(page, 13);
+  await expect(page.getByText('Bingo! Find Dorian to check your card.')).toBeVisible();
+  await expect(badge).toHaveCount(0);
+  await expect(card(page).locator('[data-near]')).toHaveCount(0);
+});
+
+test('who is close: you first, then every player with a card, live on other phones', async ({ page, browser }, testInfo) => {
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/bingo');
+  await expect(close(page)).toHaveCount(1);
+  await expect(close(page).first()).toHaveText(/You: 1\/5$/);
+
+  const ben = await secondPhone(browser, testInfo);
+  await signIn(ben, 'Benjamin Burton');
+  await ben.goto('/bingo');
+  await expect(close(ben)).toHaveCount(2);
+  await expect(close(ben).first()).toHaveText(/You: 1\/5$/);
+  await expect(close(ben).nth(1)).toHaveText(/Alex Weirth: 1\/5$/);
+
+  // Alex's own row moves at once. Ben's phone sees it within one poll, without a reload.
+  for (const i of [10, 11, 12]) await tapTile(page, i);
+  await expect(close(page).first()).toHaveText(/You: 4\/5$/);
+  await expect(close(page).nth(1)).toHaveText(/Benjamin Burton: 1\/5$/);
+  await expect(close(ben).nth(1)).toHaveText(/Alex Weirth: 4\/5$/, { timeout: 8_000 });
+
+  // Zach sees every player, with no "You" row.
+  const zach = await secondPhone(browser, testInfo);
+  await signIn(zach, 'Zach Luis');
+  await zach.goto('/bingo');
+  await expect(close(zach)).toHaveText([/Alex Weirth: 4\/5$/, /Benjamin Burton: 1\/5$/]);
+  await expect(podium(zach)).toHaveText(NO_WINNERS);
+  for (const phone of [ben, zach]) await phone.context().close();
 });
 
 test('three wins Dorian confirms show on every phone, in confirm order, with a head start', async ({ page, browser }, testInfo) => {
@@ -140,7 +194,7 @@ test('three wins Dorian confirms show on every phone, in confirm order, with a h
   const zach = page;
   await signIn(zach, 'Zach Luis');
   await zach.goto('/bingo');
-  await expect(zach.getByRole('list', { name: 'Bingo winners' })).toHaveCount(0);
+  await expect(podium(zach)).toHaveText(NO_WINNERS);
 
   const players: Page[] = [];
   for (const name of ['Alex Weirth', 'Benjamin Burton', 'Chris Acosta']) {
@@ -166,7 +220,7 @@ test('three wins Dorian confirms show on every phone, in confirm order, with a h
 
   // Every phone, none reloaded, shows all three within ~5 s, and each winner sees their place.
   for (const phone of [zach, alex, ben, chris]) {
-    await expect(phone.getByRole('list', { name: 'Bingo winners' }).getByRole('listitem')).toHaveText(
+    await expect(podium(phone)).toHaveText(
       ['1st: Benjamin Burton', '2nd: Alex Weirth', '3rd: Chris Acosta'],
       { timeout: 8_000 },
     );
@@ -175,6 +229,8 @@ test('three wins Dorian confirms show on every phone, in confirm order, with a h
   await expect(alex.getByText('Bingo! You got 2nd.')).toBeVisible();
   await expect(chris.getByText('Bingo! You got 3rd.')).toBeVisible();
   await alex.screenshot({ path: `test-results/screens/${testInfo.project.name}-bingo-win.png` });
+  await alex.getByRole('list', { name: 'Bingo winners' }).scrollIntoViewIfNeeded();
+  await alex.screenshot({ path: `test-results/screens/${testInfo.project.name}-bingo-podium.png` });
 
   // A 4th line has nothing left to wait for.
   await dorian.goto('/bingo');
@@ -220,7 +276,7 @@ test('unmarking after a win keeps the place', async ({ page }) => {
   await tapTile(page, 10);
   await page.reload();
   await expect(page.getByText('Bingo! You got 1st.')).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Bingo winners' }).getByRole('listitem')).toHaveText(['1st: Alex Weirth']);
+  await expect(podium(page)).toHaveText(['1st: Alex Weirth', '2nd: Open', '3rd: Open']);
 
   // Finishing the line again does not claim a second place or a second award.
   await tapTile(page, 10);
