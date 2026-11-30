@@ -166,6 +166,18 @@ A running list of edge cases found while building, and how each one is covered. 
 | Guest blocked mid-upload | `savePhoto` refuses, the photo is not added (files stay as strays, cleared by "Delete all photos") | Not tested |
 | Dorian tries to block himself | Organizers are not in the list, and the action ignores them | E2E (list only) |
 | Guest removed from `content/guests.ts` | Their photo rows go with them (files stay in the bucket for the export) | Accepted |
+| The roll with 1 to 4 photos | All of them are cards (one card fills the width), no wall | Not tested |
+| The roll with more than 4 photos | The 4 newest are swipe cards, the rest are on the wall. Each photo shows once | E2E |
+| Tag filter on the roll | Filters the cards and the wall. The header and chip counts stay for the whole roll | E2E (counts) |
+| Tag with no photos | Chip shows no count | Not tested |
+| Header count for Dorian | Includes hidden photos, the same set he sees | Not tested |
+| Floating "Add photos" at 375 and 393 points | Ends above the tab bar, inside the screen | E2E |
+| Last row of the wall | Scrolls clear of the floating button | E2E |
+| Photo viewer open | Covers the floating button | Not tested |
+| Picked photos | Captions, tags and Upload open in a sheet over the tab bar | E2E |
+| Sheet closed (×, Clear, backdrop or Escape) before uploading | Picked photos are dropped. Closing is off during an upload | Not tested |
+| Upload finished | Sheet closes, "Photo added." shows above the button for 4 s | E2E |
+| Newest card on a 3x phone | Uses the 400 px thumbnail, so it is a little soft. Tap for full size | Accepted |
 
 ## Bingo
 
