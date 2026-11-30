@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useState, useTransition, ViewTransition, type ReactNode } from 'react';
+import { startTransition, useState, useTransition, ViewTransition, type ReactNode, type UIEvent } from 'react';
 import { Button } from '@/components/Button';
 import { Tag } from '@/components/Tag';
 import { deletePhoto, setHidden, setTag } from './actions';
@@ -14,73 +14,151 @@ export type GalleryPhoto = {
   tag: string | null;
   hidden: boolean;
   mine: boolean;
+  age: string; // "5 min", for the newest card
 };
 
-// Thumbnails in a two-column grid, each with its uploader and caption. Tap for full size.
+// The newest photos are big cards that swipe sideways. The rest fill a two-column wall.
+const LATEST = 4;
+// Mixed heights on the wall, by place in each column. Thumbnails are cropped to fit.
+const LEFT = ['aspect-[4/5]', 'aspect-[8/7]', 'aspect-[9/10]'];
+const RIGHT = ['aspect-[8/7]', 'aspect-[3/4]', 'aspect-square'];
+
+// Each photo shows once: in the cards or on the wall. Tap for full size.
 // Plain <img> tags: photos are already resized, and next/image would use Vercel's image quota.
-export function Gallery({ photos, tags, isAdmin }: { photos: GalleryPhoto[]; tags: string[]; isAdmin: boolean }) {
+// `filter` (the tag chips) sits between the cards and the wall.
+export function Gallery(props: { photos: GalleryPhoto[]; tags: string[]; isAdmin: boolean; empty: string; filter: ReactNode }) {
+  const { photos, tags, isAdmin, empty, filter } = props;
   const [openId, setOpenId] = useState<string | null>(null);
   // Read from the latest server data, so a hide or a tag change shows at once. A deleted
   // photo (or one that left the current filter) closes the view.
   const open = photos.find((p) => p.id === openId);
+  const show = (id: string) => startTransition(() => setOpenId(id));
+  const latest = photos.slice(0, LATEST);
+  const wall = photos.slice(LATEST);
+  const columns = [wall.filter((_, i) => i % 2 === 0), wall.filter((_, i) => i % 2 === 1)];
 
   return (
-    <>
-      <ul className="grid grid-cols-2 gap-3">
-        {photos.map((photo) => (
-          <li key={photo.id}>
+    // One block, so the viewer inside it does not get the rise-in animation of <main>'s children.
+    <div className="-mt-3 flex flex-col gap-4">
+      {latest.length > 0 && <Latest photos={latest} openId={openId} onOpen={show} />}
+      {filter}
+      {photos.length === 0 && <p className="text-[15px] text-muted">{empty}</p>}
+      {wall.length > 0 && (
+        <section aria-label="More photos" className="grid grid-cols-2 items-start gap-2">
+          {columns.map((column, c) => (
+            <ul key={c} className="flex flex-col gap-2">
+              {column.map((photo, i) => (
+                <li key={photo.id}>
+                  <button
+                    type="button"
+                    onClick={() => show(photo.id)}
+                    aria-label={photoLabel(photo)}
+                    className="relative block w-full"
+                  >
+                    <Morph photo={photo} openId={openId}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={photo.thumbUrl}
+                        alt=""
+                        loading="lazy"
+                        className={`${(c === 0 ? LEFT : RIGHT)[i % 3]} w-full rounded-xl bg-card object-cover ${photo.hidden ? 'opacity-40' : ''}`}
+                      />
+                    </Morph>
+                    {photo.hidden && (
+                      <span className="absolute top-2 left-2">
+                        <Tag>Hidden</Tag>
+                      </span>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </section>
+      )}
+
+      {open && <PhotoView key={open.id} photo={open} tags={tags} isAdmin={isAdmin} onClose={() => startTransition(() => setOpenId(null))} />}
+    </div>
+  );
+}
+
+const photoLabel = (photo: GalleryPhoto) =>
+  `Photo by ${photo.by}${photo.caption ? `: ${photo.caption}` : ''}${photo.hidden ? ', hidden' : ''}`;
+
+// Big cards that swipe sideways and snap, with dots for the card in view.
+function Latest({ photos, openId, onOpen }: { photos: GalleryPhoto[]; openId: string | null; onOpen: (id: string) => void }) {
+  const [current, setCurrent] = useState(0);
+  const onScroll = (e: UIEvent<HTMLUListElement>) => {
+    const list = e.currentTarget;
+    const card = list.firstElementChild as HTMLElement | null;
+    if (card) setCurrent(Math.round(list.scrollLeft / (card.offsetWidth + 12)));
+  };
+
+  return (
+    <section aria-label="Latest photos" className="flex flex-col gap-3">
+      <ul
+        onScroll={onScroll}
+        className="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 [scrollbar-width:none]"
+      >
+        {photos.map((photo, n) => (
+          <li key={photo.id} className={`${photos.length > 1 ? 'w-[calc(100%-56px)]' : 'w-full'} shrink-0 snap-start`}>
             <button
               type="button"
-              onClick={() => startTransition(() => setOpenId(photo.id))}
-              aria-label={`Photo by ${photo.by}${photo.caption ? `: ${photo.caption}` : ''}${photo.hidden ? ', hidden' : ''}`}
-              className="relative flex w-full flex-col gap-1.5 text-left"
+              onClick={() => onOpen(photo.id)}
+              aria-label={photoLabel(photo)}
+              className="relative flex aspect-[4/5] w-full items-end overflow-hidden rounded-3xl bg-card text-left text-hero-text shadow-[0_0_0_1px_var(--color-line),0_24px_44px_-20px_color-mix(in_srgb,var(--color-glow)_70%,transparent)]"
             >
-              {/* The open photo hands its name to the full view, so only one element has it. */}
-              {openId === photo.id ? (
-                <Thumb photo={photo} />
-              ) : (
-                <PhotoMorph id={photo.id}>
-                  <Thumb photo={photo} />
-                </PhotoMorph>
-              )}
-              {photo.hidden && (
-                <span className="absolute top-2 left-2">
-                  <Tag>Hidden</Tag>
+              <Morph photo={photo} openId={openId}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={photo.thumbUrl}
+                  alt=""
+                  loading={n === 0 ? 'eager' : 'lazy'}
+                  className={`absolute inset-0 size-full object-cover ${photo.hidden ? 'opacity-40' : ''}`}
+                />
+              </Morph>
+              <span className="absolute top-4 left-4 flex gap-2">
+                {n === 0 && (
+                  <span className="rounded-full bg-bar/50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em]">
+                    New · {photo.age}
+                  </span>
+                )}
+                {photo.hidden && <Tag>Hidden</Tag>}
+              </span>
+              <span className="relative flex w-full min-w-0 flex-col gap-0.5 bg-[linear-gradient(180deg,transparent,color-mix(in_srgb,var(--color-bar)_85%,transparent))] px-[18px] pt-14 pb-4">
+                <span className="truncate text-[20px] font-bold">{photo.caption ?? photo.by}</span>
+                <span className="truncate text-[13px] text-hero-muted">
+                  {[photo.caption ? photo.by : null, photo.tag].filter(Boolean).join(' · ')}
                 </span>
-              )}
-              <span className="truncate text-[13px] font-semibold text-text">{photo.by}</span>
-              {photo.caption && <span className="line-clamp-2 text-[13px] leading-snug text-body">{photo.caption}</span>}
+              </span>
             </button>
           </li>
         ))}
       </ul>
-
-      {open && (
-        <PhotoView key={open.id} photo={open} tags={tags} isAdmin={isAdmin} onClose={() => startTransition(() => setOpenId(null))} />
+      {photos.length > 1 && (
+        <div aria-hidden="true" className="flex justify-center gap-1.5">
+          {photos.map((photo, n) => (
+            <span key={photo.id} className={`h-1.5 rounded-full transition-all ${n === current ? 'w-[18px] bg-text' : 'w-1.5 bg-line'}`} />
+          ))}
+        </div>
       )}
-    </>
+    </section>
   );
 }
 
-// The thumbnail grows into the full photo, and shrinks back on close. Opening and closing run
-// in a transition, which is what starts the morph. `default="none"` keeps other updates still.
+// The photo grows into the full view, and shrinks back on close. Opening and closing run in a
+// transition, which is what starts the morph. `default="none"` keeps other updates still.
+// The open photo hands its name to the full view, so only one element has it.
+function Morph({ photo, openId, children }: { photo: GalleryPhoto; openId: string | null; children: ReactNode }) {
+  if (openId === photo.id) return children;
+  return <PhotoMorph id={photo.id}>{children}</PhotoMorph>;
+}
+
 function PhotoMorph({ id, children }: { id: string; children: ReactNode }) {
   return (
     <ViewTransition name={`photo-${id}`} share="morph" default="none">
       {children}
     </ViewTransition>
-  );
-}
-
-function Thumb({ photo }: { photo: GalleryPhoto }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={photo.thumbUrl}
-      alt=""
-      loading="lazy"
-      className={`aspect-square w-full rounded-xl bg-card object-cover ${photo.hidden ? 'opacity-40' : ''}`}
-    />
   );
 }
 
