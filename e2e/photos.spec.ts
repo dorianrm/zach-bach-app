@@ -297,7 +297,7 @@ test('the roll: newest photo as a big card, tag counts, a wall, and the add butt
 
   await signIn(page, 'Alex Weirth');
   await page.goto('/photos');
-  await expect(page.getByRole('heading', { name: 'The roll' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Photos', exact: true })).toBeVisible();
   await expect(page.getByText('8 photos · 2 people')).toBeVisible();
 
   // The newest is the big card, with the time it went up. Every photo is on the wall too.

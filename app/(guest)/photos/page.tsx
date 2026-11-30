@@ -43,7 +43,7 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
             {rows.length} {rows.length === 1 ? 'photo' : 'photos'}
             {people > 0 && ` · ${people} ${people === 1 ? 'person' : 'people'}`}
           </p>
-          <h2 className="text-[52px] leading-[0.9] font-bold font-stretch-condensed uppercase">The roll</h2>
+          <h2 className="text-[34px] leading-[0.9] font-bold font-stretch-condensed uppercase">Photos</h2>
         </div>
         {!(open && !blocked) && (
           <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">
