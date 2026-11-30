@@ -1,30 +1,120 @@
 'use client';
 
-import { Banner } from '@/components/Banner';
-import type { BingoWinner } from '@/lib/bingo-card';
+import type { BingoProgress, BingoWinner } from '@/lib/bingo-card';
 import { usePolled } from '@/lib/poll';
 
 export const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1];
 
-// The winners Dorian confirmed so far.
-export function WinnersList({ winners }: { winners: BingoWinner[] }) {
-  if (winners.length === 0) return null;
+// What the Bingo tab polls: /api/bingo.
+export type BingoLive = { winners: BingoWinner[]; progress: BingoProgress[] };
+
+// The big title. The badge shows while one tap would finish a line.
+export function BingoTitle({ oneAway = false }: { oneAway?: boolean }) {
   return (
-    <Banner>
-      <p>Bingo winners</p>
-      <ol aria-label="Bingo winners" className="font-normal">
-        {winners.map((w) => (
-          <li key={w.place}>
-            {ordinal(w.place)}: {w.name}
-          </li>
-        ))}
-      </ol>
-    </Banner>
+    <div className="flex items-end justify-between gap-3">
+      <div className="flex flex-col gap-0.5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-highlight">Dinner · Fogo de Chao</p>
+        <h2 className="text-[52px] leading-[0.9] font-black font-stretch-condensed uppercase">Bingo</h2>
+      </div>
+      {oneAway && (
+        <span className="mb-1.5 rounded-full bg-highlight px-3 py-[7px] text-xs font-extrabold text-on-highlight shadow-[0_0_24px_color-mix(in_srgb,var(--color-highlight)_55%,transparent)]">
+          1 away!
+        </span>
+      )}
+    </div>
   );
 }
 
-// 1st, 2nd and 3rd on every phone, within ~5 s of each confirmed win.
-export function WinnersBanner({ initial }: { initial: BingoWinner[] }) {
-  const { bingoWinners } = usePolled('/api/state', { bingoWinners: initial });
-  return <WinnersList winners={bingoWinners} />;
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2);
+
+// Each player's best line, the signed-in player first as "You", then closest to done.
+// `me` is null for Zach, who does not play.
+export function WhoIsClose({ progress, me }: { progress: BingoProgress[]; me: BingoProgress | null }) {
+  const others = progress
+    .filter((p) => p.name !== me?.name)
+    .sort((a, b) => b.best - a.best || a.name.localeCompare(b.name));
+  const rows = me ? [{ ...me, you: true }, ...others] : others;
+  if (rows.length === 0) return null;
+  return (
+    <section className="mx-1.5 flex flex-col rounded-xl bg-card px-4 py-3.5">
+      <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Who is close</h3>
+      <ol aria-label="Who is close">
+        {rows.map((p) => {
+          const you = 'you' in p;
+          return (
+            <li key={p.name} className="flex items-center gap-3 border-b border-line py-[9px] last:border-b-0">
+              <span
+                aria-hidden="true"
+                className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${you ? 'bg-primary text-hero-text' : 'bg-line text-text'}`}
+              >
+                {initials(p.name)}
+              </span>
+              <p className="flex-1 text-[15px] text-text">{you ? 'You' : p.name}</p>
+              <p className={`font-mono text-[13px] font-bold ${p.best >= 4 ? 'text-highlight' : 'text-body'}`}>
+                <span className="sr-only">: </span>
+                {p.best}/5
+              </p>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+// 1st in the middle and tallest, 2nd on the left, 3rd on the right. In the reading order,
+// 1st comes first.
+const STEPS = [
+  { order: 'order-2', height: 'h-24', size: 'text-[26px]' },
+  { order: 'order-1', height: 'h-[74px]', size: 'text-[22px]' },
+  { order: 'order-3', height: 'h-[60px]', size: 'text-xl' },
+];
+
+// The winners Dorian confirmed so far, with open places shown as "Open".
+export function Podium({ winners }: { winners: BingoWinner[] }) {
+  return (
+    <section aria-live="polite" className="mx-1.5">
+      <ol aria-label="Bingo winners" className="grid grid-cols-3 items-end gap-2">
+        {STEPS.map((step, i) => {
+          const place = i + 1;
+          const name = winners.find((w) => w.place === place)?.name;
+          const first = place === 1;
+          return (
+            <li
+              key={place}
+              className={`${step.order} ${step.height} flex min-w-0 flex-col items-center justify-end gap-1 rounded-t-2xl rounded-b-lg px-1 pb-2.5 ${
+                first
+                  ? 'bg-card bg-[linear-gradient(180deg,color-mix(in_srgb,var(--color-highlight)_25%,transparent),color-mix(in_srgb,var(--color-highlight)_5%,transparent))] text-highlight shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-highlight)_50%,transparent)]'
+                  : 'bg-card text-muted shadow-[0_0_0_1px_var(--color-line)]'
+              }`}
+            >
+              <span className={`${step.size} leading-none font-black font-stretch-condensed`}>{ordinal(place)}</span>
+              <span className="sr-only">: </span>
+              <span className={`w-full truncate text-center text-[11px] ${name ? 'font-semibold text-text' : ''}`}>
+                {name ?? 'Open'}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+// Zach's view: no card, only the winners and who is close, live within ~5 s.
+export function BingoWatch({ initial }: { initial: BingoLive }) {
+  const { winners, progress } = usePolled('/api/bingo', initial);
+  return (
+    <>
+      <BingoTitle />
+      <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">You are the main event, not a player. Winners show here.</p>
+      <WhoIsClose progress={progress} me={null} />
+      <Podium winners={winners} />
+    </>
+  );
 }

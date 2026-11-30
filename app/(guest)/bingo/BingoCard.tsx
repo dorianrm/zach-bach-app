@@ -1,25 +1,26 @@
 'use client';
 
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Confetti, confettiPieces, type ConfettiPiece } from '@/components/Confetti';
-import type { BingoWinner } from '@/lib/bingo-card';
-import { finishedLines } from '@/lib/bingo-lines';
+import { bestLine, finishedLines, finishingSquares } from '@/lib/bingo-lines';
 import { usePolled } from '@/lib/poll';
 import { setMark } from './actions';
-import { ordinal, WinnersList } from './WinnersBanner';
+import { BingoTitle, ordinal, Podium, WhoIsClose, type BingoLive } from './WinnersBanner';
 
 type Props = {
   name: string;
   squares: (string | null)[];
   initialMarks: boolean[];
   initialLine: boolean;
-  initialWinners: BingoWinner[];
-  children: ReactNode;
+  initial: BingoLive;
 };
 
-// `squares` holds tile text by position, null for the free center. `children` sits between
-// the winners and the card.
-export function BingoCard({ name, squares, initialMarks, initialLine, initialWinners, children }: Props) {
+// A dauber stamp is a slight oval that leans a little, each square its own way. Fixed per position, so it never
+// moves between renders.
+const lean = (position: number) => ((position * 37) % 30) - 15;
+
+// `squares` holds tile text by position, null for the free center.
+export function BingoCard({ name, squares, initialMarks, initialLine, initial }: Props) {
   const [marks, setMarks] = useState(initialMarks);
   const [line, setLine] = useState(initialLine);
   const [failed, setFailed] = useState(false);
@@ -27,11 +28,12 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initialWin
   const [tapped, setTapped] = useState<ReadonlySet<number>>(new Set());
   const [burst, setBurst] = useState<ConfettiPiece[] | null>(null);
   const endBurst = useCallback(() => setBurst(null), []);
-  // One poll for the banner and this guest's place, so a confirm on /admin/bingo shows up
-  // here within ~5 s. Guest names are unique. The place stays even if the line is unmarked.
-  const { bingoWinners } = usePolled('/api/state', { bingoWinners: initialWinners });
-  const place = bingoWinners.find((w) => w.name === name)?.place;
-  const placesTaken = Math.max(0, ...bingoWinners.map((w) => w.place)) >= 3;
+  // One poll for the podium, "Who is close" and this guest's place, so a confirm on
+  // /admin/bingo shows up here within ~5 s. Guest names are unique. The place stays even if
+  // the line is unmarked.
+  const { winners, progress } = usePolled('/api/bingo', initial);
+  const place = winners.find((w) => w.name === name)?.place;
+  const placesTaken = Math.max(0, ...winners.map((w) => w.place)) >= 3;
   // Taps that the server has not answered yet. Server actions run one at a time, so an
   // early answer does not know about later taps. Only the last answer replaces the card.
   const pending = useRef(0);
@@ -60,14 +62,15 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initialWin
     }
   }
 
-  // Squares in a finished line glow.
+  // Squares in a finished line glow. Before the first line, the squares that would finish one
+  // get a dashed outline, and the title says "1 away!".
   const lit = new Set(finishedLines(marks).flat());
+  const near = new Set(lit.size === 0 ? finishingSquares(marks) : []);
 
   return (
     <>
       {burst && <Confetti pieces={burst} onDone={endBurst} />}
-      <WinnersList winners={bingoWinners} />
-      {children}
+      <BingoTitle oneAway={near.size > 0} />
       {place ? (
         <p role="status" className="text-base font-semibold text-highlight">
           Bingo! You got {ordinal(place)}.
@@ -80,35 +83,58 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initialWin
         )
       )}
       {/* Wider than the page padding, so long tiles get room on a small phone. */}
-      <ol aria-label="Your bingo card" className="-mx-3 grid grid-cols-5 gap-1">
+      <ol aria-label="Your bingo card" className="-mx-3 grid grid-cols-5 gap-[5px] rounded-xl bg-card p-2">
         {squares.map((text, i) => {
           const on = marks[i];
           const flip = tapped.has(i) ? (on ? 'animate-flip-on' : 'animate-flip-off') : '';
-          const base = `flex aspect-square w-full items-center justify-center rounded-lg p-1 text-center ${lit.has(i) ? 'glow' : ''}`;
-          const look = on ? 'bg-highlight text-on-highlight' : 'bg-card text-body';
+          const base = `relative flex aspect-square w-full items-center justify-center rounded-[12px] p-[3px] text-center ${lit.has(i) ? 'glow' : ''}`;
+          const look = on
+            ? 'bg-line text-on-highlight'
+            : near.has(i)
+              ? 'bg-highlight/8 text-highlight ring-2 ring-inset ring-highlight/85 outline-1 outline-dashed -outline-offset-[6px] outline-highlight/90'
+              : 'bg-bg text-body';
+          const stamp = on && (
+            <span
+              aria-hidden="true"
+              data-stamp
+              style={{ rotate: `${lean(i)}deg` }}
+              className="absolute inset-x-[2px] inset-y-[6px] rounded-full bg-[radial-gradient(circle_at_40%_35%,color-mix(in_srgb,var(--color-highlight)_60%,var(--color-text)),var(--color-highlight)_55%,color-mix(in_srgb,var(--color-highlight)_88%,var(--color-on-highlight)))] opacity-95"
+            />
+          );
           return (
             <li key={i}>
               {text === null ? (
-                <div className={`${base} ${look} text-sm font-bold uppercase`}>Free</div>
+                <div className={`${base} ${look} text-sm font-bold uppercase`}>
+                  {stamp}
+                  <span className="relative">Free</span>
+                </div>
               ) : (
                 <button
                   type="button"
                   aria-pressed={on}
+                  data-near={near.has(i) || undefined}
                   onClick={() => tap(i)}
-                  className={`${base} ${look} ${flip} text-[11px] leading-[1.15] font-semibold hyphens-auto [overflow-wrap:break-word] focus-visible:outline-2 focus-visible:outline-link`}
+                  className={`${base} ${look} ${flip} text-[10.5px] leading-[1.15] font-bold hyphens-auto [overflow-wrap:break-word] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-0 focus-visible:outline-link`}
                 >
-                  {text}
+                  {stamp}
+                  <span className="relative min-w-0">{text}</span>
                 </button>
               )}
             </li>
           );
         })}
       </ol>
+      <p className="-mt-1.5 mx-1 text-xs text-muted">
+        Tap a square when it happens, tap again to undo. Dashed squares finish a line. Got a line? Dorian checks your
+        card. First three confirmed lines win.
+      </p>
       {failed && (
         <p role="alert" className="text-sm font-semibold text-highlight">
           Not saved. Check your signal and tap again.
         </p>
       )}
+      <WhoIsClose progress={progress} me={{ name, best: bestLine(marks) }} />
+      <Podium winners={winners} />
     </>
   );
 }
