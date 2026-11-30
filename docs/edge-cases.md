@@ -166,10 +166,8 @@ A running list of edge cases found while building, and how each one is covered. 
 | Guest blocked mid-upload | `savePhoto` refuses, the photo is not added (files stay as strays, cleared by "Delete all photos") | Not tested |
 | Dorian tries to block himself | Organizers are not in the list, and the action ignores them | E2E (list only) |
 | Guest removed from `content/guests.ts` | Their photo rows go with them (files stay in the bucket for the export) | Accepted |
-| Every photo older than an hour | No big card. Every photo is on the wall | E2E |
-| One photo from the last hour | The big card says "New · 5 min", with no count. The same photo is on the wall | E2E |
-| Several photos from the last hour | The newest is the big card, "New · 5 min · 8 this hour". Every photo is on the wall too | E2E |
-| Big card turns an hour old | Leaves on the next load. It stays in place on the wall | Not tested |
+| Newest photo, however old | Always the big card, with its upload time ("Fri 9:42 PM"). The same photo is on the wall | E2E |
+| Upload time on a page left open | A clock time never goes stale, unlike "5 min ago" (Photos does not refresh on its own) | Unit |
 | Same photo open from the card or the wall | The view grows from, and shrinks back to, the one tapped | E2E (both open and close) |
 | Tag filter on the roll | No big card, only that tag on the wall. The header and chip counts stay for the whole roll | E2E |
 | Tag with no photos | Chip shows no count | Not tested |

@@ -300,12 +300,11 @@ test('the roll: newest photo as a big card, tag counts, a wall, and the add butt
   await expect(page.getByRole('heading', { name: 'The roll' })).toBeVisible();
   await expect(page.getByText('8 photos · 2 people')).toBeVisible();
 
-  // All eight are from the last hour: the newest is the big card, which counts the rest.
-  // Every photo is on the wall too.
+  // The newest is the big card, with the time it went up. Every photo is on the wall too.
   const hero = page.getByRole('region', { name: 'Newest photo' }).getByRole('button');
   await expect(hero).toHaveCount(1);
   await expect(hero).toHaveAccessibleName('Photo by Benjamin Burton: Newest');
-  await expect(hero).toContainText('New · Just now · 8 this hour');
+  await expect(hero).toContainText(/(Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d{1,2}:\d{2} (AM|PM)/);
   await expect(wall(page).getByRole('button')).toHaveCount(8);
 
   // Counts on the chips, left out of the link names.
@@ -349,17 +348,18 @@ test('the roll: newest photo as a big card, tag counts, a wall, and the add butt
   await expect(page.getByRole('region', { name: 'Newest photo' })).toHaveCount(0);
 });
 
-test('photos older than an hour are only on the wall, and no card shows', async ({ page }) => {
+test('an older photo is still the big card, with its exact upload time', async ({ page }) => {
   const dataUrl = await page.evaluate(() => {
     const canvas = Object.assign(document.createElement('canvas'), { width: 40, height: 30 });
     canvas.getContext('2d')!.fillRect(0, 0, 40, 30);
     return canvas.toDataURL('image/jpeg');
   });
-  const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
-  await seedPhoto('Benjamin Burton', Buffer.from(dataUrl.split(',')[1], 'base64'), { caption: 'Old one', created_at: twoHoursAgo });
+  // Fri Dec 18, 9:42 PM Pacific.
+  await seedPhoto('Benjamin Burton', Buffer.from(dataUrl.split(',')[1], 'base64'), { caption: 'Old one', created_at: '2026-12-19T05:42:00Z' });
 
   await signIn(page, 'Alex Weirth');
   await page.goto('/photos');
+  const hero = page.getByRole('region', { name: 'Newest photo' }).getByRole('button', { name: 'Photo by Benjamin Burton: Old one' });
+  await expect(hero).toContainText('Fri 9:42 PM');
   await expect(wall(page).getByRole('button', { name: 'Photo by Benjamin Burton: Old one' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Newest photo' })).toHaveCount(0);
 });
