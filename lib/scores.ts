@@ -11,13 +11,15 @@ export type AwardRow = {
   points: number;
   source: AwardSource;
   note: string | null;
+  challenge_id: string | null;
   created_at: string;
   undone_at: string | null;
 };
 export type RosterGuest = { name: string; team_id: string | null };
 
-// One line of a team's point history, such as "9:14 PM  Groom's choice  +2".
-export type HistoryLine = { id: string; points: number; label: string; time: string };
+// One line of a team's point history, such as "9:14 PM  Groom's choice  +2". `at` is the raw
+// timestamp, for "2m ago". `challengeId` links a challenge or placement award to its challenge.
+export type HistoryLine = { id: string; points: number; label: string; time: string; at: string; challengeId: string | null };
 
 export type Standing = {
   id: string;
@@ -49,7 +51,14 @@ export function standings(teams: TeamRow[], awards: AwardRow[], guests: RosterGu
         .sort((a, b) => a.localeCompare(b)),
       history: live
         .filter((a) => a.team_id === t.id)
-        .map((a) => ({ id: a.id, points: a.points, label: awardLabel(a), time: formatInstant(a.created_at) })),
+        .map((a) => ({
+          id: a.id,
+          points: a.points,
+          label: awardLabel(a),
+          time: formatInstant(a.created_at),
+          at: a.created_at,
+          challengeId: a.challenge_id,
+        })),
     }));
 }
 

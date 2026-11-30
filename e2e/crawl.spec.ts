@@ -43,6 +43,11 @@ test('Dorian reveals the teams, a guest phone shows them within ~5 s, and hiding
   await expect(red).toBeVisible({ timeout: 8_000 });
   await expect(red.getByText('Alex Weirth, Dorian Raboy')).toBeVisible();
   await expect(guest.getByRole('listitem', { name: /Gray Squad: 0 points$/ })).toBeVisible();
+  // The race: no stop yet, both stops still hollow on the route.
+  await expect(guest.getByRole('heading', { name: 'The race' })).toBeVisible();
+  await expect(guest.getByText('2 stops')).toBeVisible();
+  await expect(guest.getByRole('list', { name: 'Route' }).getByRole('listitem', { name: /upcoming/ })).toHaveCount(2);
+  await expect(guest.getByText('No points yet.')).toBeVisible();
   await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl.png` });
 
   // A reveal tapped too early can be hidden again.
@@ -100,6 +105,10 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   await submitAction(page, '+2 Red Squad');
   await expect(toast).toHaveText('+2 Red Squad: Photo with the bartender');
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-admin.png` });
+  const challenges = guest.getByRole('list', { name: 'Challenges at this stop' });
+  const photo = challenges.getByRole('listitem').filter({ hasText: 'Photo with the bartender' });
+  await expect(photo.getByText('Won by')).toBeVisible({ timeout: 8_000 });
+  await expect(photo).toContainText('Red Squad');
 
   // Placement: Gray 1st (+3), Red 2nd (+2). Then undo takes back both rows at once.
   await page.getByText('Darts · 3/2/1').click();
@@ -108,14 +117,20 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   await submitAction(page, 'Save placement');
   await expect(toast).toHaveText('Darts: 1st Gray Squad, 2nd Red Squad');
   await expect(guest.getByRole('listitem', { name: /Red Squad: 4 points, your squad/ })).toBeVisible({ timeout: 8_000 });
+  await expect(challenges.getByRole('listitem').filter({ hasText: 'Darts' })).toContainText('1st:Gray Squad');
   await submitAction(page, 'Undo last');
   await expect(toast).toHaveText('Undid +3 Gray Squad: 1st: Darts, +2 Red Squad: 2nd: Darts');
   const red = guest.getByRole('listitem', { name: /Red Squad: 2 points, your squad/ });
   await expect(red).toBeVisible({ timeout: 8_000 });
   await expect(guest.getByRole('listitem', { name: /Gray Squad: 0 points$/ })).toBeVisible();
-  // The undone Darts row leaves the history too: only the bartender award is listed.
-  await red.getByText('Point history (1)').click();
-  await expect(red.getByRole('list', { name: 'Red Squad point history' })).toContainText('Photo with the bartender+2');
+  // The leader is 1st, and the other squad shows how far behind it is.
+  await expect(red.getByText('Leading')).toBeVisible();
+  await expect(guest.getByRole('listitem', { name: /Gray Squad: 0 points$/ }).getByText('2 behind')).toBeVisible();
+  // The undone Darts rows leave the feed too: only the bartender award is listed.
+  const feed = guest.getByRole('list', { name: 'Live feed' });
+  await expect(feed.getByRole('listitem')).toHaveCount(1);
+  await expect(feed).toContainText('+2Red Squad · Photo with the bartender');
+  await expect(challenges.getByRole('listitem').filter({ hasText: 'Darts' })).toContainText('Open');
   await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-history.png` });
 
   // Stop B: stop A moves to past stops on the guest phone.
@@ -123,7 +138,14 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   await submitAction(page, 'Yes, reveal the stop');
   await expect(guest.getByRole('heading', { name: 'Test Stop B' })).toBeVisible({ timeout: 8_000 });
   await expect(guest.getByText('Past stops')).toBeVisible();
+  await expect(guest.getByText('Stop 2 / 2')).toBeVisible();
+  const route = guest.getByRole('list', { name: 'Route' });
+  await expect(route.getByRole('listitem', { name: 'Stop 1: done' })).toBeVisible();
+  await expect(route.getByRole('listitem', { name: 'Stop 2: you are here' })).toBeVisible();
   await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-stop.png` });
+  // The lower half: challenge cards and the live feed.
+  await guest.getByRole('list', { name: 'Live feed' }).scrollIntoViewIfNeeded();
+  await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-feed.png` });
 
   // A tie at the top blocks the final. A +1 tiebreaker clears it.
   // The bonus form keeps the squad and points after an award, and clears the note.

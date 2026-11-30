@@ -87,9 +87,16 @@ A running list of edge cases found while building, and how each one is covered. 
 | Reveal tapped too early | "Hide teams" sends phones back to "Teams revealed soon." within ~5 s. Anyone who already looked has seen the squads. | E2E |
 | "Hide teams" right after a reveal | Opens closed, so the first tap opens it (React used to reuse the open reveal panel) | E2E |
 | Undone award | Left out of the totals | Unit |
-| Dorian awards +2, guest phone not reloaded | New total within ~5 s, and a "Point history" line | E2E |
+| Dorian awards +2, guest phone not reloaded | New total within ~5 s, and a line in the Live feed | E2E |
 | Dorian undoes it | Guest total drops back within ~5 s. The row stays in the database with `undone_at` set. | E2E |
 | Undone award in team history | Left out of the history | Unit, E2E |
+| The race before anyone scores | Every squad shares 1st, no crown, empty bars (no divide by zero) | Unit |
+| Two squads tied at the top | Both show 1 and a crown, "Tied for 1st" | Unit |
+| Squad below the leader | "N behind" and a bar sized against the leader | Unit, E2E |
+| Negative total | Bar stays empty, never negative | Unit |
+| Live feed | Every squad's live awards, newest first. A placement's 1st comes before its 2nd. Five show, the rest behind "Show all". | Unit, E2E |
+| Feed times | "now", then "2m", then the Pacific clock from an hour on. Before the phone clock loads, the clock time. | Unit |
+| Challenge card after an award | "Won by" each squad that got it. A placement shows 1st only. Undo turns it back to "Open". | Unit, E2E |
 | Newest award is a bingo row (T7) | "Undo last" skips it and takes back the newest award Dorian gave | E2E |
 | Nothing left to undo | "No awards to undo.", button disabled. A stale page gets "Nothing to undo." | E2E |
 | Two undo taps race | The second one finds the row already undone and says so, never undoes two rows | Not tested |
@@ -100,6 +107,9 @@ A running list of edge cases found while building, and how each one is covered. 
 | Two teams tied | Content order (`teams.sort`) | Unit |
 | Guest with no team (Zach) | Not on any roster, no "Your squad" | Unit |
 | Guest reads `/api/state` after a stop reveal | Only revealed stops. Upcoming stops never leave the server. | E2E |
+| Route strip | Done stops filled with a check, the current one glowing ("Here"), the rest hollow with "?" and the last one "Final". Only the stop count reaches the phone, never upcoming names. | E2E |
+| Route after the final | No stop glows. The title says "Final". | Not tested |
+| No stops in content | No route strip, the title says "0 stops" | Not tested |
 | No stop revealed yet | "First stop revealed soon." Anytime challenges and rules still show. | E2E |
 | Stop revealed, guest phone not reloaded | New current stop with a map link within ~5 s. The previous stop moves to "Past stops". | E2E |
 | Dorian reveals a stop before the teams | Not possible: "Reveal teams first." replaces the stop panel, and the server refuses. Guests get no stops before the teams reveal. | E2E |
