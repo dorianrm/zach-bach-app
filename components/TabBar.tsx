@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { LiveDot } from './LiveDot';
 
 export type Tab = 'plan' | 'crawl' | 'bingo' | 'photos' | 'more';
 
@@ -69,7 +70,14 @@ export function TabBar({ active }: { active: Tab }) {
               {tab.id === active && (
                 <span aria-hidden="true" className="absolute inset-x-2 inset-y-2 -z-10 rounded-2xl bg-link/15 [view-transition-name:tab-pill]" />
               )}
-              {tab.icon}
+              {tab.id === 'plan' ? (
+                <span className="relative">
+                  {tab.icon}
+                  <LiveDot />
+                </span>
+              ) : (
+                tab.icon
+              )}
               {tab.label}
             </a>
           );

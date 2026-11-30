@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bingoTiles } from '@/content/bingo-tiles';
-import { finishedLines } from './bingo-lines';
+import { bestLine, finishedLines } from './bingo-lines';
 import { cardSquares, emptyMarks, FREE, hasLine, isMarkable, LINES, shuffleTiles, TILE_COUNT } from './bingo';
 
 describe('bingo tiles', () => {
@@ -128,5 +128,19 @@ describe('finishedLines', () => {
       [0, 1, 2, 3, 4],
       [2, 7, 12, 17, 22],
     ]);
+  });
+});
+
+describe('bestLine', () => {
+  it('counts the free center on a fresh card', () => {
+    expect(bestLine(emptyMarks())).toBe(1);
+  });
+
+  it('finds the line closest to done', () => {
+    const marks = emptyMarks();
+    for (const p of [0, 1, 2, 3, 7]) marks[p] = true;
+    expect(bestLine(marks)).toBe(4);
+    marks[4] = true;
+    expect(bestLine(marks)).toBe(5);
   });
 });

@@ -9,6 +9,11 @@ test.beforeEach(async ({ page }) => {
 
 const card = (page: Page) => page.getByRole('list', { name: 'Your bingo card' });
 const tiles = (page: Page) => card(page).getByRole('button');
+// The card streams in after the page loads, so wait for all 24 tiles before reading them.
+async function tileTexts(page: Page) {
+  await expect(tiles(page)).toHaveCount(24);
+  return tiles(page).allTextContents();
+}
 
 // Waits for the server action's answer, so a reload cannot abort it mid-flight.
 async function tapTile(page: Page, index: number) {
@@ -33,19 +38,19 @@ test('a card has 24 tiles and a marked free center', async ({ page }) => {
 test('two guests get different layouts, and a reload keeps the same one', async ({ page, browser }, testInfo) => {
   await signIn(page, 'Alex Weirth');
   await page.goto('/bingo');
-  const alex = await tiles(page).allTextContents();
+  const alex = await tileTexts(page);
 
   const other = await secondPhone(browser, testInfo);
   await signIn(other, 'Benjamin Burton');
   await other.goto('/bingo');
-  const ben = await tiles(other).allTextContents();
+  const ben = await tileTexts(other);
 
   expect(ben).toHaveLength(24);
   expect(ben).not.toEqual(alex);
   expect([...ben].sort()).toEqual([...alex].sort());
 
   await page.reload();
-  expect(await tiles(page).allTextContents()).toEqual(alex);
+  expect(await tileTexts(page)).toEqual(alex);
   await other.context().close();
 });
 
@@ -65,7 +70,7 @@ test('marks survive a reload and a second browser, and a second tap undoes', asy
   const other = await secondPhone(browser, testInfo);
   await join(other, 'Alex Weirth', '1234');
   await other.goto('/bingo');
-  expect(await tiles(other).allTextContents()).toEqual(await tiles(page).allTextContents());
+  expect(await tileTexts(other)).toEqual(await tileTexts(page));
   for (const i of [0, 5, 23]) await expect(tiles(other).nth(i)).toHaveAttribute('aria-pressed', 'true');
 
   // Unmark on the second phone, then the first phone sees it after a reload.

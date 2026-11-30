@@ -11,24 +11,26 @@ test.beforeEach(async ({ page }) => {
   await enter(page);
 });
 
-const countdown = (page: Page) => page.getByText(/days? to go|Starts in/);
+// The countdown tiles read as one timer; its label holds the time left.
+const countdown = (page: Page) => page.getByRole('timer');
 
 const shot = (page: Page, name: string) =>
   page.screenshot({ path: `test-results/screens/${test.info().project.name}-${name}.png` });
 
-test('the plan header counts down to the first card, then the line goes', async ({ page }) => {
+test('the plan header counts down to the first card, then Plan goes live', async ({ page }) => {
   // 4 h 12 min before the 7:00 PM dinner.
   await page.clock.setFixedTime(new Date('2026-12-18T14:48:00-08:00'));
   await page.goto('/');
-  await expect(countdown(page)).toHaveText('Starts in 4h 12m');
+  await expect(countdown(page)).toHaveAttribute('aria-label', 'Starts in 4h 12m');
+  await expect(countdown(page).getByText('04', { exact: true })).toBeVisible();
+  await expect(countdown(page).getByText('12', { exact: true })).toBeVisible();
 
   await page.clock.setFixedTime(new Date('2026-12-18T19:01:00-08:00'));
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Friday, Dec 18' })).toBeVisible();
+  // The weekend is live: Plan shows dinner big, and the countdown is gone.
+  await expect(page.getByRole('region', { name: 'Happening now' }).getByRole('heading', { name: 'Dinner at Fogo de Chao' })).toBeVisible();
   await expect(countdown(page)).toHaveCount(0);
-  // Dinner is the "Now" card, with its glow.
-  await page.getByText('Now', { exact: true }).scrollIntoViewIfNeeded();
-  await shot(page, 'plan-now-glow');
+  await shot(page, 'plan-live');
 });
 
 test('a finished line glows and bursts confetti once, then the confetti clears', async ({ page }) => {

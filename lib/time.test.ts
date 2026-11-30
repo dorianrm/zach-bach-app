@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countdown, formatClock, formatStamp, pacificToUtc } from './time';
+import { countdown, countdownParts, formatClock, formatStamp, pacificToUtc, startsIn } from './time';
 
 describe('pacificToUtc', () => {
   it('converts PST (UTC-8) wall clock to UTC', () => {
@@ -48,5 +48,31 @@ describe('countdown', () => {
   it('is null once the weekend has started', () => {
     expect(countdown(start, start)).toBeNull();
     expect(countdown(start + 60_000, start)).toBeNull();
+  });
+});
+
+describe('countdownParts', () => {
+  const start = pacificToUtc('2026-12-18T19:00');
+  const before = (minutes: number) => start - minutes * 60_000;
+
+  it('splits the time left into days, hours and minutes', () => {
+    expect(countdownParts(before(19 * 24 * 60 + 6 * 60 + 12), start)).toEqual({ days: 19, hours: 6, minutes: 12 });
+    expect(countdownParts(before(59), start)).toEqual({ days: 0, hours: 0, minutes: 59 });
+  });
+
+  it('is null once the weekend has started', () => {
+    expect(countdownParts(start, start)).toBeNull();
+  });
+});
+
+describe('startsIn', () => {
+  const start = pacificToUtc('2026-12-19T20:30');
+  it('counts hours and padded minutes, then minutes', () => {
+    expect(startsIn(start - (2 * 60 + 5) * 60_000, start)).toBe('in 2h 05m');
+    expect(startsIn(start - 12 * 60_000, start)).toBe('in 12 min');
+    expect(startsIn(start - 10_000, start)).toBe('in 1 min');
+  });
+  it('says now once it has started', () => {
+    expect(startsIn(start, start)).toBe('now');
   });
 });

@@ -14,3 +14,8 @@ export const LINES: number[][] = [
 export function finishedLines(marks: boolean[]): number[][] {
   return LINES.filter((line) => line.every((p) => marks[p]));
 }
+
+// The most squares marked in any one line, 0 to 5. 5 means a bingo.
+export function bestLine(marks: boolean[]): number {
+  return Math.max(...LINES.map((line) => line.filter((p) => marks[p]).length));
+}

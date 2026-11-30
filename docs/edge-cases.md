@@ -228,6 +228,24 @@ A running list of edge cases found while building, and how each one is covered. 
 | Phone set to another time zone | "Happening now" uses Pacific time | Unit |
 | Card with no end | "Now" until the next card starts | Unit |
 | TBD card | Never marked "now" | Unit |
+| TBD card with a time hint | Shows the hint big ("afternoon") and "time TBD" | E2E |
+| Before the weekend | The next event gets the yellow border and a "Next" badge. No other card has the border | E2E |
+| During the weekend | The yellow border and a "Now" badge move to the event happening now | E2E |
+| Final round card | Keeps its badge and violet glow, never the border on its own | E2E |
+| Countdown, a minute or more left | Three tiles: days, hours, minutes. Screen readers hear one line ("Starts in 4h 12m") | Unit, E2E |
+| Weekend live (first start to last end, by the phone's clock) | Plan shows the Now card, Up next, tiles and a short timeline. The header is compact | E2E |
+| Between events (Saturday morning) | The big card shows the next event as "Next up" | E2E |
+| After the weekend | Plan goes back to the full itinerary, with no countdown | E2E |
+| Visitor not signed in, during the weekend | One tile asks them to sign in | E2E |
+| Squads not revealed, or guest with no squad | No squad tile | Not tested |
+| No bingo card yet (Bingo tab never opened) | No bingo tile. Plan never creates a card | Not tested |
+| First load during the weekend | The page shows the itinerary for a moment, then the live view once the page script runs | Accepted |
+| Plan view set to Live view now | Every phone shows the live view, even before or after the weekend (Next up before it starts) | E2E |
+| Plan view set to Itinerary only | Every phone shows the itinerary, even during the weekend | E2E |
+| Plan view back to Auto | Plan follows the clock again on the next load | E2E |
+| Plan view changed while a guest has Plan open | The guest sees it on their next load | Accepted |
+| A guest opens /admin/plan | "This page is for the organizer only." | E2E |
+| Live dot on the Plan tab | Shows on every tab while Plan shows the live view (clock or switch). Hidden otherwise. Static with Reduce Motion on | E2E |
 
 ## Motion
 
@@ -235,7 +253,7 @@ A running list of edge cases found while building, and how each one is covered. 
 |---|---|---|
 | Phone has Reduce Motion on | No fades, flips, glow pulse, confetti or photo morph. Everything still works | E2E (the suite runs with Reduce Motion on) |
 | Browser without view transitions (iOS before 18.2) | Hard cut between tabs, photo opens without the morph | Accepted |
-| Countdown before the page's script runs | Empty line of the same height, so the header does not jump | Not tested |
+| Countdown before the page's script runs | The tiles show dashes at the same size, so the header does not jump | Not tested |
 | Countdown once the first card starts | Line is gone | E2E |
 | Bingo tap that finishes a new line | Line glows, one confetti burst, then it clears | E2E |
 | Bingo tap that does not finish a line, or a card loaded with a line already | No confetti | E2E (tap), Not tested (load) |

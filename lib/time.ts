@@ -59,6 +59,17 @@ export function formatInstant(iso: string): string {
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 
+// Time left until the weekend starts, split for the countdown tiles. Null once it has started.
+export function countdownParts(nowMs: number, startMs: number): { days: number; hours: number; minutes: number } | null {
+  const left = startMs - nowMs;
+  if (left <= 0) return null;
+  return {
+    days: Math.floor(left / DAY),
+    hours: Math.floor((left % DAY) / HOUR),
+    minutes: Math.floor((left % HOUR) / 60_000),
+  };
+}
+
 // Time left until the weekend starts: '20 days to go', 'Starts in 5h 12m', 'Starts in 8 min'.
 // Null once it has started.
 export function countdown(nowMs: number, startMs: number): string | null {
@@ -70,4 +81,13 @@ export function countdown(nowMs: number, startMs: number): string | null {
   const minutes = Math.floor((left % HOUR) / 60_000);
   // Under a minute still reads as 1 min, never 0.
   return hours >= 1 ? `Starts in ${hours}h ${minutes}m` : `Starts in ${Math.max(1, minutes)} min`;
+}
+
+// How long until a later start, short: 'in 2h 05m', 'in 12 min'. 'now' once it has started.
+export function startsIn(nowMs: number, startMs: number): string {
+  const left = startMs - nowMs;
+  if (left <= 0) return 'now';
+  const hours = Math.floor(left / HOUR);
+  const minutes = Math.floor((left % HOUR) / 60_000);
+  return hours >= 1 ? `in ${hours}h ${String(minutes).padStart(2, '0')}m` : `in ${Math.max(1, minutes)} min`;
 }
