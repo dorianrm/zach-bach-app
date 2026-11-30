@@ -1,26 +1,31 @@
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { crawlRows } from '../lib/crawl-rows';
-import { ANYTIME, GUESTS, STOPS, TEAMS, testDb } from './env';
+import { ANYTIME, GUESTS, SLOT, STOPS, TEAMS, testDb } from './env';
 
-const { url, key } = testDb();
-const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+// A client for one test database. Tests use this worker's own (db). The global setup loads
+// fixtures into every database.
+export function clientFor(slot: number) {
+  const { url, key } = testDb(slot);
+  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+const db = clientFor(SLOT);
 
 function check(label: string, error: unknown) {
   if (error) throw new Error(`${label}: ${JSON.stringify(error)}`);
 }
 
 // Replaces every team, guest, stop and challenge in the test database with the fixtures.
-export async function loadFixtures() {
+export async function loadFixtures(target = db) {
   const route = crawlRows(STOPS, ANYTIME);
-  check('delete challenges', (await db.from('challenges').delete().not('id', 'is', null)).error);
-  check('delete stops', (await db.from('stops').delete().not('id', 'is', null)).error);
-  check('delete guests', (await db.from('guests').delete().not('id', 'is', null)).error);
-  check('delete teams', (await db.from('teams').delete().not('id', 'is', null)).error);
-  check('insert teams', (await db.from('teams').insert(TEAMS)).error);
-  check('insert guests', (await db.from('guests').insert(GUESTS)).error);
-  check('insert stops', (await db.from('stops').insert(route.stops)).error);
-  check('insert challenges', (await db.from('challenges').insert(route.challenges)).error);
+  check('delete challenges', (await target.from('challenges').delete().not('id', 'is', null)).error);
+  check('delete stops', (await target.from('stops').delete().not('id', 'is', null)).error);
+  check('delete guests', (await target.from('guests').delete().not('id', 'is', null)).error);
+  check('delete teams', (await target.from('teams').delete().not('id', 'is', null)).error);
+  check('insert teams', (await target.from('teams').insert(TEAMS)).error);
+  check('insert guests', (await target.from('guests').insert(GUESTS)).error);
+  check('insert stops', (await target.from('stops').insert(route.stops)).error);
+  check('insert challenges', (await target.from('challenges').insert(route.challenges)).error);
 }
 
 // Clears every PIN and lock, so each test starts from "nobody has joined".
