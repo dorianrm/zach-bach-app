@@ -19,3 +19,12 @@ export function finishedLines(marks: boolean[]): number[][] {
 export function bestLine(marks: boolean[]): number {
   return Math.max(...LINES.map((line) => line.filter((p) => marks[p]).length));
 }
+
+// Unmarked squares that would finish a line with one more tap. Empty when no line is 4 of 5.
+export function finishingSquares(marks: boolean[]): number[] {
+  const squares = LINES.flatMap((line) => {
+    const open = line.filter((p) => !marks[p]);
+    return open.length === 1 ? open : [];
+  });
+  return [...new Set(squares)].sort((a, b) => a - b);
+}
