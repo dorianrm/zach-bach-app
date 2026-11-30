@@ -120,3 +120,22 @@ test('a guest cannot reach Plan admin', async ({ page }) => {
   await page.goto('/admin/plan');
   await expect(page.getByText('This page is for the organizer only.')).toBeVisible();
 });
+
+test('the Plan tab gets a live dot while Plan shows the live view, on every tab', async ({ page }) => {
+  const dot = page.getByRole('navigation', { name: 'Main' }).getByTestId('live-dot');
+
+  await at(page, '2026-12-18T15:00:00');
+  await page.goto('/');
+  await expect(page.getByText('Next', { exact: true })).toBeVisible();
+  await expect(dot).toHaveCount(0);
+
+  await at(page, '2026-12-18T22:00:00');
+  await page.goto('/more');
+  await expect(dot).toBeVisible();
+
+  // The switch wins over the clock, on other tabs too.
+  await setPlanView('before');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Me' })).toBeVisible();
+  await expect(dot).toHaveCount(0);
+});

@@ -245,6 +245,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Plan view back to Auto | Plan follows the clock again on the next load | E2E |
 | Plan view changed while a guest has Plan open | The guest sees it on their next load | Accepted |
 | A guest opens /admin/plan | "This page is for the organizer only." | E2E |
+| Live dot on the Plan tab | Shows on every tab while Plan shows the live view (clock or switch). Hidden otherwise. Static with Reduce Motion on | E2E |
 
 ## Motion
 
