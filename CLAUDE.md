@@ -30,6 +30,7 @@ Bachelor-weekend site for Dec 18-19, 2026. Dorian builds it with an agent and ru
 - `npm run e2e`: Playwright on iPhone 16 (WebKit) and Pixel 9 (Chromium). It builds and starts its own server on port 3020 with test-only env (`e2e/env.ts`), and loads fixtures into the test database. It refuses to run if `.env.test.local` points at the real database.
 - Run e2e only when a PR is about to merge: the full suite on both devices, after a rebase on `main` (about 8 minutes). Before each push, run `npx tsc --noEmit`, `npx eslint` on the changed files and `npm test`.
 - Run a quick e2e check only when Dorian asks: one file on one device, `npx playwright test e2e/crawl.spec.ts --project=iphone`. It skips the other files, so shared code (`proxy.ts`, `lib/`, `e2e/helpers.ts`) can break a page it never opens.
+- Tag a test `{ tag: '@one-device' }` when it checks a server rule and only opens pages (access checks, the gate, `/api/state`, database-only tests). It then runs on iPhone only. Anything that taps, uploads, polls, checks layout or takes a screenshot runs on both devices.
 - New tables need fixture and reset updates in `e2e/db.ts`.
 - `E2E_INSECURE_COOKIES=1` exists only for the test server, because WebKit refuses `Secure` cookies on `http://localhost`. Never set it in Vercel.
 - Wait for a server action's POST before the next step (`submitAction` in `e2e/helpers.ts`), or the navigation aborts it.
