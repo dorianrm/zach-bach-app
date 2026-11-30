@@ -11,7 +11,8 @@
     "seed": "node --env-file=.env.local supabase/seed.ts",
     "hash-admin-pin": "node scripts/hash-admin-pin.ts",
     "e2e": "playwright test",
-    "e2e:hosted": "E2E_DB=hosted playwright test"
+    "e2e:hosted": "E2E_DB=hosted playwright test",
+    "db:start": "docker network create -o com.docker.network.bridge.host_binding_ipv4=127.0.0.1 supabase_network_zach-bach-app >/dev/null 2>&1; supabase start"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
