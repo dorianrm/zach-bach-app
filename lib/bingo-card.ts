@@ -1,6 +1,7 @@
 import 'server-only';
 import { db } from './db';
 import { emptyMarks, hasLine, shuffleTiles } from './bingo';
+import { bestLine } from './bingo-lines';
 
 export type Card = { tileOrder: number[]; marks: boolean[] };
 
@@ -63,4 +64,13 @@ export async function loadBingoBoard(): Promise<BoardRow[]> {
       };
     })
     .sort((a, b) => (a.place ?? 9) - (b.place ?? 9));
+}
+
+export type BingoProgress = { name: string; best: number };
+
+// "Who is close" on the Bingo tab: each player's best line (1 to 5), names only, so it is safe
+// to show to every guest. Players who never opened their card are left out.
+export async function loadBingoProgress(): Promise<BingoProgress[]> {
+  const board = await loadBingoBoard();
+  return board.flatMap((p) => (p.card ? [{ name: p.name, best: bestLine(p.card.marks) }] : []));
 }
