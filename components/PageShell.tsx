@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { PhaseSwitch } from './PhaseSwitch';
+import { PlanViewLoader } from './PlanViewLoader';
 import { TabBar, type Tab } from './TabBar';
 
 type Props = {
@@ -53,7 +54,15 @@ export function PageShell({ active, headerNote, headerAside, header = 'compact',
       >
         {children}
       </main>
-      {active && <TabBar active={active} />}
+      {active && (
+        <>
+          <TabBar active={active} />
+          {/* The Plan view switch, for Plan's content and the live dot on its tab. */}
+          <Suspense fallback={null}>
+            <PlanViewLoader />
+          </Suspense>
+        </>
+      )}
     </>
   );
 }
