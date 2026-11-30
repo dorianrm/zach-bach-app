@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countdown, countdownParts, formatClock, formatStamp, pacificToUtc, startsIn } from './time';
+import { ago, countdown, countdownParts, formatClock, formatStamp, pacificToUtc, startsIn } from './time';
 
 describe('pacificToUtc', () => {
   it('converts PST (UTC-8) wall clock to UTC', () => {
@@ -74,5 +74,19 @@ describe('startsIn', () => {
   });
   it('says now once it has started', () => {
     expect(startsIn(start, start)).toBe('now');
+  });
+});
+
+describe('ago', () => {
+  const at = '2026-12-19T05:14:00Z';
+  const t = Date.parse(at);
+  it('says now under a minute, then minutes', () => {
+    expect(ago(t + 30_000, at)).toBe('now');
+    expect(ago(t - 30_000, at)).toBe('now');
+    expect(ago(t + 2 * 60_000, at)).toBe('2m');
+    expect(ago(t + 59 * 60_000, at)).toBe('59m');
+  });
+  it('shows the Pacific clock from an hour on', () => {
+    expect(ago(t + 60 * 60_000, at)).toBe('9:14 PM');
   });
 });

@@ -91,3 +91,10 @@ export function startsIn(nowMs: number, startMs: number): string {
   const minutes = Math.floor((left % HOUR) / 60_000);
   return hours >= 1 ? `in ${hours}h ${String(minutes).padStart(2, '0')}m` : `in ${Math.max(1, minutes)} min`;
 }
+
+// How long ago an award landed, short: 'now', '2m', '31m'. An hour or more shows the clock.
+export function ago(nowMs: number, iso: string): string {
+  const minutes = Math.floor((nowMs - Date.parse(iso)) / 60_000);
+  if (minutes < 1) return 'now';
+  return minutes < 60 ? `${minutes}m` : formatInstant(iso);
+}
