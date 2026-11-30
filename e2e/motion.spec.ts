@@ -62,9 +62,13 @@ test('a photo opens full size and closes with the morph', async ({ page }) => {
 
   await signIn(page, 'Alex Weirth');
   await page.goto('/photos');
-  await page.getByRole('button', { name: 'Photo by Benjamin Burton: Morph' }).click();
-  await expect(page.getByRole('dialog', { name: 'Photo by Benjamin Burton' })).toBeVisible();
-  await page.getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Photo by Benjamin Burton: Morph' })).toBeVisible();
+  // A new photo is both the card and a wall tile. Each one opens and closes the view.
+  for (const region of ['Newest photo', 'More photos']) {
+    const photo = page.getByRole('region', { name: region }).getByRole('button', { name: 'Photo by Benjamin Burton: Morph' });
+    await photo.click();
+    await expect(page.getByRole('dialog', { name: 'Photo by Benjamin Burton' })).toBeVisible();
+    await page.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(photo).toBeVisible();
+  }
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useState, useTransition, ViewTransition, type ReactNode, type UIEvent } from 'react';
+import { startTransition, useState, useTransition, ViewTransition, type ReactNode } from 'react';
 import { Button } from '@/components/Button';
 import { Tag } from '@/components/Tag';
 import { deletePhoto, setHidden, setTag } from './actions';
@@ -14,36 +14,43 @@ export type GalleryPhoto = {
   tag: string | null;
   hidden: boolean;
   mine: boolean;
-  age: string; // "5 min", for the newest card
+  time: string; // 'Fri 9:42 PM', for the hero card
 };
 
-// The newest photos are big cards that swipe sideways. The rest fill a two-column wall.
-const LATEST = 4;
 // Mixed heights on the wall, by place in each column. Thumbnails are cropped to fit.
 const LEFT = ['aspect-[4/5]', 'aspect-[8/7]', 'aspect-[9/10]'];
 const RIGHT = ['aspect-[8/7]', 'aspect-[3/4]', 'aspect-square'];
 
-// Each photo shows once: in the cards or on the wall. Tap for full size.
+// Every photo is on the wall. The newest is also a big card above it. Tap for full size.
 // Plain <img> tags: photos are already resized, and next/image would use Vercel's image quota.
-// `filter` (the tag chips) sits between the cards and the wall.
-export function Gallery(props: { photos: GalleryPhoto[]; tags: string[]; isAdmin: boolean; empty: string; filter: ReactNode }) {
-  const { photos, tags, isAdmin, empty, filter } = props;
-  const [openId, setOpenId] = useState<string | null>(null);
+// `filter` (the tag chips) sits between the card and the wall. With a tag chosen the guest is
+// browsing, so `filtered` turns the card off and leaves the wall.
+export function Gallery(props: {
+  photos: GalleryPhoto[];
+  tags: string[];
+  isAdmin: boolean;
+  empty: string;
+  filter: ReactNode;
+  filtered: boolean;
+}) {
+  const { photos, tags, isAdmin, empty, filter, filtered } = props;
+  // Which photo is open, and whether it was tapped on the card or on the wall, so the view
+  // grows from (and shrinks back to) the one that was tapped.
+  const [opened, setOpened] = useState<Opened | null>(null);
   // Read from the latest server data, so a hide or a tag change shows at once. A deleted
   // photo (or one that left the current filter) closes the view.
-  const open = photos.find((p) => p.id === openId);
-  const show = (id: string) => startTransition(() => setOpenId(id));
-  const latest = photos.slice(0, LATEST);
-  const wall = photos.slice(LATEST);
-  const columns = [wall.filter((_, i) => i % 2 === 0), wall.filter((_, i) => i % 2 === 1)];
+  const open = photos.find((p) => p.id === opened?.id);
+  const show = (id: string, from: Place) => startTransition(() => setOpened({ id, from }));
+  const newest = filtered ? undefined : photos[0];
+  const columns = [photos.filter((_, i) => i % 2 === 0), photos.filter((_, i) => i % 2 === 1)];
 
   return (
     // One block, so the viewer inside it does not get the rise-in animation of <main>'s children.
     <div className="-mt-3 flex flex-col gap-4">
-      {latest.length > 0 && <Latest photos={latest} openId={openId} onOpen={show} />}
+      {newest && <Hero photo={newest} opened={opened} onOpen={() => show(newest.id, 'card')} />}
       {filter}
       {photos.length === 0 && <p className="text-[15px] text-muted">{empty}</p>}
-      {wall.length > 0 && (
+      {photos.length > 0 && (
         <section aria-label="More photos" className="grid grid-cols-2 items-start gap-2">
           {columns.map((column, c) => (
             <ul key={c} className="flex flex-col gap-2">
@@ -51,11 +58,11 @@ export function Gallery(props: { photos: GalleryPhoto[]; tags: string[]; isAdmin
                 <li key={photo.id}>
                   <button
                     type="button"
-                    onClick={() => show(photo.id)}
+                    onClick={() => show(photo.id, 'wall')}
                     aria-label={photoLabel(photo)}
                     className="relative block w-full"
                   >
-                    <Morph photo={photo} openId={openId}>
+                    <Morph photo={photo} place="wall" opened={opened}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={photo.thumbUrl}
@@ -77,7 +84,16 @@ export function Gallery(props: { photos: GalleryPhoto[]; tags: string[]; isAdmin
         </section>
       )}
 
-      {open && <PhotoView key={open.id} photo={open} tags={tags} isAdmin={isAdmin} onClose={() => startTransition(() => setOpenId(null))} />}
+      {open && opened && (
+        <PhotoView
+          key={open.id}
+          photo={open}
+          name={morphName(open.id, opened.from)}
+          tags={tags}
+          isAdmin={isAdmin}
+          onClose={() => startTransition(() => setOpened(null))}
+        />
+      )}
     </div>
   );
 }
@@ -85,85 +101,66 @@ export function Gallery(props: { photos: GalleryPhoto[]; tags: string[]; isAdmin
 const photoLabel = (photo: GalleryPhoto) =>
   `Photo by ${photo.by}${photo.caption ? `: ${photo.caption}` : ''}${photo.hidden ? ', hidden' : ''}`;
 
-// Big cards that swipe sideways and snap, with dots for the card in view.
-function Latest({ photos, openId, onOpen }: { photos: GalleryPhoto[]; openId: string | null; onOpen: (id: string) => void }) {
-  const [current, setCurrent] = useState(0);
-  const onScroll = (e: UIEvent<HTMLUListElement>) => {
-    const list = e.currentTarget;
-    const card = list.firstElementChild as HTMLElement | null;
-    if (card) setCurrent(Math.round(list.scrollLeft / (card.offsetWidth + 12)));
-  };
-
+// The newest photo, big, with the time it went up.
+function Hero(props: { photo: GalleryPhoto; opened: Opened | null; onOpen: () => void }) {
+  const { photo, opened, onOpen } = props;
   return (
-    <section aria-label="Latest photos" className="flex flex-col gap-3">
-      <ul
-        onScroll={onScroll}
-        className="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 [scrollbar-width:none]"
+    <section aria-label="Newest photo">
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={photoLabel(photo)}
+        className="relative flex aspect-[4/5] w-full items-end overflow-hidden rounded-3xl bg-card text-left text-hero-text shadow-[0_0_0_1px_var(--color-line),0_24px_44px_-20px_color-mix(in_srgb,var(--color-glow)_70%,transparent)]"
       >
-        {photos.map((photo, n) => (
-          <li key={photo.id} className={`${photos.length > 1 ? 'w-[calc(100%-56px)]' : 'w-full'} shrink-0 snap-start`}>
-            <button
-              type="button"
-              onClick={() => onOpen(photo.id)}
-              aria-label={photoLabel(photo)}
-              className="relative flex aspect-[4/5] w-full items-end overflow-hidden rounded-3xl bg-card text-left text-hero-text shadow-[0_0_0_1px_var(--color-line),0_24px_44px_-20px_color-mix(in_srgb,var(--color-glow)_70%,transparent)]"
-            >
-              <Morph photo={photo} openId={openId}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={photo.thumbUrl}
-                  alt=""
-                  loading={n === 0 ? 'eager' : 'lazy'}
-                  className={`absolute inset-0 size-full object-cover ${photo.hidden ? 'opacity-40' : ''}`}
-                />
-              </Morph>
-              <span className="absolute top-4 left-4 flex gap-2">
-                {n === 0 && (
-                  <span className="rounded-full bg-bar/50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em]">
-                    New · {photo.age}
-                  </span>
-                )}
-                {photo.hidden && <Tag>Hidden</Tag>}
-              </span>
-              <span className="relative flex w-full min-w-0 flex-col gap-0.5 bg-[linear-gradient(180deg,transparent,color-mix(in_srgb,var(--color-bar)_85%,transparent))] px-[18px] pt-14 pb-4">
-                <span className="truncate text-[20px] font-bold">{photo.caption ?? photo.by}</span>
-                <span className="truncate text-[13px] text-hero-muted">
-                  {[photo.caption ? photo.by : null, photo.tag].filter(Boolean).join(' · ')}
-                </span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {photos.length > 1 && (
-        <div aria-hidden="true" className="flex justify-center gap-1.5">
-          {photos.map((photo, n) => (
-            <span key={photo.id} className={`h-1.5 rounded-full transition-all ${n === current ? 'w-[18px] bg-text' : 'w-1.5 bg-line'}`} />
-          ))}
-        </div>
-      )}
+        <Morph photo={photo} place="card" opened={opened}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={photo.thumbUrl}
+            alt=""
+            className={`absolute inset-0 size-full object-cover ${photo.hidden ? 'opacity-40' : ''}`}
+          />
+        </Morph>
+        <span className="absolute top-4 left-4 flex gap-2">
+          <span className="rounded-full bg-bar/50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em]">
+            {photo.time}
+          </span>
+          {photo.hidden && <Tag>Hidden</Tag>}
+        </span>
+        <span className="relative flex w-full min-w-0 flex-col gap-0.5 bg-[linear-gradient(180deg,transparent,color-mix(in_srgb,var(--color-bar)_85%,transparent))] px-[18px] pt-14 pb-4">
+          <span className="truncate text-[20px] font-bold">{photo.caption ?? photo.by}</span>
+          <span className="truncate text-[13px] text-hero-muted">
+            {[photo.caption ? photo.by : null, photo.tag].filter(Boolean).join(' · ')}
+          </span>
+        </span>
+      </button>
     </section>
   );
 }
 
 // The photo grows into the full view, and shrinks back on close. Opening and closing run in a
 // transition, which is what starts the morph. `default="none"` keeps other updates still.
-// The open photo hands its name to the full view, so only one element has it.
-function Morph({ photo, openId, children }: { photo: GalleryPhoto; openId: string | null; children: ReactNode }) {
-  if (openId === photo.id) return children;
-  return <PhotoMorph id={photo.id}>{children}</PhotoMorph>;
+// The newest photo is both the card and a wall tile, so each place has its own name. The tapped one
+// hands its name to the full view, so only one element has it.
+type Place = 'card' | 'wall';
+type Opened = { id: string; from: Place };
+const morphName = (id: string, place: Place) => `photo-${place}-${id}`;
+
+function Morph(props: { photo: GalleryPhoto; place: Place; opened: Opened | null; children: ReactNode }) {
+  const { photo, place, opened, children } = props;
+  if (opened?.id === photo.id && opened.from === place) return children;
+  return <PhotoMorph name={morphName(photo.id, place)}>{children}</PhotoMorph>;
 }
 
-function PhotoMorph({ id, children }: { id: string; children: ReactNode }) {
+function PhotoMorph({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <ViewTransition name={`photo-${id}`} share="morph" default="none">
+    <ViewTransition name={name} share="morph" default="none">
       {children}
     </ViewTransition>
   );
 }
 
-function PhotoView(props: { photo: GalleryPhoto; tags: string[]; isAdmin: boolean; onClose: () => void }) {
-  const { photo, tags, isAdmin, onClose } = props;
+function PhotoView(props: { photo: GalleryPhoto; name: string; tags: string[]; isAdmin: boolean; onClose: () => void }) {
+  const { photo, name, tags, isAdmin, onClose } = props;
   const [pending, start] = useTransition();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -184,7 +181,7 @@ function PhotoView(props: { photo: GalleryPhoto; tags: string[]; isAdmin: boolea
     >
       <div className="flex min-h-0 flex-1 items-center justify-center">
         {/* Long-press saves it on a phone. */}
-        <PhotoMorph id={photo.id}>
+        <PhotoMorph name={name}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={photo.fullUrl} alt={photo.caption ?? `Photo by ${photo.by}`} className="max-h-full max-w-full object-contain" />
         </PhotoMorph>

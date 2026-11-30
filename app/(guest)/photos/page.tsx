@@ -3,7 +3,7 @@ import { PageShell } from '@/components/PageShell';
 import { cards } from '@/content/itinerary';
 import { requireGuest, type Guest } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { BUCKET, photoAge, photoTags } from '@/lib/photos';
+import { BUCKET, photoTags, photoTime } from '@/lib/photos';
 import { isBlocked, uploadStatus } from '@/lib/uploads';
 import { Gallery, type GalleryPhoto } from './Gallery';
 import { UploadForm } from './UploadForm';
@@ -43,7 +43,7 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
             {rows.length} {rows.length === 1 ? 'photo' : 'photos'}
             {people > 0 && ` · ${people} ${people === 1 ? 'person' : 'people'}`}
           </p>
-          <h2 className="text-[52px] leading-[0.9] font-bold font-stretch-condensed uppercase">The roll</h2>
+          <h2 className="text-[34px] leading-[0.9] font-bold font-stretch-condensed uppercase">Photos</h2>
         </div>
         {!(open && !blocked) && (
           <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">
@@ -60,6 +60,7 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
         tags={tags}
         isAdmin={me.isAdmin}
         empty={tag ? `No ${tag} photos yet.` : 'No photos yet.'}
+        filtered={tag !== null}
         filter={
           <nav aria-label="Filter by tag" className="-mx-6 flex gap-2 overflow-x-auto px-6 [scrollbar-width:none]">
             {[null, ...tags].map((t) => {
@@ -108,14 +109,13 @@ async function listRows(me: Guest): Promise<Row[]> {
 }
 
 // Signed URLs for both sizes in one Storage call, only for the photos on screen.
-// The full-size file is only downloaded when a guest taps the photo, or for the big newest cards.
+// The full-size file is only downloaded when a guest taps the photo.
 async function withUrls(me: Guest, rows: Row[]): Promise<GalleryPhoto[]> {
   if (rows.length === 0) return [];
   const paths = rows.flatMap((p) => [p.thumb_path, p.path]);
   const signed = await db().storage.from(BUCKET).createSignedUrls(paths, VIEW_SECONDS);
   if (signed.error) throw signed.error;
   const urls = new Map(signed.data.map((s) => [s.path, s.signedUrl]));
-  const now = Date.now();
 
   return rows.map((p) => ({
     id: p.id,
@@ -126,6 +126,6 @@ async function withUrls(me: Guest, rows: Row[]): Promise<GalleryPhoto[]> {
     tag: p.tag,
     hidden: p.hidden,
     mine: p.guest_id === me.id,
-    age: photoAge(Date.parse(p.created_at), now),
+    time: photoTime(p.created_at),
   }));
 }

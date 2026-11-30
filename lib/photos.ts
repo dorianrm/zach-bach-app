@@ -1,6 +1,6 @@
 import type { Card } from '../content/itinerary';
 import { currentCardIndex } from './itinerary';
-import { pacificToUtc } from './time';
+import { pacificToUtc, TIME_ZONE } from './time';
 
 // Pure gallery rules, shared by the server actions, the upload form and the tests.
 
@@ -123,11 +123,15 @@ export function suggestTag(cards: Card[], takenAt: string | null, nowMs: number)
   return index === -1 ? null : cards[index].tag;
 }
 
-// How old the newest photo is, for its card on Photos: "Just now", "5 min", "2 hr", then the day.
-export function photoAge(createdMs: number, nowMs: number): string {
-  const minutes = Math.floor((nowMs - createdMs) / 60_000);
-  if (minutes < 1) return 'Just now';
-  if (minutes < 60) return `${minutes} min`;
-  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} hr`;
-  return new Date(createdMs).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Los_Angeles' });
+const timeFormat = new Intl.DateTimeFormat('en-US', {
+  timeZone: TIME_ZONE,
+  weekday: 'short',
+  hour: 'numeric',
+  minute: '2-digit',
+});
+
+// When the newest photo went up, for its card on Photos: 'Fri 9:42 PM'. A clock time, not
+// "5 min ago", because Photos does not refresh on its own and an age would go stale.
+export function photoTime(iso: string): string {
+  return timeFormat.format(new Date(iso));
 }
