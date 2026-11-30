@@ -203,7 +203,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Save fails (no signal) | The tap is undone on screen, "Not saved. Check your signal and tap again." | Not tested |
 | Free center | Always marked, not a button. The server and the database refuse to change it. | E2E, Unit |
 | Position out of range or not a number | Refused by the server action | Unit |
-| Zach (`plays_bingo = false`) | No card, and the action refuses him. Sees the winners banner. | E2E |
+| Zach (`plays_bingo = false`) | No card, and the action refuses him. Sees the podium and "Who is close" with no "You" row. | E2E |
 | Guest finishes a line | No place yet. "Find Dorian to check your card." Shows at the top of the admin board with "Check card". | E2E |
 | Guests try the card out and make a fake line | Dorian taps "Not a bingo": card cleared, guest leaves the list | E2E |
 | Dorian confirms three lines | 1st, 2nd, 3rd in confirm order on every phone within ~5 s, no reload | E2E |
@@ -213,7 +213,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Unmark after a confirmed win | Place and points stay. Honor system. | E2E |
 | Second line, or the same line again | Same place, no second award | E2E |
 | Winner with no team | Place, no award row. Dorian adds points by hand. | E2E |
-| Bingo win before the team reveal | Award row saved. Names show in the banner, scores stay hidden until the reveal. | E2E |
+| Bingo win before the team reveal | Award row saved. Names show on the podium, scores stay hidden until the reveal. | E2E |
 | Head start after the reveal | Team totals include 3, 2, 1 | E2E |
 | Line patterns | 12 lines, free center counts, no wrap across rows, near misses | Unit |
 | Wrong or troll win | Dorian removes it on `/admin/bingo`: place and points taken back, marks cleared, other places kept | E2E |
@@ -226,6 +226,14 @@ A running list of edge cases found while building, and how each one is covered. 
 | Guest opens `/admin/bingo` | Sent to `/admin` | E2E |
 | Guest removed from content after winning | Card deleted with the guest. Their place stays empty, the next line never reuses it. | Accepted |
 | Long tile text on a 375-point phone | Fits the square, last row clears the tab bar | E2E (screenshot) |
+| No winners yet | Podium shows 1st, 2nd and 3rd as "Open" | E2E |
+| A line is one tap from done, before the guest's first line | "1 away!" badge by the title, the finishing square gets a dashed outline | E2E |
+| One square finishes two lines | Outlined once | Unit |
+| Guest already has a line | No badge and no dashed squares. A second line wins nothing. | E2E |
+| "Who is close" | Every player's best line (x/5) to every guest, "You" first, then closest to done. Names only, so safe before the team reveal. | E2E |
+| Player never opened the Bingo tab | Left out of "Who is close" (no card yet) | Not tested |
+| Another player marks a tile | Their "Who is close" row updates within ~5 s, no reload. Your own row updates on the tap. | E2E |
+| Long winner name on the podium | Cut with an ellipsis in its column | Not tested |
 | Tile text edited after cards exist | Cards show the new text. Reordering or adding tiles would scramble cards. | Accepted |
 
 ## Calendar
