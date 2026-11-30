@@ -7,19 +7,25 @@ test.beforeEach(async ({ page }) => {
   await enter(page);
 });
 
+test('the guest tabs ask a visitor to join first', { tag: '@one-device' }, async ({ page }) => {
+  for (const path of ['/crawl', '/bingo', '/photos']) {
+    await page.goto(path);
+    await expect(page, path).toHaveURL(`/join?next=${encodeURIComponent(path)}`);
+  }
+});
+
 test('first visit sets a PIN, and a mismatch is caught', async ({ page }) => {
+  // The setup screen shows the simple copy.
+  await page.goto('/join');
+  await page.getByRole('button', { name: 'Alex Weirth', exact: true }).click();
+  await expect(page.getByText('Pick a PIN for your profile.')).toBeVisible();
+
   await join(page, 'Alex Weirth', '1234', { setup: true, confirm: '4321' });
   await expect(page.getByText('The two PINs do not match.')).toBeVisible();
 
   await join(page, 'Alex Weirth', '1234', { setup: true });
   await expect(page).toHaveURL('/');
   await expectSignedInAs(page, 'Alex Weirth');
-});
-
-test('the setup screen shows the simple copy', async ({ page }) => {
-  await page.goto('/join');
-  await page.getByRole('button', { name: 'Alex Weirth', exact: true }).click();
-  await expect(page.getByText('Pick a PIN for your profile.')).toBeVisible();
 });
 
 test('a second phone signs in with the same PIN', async ({ page, browser }, testInfo) => {

@@ -22,11 +22,6 @@ async function tapTile(page: Page, index: number) {
   await done;
 }
 
-test('the bingo tab asks a visitor to join first', { tag: '@one-device' }, async ({ page }) => {
-  await page.goto('/bingo');
-  await expect(page).toHaveURL('/join?next=%2Fbingo');
-});
-
 test('a card has 24 tiles and a marked free center', async ({ page }) => {
   await signIn(page, 'Alex Weirth');
   await page.getByRole('link', { name: 'Bingo' }).click();
