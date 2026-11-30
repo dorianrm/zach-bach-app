@@ -9,6 +9,7 @@ import {
   ownedPhotoId,
   parseBlocked,
   parseUploadMode,
+  photoAge,
   photoPaths,
   photoTags,
   suggestTag,
@@ -169,5 +170,20 @@ describe('tags', () => {
     expect(cleanTag(cards, 'pub')).toBeUndefined();
     expect(cleanTag(cards, 'Strip club')).toBeUndefined();
     expect(cleanTag(cards, 3)).toBeUndefined();
+  });
+});
+
+describe('photoAge', () => {
+  const NOW = pacificToUtc('2026-12-19T22:00');
+  const ago = (minutes: number) => photoAge(NOW - minutes * 60_000, NOW);
+
+  it('counts minutes, then hours, then names the day', () => {
+    expect(ago(0)).toBe('Just now');
+    expect(ago(0.9)).toBe('Just now');
+    expect(ago(1)).toBe('1 min');
+    expect(ago(59)).toBe('59 min');
+    expect(ago(60)).toBe('1 hr');
+    expect(ago(23 * 60 + 59)).toBe('23 hr');
+    expect(ago(24 * 60)).toBe('Fri');
   });
 });
