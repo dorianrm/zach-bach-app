@@ -155,7 +155,7 @@ export async function bingoAwards(): Promise<{ team_id: string; points: number; 
 export async function seedPhoto(
   name: string,
   jpeg: Buffer,
-  fields: { caption?: string; tag?: string; hidden?: boolean } = {},
+  fields: { caption?: string; tag?: string; hidden?: boolean; created_at?: string } = {},
 ): Promise<{ path: string; thumbPath: string }> {
   const guest = await guestId(name);
   const id = randomUUID();

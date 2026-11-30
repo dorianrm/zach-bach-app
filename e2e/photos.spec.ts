@@ -3,6 +3,9 @@ import { fileExists, fileSize, photosOf, resetPhotos, resetPins, seedPhoto, setU
 import { testDb } from './env';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
 
+// A new photo is both a card and a wall tile. Tests find it on the wall, where every photo is.
+const wall = (p: Page) => p.getByRole('region', { name: 'More photos' });
+
 test.beforeEach(async ({ page }) => {
   // Open, so the upload tests can run any day. The switch test below sets its own.
   await Promise.all([resetPins(), resetPhotos(), setUploadMode('open'), setUploadBlocked([])]);
@@ -95,9 +98,9 @@ test('a guest uploads two tagged photos, and another guest sees them with name a
   const guest = await secondPhone(browser, testInfo);
   await signIn(guest, 'Benjamin Burton', '5678');
   await guest.goto('/photos');
-  const photo = guest.getByRole('button', { name: 'Photo by Alex Weirth: Zach at dinner' });
+  const photo = wall(guest).getByRole('button', { name: 'Photo by Alex Weirth: Zach at dinner' });
   await expect(photo).toBeVisible();
-  await expect(guest.getByRole('button', { name: /^Photo by Alex Weirth/ })).toHaveCount(2);
+  await expect(wall(guest).getByRole('button', { name: /^Photo by Alex Weirth/ })).toHaveCount(2);
   // The signed thumbnail URL loads, at thumbnail size (400 px on the short side).
   await expect.poll(() => photo.locator('img').evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(400);
   await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-photos.png` });
@@ -106,11 +109,11 @@ test('a guest uploads two tagged photos, and another guest sees them with name a
   const filter = guest.getByRole('navigation', { name: 'Filter by tag' });
   await filter.getByRole('link', { name: 'Crawl' }).click();
   await expect(guest).toHaveURL('/photos?tag=Crawl');
-  await expect(guest.getByRole('button', { name: /^Photo by Alex Weirth/ })).toHaveCount(1);
+  await expect(wall(guest).getByRole('button', { name: /^Photo by Alex Weirth/ })).toHaveCount(1);
   await filter.getByRole('link', { name: 'Topgolf' }).click();
   await expect(guest.getByText('No Topgolf photos yet.')).toBeVisible();
   await guest.goto('/photos?tag=Nope');
-  await expect(guest.getByRole('button', { name: /^Photo by Alex Weirth/ })).toHaveCount(2);
+  await expect(wall(guest).getByRole('button', { name: /^Photo by Alex Weirth/ })).toHaveCount(2);
 
   // Tap for full size.
   await photo.click();
@@ -193,7 +196,7 @@ test('Dorian blocks one guest from uploading and allows them again, and their ph
   // The same words as a paused upload, so the guest is not singled out.
   await expect(guest.getByText('Uploads are paused right now.')).toBeVisible();
   await expect(guest.getByLabel('Add photos')).toHaveCount(0);
-  await expect(guest.getByRole('button', { name: 'Photo by Alex Weirth: Before the block' })).toBeVisible();
+  await expect(wall(guest).getByRole('button', { name: 'Photo by Alex Weirth: Before the block' })).toBeVisible();
 
   // Another guest can still upload.
   const other = await secondPhone(browser, testInfo);
@@ -216,18 +219,18 @@ test('a guest deletes their own photo, files included, but not someone else\'s',
 
   await signIn(page, 'Alex Weirth');
   await page.goto('/photos');
-  await page.getByRole('button', { name: 'Photo by Benjamin Burton: Theirs' }).click();
+  await wall(page).getByRole('button', { name: 'Photo by Benjamin Burton: Theirs' }).click();
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Delete' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Close' }).click();
 
-  await page.getByRole('button', { name: 'Photo by Alex Weirth: Mine' }).click();
+  await wall(page).getByRole('button', { name: 'Photo by Alex Weirth: Mine' }).click();
   const dialog = page.getByRole('dialog');
   // Two taps.
   await dialog.getByRole('button', { name: 'Delete' }).click();
   await submitAction(page, 'Yes, delete');
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Photo by Alex Weirth: Mine' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Photo by Benjamin Burton: Theirs' })).toBeVisible();
+  await expect(wall(page).getByRole('button', { name: 'Photo by Alex Weirth: Mine' })).toHaveCount(0);
+  await expect(wall(page).getByRole('button', { name: 'Photo by Benjamin Burton: Theirs' })).toBeVisible();
   expect(await fileExists(mine.path)).toBe(false);
   expect(await fileExists(mine.thumbPath)).toBe(false);
 });
@@ -238,7 +241,7 @@ test('Dorian hides a photo and changes its tag, and guests stop seeing it', asyn
 
   await signIn(page, 'Dorian Raboy');
   await page.goto('/photos');
-  await page.getByRole('button', { name: 'Photo by Alex Weirth: Blurry' }).click();
+  await wall(page).getByRole('button', { name: 'Photo by Alex Weirth: Blurry' }).click();
   const dialog = page.getByRole('dialog');
   const changed = page.waitForResponse((r) => r.request().method() === 'POST');
   await dialog.getByLabel('Tag').selectOption('Pub');
@@ -249,7 +252,7 @@ test('Dorian hides a photo and changes its tag, and guests stop seeing it', asyn
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-photo-admin-controls.png` });
   await dialog.getByRole('button', { name: 'Close' }).click();
   // Dorian still sees it, marked, so he can unhide it.
-  await expect(page.getByRole('button', { name: 'Photo by Alex Weirth: Blurry, hidden' })).toBeVisible();
+  await expect(wall(page).getByRole('button', { name: 'Photo by Alex Weirth: Blurry, hidden' })).toBeVisible();
   expect((await photosOf('Alex Weirth'))[0]).toMatchObject({ tag: 'Pub', hidden: true });
 
   const guest = await secondPhone(browser, testInfo);
@@ -297,12 +300,13 @@ test('the roll: newest photos as cards, tag counts, a wall, and the add button a
   await expect(page.getByRole('heading', { name: 'The roll' })).toBeVisible();
   await expect(page.getByText('8 photos · 2 people')).toBeVisible();
 
-  // The four newest are cards, the newest first. The other four are on the wall.
+  // All eight are from the last hour, so the four newest are cards, the newest first.
+  // Every photo is on the wall too.
   const latest = page.getByRole('region', { name: 'Latest photos' }).getByRole('button');
   await expect(latest).toHaveCount(4);
   await expect(latest.first()).toHaveAccessibleName('Photo by Benjamin Burton: Newest');
   await expect(latest.first()).toContainText('New · Just now');
-  await expect(page.getByRole('region', { name: 'More photos' }).getByRole('button')).toHaveCount(4);
+  await expect(wall(page).getByRole('button')).toHaveCount(8);
 
   // Counts on the chips, left out of the link names.
   const filter = page.getByRole('navigation', { name: 'Filter by tag' });
@@ -343,4 +347,19 @@ test('the roll: newest photos as cards, tag counts, a wall, and the add button a
   const cards = page.getByRole('region', { name: 'Latest photos' }).getByRole('list');
   await cards.evaluate((el) => el.scrollBy({ left: 200 }));
   await expect.poll(() => latest.nth(1).evaluate((b) => Math.round(b.getBoundingClientRect().left))).toBe(24);
+});
+
+test('photos older than an hour are only on the wall, and no cards show', async ({ page }) => {
+  const dataUrl = await page.evaluate(() => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 40, height: 30 });
+    canvas.getContext('2d')!.fillRect(0, 0, 40, 30);
+    return canvas.toDataURL('image/jpeg');
+  });
+  const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+  await seedPhoto('Benjamin Burton', Buffer.from(dataUrl.split(',')[1], 'base64'), { caption: 'Old one', created_at: twoHoursAgo });
+
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/photos');
+  await expect(wall(page).getByRole('button', { name: 'Photo by Benjamin Burton: Old one' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Latest photos' })).toHaveCount(0);
 });
