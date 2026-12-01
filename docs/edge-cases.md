@@ -85,8 +85,8 @@ A running list of edge cases found while building, and how each one is covered. 
 | Guest opens `/admin/crawl` | Sent back to `/admin` | E2E |
 | Dorian reveals, guest phone not reloaded | Rosters and 0 points within ~5 s, own squad highlighted | E2E |
 | Stray tap on Open (Crawl switch) | One tap reveals, like Bingo and Photos. Dorian chose this over a confirm step. Hidden takes it back. | E2E |
-| Crawl Hidden | Guests see "Teams revealed soon." and a one-line hint in one card (`teaser` in `content/crawl.ts`), no rules. The rules show with the squads, with no reload. | E2E |
-| Reveal tapped too early | Hidden on the Crawl switch sends phones back to "Teams revealed soon." within ~5 s. Anyone who already looked has seen the squads. | E2E |
+| Crawl Hidden | Guests see "Teams are revealed after dinner." and a one-line hint in one card (`teaser` in `content/crawl.ts`), no rules. The rules show with the squads, with no reload. | E2E |
+| Reveal tapped too early | Hidden on the Crawl switch sends phones back to "Teams are revealed after dinner." within ~5 s. Anyone who already looked has seen the squads. | E2E |
 | Locked picked while Hidden (Crawl) | Reveals the teams and ends the crawl in one step (no tie) | None |
 | Undone award | Left out of the totals | Unit |
 | Dorian awards +2, guest phone not reloaded | New total within ~5 s, and a line in the Live feed | E2E |
@@ -138,7 +138,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Edge case | Expected | Status |
 |---|---|---|
 | Visitor opens `/photos` without joining | Sent to `/join?next=/photos` | E2E |
-| Upload while Photos is Hidden (before Dorian opens it) | Upload form replaced by "Uploads open soon." `createUploadUrls` refuses too. | E2E |
+| Upload while Photos is Hidden (before Dorian opens it) | Upload form replaced by "Photos open when the weekend starts." `createUploadUrls` refuses too. | E2E |
 | Upload switch missing or an unknown value | Read as Auto (the window) | Unit |
 | Dorian sets uploads to Locked | Guests see "Uploads are paused.", no picker | E2E |
 | Dorian sets uploads to Open before the weekend (testing) | Picker shows any day. Set it back to Hidden after. | E2E |
@@ -176,7 +176,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Admin window ended, Dorian taps Hide | PIN prompt, then back to `/photos` | Not tested |
 | Tag select on iPhone | 44 points tall (WebKit ignores `min-height` on `<select>`) | E2E (screenshot) |
 | Test photos left from phone checks | "Delete all photos" on Photos admin, two taps, also removes stray files | E2E |
-| Dorian blocks a guest from uploading | Guest sees "Uploads are paused." (the same as Locked, so they are not singled out), no picker. While Hidden they see "Uploads open soon." like everyone. Their photos stay up. Others still upload | E2E |
+| Dorian blocks a guest from uploading | Guest sees "Uploads are paused." (the same as Locked, so they are not singled out), no picker. While Hidden they see "Photos open when the weekend starts." like everyone. Their photos stay up. Others still upload | E2E |
 | Dorian unblocks the guest | Picker back on their next load | E2E |
 | Guest blocked mid-upload | `savePhoto` refuses, the photo is not added (files stay as strays, cleared by "Delete all photos") | Not tested |
 | Dorian tries to block himself | Organizers are not in the list, and the action ignores them | E2E (list only) |
@@ -262,8 +262,8 @@ A running list of edge cases found while building, and how each one is covered. 
 | Spot-check tiles | 3 different random marked tiles, never the free center, in card order. Fewer when fewer are marked. | Unit, E2E |
 | Dorian reloads the admin page | New random spot-check tiles. He could reload until he gets easy ones. | Accepted |
 | Double tap on "Remove blackout" | Undoes one award only | Not tested |
-| Guest opens `/bingo` while bingo is Hidden | "Bingo opens soon." and a one-line hint in one card (`teaser` in `content/bingo-tiles.ts`). No card made, no winners, no "Who is close" | E2E |
-| Guest opens `/photos` while uploads are Hidden | "Uploads open soon." and a one-line hint in one card (`content/photos.ts`). No gallery, tags or counts, and no photo leaves the server | E2E |
+| Guest opens `/bingo` while bingo is Hidden | "Bingo opens at dinner." and a one-line hint in one card (`teaser` in `content/bingo-tiles.ts`). No card made, no winners, no "Who is close" | E2E |
+| Guest opens `/photos` while uploads are Hidden | "Photos open when the weekend starts." and a one-line hint in one card (`content/photos.ts`). No gallery, tags or counts, and no photo leaves the server | E2E |
 | Guest reads `/api/bingo` while bingo is Hidden | `{ mode: 'hidden' }`, empty lists, no names | E2E |
 | No `bingo_mode` row, or an unknown value | Hidden | Unit |
 | Dorian opens bingo while a guest watches | Card shows on the next poll, no reload | E2E |
@@ -275,7 +275,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Dorian hides bingo while a guest has the card open | Tap is refused and not saved. Page goes back to "opens soon" on the next poll | E2E |
 | "Clear all bingo" after Dorian opened it to test | Bingo is Hidden again | E2E |
 | Bingo switch on a 375 to 412 point phone | Hidden, Open and Locked in one row | E2E |
-| Zach while bingo is Hidden or Locked | "Bingo opens soon." like everyone, or the winners with "Bingo is over." | Not tested |
+| Zach while bingo is Hidden or Locked | "Bingo opens at dinner." like everyone, or the winners with "Bingo is over." | Not tested |
 | Guest who already has a card, after Dorian hides bingo | Plan's bingo ring still shows their own progress | Accepted |
 
 ## Tab bar

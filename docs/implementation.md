@@ -346,13 +346,13 @@ Scores are always computed from `awards`, never stored. Undo and history then wo
 
 **Behavior**
 
-- Before the reveal: `/crawl` shows "Teams revealed soon." `/api/state` sends no rosters or scores.
+- Before the reveal: `/crawl` shows "Teams are revealed after dinner." `/api/state` sends no rosters or scores.
 - Dorian sees the rosters on `/admin/crawl` before the reveal. The Crawl switch (Hidden, Open, Locked, one row at the top) reveals with one tap on Open. Hidden takes the rosters back, for a reveal tapped too early.
 - After: rosters with team colors, the guest's own team highlighted, and team totals.
 
 **Done when**
 
-- A guest phone shows "Teams revealed soon"
+- A guest phone shows "Teams are revealed after dinner"
 - Dorian taps reveal, and the guest phone shows rosters and 0 points within ~5 s
 
 **Thickens later:** T4 adds points.
@@ -506,7 +506,7 @@ Lines are the early icebreaker, and the 3rd line comes at about 7:31. The blacko
 Bingo stays hidden until Dorian opens it, so no guest marks tiles before dinner. When bingo is done, he locks it: the cards and winners stay up, but no mark changes.
 
 - `settings.bingo_mode`: `hidden`, `open` or `locked` (`parseBingoMode` in `lib/bingo.ts`). No row or an unknown value means `hidden`, so a fresh database starts hidden.
-- Hidden: `/bingo` shows only "Bingo opens soon." No card is made, and no winners or "Who is close" show. `/api/bingo` sends `{ mode: 'hidden' }` with empty lists, so the network tab shows no names.
+- Hidden: `/bingo` shows only "Bingo opens at dinner." No card is made, and no winners or "Who is close" show. `/api/bingo` sends `{ mode: 'hidden' }` with empty lists, so the network tab shows no names.
 - Open: guests mark their cards.
 - Locked: the card, the podium and "Who is close" stay up. Tiles are disabled, "1 away!" and the dashed hints go away, and the card says "Bingo is over. Cards are locked." Zach's view says "Bingo is over."
 - `setMark` refuses taps unless bingo is open, so a card left open from before cannot keep marking.
