@@ -267,6 +267,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Dorian locks bingo while a guest has the card open | Card locks on the next poll: marks, podium and "Who is close" stay, tiles disabled, "Bingo is over. Cards are locked." | E2E |
 | Guest taps a tile on a locked card from an old page | `setMark` refuses it, nothing saved | E2E (hidden), Not tested (locked) |
 | Locked card one tap from a line | No "1 away!" and no dashed hints | Not tested |
+| Locked notice on a phone | Sits above the card, so the tab bar never covers it (it was under the card and hidden) | E2E (screenshot) |
 | Dorian confirms a line after locking | Works: admin actions ignore the switch | Not tested |
 | Dorian hides bingo while a guest has the card open | Tap is refused and not saved. Page goes back to "opens soon" on the next poll | E2E |
 | "Clear all bingo" after Dorian opened it to test | Bingo is Hidden again | E2E |
