@@ -299,8 +299,10 @@ A running list of edge cases found while building, and how each one is covered. 
 | Only some events ticked | File holds only those | Unit, Manual |
 | Unknown tag in `?events=` | Ignored | Unit |
 | Old `/api/calendar.ics` link with no `?events` | Every event | Unit |
-| Nothing ticked | "Pick at least one event.", no buttons | Manual |
-| Google: several events from one tap | Phones block extra tabs, so the button steps through them ("1 of 2") | Manual, Phone pending |
+| Nothing ticked (Apple) | "Pick at least one event.", no Apple button | Manual, E2E |
+| Google: several events from one tap | Phones block extra tabs, so every event gets its own Google button with its time, in time order. No checkboxes on Google: the tap is the pick | E2E, Phone pending |
+| Apple or Google | A switch at the top of the sheet picks one. Apple shows the checkboxes and the one-file button, Google shows the per-event buttons. The pick stays when the sheet reopens. Apple ticks do not change the Google buttons | E2E |
+| Google button tapped | It turns to "Opened" and still opens again. Reopening the sheet clears "Opened" | E2E |
 | Card with no end time in Google | One hour long | Unit |
 | Times change after a guest added events | Their calendar keeps the old times. Post a note in the group chat. | Accepted |
 
