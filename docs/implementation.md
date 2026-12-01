@@ -190,7 +190,7 @@ Build these first in T1, then build every page from them.
 | Component | What it is |
 | --- | --- |
 | `PageShell` | Header band, content area, and `TabBar` |
-| `TabBar` | Plan, Bingo, Crawl, Photos, Me (the order of the night: dinner bingo, then the crawl). Active tab in `--color-link`. Me (`/more`, id `more`) shows the name grid when signed out, "Change PIN" (not for Dorian), "Switch guest" and "Sign out" when signed in and, for Dorian, an Organizer section with one link per admin page (`lib/organizer.ts`). |
+| `TabBar` | Plan, Bingo, Crawl, Photos, Me (the order of the night: dinner bingo, then the crawl). Active tab in `--color-link`. A yellow "Soon" pill sits on each tab Dorian has not opened yet: Crawl until Reveal teams, Bingo until Open bingo, Photos until uploads open (`TabBarLoader`, one settings read per page load). Me (`/more`, id `more`) shows the name grid when signed out, "Change PIN" (not for Dorian), "Switch guest" and "Sign out" when signed in and, for Dorian, an Organizer section with one link per admin page (`lib/organizer.ts`). |
 | `DayHeading` | Yellow uppercase section label |
 | `EventCard` | Time column plus body. `now` variant adds the yellow border and a "Now" tag. |
 | `Button` | `primary` (yellow, dark text) and `secondary` (outline in `--color-line`) |
@@ -474,7 +474,7 @@ Dorian has only his phone on the weekend, so every bingo fix is a control here, 
 - Player board: lines to check first ("Check card", with the card and its marked tiles), then winners, then the rest. A count at the top says how many lines wait. It updates on reload.
 - "Confirm" (two taps) gives the next place. "Not a bingo" (two taps) clears the card, so the guest leaves the top of the list.
 - "Remove a win" (two taps): clears the place, undoes the head start (`undone_at`, never deleted), and clears that guest's marks. Without the clear, their next tap would win the place back. Other winners keep their places. A freed place goes to the next line only if no one holds a later place.
-- "Clear all bingo" (two taps): deletes every card, place and bingo award. For the reset after preview checks, before Dec 18.
+- "Clear all bingo" (two taps): deletes every card, place and bingo award, and hides bingo again. For the reset after preview checks, before Dec 18.
 
 **Done when**
 
@@ -498,7 +498,18 @@ Lines are the early icebreaker, and the 3rd line comes at about 7:31. The blacko
 - The confirm checks the card again, in case a tile was unmarked since the page loaded. Unmarking after the confirm keeps the blackout.
 - A guest with no team gets the blackout, but no award row.
 
-**Thickens later:** v2 adds an open and lock window and a "who's close" board.
+**Open bingo (extra)**
+
+Bingo stays hidden until Dorian opens it, like the crawl's Reveal teams, so no guest marks tiles before dinner.
+
+- `settings.bingo_open`. No row means hidden, so a fresh database starts hidden.
+- While hidden, `/bingo` shows only "Bingo opens soon." No card is made, and no winners or "Who is close" show. `/api/bingo` sends `{ open: false }` with empty lists, so the network tab shows no names.
+- `setMark` refuses taps while hidden, so a card left open from before cannot keep marking.
+- Phones switch between the card and "opens soon" on their next poll (about 5 s), without a reload.
+- `/admin/bingo`: "Open bingo" and "Hide bingo" at the top, two taps each. Hiding keeps every card and mark.
+- "Clear all bingo" hides it too, so a test that opened it does not give guests an early start.
+
+**Thickens later:** v2 adds a "who's close" board.
 
 ## M4: Gallery ready (Dec 14)
 
@@ -593,6 +604,7 @@ If missed: a shared Google Photos album link in the group chat.
 - [ ] Real guest names and teams in `content/guests.ts`, then seed
 - [ ] Real Vercel env vars, including a fresh `ADMIN_PIN_HASH`
 - [ ] Photos admin upload switch set back to Auto, and no guest left blocked from uploading
+- [ ] Teams hidden on Crawl admin and bingo hidden on Bingo admin, so Crawl and Bingo show "Soon"
 - [ ] Health cron confirmed running
 - [ ] Paper fallbacks printed: bingo cards, crawl passports, tally sheet
 - [ ] Code freeze

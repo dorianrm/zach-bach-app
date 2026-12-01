@@ -258,6 +258,24 @@ A running list of edge cases found while building, and how each one is covered. 
 | Spot-check tiles | 3 different random marked tiles, never the free center, in card order. Fewer when fewer are marked. | Unit, E2E |
 | Dorian reloads the admin page | New random spot-check tiles. He could reload until he gets easy ones. | Accepted |
 | Double tap on "Remove blackout" | Undoes one award only | Not tested |
+| Guest opens `/bingo` before Dorian opens bingo | "Bingo opens soon." No card made, no winners, no "Who is close" | E2E |
+| Guest reads `/api/bingo` before Dorian opens bingo | `{ open: false }`, empty lists, no names | E2E |
+| Dorian opens bingo while a guest watches | Card shows on the next poll, no reload | E2E |
+| Dorian hides bingo while a guest has the card open | Tap is refused and not saved. Page goes back to "opens soon" on the next poll | E2E |
+| "Clear all bingo" after Dorian opened it to test | Bingo is hidden again | E2E |
+| Zach before Dorian opens bingo | "Bingo opens soon." like everyone | Not tested |
+| Guest who already has a card, after Dorian hides bingo | Plan's bingo ring still shows their own progress | Accepted |
+
+## Tab bar
+
+| Edge case | Expected | Status |
+|---|---|---|
+| Before the reveal and before Open bingo | "Soon" pill on Crawl and Bingo. Screen readers hear "Crawl, opens soon" | E2E |
+| Dorian reveals teams and opens bingo | Pills gone on the next page load | E2E |
+| Photos before Fri Dec 18 6:00 PM, on Auto or Closed | "Soon" on Photos | Unit |
+| Dorian sets uploads to Open now early | No "Soon" on Photos | Unit, E2E |
+| Uploads paused during the weekend, or after Dec 27 | No "Soon" on Photos (it would be wrong) | Unit |
+| "Soon" pill on a 375 to 412 point phone | Stays inside its own tab | E2E |
 
 ## Calendar
 
