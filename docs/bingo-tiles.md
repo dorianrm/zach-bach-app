@@ -24,7 +24,7 @@ This file holds the tile brainstorm for T6. The final 24 are in `content/bingo-t
 | Keep the free space | 4 of the 12 lines go through it, so lines come fast enough for a 2.5 hour dinner. |
 | Tiles are dares | You mark a tile only when you did it yourself. No table moments: a moment like a group photo or the bride calling completes the tile for every guest at once. |
 | "Table moment" is a note for Dorian only | It never shows in the tile text. Put it in a code comment next to the tile. |
-| "(1)" on drink tiles means one is enough | It tells guests one drink completes the tile, so nobody feels pushed to drink more. It does not stop other guests from doing the same tile. |
+| No "(1)" on drink tiles | Removed by Dorian (Dec 1). It was meant as "one drink is enough", and one drink still completes a drink tile. |
 | Types | Wholesome with Zach, involves Zach, eating challenges suited to Fogo, easy to medium drinking challenges, guest mixing. |
 | Food tiles use items that are almost sure to be there | Fogo's site marks some Market Table items as seasonal. Those are out. Menus are "specific to each location", so the booking manager confirms the rest. |
 | Keep 1 line to win, add a blackout | Lines are the early icebreaker. The blackout keeps the card alive for the rest of dinner. |
@@ -88,7 +88,7 @@ What this shows: with 16 guests who push, the 3 fastest players always finish fa
 | Blackout, nobody chases it | 0.7% of dinners |
 | Blackout, 3 guests chase every tile | every dinner, median 7:56 |
 
-8 instant tiles put a line of only instant tiles on about 3.6% of cards. A blackout uses all 24 tiles, so the shuffle does not matter for it. The slowest tiles decide it: "Try 10 different cuts" and "Get a stranger to toast Zach". A blackout happens only if someone chases it, so announce it at the start.
+8 instant tiles put a line of only instant tiles on about 3.6% of cards. A blackout uses all 24 tiles, so the shuffle does not matter for it. The slowest tiles decide it: "Try 10 cuts" and "Get a stranger to toast Zach". A blackout happens only if someone chases it, so announce it at the start.
 
 ## Fogo de Chao context
 
@@ -111,29 +111,29 @@ Gate: **Instant** (anyone can do it at 7:05), **Service** (waits on drinks, side
 | # | Tile | Type | Gate | Diff | Witness | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Give Zach a hug. | Wholesome | Instant | E | Zach |  |
-| 2 | Toast Zach with a favorite memory. | Wholesome | Instant | E | Table | Toasts go one at a time, so they spread out. |
+| 2 | Toast Zach with a memory. | Wholesome | Instant | E | Table | Toasts go one at a time, so they spread out. |
 | 3 | Take a Zach selfie, post to Photos. | Involves Zach | Instant | E | Photos tab | Uploads open Dec 18 at 6 PM. |
 | 4 | Post an old Zach photo to Photos. | Involves Zach | Instant | E | Photos tab | Taken outside the weekend, so it uploads with no tag. A Throwback tag is a possible later add. Part of Zach's keepsake. |
-| 5 | Get Zach to pick a cut for you. | Involves Zach | Service | M | Zach | You eat it, not Zach. 15 guests cost Zach 15 answers, not 15 bites. |
+| 5 | Zach picks your next cut of meat. | Involves Zach | Service | M | Zach | You eat it, not Zach. 15 guests cost Zach 15 answers, not 15 bites. |
 | 6 | Get a stranger to toast Zach. | Involves Zach | Slow | H | Zach |  |
 | 7 | Ask for honey on the pork belly. | Eating | Service | E | Tablemate | Works even if the gaucho never offers. |
-| 8 | Ask a gaucho for just burnt bits. | Eating | Service | E | Tablemate | The outer edges of each skewer are the most charred. |
-| 9 | Ask for the thinnest slice possible. | Eating | Service | E | Tablemate |  |
+| 8 | Ask for just burnt bits. | Eating | Service | E | Tablemate | The outer edges of each skewer are the most charred. |
+| 9 | Ask for the thinnest slice. | Eating | Service | E | Tablemate |  |
 | 10 | Make a cheese bread slider. | Eating | Service | E | Tablemate | Split a pão de queijo, put a slice of meat inside. |
 | 11 | Get a gaucho to explain a cut. | Eating | Service | M | Tablemate | The animal, where on the animal, how it is cooked. |
-| 12 | Eat feijoada with rice and farofa. | Eating | Instant | E | Tablemate | Fogo FAQ: the Feijoada Bar has the stew, white rice and farofa. Guests learn what farofa is. |
+| 12 | Eat feijoada with farofa. | Eating | Instant | E | Tablemate | Fogo FAQ: the Feijoada Bar has the stew, white rice and farofa. Guests learn what farofa is. |
 | 13 | Eat beef, pork, lamb and chicken. | Eating | Service | M | Tablemate |  |
 | 14 | Eat a whole side dish, then reorder. | Eating | Service | M | Tablemate | Any side. The reorder keeps the table fed. |
 | 15 | Ask for just the picanha fat cap. | Eating | Service | M | Tablemate |  |
-| 16 | Try 5 different cuts. | Eating | Service | E | Tablemate |  |
-| 17 | Try 10 different cuts. | Eating | Slow | H | Tablemate | Was "all 15". The seasonal cut may never come around. |
+| 16 | Try 5 cuts. | Eating | Service | E | Tablemate |  |
+| 17 | Try 10 cuts. | Eating | Slow | H | Tablemate | Was "all 15". The seasonal cut may never come around. |
 | 18 | Eat a Malagueta pepper. | Eating | Instant | M | Tablemate | Hot Brazilian chili on the Market Table antipasti (national site). Confirm for Portland, and whether whole or sliced. |
-| 19 | Cheers with 5 different guests. | Drinking | Instant | E | Those guests | Any drink, water too. |
+| 19 | Cheers with 5 guests. | Drinking | Instant | E | Those guests | Any drink, water too. |
 | 20 | Order a caipirinha or mocktail. | Drinking | Service | E | Tablemate |  |
-| 21 | Shot / mocktail with 3+ guests (1). | Drinking | Service | E | Those guests |  |
-| 22 | Order a drink Zach suggests (1). | Drinking | Service | M | Zach | A mocktail counts. Zach can suggest one. |
+| 21 | Shot / mocktail with 3+ guests. | Drinking | Service | E | Those guests |  |
+| 22 | Order a drink Zach suggests. | Drinking | Service | M | Zach | A mocktail counts. Zach can suggest one. |
 | 23 | Learn how a guest met Zach. | Mixing | Instant | E | That guest |  |
-| 24 | Get a guest to try a cut you picked. | Mixing | Service | M | That guest |  |
+| 24 | Pick a cut for a guest. | Mixing | Service | M | That guest |  |
 
 Counts: 2 wholesome, 4 involves Zach, 12 eating, 4 drinking, 2 mixing. 8 instant, 14 service, 2 slow. 14 easy, 8 medium, 2 hard.
 
@@ -144,7 +144,7 @@ Counts: 2 wholesome, 4 involves Zach, 12 eating, 4 drinking, 2 mixing. 8 instant
 - [x] Blackout confirm: spot-check 3 tiles with their witnesses, not all 24. Shipped in PR 31.
 - [ ] Booking manager: Malagueta peppers on the Portland Market Table (whole or sliced)? Feijoada Bar with rice and farofa? Are drinks and dessert in the package? Fish or cauliflower option needed? Cheese bread basket size? Is there a mocktail menu?
 - [x] Non-drinkers: a mocktail counts on tiles 20, 21 and 22. See Decisions.
-- [x] Fit at phone size (e2e screenshots, Nov 30). Tile 21 is now "Shot / mocktail with 3+ guests (1)": it was 36 characters, and "Shot/mocktail" broke mid-word on Pixel 9. Tiles 6 and 10 were shortened, because they took 5 lines.
+- [x] Fit at phone size (e2e screenshots, Nov 30). Tile 21 is now "Shot / mocktail with 3+ guests" ("(1)" removed Dec 1): it was 36 characters, and "Shot/mocktail" broke mid-word on Pixel 9. Tiles 6 and 10 were shortened, because they took 5 lines.
 - [ ] Bingo prize.
 
 ## Rejected ideas
@@ -187,7 +187,7 @@ Counts: 2 wholesome, 4 involves Zach, 12 eating, 4 drinking, 2 mixing. 8 instant
 | Exotic fruits, seasonal salads | Marked seasonal on Fogo's site |
 | A full plate of salad, 3 Market Table salads, heart of palm, what's in cheese bread | Considered for the 24th tile. Malagueta won. |
 | Guess your squad out loud | Removed by Dorian. Nobody can confirm a guess. |
-| Try all 15 cuts | The seasonal cut may never come around. Now "Try 10 different cuts". |
+| Try all 15 cuts | The seasonal cut may never come around. Now "Try 10 cuts". |
 | Try a cut you've never had, learn one fact about 3 new people | Nobody else can confirm them |
 | Try a Market Table exotic fruit | Open from the moment you sit, so it adds an instant tile |
 | Share a favorite Zach memory (on its own) | Merged into the toast tile |
