@@ -35,7 +35,7 @@ Update this table when a thread's PR merges.
 | T6 Card + mark | Live. Final 24 tiles set. Booking manager checks still owed. | #8 |
 | T7 Win + head start | Live | #11 |
 | Bingo blackout (extra, T7 area) | Live | #31 |
-| Itinerary edits on Plan admin (extra, T1 area) | In progress | |
+| Itinerary edits on Plan admin (extra, T1 area) | Live | #37 |
 | T8 Upload + view | Live. Uploads open Dec 18 to 27 (Photos admin switch). | #10 |
 | T9 Tags, filter, delete, hide | Live. Includes a per-guest upload block (Photos admin). | #12, #18 |
 | T10 Testing and dry run | Not started | |
