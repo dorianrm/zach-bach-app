@@ -36,6 +36,7 @@ Update this table when a thread's PR merges.
 | T7 Win + head start | Live | #11 |
 | Bingo blackout (extra, T7 area) | Live | #31 |
 | Itinerary edits on Plan admin (extra, T1 area) | Live | #37 |
+| Bingo call order + hand-given places (extra, T7 area) | In progress | #35 |
 | T8 Upload + view | Live. Uploads open Dec 18 to 27 (Photos admin switch). | #10 |
 | T9 Tags, filter, delete, hide | Live. Includes a per-guest upload block (Photos admin). | #12, #18 |
 | T10 Testing and dry run | Not started | |
@@ -47,7 +48,7 @@ After T3, the remaining threads form three tracks that can be built at the same 
 | Track | Threads, in order | Needs | Migrations |
 | --- | --- | --- | --- |
 | Crawl | T4, then T5 | T3 | T5: `0005` |
-| Bingo | T6, then T7 | T2. T7 also writes `awards` (T3). | T6: `0006`, T7: `0008`, blackout: `0009` |
+| Bingo | T6, then T7 | T2. T7 also writes `awards` (T3). | T6: `0006`, T7: `0008`, blackout: `0009`, call order: `0010` |
 | Gallery | T8, then T9 | T2 | T8: `0007` |
 
 T10 runs last, after all three tracks merge.
@@ -462,8 +463,8 @@ If missed: printed bingo cards, scored on paper at dessert.
 **Winner order**
 
 - A line never wins on its own. Guests may try the card out, so a line only puts the guest at the top of the admin board, and their card says "Find Dorian to check your card."
-- Dorian checks the card with the guest, then taps confirm. Places go in the order he confirms, not the order lines were made. The confirm checks the line again, in case a tile was unmarked since the page loaded.
-- `claim_bingo_place` locks the table and gives the next place (`max(place) + 1`) if it is 3 or less. `max`, not a count, so a deleted winner never makes two guests share a place.
+- Dorian checks the card with the guest, then taps confirm. Places go in the order he confirms. The board lists the cards to check in the order lines were made (`0010`), so he can confirm in that order. The confirm checks the line again, in case a tile was unmarked since the page loaded.
+- `claim_bingo_place` locks the table and gives the lowest free place (1 to 3). Since `0010`: before that it gave `max(place) + 1`, which a 3rd given by hand would have blocked.
 - A unique index on `place` is the backstop. Two taps at the same moment cannot both be 1st.
 - In the same transaction it inserts an `awards` row for the guest's team: 3, 2, or 1 points, `source = 'bingo'`, note "Bingo 1st: <name>."
 - Unmarking a tile after a confirmed win does not remove the place.
@@ -476,7 +477,7 @@ Dorian has only his phone on the weekend, so every bingo fix is a control here, 
 
 - Player board: lines to check first ("Check card", with the card and its marked tiles), then winners, then the rest. A count at the top says how many lines wait. It updates on reload.
 - "Confirm" (two taps) gives the next place. "Not a bingo" (two taps) clears the card, so the guest leaves the top of the list.
-- "Remove a win" (two taps): clears the place, undoes the head start (`undone_at`, never deleted), and clears that guest's marks. Without the clear, their next tap would win the place back. Other winners keep their places. A freed place goes to the next line only if no one holds a later place.
+- "Remove a win" (two taps): clears the place, undoes the head start (`undone_at`, never deleted), and clears that guest's marks. Without the clear, their next tap would win the place back. Other winners keep their places. The next confirm gets the lowest free place.
 - "Clear all bingo" (two taps): deletes every card, place and bingo award, and hides bingo again. For the reset after preview checks, before Dec 18.
 
 **Done when**
@@ -485,6 +486,13 @@ Dorian has only his phone on the weekend, so every bingo fix is a control here, 
 - After the reveal, the scoreboard history shows "Bingo 1st: +3" and the others
 - Line detection covers all 12 lines and near misses (Vitest)
 - 5 concurrent `claim_bingo_place` calls give exactly places 1, 2, and 3 (Playwright, against the test database: Vitest has no database)
+
+**Call order and hand-given places (extra)**
+
+- Migration `0010`: `bingo_cards.line_at` and `full_at`. `set_bingo_mark` sets them in the same update as the tap, under a row lock. A tap that breaks the line (or the full card) clears the time, so finishing it again is a new call, at the back. The SQL line check matches `LINES` in `lib/bingo-lines.ts`.
+- `/admin/bingo` lists the cards to check by call time (the earlier of the line and the full card). Cards with no time (written straight to the database) come after, by name. "Not a bingo", "Not a blackout" and the removes clear both times.
+- "Give <name> a place by hand" (two taps, pick 1st, 2nd or 3rd): any bingo player, with or without a line or a card (a dead phone, a paper card). `assign_bingo_place(guest, place)` does it in one step: whoever holds the place loses it and its head start (undone) and keeps their marks. A guest moved from another place frees it.
+- "Give <name> the blackout by hand" (two taps): the same for the blackout, with `assign_bingo_blackout(guest)`.
 
 **Blackout (extra)**
 

@@ -8,6 +8,8 @@ import { bingoTiles } from '@/content/bingo-tiles';
 import { cardSquares, spotCheck, TILE_COUNT, type BingoMode } from '@/lib/bingo';
 import { bingoMode, loadBingoBoard, type BoardRow, type Card } from '@/lib/bingo-card';
 import {
+  assignBingoPlace,
+  assignBlackout,
   clearAllBingo,
   confirmBingoWinner,
   confirmBlackout,
@@ -49,11 +51,14 @@ export default function AdminBingoPage() {
 async function BingoAdmin() {
   await requireAdmin('/admin/bingo');
   const [board, mode] = await Promise.all([loadBingoBoard(), bingoMode()]);
-  const nextPlace = Math.max(0, ...board.map((p) => p.place ?? 0)) + 1;
+  // Who holds each place. Confirm gives the lowest free one (places can be given by hand).
+  const holders = new Map(board.flatMap((p) => (p.place ? [[p.place, p.name] as const] : [])));
+  const nextPlace = [1, 2, 3].find((n) => !holders.has(n));
   // A line is only a claim. Dorian checks the card with the guest, then confirms or clears it.
-  const waits = (p: BoardRow) => nextPlace <= 3 && p.line && !p.place;
+  const waits = (p: BoardRow) => nextPlace !== undefined && p.line && !p.place;
   // One blackout only. A full card waits until someone holds it. A line winner can win it too.
-  const blackoutGiven = board.some((p) => p.blackout);
+  const blackoutHolder = board.find((p) => p.blackout)?.name;
+  const blackoutGiven = blackoutHolder !== undefined;
   const waitsBlackout = (p: BoardRow) => !blackoutGiven && p.full;
   const checking = (p: BoardRow) => waits(p) || waitsBlackout(p);
   // When the guest called the check that waits: the earlier of the line and the full card.
@@ -83,7 +88,7 @@ async function BingoAdmin() {
 
       <AdminGroup title="Check cards">
         <p role="status" aria-label="Lines to check" className="text-[15px] text-body">
-          {nextPlace > 3
+          {nextPlace === undefined
             ? 'All three places are given.'
             : toCheck === 0
               ? 'No lines to check. Reload when someone calls bingo.'
@@ -122,13 +127,13 @@ async function BingoAdmin() {
               )}
               <ConfirmAction
                 summary={`Confirm ${p.name}'s bingo`}
-                button={`Yes, give ${p.name} ${ordinal(nextPlace)}`}
+                button={`Yes, give ${p.name} ${nextPlace ? ordinal(nextPlace) : ''}`}
                 show={waits(p)}
                 pendingLabel="Confirming…"
                 action={confirmBingoWinner}
                 guestId={p.guestId}
               >
-                Gives {ordinal(nextPlace)} and the team&apos;s head start. Every phone shows the winner within a few seconds.
+                Gives {nextPlace && ordinal(nextPlace)} and the team&apos;s head start. Every phone shows the winner within a few seconds.
               </ConfirmAction>
               <ConfirmAction
                 summary={`Not a bingo for ${p.name}`}
@@ -149,7 +154,7 @@ async function BingoAdmin() {
                 guestId={p.guestId}
               >
                 Takes back the place and the team&apos;s points, and clears {p.name}&apos;s marks. The other winners keep
-                their places. If no one holds a later place, the next confirm gets this one.
+                their places. The next confirm gets the lowest free place.
               </ConfirmAction>
               <ConfirmAction
                 summary={`Confirm ${p.name}'s blackout`}
@@ -183,6 +188,41 @@ async function BingoAdmin() {
               >
                 Takes back the blackout and its +3, and clears {p.name}&apos;s marks. A line place stays. The next full
                 card can win the blackout.
+              </ConfirmAction>
+              <ConfirmAction
+                summary={`Give ${p.name} a place by hand`}
+                button="Yes, give this place"
+                pendingLabel="Giving…"
+                action={assignBingoPlace}
+                guestId={p.guestId}
+                fields={
+                  <fieldset className="flex flex-col gap-1">
+                    <legend className="sr-only">Place for {p.name}</legend>
+                    {[1, 2, 3]
+                      .filter((n) => n !== p.place)
+                      .map((n) => (
+                        <label key={n} className="flex min-h-11 items-center gap-3 text-[15px] text-text">
+                          <input type="radio" name="place" value={n} required className="size-5 accent-link" />
+                          {ordinal(n)}
+                          <span className="text-muted">{holders.has(n) ? `now ${holders.get(n)}` : 'free'}</span>
+                        </label>
+                      ))}
+                  </fieldset>
+                }
+              >
+                For a line checked off the app, such as a dead phone or a paper card. Gives the place and the team&apos;s
+                head start. If someone holds it, they lose it and its points, and keep their card.
+              </ConfirmAction>
+              <ConfirmAction
+                summary={`Give ${p.name} the blackout by hand`}
+                button="Yes, give the blackout"
+                show={!p.blackout}
+                pendingLabel="Giving…"
+                action={assignBlackout}
+                guestId={p.guestId}
+              >
+                Gives the one blackout and +3 for the team, with or without a full card.
+                {blackoutHolder && ` ${blackoutHolder} loses it and its +3, and keeps their card.`}
               </ConfirmAction>
             </li>
           ))}

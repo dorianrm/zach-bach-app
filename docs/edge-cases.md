@@ -221,7 +221,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Bingo win before the team reveal | Award row saved. Names show on the podium, scores stay hidden until the reveal. | E2E |
 | Head start after the reveal | Team totals include 3, 2, 1 | E2E |
 | Line patterns | 12 lines, free center counts, no wrap across rows, near misses | Unit |
-| Wrong or troll win | Dorian removes it on `/admin/bingo`: place and points taken back, marks cleared, other places kept | E2E |
+| Wrong or troll win | Dorian removes it on `/admin/bingo`: place and points taken back, marks cleared, other places kept. The next confirm gets the lowest free place. | E2E |
 | Removed place is the last one taken | The next confirm gets it | E2E |
 | Removed place is not the last one taken | Stays empty. Dorian adds points by hand if needed. | E2E |
 | Double tap on "Remove" | Undoes one award only | Not tested |
@@ -264,6 +264,12 @@ A running list of edge cases found while building, and how each one is covered. 
 | Quick taps on one card at the same moment | `set_bingo_mark` locks the row, so the call times always match the saved marks | Not tested |
 | "Not a bingo", "Not a blackout" or a remove | Also clears the call times, so the card leaves the list until the guest finishes a line again | Not tested |
 | Card written straight to the database (fixtures, cards from before 0010) | No call time: waits after the timed cards, then by name | Accepted |
+| Dorian gives a place by hand to a guest with no card or no line | Card made, place and head start given | E2E |
+| Hand-given place someone holds | The holder loses it and its points in the same step, keeps their marks, and waits for a check again if the line is still there | E2E |
+| Guest moved from one place to another by hand | The old place is freed and its head start undone | E2E |
+| 3rd given by hand while 1st and 2nd are free | The next confirm gets 1st (lowest free place) | E2E |
+| Blackout given by hand while someone holds it | The holder loses it and its +3, keeps their card | E2E |
+| Hand-given place to a guest with no team | Place, no award row (same as a confirm) | Not tested |
 | Spot-check tiles | 3 different random marked tiles, never the free center, in card order. Fewer when fewer are marked. | Unit, E2E |
 | Dorian reloads the admin page | New random spot-check tiles. He could reload until he gets easy ones. | Accepted |
 | Double tap on "Remove blackout" | Undoes one award only | Not tested |

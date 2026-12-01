@@ -3,6 +3,7 @@
 import { refresh } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
 import { BINGO_MODES, emptyMarks, hasBlackout, hasLine, type BingoMode } from '@/lib/bingo';
+import { getOrCreateCard } from '@/lib/bingo-card';
 import { db } from '@/lib/db';
 
 // What the admin page says after a tap, so Dorian sees the result without scrolling.
@@ -50,7 +51,7 @@ const guestCard = async (guestId: string) => {
   };
 };
 
-// After Dorian checked the card at the table: gives the next free place and the team's
+// After Dorian checked the card at the table: gives the lowest free place and the team's
 // head start, and every phone shows it within ~5 s. Places go in the order Dorian confirms.
 // The line is checked again here, in case the guest unmarked a tile since the page loaded.
 export async function confirmBingoWinner(_prev: AdminResult, form: FormData): Promise<AdminResult> {
@@ -177,6 +178,47 @@ export async function removeBlackout(_prev: AdminResult, form: FormData): Promis
     .is('undone_at', null);
   if (undone.error) throw undone.error;
   return done(`Removed ${card.name}'s blackout. Points taken back, card cleared.`);
+}
+
+// A bingo player's name, after making sure they have a card (a guest who never opened the
+// Bingo tab can still get a place by hand). Null for an unknown guest or one who does not play.
+const bingoPlayer = async (guestId: string) => {
+  const { data, error } = await db().from('guests').select('name, plays_bingo').eq('id', guestId).maybeSingle();
+  if (error) throw error;
+  if (!data?.plays_bingo) return null;
+  await getOrCreateCard(guestId);
+  return data.name as string;
+};
+
+// Dorian gives a place by hand, with or without a line on the card (a dead phone, a paper card).
+// If someone holds it, they lose it and their team's head start in the same step, and keep their
+// card. A guest moved from another place frees it.
+export async function assignBingoPlace(_prev: AdminResult, form: FormData): Promise<AdminResult> {
+  await requireAdmin();
+  const guestId = String(form.get('guestId') ?? '');
+  const place = Number(form.get('place'));
+  if (![1, 2, 3].includes(place)) return done('Pick 1st, 2nd or 3rd.');
+  const name = await bingoPlayer(guestId);
+  if (!name) return done('This guest does not play bingo.');
+  const card = await guestCard(guestId);
+  if (card?.place === place) return done(`${name} already has ${ordinal(place)}.`);
+  const { data: lost, error } = await db().rpc('assign_bingo_place', { p_guest: guestId, p_place: place });
+  if (error) throw error;
+  return done(`${name} is ${ordinal(place)}.${lost ? ` ${lost} lost it.` : ''} Everyone sees it now.`);
+}
+
+// Dorian gives the blackout by hand, with or without a full card. If someone holds it, they
+// lose it and its +3 in the same step, and keep their card.
+export async function assignBlackout(_prev: AdminResult, form: FormData): Promise<AdminResult> {
+  await requireAdmin();
+  const guestId = String(form.get('guestId') ?? '');
+  const name = await bingoPlayer(guestId);
+  if (!name) return done('This guest does not play bingo.');
+  const card = await guestCard(guestId);
+  if (card?.blackout) return done(`${name} already has the blackout.`);
+  const { data: lost, error } = await db().rpc('assign_bingo_blackout', { p_guest: guestId });
+  if (error) throw error;
+  return done(`${name} has the blackout.${lost ? ` ${lost} lost it.` : ''} Everyone sees it now.`);
 }
 
 // Before the weekend: deletes every card, place, blackout and bingo award, for example after checks

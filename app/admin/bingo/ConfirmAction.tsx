@@ -11,6 +11,8 @@ type Props = {
   guestId?: string;
   // False hides the panel but keeps the last message, e.g. on a row whose win was just removed.
   show?: boolean;
+  // Extra inputs sent with the form, such as the place to give.
+  fields?: ReactNode;
   children: ReactNode;
 };
 
@@ -31,8 +33,9 @@ export function ConfirmAction(props: Props) {
           <summary className="cursor-pointer text-base font-semibold text-link">{props.summary}</summary>
           <div className="flex flex-col gap-3 pt-3">
             <p className="text-[15px] text-body">{props.children}</p>
-            <form action={action}>
+            <form action={action} className="flex flex-col gap-3">
               {props.guestId && <input type="hidden" name="guestId" value={props.guestId} />}
+              {props.fields}
               <button
                 type="submit"
                 disabled={pending}
