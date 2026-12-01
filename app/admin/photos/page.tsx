@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { AdminGroup, GuestsSee } from '@/components/AdminGroup';
 import { ModeSwitch } from '@/components/ModeSwitch';
 import { PageShell } from '@/components/PageShell';
 import { Tag } from '@/components/Tag';
@@ -45,63 +46,71 @@ async function PhotosAdmin() {
 
   return (
     <>
-      <ModeSwitch label="Upload switch" choices={choices} current={mode} action={setUploadMode} />
+      <GuestsSee>
+        <ModeSwitch label="Upload switch" choices={choices} current={mode} action={setUploadMode} />
+      </GuestsSee>
 
-      {/* The title counts blocked guests, so a block shows even while this is closed. Not opened
-          by code: a tap stays open after the refresh, even when it allows the last blocked guest. */}
-      <details className="rounded-xl bg-card p-[18px]">
-        <summary className="cursor-pointer text-base font-semibold text-link">
-          Block a guest from uploading{blockedCount > 0 ? ` (${blockedCount} blocked)` : ''}
-        </summary>
-        <p className="pt-3 text-[15px] text-body">Stops new uploads only. Their photos stay up. Hide one from the Photos tab.</p>
-        <ul className="flex flex-col divide-y divide-line pt-2">
-          {guests.map((g) => {
-            const isBlocked = blocked.includes(g.id);
-            return (
-              <li key={g.id} className="flex min-h-14 items-center justify-between gap-3">
-                <span className="flex items-center gap-2.5 text-[15px] font-semibold text-text">
-                  {g.name}
-                  {isBlocked && <Tag>Blocked</Tag>}
-                </span>
-                <form action={setGuestBlocked}>
-                  <input type="hidden" name="guest" value={g.id} />
-                  <input type="hidden" name="blocked" value={String(!isBlocked)} />
-                  <button
-                    type="submit"
-                    aria-label={`${isBlocked ? 'Allow' : 'Block'} ${g.name}`}
-                    className="min-h-11 rounded-full border border-line px-[18px] text-sm font-semibold text-link"
-                  >
-                    {isBlocked ? 'Allow' : 'Block'}
-                  </button>
-                </form>
-              </li>
-            );
-          })}
-        </ul>
-      </details>
+      <AdminGroup title="Uploaders">
+        {/* The title counts blocked guests, so a block shows even while this is closed. Not opened
+            by code: a tap stays open after the refresh, even when it allows the last blocked guest. */}
+        <details className="rounded-xl bg-card p-[18px]">
+          <summary className="cursor-pointer text-base font-semibold text-link">
+            Block a guest from uploading{blockedCount > 0 ? ` (${blockedCount} blocked)` : ''}
+          </summary>
+          <p className="pt-3 text-[15px] text-body">Stops new uploads only. Their photos stay up. Hide one from the Photos tab.</p>
+          <ul className="flex flex-col divide-y divide-line pt-2">
+            {guests.map((g) => {
+              const isBlocked = blocked.includes(g.id);
+              return (
+                <li key={g.id} className="flex min-h-14 items-center justify-between gap-3">
+                  <span className="flex items-center gap-2.5 text-[15px] font-semibold text-text">
+                    {g.name}
+                    {isBlocked && <Tag>Blocked</Tag>}
+                  </span>
+                  <form action={setGuestBlocked}>
+                    <input type="hidden" name="guest" value={g.id} />
+                    <input type="hidden" name="blocked" value={String(!isBlocked)} />
+                    <button
+                      type="submit"
+                      aria-label={`${isBlocked ? 'Allow' : 'Block'} ${g.name}`}
+                      className="min-h-11 rounded-full border border-line px-[18px] text-sm font-semibold text-link"
+                    >
+                      {isBlocked ? 'Allow' : 'Block'}
+                    </button>
+                  </form>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      </AdminGroup>
 
-      <p className="pt-2 text-[15px] text-body">
-        {total === 1 ? '1 photo' : `${total} photos`} in the gallery{hidden > 0 ? `, ${hidden} hidden` : ''}. Hide, retag
-        or delete one from its full view on the Photos tab.
-      </p>
+      <AdminGroup title="Gallery">
+        <p className="text-[15px] text-body">
+          {total === 1 ? '1 photo' : `${total} photos`} in the gallery{hidden > 0 ? `, ${hidden} hidden` : ''}. Hide, retag
+          or delete one from its full view on the Photos tab.
+        </p>
+      </AdminGroup>
       {/* Two taps, so a stray tap cannot wipe the gallery. For clearing test photos before Dec 18. */}
       {total > 0 && (
-        <details className="rounded-xl bg-card p-[18px]">
-          <summary className="cursor-pointer text-base font-semibold text-link">Delete all photos</summary>
-          <div className="flex flex-col gap-3 pt-3">
-            <p className="text-[15px] text-body">
-              For clearing test photos before the weekend. Removes every photo and file for everyone. It cannot be undone.
-            </p>
-            <form action={deleteAllPhotos}>
-              <button
-                type="submit"
-                className="min-h-11 w-full rounded-full bg-primary px-[18px] text-sm font-semibold text-hero-text"
-              >
-                Yes, delete all {total}
-              </button>
-            </form>
-          </div>
-        </details>
+        <AdminGroup title="Reset">
+          <details className="rounded-xl bg-card p-[18px]">
+            <summary className="cursor-pointer text-base font-semibold text-link">Delete all photos</summary>
+            <div className="flex flex-col gap-3 pt-3">
+              <p className="text-[15px] text-body">
+                For clearing test photos before the weekend. Removes every photo and file for everyone. It cannot be undone.
+              </p>
+              <form action={deleteAllPhotos}>
+                <button
+                  type="submit"
+                  className="min-h-11 w-full rounded-full bg-primary px-[18px] text-sm font-semibold text-hero-text"
+                >
+                  Yes, delete all {total}
+                </button>
+              </form>
+            </div>
+          </details>
+        </AdminGroup>
       )}
     </>
   );
