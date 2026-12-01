@@ -45,7 +45,7 @@ test('the itinerary keeps every detail: time hints, addresses and arrive early',
 });
 
 
-test('the calendar sheet has one Google button per ticked event', async ({ page, context }) => {
+test('the calendar sheet toggles Apple and Google, with one Google button per ticked event', async ({ page, context }) => {
   // Keep the tests off Google: the new tab opens and closes at once.
   await context.route('https://calendar.google.com/**', (route) => route.abort());
   await page.goto('/');
@@ -58,11 +58,22 @@ test('the calendar sheet has one Google button per ticked event', async ({ page,
     }).toPass();
   await openSheet();
   const google = sheet.getByRole('link').filter({ hasNotText: 'Apple Calendar' });
+  const apple = sheet.getByRole('link', { name: /^Apple Calendar/ });
+
+  // Apple first: one file for every ticked event, no Google buttons.
+  await expect(sheet.getByRole('button', { name: 'Apple' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(apple).toHaveText('Apple Calendar (3)');
+  await expect(google).toHaveCount(0);
+  await page.screenshot({ path: `test-results/screens/${test.info().project.name}-calendar-sheet-apple.png` });
+
+  await sheet.getByRole('button', { name: 'Google' }).click();
+  await expect(sheet.getByRole('button', { name: 'Google' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(apple).toHaveCount(0);
 
   // Every event starts ticked, in time order.
   await expect(google).toHaveText(['Dinner at Fogo de Chao ↗', 'Bar crawl ↗', 'Private airsoft ↗']);
   await expect(google.last()).toBeInViewport({ ratio: 1 });
-  await page.screenshot({ path: `test-results/screens/${test.info().project.name}-calendar-sheet.png` });
+  await page.screenshot({ path: `test-results/screens/${test.info().project.name}-calendar-sheet-google.png` });
   // The sheet scrolls to its last line on a short phone.
   const note = sheet.getByText('Google adds one event per tap. Tap each one and save it there.');
   await note.scrollIntoViewIfNeeded();
@@ -82,11 +93,17 @@ test('the calendar sheet has one Google button per ticked event', async ({ page,
 
   await sheet.getByLabel('Private airsoft').uncheck();
   await expect(google).toHaveText(['OpenedDinner at Fogo de Chao']);
-  await expect(sheet.getByRole('link', { name: 'Apple Calendar (1)' })).toBeVisible();
 
-  // Reopening the sheet clears "Opened".
+  // Back on Apple, the file holds the one ticked event.
+  await sheet.getByRole('button', { name: 'Apple' }).click();
+  await expect(apple).toHaveText('Apple Calendar (1)');
+  await expect(google).toHaveCount(0);
+
+  // Reopening the sheet keeps the calendar picked, and clears "Opened".
+  await sheet.getByRole('button', { name: 'Google' }).click();
   await sheet.getByRole('button', { name: 'Close' }).click();
   await openSheet();
+  await expect(sheet.getByRole('button', { name: 'Google' })).toHaveAttribute('aria-pressed', 'true');
   await expect(google).toHaveText(['Dinner at Fogo de Chao ↗']);
 
   // The narrowest phone we support.
