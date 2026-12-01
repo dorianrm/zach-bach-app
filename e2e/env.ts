@@ -65,6 +65,20 @@ function readEnvFile(path: string): Record<string, string> {
   );
 }
 
+// The e2e lock (scripts/e2e-lock.sh). scripts/e2e.sh takes it before Playwright starts, and
+// playwright.config.ts calls this first, so a run that skipped the lock stops before it builds,
+// starts servers or resets a stack. Another run may be using the shared stacks and ports.
+export function assertE2eLock() {
+  const dir = process.env.E2E_LOCK_DIR;
+  const pid = process.env.E2E_LOCK_PID;
+  const owner = dir && existsSync(`${dir}/pid`) ? readFileSync(`${dir}/pid`, 'utf8').trim() : '';
+  if (!pid || owner !== pid) {
+    throw new Error(
+      'Run the suite with `npm run e2e` or `npm run e2e:hosted`, not `npx playwright test`. They take a lock, so two runs never share the local stacks. Pass Playwright arguments after --: `npm run e2e -- e2e/crawl.spec.ts --project=iphone`.',
+    );
+  }
+}
+
 // The Supabase CLI folder of each local stack. scripts/e2e-stack-dir.sh makes stack 2.
 export const stackDir = (slot: number) => (slot === 0 ? '.' : `.e2e-stack-${slot + 1}`);
 

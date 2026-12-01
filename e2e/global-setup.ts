@@ -13,7 +13,8 @@ export default async function globalSetup() {
 // A migration added since the stack started (on this branch or another) goes in first.
 // The stacks are shared by every worktree, so another branch may have applied a migration
 // this branch lacks. The CLI then refuses, and only a reset to this branch's migrations
-// fixes it. The stack holds only test data, so the reset loses nothing.
+// fixes it. The stack holds only test data, so the reset loses nothing. The e2e lock
+// (scripts/e2e.sh, checked in playwright.config.ts) makes sure no other run is using it.
 function migrate(dir: string) {
   try {
     execSync(`supabase migration up --workdir ${dir}`, { stdio: 'pipe' });

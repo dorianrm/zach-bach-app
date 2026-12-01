@@ -48,7 +48,7 @@ Both e2e commands run on iPhone 16 (WebKit) and Pixel 9 (Chromium). They build o
 
 - Before each push: `npx tsc --noEmit`, `npx eslint` on the changed files and `npm test`.
 - When a PR is about to merge: `npm run e2e`, the full suite on both devices, after a rebase on `main`.
-- A quick e2e check, only when Dorian asks: one file on one device, `npx playwright test e2e/crawl.spec.ts --project=iphone`. It skips the other files, so shared code (`proxy.ts`, `lib/`, `e2e/helpers.ts`) can break a page it never opens.
+- A quick e2e check, only when Dorian asks: one file on one device, `npm run e2e -- e2e/crawl.spec.ts --project=iphone`. It skips the other files, so shared code (`proxy.ts`, `lib/`, `e2e/helpers.ts`) can break a page it never opens.
 
 ### The local stack (default)
 
@@ -60,6 +60,7 @@ Both e2e commands run on iPhone 16 (WebKit) and Pixel 9 (Chromium). They build o
 - The suite accepts only a `127.0.0.1` or `localhost` URL, so a local run never touches a hosted database.
 - The e2e setup runs `supabase migration up` before it loads fixtures, so new migration files are applied by themselves.
 - The two stacks are per Mac. Every worktree shares them, so a migration from one branch stays applied when another branch runs. If a stack has a migration this branch lacks, `migration up` fails with `MigrationMissingLocalError`, and the e2e setup resets that stack to this branch's migrations (`supabase db reset`). The other branch's next run applies its migration again. Together the stacks use about 2 to 4 GB of RAM.
+- One lock per Mac guards the stacks and ports 3020 and 3021: `/tmp/zach-bach-app-e2e.lock` (`scripts/e2e-lock.sh`). `npm run e2e`, `npm run e2e:hosted` and `npm run db:start` take it, and release it on exit, also on Ctrl-C or a failure. `playwright.config.ts` refuses to load without it, so always go through npm, never `npx playwright test`.
 - A worktree that never ran `npm run db:start` has no `.e2e-stack-2/` folder. The e2e setup writes it (`scripts/e2e-stack-dir.sh`), so the CLI finds the running stack 2.
 - PostgREST and Storage are pinned to the hosted test project's versions in `supabase/.temp/rest-version` and `supabase/.temp/storage-version`. Postgres follows `db.major_version` in `supabase/config.jsonc`. When Supabase upgrades the hosted project (Dashboard > Settings > Infrastructure), update the pins. After `brew upgrade supabase`, run the full local suite once.
 - One-time setup per Mac: `brew install supabase/tap/supabase colima docker`, then `network.hostAddresses: true` in `~/.colima/default/colima.yaml`.
@@ -111,7 +112,9 @@ The remaining threads run as three tracks (Crawl, Bingo, Gallery). See "Parallel
 
 - One session per track, each in its own worktree and branch. `.worktreeinclude` copies `.env.local` and `.env.test.local` into new worktrees. If a worktree has no env files, stop and say so.
 - Use only your track's reserved migration number. Do not edit another track's files beyond the shared ones listed there.
-- **One e2e run at a time.** All tracks share the two local stacks, the hosted test project and ports 3020 and 3021, and the suite wipes the test guests. Before `npm run e2e` or `npm run e2e:hosted`, check that no other run is going: `pgrep -f "node.*playwright test"`. If one is, wait for it to finish. (Plain `pgrep -f "playwright test"` also matches any shell that is waiting for a run, including your own.)
+- **One e2e run at a time.** All tracks share the two local stacks, the hosted test project and ports 3020 and 3021, and the suite wipes the test guests. The e2e lock enforces this (see "The local stack"). If another run holds it, `npm run e2e` stops at once and names that run's worktree and start time. Wait for it to finish, then run again. A lock left by a killed run is removed by the next run, because its PID is dead.
+- A run with dozens of fast failures across unrelated files usually means a stack was reset mid-run. Rerun before you debug.
+- A manual `supabase db reset` does not take the lock. Before one, check that `/tmp/zach-bach-app-e2e.lock` does not exist.
 - Before merging, rebase on `main` and run `npm run e2e` once more.
 - Migrations still need Dorian to paste them into both hosted projects. Batch them: tell Dorian as soon as a migration file is final.
 
