@@ -4,7 +4,7 @@ type Props<T extends string> = {
   label: string; // The switch's name for screen readers, e.g. "Bingo switch".
   choices: Choice<T>[];
   current: T;
-  action: (form: FormData) => Promise<void>; // Gets the tapped value as `mode`.
+  action: (form: FormData) => void | Promise<void>; // Gets the tapped value as `mode`.
 };
 
 // An admin switch in one row: one tap picks a state, and the line below says what the

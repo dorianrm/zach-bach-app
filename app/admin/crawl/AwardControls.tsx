@@ -5,7 +5,7 @@ import { Button } from '@/components/Button';
 import { useToast } from '@/components/Toast';
 import { BONUS_CHIPS } from '@/lib/awards';
 import type { ChallengeView } from '@/lib/crawl';
-import { award, bonus, finalize, placement, undoLast, type AwardResult } from './actions';
+import { award, bonus, placement, undoLast, type AwardResult } from './actions';
 import { Spinner } from './ConfirmAction';
 
 type Team = { id: string; name: string };
@@ -14,7 +14,7 @@ type Props = { teams: Team[]; groups: Group[]; undoText: string | null; final: b
 
 const PLACES = ['1st', '2nd', '3rd'];
 
-// Award, placement, bonus, undo and final. After each tap a toast says what changed, so
+// Award, placement, bonus and undo. The Crawl switch above sets Final. After each tap a toast says what changed, so
 // Dorian can check it without reading the scoreboard. After the final, points are locked.
 export function AwardControls({ teams, groups, undoText, final }: Props) {
   const [picked, setPicked] = useState<ChallengeView | null>(null);
@@ -37,7 +37,6 @@ export function AwardControls({ teams, groups, undoText, final }: Props) {
   const [, placeAction, placePending] = useActionState(withToast(placement, true), {});
   const [, bonusAction, bonusPending] = useActionState(withToast(bonus), {});
   const [, undoAction, undoPending] = useActionState(withToast(undoLast), {});
-  const [, finalAction, finalPending] = useActionState(withToast(finalize), {});
 
   if (final) {
     return (
@@ -188,18 +187,6 @@ export function AwardControls({ teams, groups, undoText, final }: Props) {
         </Button>
       </form>
 
-      <details className="rounded-xl bg-card p-[18px]">
-        <summary className="cursor-pointer text-base font-semibold text-link">Final</summary>
-        <form action={finalAction} className="flex flex-col gap-3 pt-3">
-          <p className="text-[15px] text-body">
-            Every phone shows the winning squad, and points lock. A tie at the top is refused.
-          </p>
-          <Button type="submit" disabled={finalPending}>
-            {finalPending && <Spinner />}
-            {finalPending ? 'Checking…' : 'Yes, end the crawl'}
-          </Button>
-        </form>
-      </details>
     </>
   );
 }

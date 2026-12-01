@@ -5,10 +5,11 @@ import { TeamHistory } from '@/components/TeamHistory';
 import { requireAdmin } from '@/lib/auth';
 import { Banner } from '@/components/Banner';
 import { ToastProvider } from '@/components/Toast';
-import { crawlFinal, lastUndoable, loadRoute, loadStandings, teamsRevealed } from '@/lib/crawl';
-import { hideLastStop, hideTeams, reopenCrawl, resetCrawl, revealNextStop, revealTeams } from './actions';
+import { crawlFinal, lastUndoable, loadRoute, loadStandings, teamsRevealed, toCrawlMode } from '@/lib/crawl';
+import { hideLastStop, resetCrawl, revealNextStop } from './actions';
 import { AwardControls } from './AwardControls';
 import { ConfirmAction } from './ConfirmAction';
+import { CrawlSwitch } from './CrawlSwitch';
 
 export default function AdminCrawlPage() {
   return (
@@ -52,42 +53,10 @@ async function CrawlAdmin() {
 
   return (
     <ToastProvider>
-      <p className="text-[15px] text-body">
-        {revealed ? 'Teams are revealed. Guests see rosters and scores.' : 'Teams are hidden. Guests see "Teams revealed soon."'}
-      </p>
-      {/* Two taps either way, so a stray tap in a bar does not change what guests see.
-          Each panel has its own key, so the open reveal panel is not reused as an open hide panel. */}
-      {revealed ? (
-        <ConfirmAction
-          key="hide"
-          summary="Hide teams"
-          body={'Every phone goes back to "Teams revealed soon." within a few seconds. Guests who already looked have seen the squads.'}
-          button="Yes, hide from everyone"
-          done="Teams hidden."
-          action={hideTeams}
-        />
-      ) : (
-        <ConfirmAction
-          key="reveal"
-          summary="Reveal teams"
-          body="Every phone shows the rosters and the scoreboard within a few seconds."
-          button="Yes, reveal to everyone"
-          done="Teams revealed."
-          action={revealTeams}
-        />
-      )}
+      {/* One tap, like the Bingo and Photos switches. Final is refused on a tie. */}
+      <CrawlSwitch current={toCrawlMode(revealed, final)} />
 
       {final && <Banner>Final: {teams[0]?.name} wins with {teams[0]?.total} points.</Banner>}
-      {final && (
-        <ConfirmAction
-          key="reopen"
-          summary="Reopen crawl"
-          body="Every phone stops showing the winner within a few seconds, and the award controls come back. Points stay as they are."
-          button="Yes, reopen the crawl"
-          done="Crawl reopened."
-          action={reopenCrawl}
-        />
-      )}
 
       <section className="flex flex-col gap-3">
         <h3 className="text-base font-semibold text-text">Stops</h3>
@@ -103,7 +72,7 @@ async function CrawlAdmin() {
         {/* Guests get no stops until the teams are revealed, so a stop revealed earlier
             would show on no phone. */}
         {next && !revealed && (
-          <p className="rounded-xl bg-card p-[18px] text-[15px] text-muted">Reveal teams first. Then you can reveal stops.</p>
+          <p className="rounded-xl bg-card p-[18px] text-[15px] text-muted">Set the crawl to Live first. Then you can reveal stops.</p>
         )}
         {next && revealed && (
           <ConfirmAction

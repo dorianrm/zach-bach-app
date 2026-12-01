@@ -30,6 +30,13 @@ async function setting(key: string): Promise<boolean> {
 export const teamsRevealed = () => setting('teams_revealed');
 export const crawlFinal = () => setting('crawl_final');
 
+// The Crawl admin switch, read from the two settings above. Hidden wins when teams are not
+// revealed, so guests never see a final before the reveal.
+export const CRAWL_MODES = ['hidden', 'live', 'final'] as const;
+export type CrawlMode = (typeof CRAWL_MODES)[number];
+export const toCrawlMode = (revealed: boolean, final: boolean): CrawlMode =>
+  !revealed ? 'hidden' : final ? 'final' : 'live';
+
 // Rosters and totals for every team. Admin pages read this before the reveal too.
 export async function loadStandings(): Promise<Standing[]> {
   const [teams, awards, guests] = await Promise.all([

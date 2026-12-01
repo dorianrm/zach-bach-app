@@ -5,7 +5,7 @@ import { parseUploadMode, uploadsSoon } from '@/lib/photos';
 import { TabBar, type Tab } from './TabBar';
 
 // The tabs Dorian has not opened yet. Each follows the switch that locks its page, so the
-// badge and the page never disagree: Crawl until Reveal teams, Bingo while hidden,
+// badge and the page never disagree: Crawl while it is Hidden, Bingo while hidden,
 // Photos until uploads open.
 async function soonTabs(): Promise<Tab[]> {
   const { data, error } = await db()

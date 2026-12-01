@@ -356,8 +356,7 @@ test('the head start shows on the scoreboard after the reveal', async ({ page })
   await page.goto('/crawl');
   await expect(page.getByText('Teams revealed soon.')).toBeVisible();
   await page.goto('/admin/crawl');
-  await page.getByText('Reveal teams', { exact: true }).click();
-  await submitAction(page, 'Yes, reveal to everyone');
+  await submitAction(page, 'Live');
   await page.goto('/crawl');
   await expect(page.getByRole('listitem', { name: /Red Squad: 3 points, your squad/ })).toBeVisible();
   await expect(page.getByRole('listitem', { name: /Gray Squad: 2 points$/ })).toBeVisible();
