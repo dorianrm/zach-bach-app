@@ -32,6 +32,13 @@ export async function loadBingoWinners(): Promise<BingoWinner[]> {
   return data.map((row) => ({ place: row.place, name: (row.guests as unknown as { name: string }).name }));
 }
 
+// The guest Dorian confirmed the blackout for, or null. A name only, like the winners.
+export async function loadBingoBlackout(): Promise<string | null> {
+  const { data, error } = await db().from('bingo_cards').select('guests (name)').not('blackout_at', 'is', null).maybeSingle();
+  if (error) throw error;
+  return data ? (data.guests as unknown as { name: string }).name : null;
+}
+
 export type BoardRow = {
   guestId: string;
   name: string;

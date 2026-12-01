@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import { Confetti, confettiPieces, type ConfettiPiece } from '@/components/Confetti';
-import { bestLine, finishedLines, finishingSquares } from '@/lib/bingo-lines';
+import { bestLine, finishedLines, finishingSquares, hasBlackout } from '@/lib/bingo-lines';
 import { usePolled } from '@/lib/poll';
 import { setMark } from './actions';
 import { BingoTitle, ordinal, Podium, WhoIsClose, type BingoLive } from './WinnersBanner';
@@ -31,7 +31,7 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
   // One poll for the podium, "Who is close" and this guest's place, so a confirm on
   // /admin/bingo shows up here within ~5 s. Guest names are unique. The place stays even if
   // the line is unmarked.
-  const { winners, progress } = usePolled('/api/bingo', initial);
+  const { winners, progress, blackout } = usePolled('/api/bingo', initial);
   const place = winners.find((w) => w.name === name)?.place;
   const placesTaken = Math.max(0, ...winners.map((w) => w.place)) >= 3;
   // Taps that the server has not answered yet. Server actions run one at a time, so an
@@ -82,6 +82,17 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
           </p>
         )
       )}
+      {blackout === name ? (
+        <p role="status" className="text-base font-semibold text-highlight">
+          Blackout! You got the blackout.
+        </p>
+      ) : (
+        hasBlackout(marks) && (
+          <p role="status" className="text-base font-semibold text-text">
+            {blackout ? 'Blackout! Someone already got the blackout.' : 'Blackout! Find Dorian to check your card.'}
+          </p>
+        )
+      )}
       {/* Wider than the page padding, so long tiles get room on a small phone. */}
       <ol aria-label="Your bingo card" className="-mx-3 grid grid-cols-5 gap-[5px] rounded-xl bg-card p-2">
         {squares.map((text, i) => {
@@ -126,7 +137,7 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
       </ol>
       <p className="-mt-1.5 mx-1 text-xs text-muted">
         Tap a square when it happens, tap again to undo. Dashed squares finish a line. Got a line? Dorian checks your
-        card. First three confirmed lines win.
+        card. First three confirmed lines win, then the first full card wins the blackout.
       </p>
       {failed && (
         <p role="alert" className="text-sm font-semibold text-highlight">
@@ -134,7 +145,7 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
         </p>
       )}
       <WhoIsClose progress={progress} me={{ name, best: bestLine(marks) }} />
-      <Podium winners={winners} />
+      <Podium winners={winners} blackout={blackout} />
     </>
   );
 }

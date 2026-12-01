@@ -235,8 +235,10 @@ A running list of edge cases found while building, and how each one is covered. 
 | Another player marks a tile | Their "Who is close" row updates within ~5 s, no reload. Your own row updates on the tap. | E2E |
 | Long winner name on the podium | Cut with an ellipsis in its column | Not tested |
 | Tile text edited after cards exist | Cards show the new text. Reordering or adding tiles would scramble cards. | Accepted |
-| Guest marks all 24 tiles | No blackout yet. "Blackout! Find Dorian to check your card." Shows at the top of the admin board with "Check blackout" and 3 random marked tiles to check. | E2E (admin board). Guest message not tested yet. |
-| Dorian confirms a blackout | "Blackout: <name>" on every phone within ~5 s. +3 for the squad, source `blackout`. | Not tested |
+| Guest marks all 24 tiles | No blackout yet. "Blackout! Find Dorian to check your card." Shows at the top of the admin board with "Check blackout" and 3 random marked tiles to check. | E2E |
+| Dorian confirms a blackout | "Blackout: <name>" in a full-width row under the podium on every phone within ~5 s. +3 for the squad, source `blackout`. | E2E |
+| Full card after someone else got the blackout | "Blackout! Someone already got the blackout." | E2E |
+| Blackout winner whose line is not confirmed yet | Sees both "Bingo! Find Dorian to check your card." and "Blackout! You got the blackout." Both are true. | Accepted |
 | Line winner blacks out | Keeps the line place and also gets the blackout | E2E |
 | Second full card after a confirmed blackout | No "Check blackout", no points | E2E |
 | Two blackout confirms at the same moment | Table lock gives it to one. Unique index on `blackout_at` is the backstop. | E2E (4 claims at once) |

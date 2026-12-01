@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bingoAwards, blackoutAwards, claimBingoBlackout, claimBingoPlace, giveFullCard, giveFullLine, resetBingo, resetCrawl, resetPins } from './db';
+import { bingoAwards, blackoutAwards, claimBingoBlackout, claimBingoPlace, giveFullCard, giveFullLine, resetBingo, resetCrawl, resetPins, unmarkTile } from './db';
 import { enter, join, secondPhone, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -331,4 +331,43 @@ test('a line winner can also win the blackout, and a guest with no team gets no 
   await giveFullCard('Zach Luis');
   expect(await claimBingoBlackout('Zach Luis')).toBe(true);
   expect(await blackoutAwards()).toEqual([]);
+});
+
+test('the last tap of a full card asks for Dorian, and the confirmed blackout shows on every phone', async ({ page, browser }, testInfo) => {
+  // Zach watches the banner.
+  const zach = page;
+  await signIn(zach, 'Zach Luis');
+  await zach.goto('/bingo');
+
+  // Alex fills the card by tapping: 23 tiles written straight to the database, the 24th tapped.
+  const alex = await secondPhone(browser, testInfo);
+  await signIn(alex, 'Alex Weirth');
+  await giveFullCard('Alex Weirth');
+  await unmarkTile('Alex Weirth', 0);
+  await alex.goto('/bingo');
+  await expect(alex.getByText('Blackout! Find Dorian to check your card.')).toHaveCount(0);
+  await tapTile(alex, 0);
+  await expect(alex.getByText('Blackout! Find Dorian to check your card.')).toBeVisible();
+  // Unmarking a tile takes the message away again.
+  await tapTile(alex, 0);
+  await expect(alex.getByText('Blackout! Find Dorian to check your card.')).toHaveCount(0);
+  await tapTile(alex, 0);
+
+  // Chris also has a full card.
+  const chris = await secondPhone(browser, testInfo);
+  await signIn(chris, 'Chris Acosta');
+  await giveFullCard('Chris Acosta');
+  await chris.goto('/bingo');
+  await expect(chris.getByText('Blackout! Find Dorian to check your card.')).toBeVisible();
+
+  // Dorian confirms Alex's. No phone reloads.
+  expect(await claimBingoBlackout('Alex Weirth')).toBe(true);
+  for (const phone of [zach, alex, chris]) {
+    await expect(podium(phone)).toHaveText([...NO_WINNERS, 'Blackout: Alex Weirth'], { timeout: 8_000 });
+  }
+  await expect(alex.getByText('Blackout! You got the blackout.')).toBeVisible();
+  await expect(chris.getByText('Blackout! Someone already got the blackout.')).toBeVisible();
+  await alex.screenshot({ path: `test-results/screens/${testInfo.project.name}-bingo-blackout.png` });
+  await alex.context().close();
+  await chris.context().close();
 });
