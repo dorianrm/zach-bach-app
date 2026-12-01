@@ -299,6 +299,18 @@ A running list of edge cases found while building, and how each one is covered. 
 | Plan view back to Auto | Plan follows the clock again on the next load | E2E |
 | Plan view changed while a guest has Plan open | The guest sees it on their next load | Accepted |
 | A guest opens /admin/plan | "This page is for the organizer only." | E2E |
+| An event time or place changes during the weekend | Dorian edits it on Plan admin. Guests see it on their next load, with an "Edited" tag and the original on the admin row | E2E |
+| Edit with the end before the start | Refused with "The end must come after the start." Nothing is saved | Unit, E2E |
+| Edit with a start on another day | The phone's picker keeps the start on the event's day. The server refuses it too | Unit |
+| Edit with an end and no start | Refused with "Add a start time, or clear the end." | Unit |
+| Make an event TBD from a phone | "No time yet (TBD)" clears both times. A phone's time picker cannot always be cleared | E2E |
+| Give a TBD event a time | It shows its time and joins the calendar file | Unit, E2E |
+| Save an event with its original values | Counts as a reset, so it is not marked "Edited" | Unit |
+| Edited last end later than the content's | Plan stays live and the live dot stays on until the edited end | Unit, E2E |
+| Calendar file after an edit | New times, same UID as before the edit (from the content start), so a calendar app can match it | Unit, E2E |
+| Event already added to a phone calendar, then edited | The phone keeps the old time until the guest adds it again. A calendar file is imported once, not followed | Accepted |
+| Photo uploaded during an edited event | The tag guess uses the edited times | Not tested |
+| Malformed `settings.itinerary_edits` row | Ignored entry by entry, Plan shows the content | Unit |
 | Live dot on the Plan tab | Shows on every tab while Plan shows the live view (clock or switch). Hidden otherwise. Static with Reduce Motion on | E2E |
 
 ## Motion

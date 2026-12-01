@@ -35,6 +35,7 @@ Update this table when a thread's PR merges.
 | T6 Card + mark | Live. Final 24 tiles set. Booking manager checks still owed. | #8 |
 | T7 Win + head start | Live | #11 |
 | Bingo blackout (extra, T7 area) | Live | #31 |
+| Itinerary edits on Plan admin (extra, T1 area) | In progress | |
 | T8 Upload + view | Live. Uploads open Dec 18 to 27 (Photos admin switch). | #10 |
 | T9 Tags, filter, delete, hide | Live. Includes a per-guest upload block (Photos admin). | #12, #18 |
 | T10 Testing and dry run | Not started | |
@@ -127,7 +128,7 @@ Palette "Dusk", picked Nov 29 after trying it on a preview, from the directions 
 - **Header:** deep indigo with a strong violet and blue glow that drifts slowly. The full header (title, dates, countdown) is on Plan and the gate only. Every other page gets a compact header, so content starts higher.
 - **Two accents, two jobs.** Cobalt is for things you tap (links, map addresses, the active tab). Yellow is for what matters now: times, "Now", your squad's score, marked bingo squares. Primary buttons are a blue-to-violet gradient with white text (`bg-primary text-hero-text`). Section labels stay quiet in muted lavender-gray.
 - **Raised cards.** Rounder corners (20px), a thin outline, a faint top light and a soft violet shadow, so cards separate from the page.
-- **Plan has two states.** Before the weekend: countdown tiles, Add to calendar, and the full itinerary as a timeline (big day headings, a dot per event). From the first start to the last end, by the phone's clock: a live view with a big Now card (or Next up between events), Up next, the guest's tiles (squad, bingo, latest photo), a short weekend timeline, and the full plan one tap away. After the weekend it goes back to the itinerary. On Plan admin (`/admin/plan`), Dorian can force either view (Live view now, Itinerary only) or leave it on Auto (`settings.plan_view`, no row means Auto).
+- **Plan has two states.** Before the weekend: countdown tiles, Add to calendar, and the full itinerary as a timeline (big day headings, a dot per event). From the first start to the last end, by the phone's clock: a live view with a big Now card (or Next up between events), Up next, the guest's tiles (squad, bingo, latest photo), a short weekend timeline, and the full plan one tap away. After the weekend it goes back to the itinerary. On Plan admin (`/admin/plan`), Dorian can force either view (Live view now, Itinerary only) or leave it on Auto (`settings.plan_view`, no row means Auto). Plan admin also edits each event's start, end, place and address, or marks it TBD (`settings.itinerary_edits`, keyed by card tag, on top of `content/itinerary.ts`). Plan, the live window, the live dot, the calendar file and the photo tag guess all follow. Reset puts back the content's values.
 - **Mature, lightly themed.** Airsoft is the "Final round." Teams are "squads." No game UI chrome, no "OBJ" or "Operation" language.
 - **Palette source:** Zach's colorway (cobalt, from his Tacoma and a custom controller), warmed toward indigo and violet for a night out.
 
@@ -606,4 +607,5 @@ If missed: a shared Google Photos album link in the group chat.
 - [ ] Bingo tiles: the final 24 are in `content/bingo-tiles.ts`. Owed: booking manager checks (Malagueta peppers, Feijoada Bar, mocktail menu). Tile text may change after them.
 - [ ] Bingo prize
 - [ ] Saturday start times and pub name for the itinerary
+- [x] Edit the itinerary from a phone. Decided Dec 1: Plan admin edits each event's start, end, place and address (not titles, descriptions, or adding and removing events, which stay in `content/itinerary.ts`).
 - [x] Repo host: `dorianrm/zach-bach-app`, Dorian's personal GitHub

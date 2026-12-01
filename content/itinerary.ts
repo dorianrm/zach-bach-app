@@ -1,4 +1,6 @@
 // Edited by Dorian only. Bump lastUpdated on every edit, then push.
+// On the night, Plan admin can change each card's start, end, place and address without a
+// deploy (settings.itinerary_edits, keyed by tag). Keep every tag different.
 // All times are Pacific wall-clock time: 'YYYY-MM-DDTHH:mm'.
 
 export type Day = 'fri' | 'sat';
