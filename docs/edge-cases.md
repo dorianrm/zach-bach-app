@@ -85,7 +85,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Guest opens `/admin/crawl` | Sent back to `/admin` | E2E |
 | Dorian reveals, guest phone not reloaded | Rosters and 0 points within ~5 s, own squad highlighted | E2E |
 | Stray tap on Open (Crawl switch) | One tap reveals, like Bingo and Photos. Dorian chose this over a confirm step. Hidden takes it back. | E2E |
-| Crawl Hidden | Guests see a one-line teaser (`teaser` in `content/crawl.ts`) and "Teams revealed soon.", no rules. The rules show with the squads, with no reload. | E2E |
+| Crawl Hidden | Guests see "Teams revealed soon." and a one-line hint in one card (`teaser` in `content/crawl.ts`), no rules. The rules show with the squads, with no reload. | E2E |
 | Reveal tapped too early | Hidden on the Crawl switch sends phones back to "Teams revealed soon." within ~5 s. Anyone who already looked has seen the squads. | E2E |
 | Locked picked while Hidden (Crawl) | Reveals the teams and ends the crawl in one step (no tie) | None |
 | Undone award | Left out of the totals | Unit |
@@ -262,7 +262,8 @@ A running list of edge cases found while building, and how each one is covered. 
 | Spot-check tiles | 3 different random marked tiles, never the free center, in card order. Fewer when fewer are marked. | Unit, E2E |
 | Dorian reloads the admin page | New random spot-check tiles. He could reload until he gets easy ones. | Accepted |
 | Double tap on "Remove blackout" | Undoes one award only | Not tested |
-| Guest opens `/bingo` while bingo is Hidden | "Bingo opens soon." No card made, no winners, no "Who is close" | E2E |
+| Guest opens `/bingo` while bingo is Hidden | "Bingo opens soon." and a one-line hint in one card (`teaser` in `content/bingo-tiles.ts`). No card made, no winners, no "Who is close" | E2E |
+| Guest opens `/photos` while uploads are Hidden | "Uploads open soon." and a one-line hint in one card (`content/photos.ts`). No gallery, tags or counts, and no photo leaves the server | E2E |
 | Guest reads `/api/bingo` while bingo is Hidden | `{ mode: 'hidden' }`, empty lists, no names | E2E |
 | No `bingo_mode` row, or an unknown value | Hidden | Unit |
 | Dorian opens bingo while a guest watches | Card shows on the next poll, no reload | E2E |
