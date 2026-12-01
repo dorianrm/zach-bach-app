@@ -1,7 +1,7 @@
 # Bingo tiles: brainstorm and decisions
 
-Last updated: Sun Nov 29, 2026. Owner: Dorian.
-This file holds the tile brainstorm for T6. The tiles go live in `content/bingo-tiles.ts` once the open items below are settled. Rules for the game itself live in `docs/implementation.md` (T6 and T7).
+Last updated: Mon Nov 30, 2026. Owner: Dorian.
+This file holds the tile brainstorm for T6. The final 24 are in `content/bingo-tiles.ts`. Edit tile text in both places. Rules for the game itself live in `docs/implementation.md` (T6 and T7).
 
 ## Fixed constraints
 
@@ -130,7 +130,7 @@ Gate: **Instant** (anyone can do it at 7:05), **Service** (waits on drinks, side
 | 18 | Eat a Malagueta pepper. | Eating | Instant | M | Tablemate | Hot Brazilian chili on the Market Table antipasti (national site). Confirm for Portland, and whether whole or sliced. |
 | 19 | Cheers with 5 different guests. | Drinking | Instant | E | Those guests | Any drink, water too. |
 | 20 | Order a caipirinha or mocktail. | Drinking | Service | E | Tablemate |  |
-| 21 | Shot or mocktail with 3+ guests (1). | Drinking | Service | E | Those guests |  |
+| 21 | Shot/mocktail with 3+ guests (1). | Drinking | Service | E | Those guests |  |
 | 22 | Order a drink Zach suggests (1). | Drinking | Service | M | Zach | A mocktail counts. Zach can suggest one. |
 | 23 | Learn how a guest met Zach. | Mixing | Instant | E | That guest |  |
 | 24 | Get a guest to try a cut you picked. | Mixing | Service | M | That guest |  |
@@ -140,11 +140,11 @@ Counts: 2 wholesome, 4 involves Zach, 12 eating, 4 drinking, 2 mixing. 8 instant
 ## Open items
 
 - [x] Blackout rules: +3 for the squad, and a line winner can also win it. See Decisions.
-- [ ] Blackout code: detection in `lib/bingo.ts`, a separate confirm with undo on `/admin/bingo`, and points on the scoreboard. Add to T7.
-- [ ] Blackout confirm: spot-check 3 tiles with their witnesses, not all 24.
+- [x] Blackout code: detection in `lib/bingo.ts`, a separate confirm with undo on `/admin/bingo`, and points on the scoreboard. Shipped in PR 31 (T7).
+- [x] Blackout confirm: spot-check 3 tiles with their witnesses, not all 24. Shipped in PR 31.
 - [ ] Booking manager: Malagueta peppers on the Portland Market Table (whole or sliced)? Feijoada Bar with rice and farofa? Are drinks and dessert in the package? Fish or cauliflower option needed? Cheese bread basket size? Is there a mocktail menu?
 - [x] Non-drinkers: a mocktail counts on tiles 20, 21 and 22. See Decisions.
-- [ ] Check that tile 21 (36 characters) fits on a 375-point phone once the tiles are in `content/bingo-tiles.ts`.
+- [x] Tile 21 was 36 characters. Now "Shot/mocktail with 3+ guests (1)" (32). The longest tiles are 35.
 - [ ] Bingo prize.
 
 ## Rejected ideas
