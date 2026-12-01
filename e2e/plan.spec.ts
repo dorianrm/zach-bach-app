@@ -45,6 +45,56 @@ test('the itinerary keeps every detail: time hints, addresses and arrive early',
 });
 
 
+test('the calendar sheet has one Google button per ticked event', async ({ page, context }) => {
+  // Keep the tests off Google: the new tab opens and closes at once.
+  await context.route('https://calendar.google.com/**', (route) => route.abort());
+  await page.goto('/');
+  const sheet = page.getByRole('dialog', { name: 'Add to calendar' });
+  // The Suspense fallback has its own picker, so tap again until the live one opens.
+  const openSheet = () =>
+    expect(async () => {
+      await page.getByRole('button', { name: 'Add to calendar' }).click();
+      await expect(sheet).toBeVisible({ timeout: 1000 });
+    }).toPass();
+  await openSheet();
+  const google = sheet.getByRole('link').filter({ hasNotText: 'Apple Calendar' });
+
+  // Every event starts ticked, in time order.
+  await expect(google).toHaveText(['Dinner at Fogo de Chao ↗', 'Bar crawl ↗', 'Private airsoft ↗']);
+  await expect(google.last()).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: `test-results/screens/${test.info().project.name}-calendar-sheet.png` });
+  // The sheet scrolls to its last line on a short phone.
+  const note = sheet.getByText('Google adds one event per tap. Tap each one and save it there.');
+  await note.scrollIntoViewIfNeeded();
+  await expect(note).toBeInViewport({ ratio: 1 });
+
+  await sheet.getByLabel('Bar crawl').uncheck();
+  await expect(google).toHaveText(['Dinner at Fogo de Chao ↗', 'Private airsoft ↗']);
+  const dinner = google.first();
+  await expect(dinner).toHaveAttribute('target', '_blank');
+  await expect(dinner).toHaveAttribute('href', /^https:\/\/calendar\.google\.com\/calendar\/render\?.*Fogo/);
+
+  const popup = page.waitForEvent('popup');
+  await dinner.click();
+  await (await popup).close();
+  await expect(google).toHaveText(['OpenedDinner at Fogo de Chao', 'Private airsoft ↗']);
+  await expect(page.getByRole('link', { name: 'Opened' })).toBeVisible();
+
+  await sheet.getByLabel('Private airsoft').uncheck();
+  await expect(google).toHaveText(['OpenedDinner at Fogo de Chao']);
+  await expect(sheet.getByRole('link', { name: 'Apple Calendar (1)' })).toBeVisible();
+
+  // Reopening the sheet clears "Opened".
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await openSheet();
+  await expect(google).toHaveText(['Dinner at Fogo de Chao ↗']);
+
+  // The narrowest phone we support.
+  await page.setViewportSize({ width: 375, height: 667 });
+  await expect(google.last()).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: `test-results/screens/${test.info().project.name}-calendar-sheet-375.png` });
+});
+
 test('during the crawl, Plan shows it big with the race, what is next, and your tiles', async ({ page }) => {
   await setTeamsRevealed(true);
   await insertAward({ team_id: 'red', points: 3, source: 'bonus' });

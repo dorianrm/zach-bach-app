@@ -300,7 +300,8 @@ A running list of edge cases found while building, and how each one is covered. 
 | Unknown tag in `?events=` | Ignored | Unit |
 | Old `/api/calendar.ics` link with no `?events` | Every event | Unit |
 | Nothing ticked | "Pick at least one event.", no buttons | Manual |
-| Google: several events from one tap | Phones block extra tabs, so the button steps through them ("1 of 2") | Manual, Phone pending |
+| Google: several events from one tap | Phones block extra tabs, so each ticked event gets its own Google button, in time order | E2E, Phone pending |
+| Google button tapped | It turns to "Opened" and still opens again. Unticking the event removes it, reopening the sheet clears "Opened" | E2E |
 | Card with no end time in Google | One hour long | Unit |
 | Times change after a guest added events | Their calendar keeps the old times. Post a note in the group chat. | Accepted |
 

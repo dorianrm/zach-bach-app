@@ -11,12 +11,13 @@ const sheetButton =
 // One button opens a sheet. The guest ticks the events they attend, then picks a calendar.
 // Apple: one calendar file holds every ticked event.
 // Google: a link holds one event, and phones block opening several tabs from one tap,
-// so the Google button opens the ticked events one at a time.
+// so each ticked event gets its own Google button.
 // `variant` styles the opening button: primary on the Plan header.
 export function CalendarPicker({ events, variant = 'secondary' }: { events: CalendarEvent[]; variant?: 'primary' | 'secondary' }) {
   const sheet = useRef<HTMLDialogElement>(null);
   const [picked, setPicked] = useState(() => new Set(events.map((e) => e.tag)));
-  const [googleStep, setGoogleStep] = useState(0);
+  // Google buttons tapped since the sheet opened.
+  const [opened, setOpened] = useState(() => new Set<string>());
 
   const toggle = (tag: string) => {
     setPicked((prev) => {
@@ -24,16 +25,19 @@ export function CalendarPicker({ events, variant = 'secondary' }: { events: Cale
       if (!next.delete(tag)) next.add(tag);
       return next;
     });
-    setGoogleStep(0);
+    setOpened((prev) => {
+      const next = new Set(prev);
+      next.delete(tag);
+      return next;
+    });
   };
   const open = () => {
-    setGoogleStep(0);
+    setOpened(new Set());
     sheet.current?.showModal();
   };
 
-  // Content order, so the file and the Google steps go by time.
+  // Content order, so the file and the Google buttons go by time.
   const chosen = events.filter((e) => picked.has(e.tag));
-  const nextGoogle = chosen[googleStep];
 
   return (
     <>
@@ -92,26 +96,29 @@ export function CalendarPicker({ events, variant = 'secondary' }: { events: Cale
               >
                 Apple Calendar ({chosen.length})
               </a>
-              {nextGoogle ? (
+              <h3 className="mt-2 text-sm font-semibold text-muted">Google Calendar</h3>
+              {chosen.map((e) => (
                 <a
-                  href={nextGoogle.googleUrl}
+                  key={e.tag}
+                  href={e.googleUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => setGoogleStep((s) => s + 1)}
+                  onClick={() => setOpened((prev) => new Set(prev).add(e.tag))}
                   className={`${sheetButton} border border-line text-text`}
                 >
-                  Google Calendar
-                  {chosen.length > 1 && (
-                    <span className="text-xs font-normal text-muted">
-                      {googleStep + 1} of {chosen.length}: {nextGoogle.title}
-                    </span>
+                  {opened.has(e.tag) ? (
+                    <>
+                      Opened
+                      <span className="text-xs font-normal text-muted">{e.title}</span>
+                    </>
+                  ) : (
+                    `${e.title} ↗`
                   )}
                 </a>
-              ) : (
-                <p className="text-center text-sm text-muted">
-                  All {chosen.length} opened in Google Calendar. Save each one there.
-                </p>
-              )}
+              ))}
+              <p className="text-center text-sm text-muted">
+                Google adds one event per tap. Tap each one and save it there.
+              </p>
             </div>
           )}
         </div>
