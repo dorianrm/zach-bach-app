@@ -167,6 +167,11 @@ test('Dorian moves an event from Plan admin, guests see it, and Reset puts it ba
   await expect(row.getByText('The end must come after the start.')).toBeVisible();
   await expect(row.getByText('Edited', { exact: true })).toHaveCount(0);
 
+  // A start after the next event would put Plan out of time order.
+  const dinner = await saveEvent(page, 'Dinner at Fogo de Chao', { start: '2026-12-18T22:00', end: '2026-12-18T23:00' });
+  await expect(dinner.getByText('This would start after Bar crawl (9:30 PM). Move that one first.')).toBeVisible();
+  await expect(dinner.getByText('Edited', { exact: true })).toHaveCount(0);
+
   row = await saveEvent(page, 'Private airsoft', { start: '2026-12-19T21:00', end: '2026-12-19T23:30', place: 'Back field' });
   await expect(row.getByText('Saved. Phones get it on their next load.')).toBeVisible();
   await expect(row.getByText('Edited', { exact: true })).toBeVisible();

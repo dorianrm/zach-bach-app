@@ -120,9 +120,12 @@ function line(value: unknown): string | null {
 
 // Checks the four form fields for one card. Blank fields clear. The start must fall on the
 // card's day, and the end must come after it. An end needs a start.
+// `itinerary` is what guests see now (edits applied). The start must stay between the timed
+// cards around this one, because Plan lists cards in content order and treats it as time order.
 export function validateEdit(
   card: Card,
   input: { start: unknown; end: unknown; place: unknown; address: unknown },
+  itinerary: Card[],
 ): { edit: CardEdit } | { error: string } {
   const start = line(input.start);
   const end = line(input.end);
@@ -137,10 +140,29 @@ export function validateEdit(
   if (start !== null && end !== null && pacificToUtc(end) <= pacificToUtc(start)) {
     return { error: 'The end must come after the start.' };
   }
+  if (start !== null) {
+    const out = outOfOrder(card.tag, pacificToUtc(start), itinerary);
+    if (out) return { error: out };
+  }
   if ((place && place.length > PLACE_MAX) || (address && address.length > PLACE_MAX)) {
     return { error: `Keep the place and address under ${PLACE_MAX} characters.` };
   }
   return { edit: { start, end, place, address } };
+}
+
+// Why a start at `startMs` would put the card out of order, or null. Equal starts are fine.
+function outOfOrder(tag: string, startMs: number, itinerary: Card[]): string | null {
+  const index = itinerary.findIndex((c) => c.tag === tag);
+  const timed = (c: Card): c is Card & { start: string } => c.start !== undefined;
+  const before = itinerary.slice(0, index).findLast(timed);
+  const after = itinerary.slice(index + 1).find(timed);
+  const at = (c: Card & { start: string }) => {
+    const { clock, period } = formatClock(c.start);
+    return `${c.title} (${clock} ${period})`;
+  };
+  if (before && startMs < pacificToUtc(before.start)) return `This would start before ${at(before)}. Move that one first.`;
+  if (after && startMs > pacificToUtc(after.start)) return `This would start after ${at(after)}. Move that one first.`;
+  return null;
 }
 
 // True when an edit matches the content card, so saving it is the same as a reset.

@@ -301,6 +301,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | A guest opens /admin/plan | "This page is for the organizer only." | E2E |
 | An event time or place changes during the weekend | Dorian edits it on Plan admin. Guests see it on their next load, with an "Edited" tag and the original on the admin row | E2E |
 | Edit with the end before the start | Refused with "The end must come after the start." Nothing is saved | Unit, E2E |
+| Edit that moves an event past its neighbor (Dinner to 10 PM, after the 9:30 crawl) | Refused with "This would start after Bar crawl (9:30 PM). Move that one first." Plan lists events in content order, so the start must stay between the timed events around it. Equal starts and TBD events in between are fine | Unit, E2E |
 | Edit with a start on another day | The phone's picker keeps the start on the event's day. The server refuses it too | Unit |
 | Edit with an end and no start | Refused with "Add a start time, or clear the end." | Unit |
 | Make an event TBD from a phone | "No time yet (TBD)" clears both times. A phone's time picker cannot always be cleared | E2E |

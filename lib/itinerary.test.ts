@@ -137,7 +137,7 @@ describe('itinerary edits', () => {
   const dinner = cards[0];
   const topgolf = cards[2];
   const edit = (input: Partial<Record<'start' | 'end' | 'place' | 'address', string>>, card = dinner) =>
-    validateEdit(card, { start: '', end: '', place: '', address: '', ...input });
+    validateEdit(card, { start: '', end: '', place: '', address: '', ...input }, cards);
 
   it('needs a different tag on every content card, since edits are keyed by tag', () => {
     const tags = contentCards.map((c) => c.tag);
@@ -162,6 +162,32 @@ describe('itinerary edits', () => {
     expect(edit({ end: '2026-12-18T21:00' })).toEqual({ error: 'Add a start time, or clear the end.' });
     expect(edit({ start: '2026-12-18 19:00' })).toEqual({ error: 'The start time is not a valid time.' });
     expect(edit({ start: '2026-12-18T25:00' })).toEqual({ error: 'The start time is not a valid time.' });
+  });
+
+  it('keeps the start between the timed cards around it, so Plan stays in time order', () => {
+    expect(edit({ start: '2026-12-18T22:00' })).toEqual({
+      error: 'This would start after Crawl (9:30 PM). Move that one first.',
+    });
+    const crawl = cards[1];
+    expect(edit({ start: '2026-12-18T18:30' }, crawl)).toEqual({
+      error: 'This would start before Dinner (7:00 PM). Move that one first.',
+    });
+    // Equal starts keep content order. A TBD card in between does not count.
+    expect(edit({ start: '2026-12-18T21:30' })).toHaveProperty('edit');
+    expect(edit({ start: '2026-12-19T21:00' }, topgolf)).toEqual({
+      error: 'This would start after Airsoft (8:30 PM). Move that one first.',
+    });
+    expect(edit({ start: '2026-12-19T15:00' }, topgolf)).toHaveProperty('edit');
+  });
+
+  it('checks the order against the edited itinerary, so moving the later card first works', () => {
+    const later = applyEdits(cards, {
+      updatedAt: null,
+      cards: { Crawl: { start: '2026-12-18T23:00', end: null, place: null, address: null } },
+    });
+    expect(validateEdit(dinner, { start: '2026-12-18T22:00', end: '', place: '', address: '' }, later)).toHaveProperty(
+      'edit',
+    );
   });
 
   it('refuses a place or address that is too long', () => {
