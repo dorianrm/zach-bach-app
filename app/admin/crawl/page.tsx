@@ -3,6 +3,7 @@ import { PageShell } from '@/components/PageShell';
 import { TeamChip } from '@/components/TeamChip';
 import { TeamHistory } from '@/components/TeamHistory';
 import { requireAdmin } from '@/lib/auth';
+import { AdminGroup, GuestsSee } from '@/components/AdminGroup';
 import { Banner } from '@/components/Banner';
 import { ToastProvider } from '@/components/Toast';
 import { crawlFinal, lastUndoable, loadRoute, loadStandings, teamsRevealed, toCrawlMode } from '@/lib/crawl';
@@ -53,13 +54,13 @@ async function CrawlAdmin() {
 
   return (
     <ToastProvider>
-      {/* One tap, like the Bingo and Photos switches. Locked is refused on a tie. */}
-      <CrawlSwitch current={toCrawlMode(revealed, final)} />
+      <GuestsSee>
+        {/* One tap, like the Bingo and Photos switches. Locked is refused on a tie. */}
+        <CrawlSwitch current={toCrawlMode(revealed, final)} />
+        {final && <Banner>Final: {teams[0]?.name} wins with {teams[0]?.total} points.</Banner>}
+      </GuestsSee>
 
-      {final && <Banner>Final: {teams[0]?.name} wins with {teams[0]?.total} points.</Banner>}
-
-      <section className="flex flex-col gap-3">
-        <h3 className="text-base font-semibold text-text">Stops</h3>
+      <AdminGroup title="Stops">
         <ol className="flex flex-col gap-1 rounded-xl bg-card p-[18px] text-[15px]">
           {route.stops.map((s) => (
             <li key={s.id} className={s.revealed ? 'text-text' : 'text-muted'}>
@@ -94,38 +95,44 @@ async function CrawlAdmin() {
             action={hideLastStop}
           />
         )}
-      </section>
+      </AdminGroup>
 
-      <AwardControls
-        teams={teams.map((t) => ({ id: t.id, name: t.name }))}
-        groups={groups}
-        undoText={last?.text ?? null}
-        final={final}
-      />
+      <AdminGroup title="Points">
+        <AwardControls
+          teams={teams.map((t) => ({ id: t.id, name: t.name }))}
+          groups={groups}
+          undoText={last?.text ?? null}
+          final={final}
+        />
+      </AdminGroup>
 
-      {/* Dorian sees the rosters before the reveal, to check them. */}
-      <ul className="flex flex-col gap-3">
-        {teams.map((team) => (
-          <li key={team.id} className="flex flex-col gap-2 rounded-xl bg-card p-[18px]">
-            <div className="flex items-center justify-between gap-3">
-              <TeamChip name={team.name} color={team.color} />
-              <span className="font-mono text-xl font-medium text-highlight">{team.total}</span>
-            </div>
-            <p className="text-[15px] text-body">{team.members.length > 0 ? team.members.join(', ') : 'No one yet'}</p>
-            <TeamHistory team={team.name} history={team.history} />
-          </li>
-        ))}
-      </ul>
+      <AdminGroup title="Squads">
+        {/* Dorian sees the rosters before the reveal, to check them. */}
+        <ul className="flex flex-col gap-3">
+          {teams.map((team) => (
+            <li key={team.id} className="flex flex-col gap-2 rounded-xl bg-card p-[18px]">
+              <div className="flex items-center justify-between gap-3">
+                <TeamChip name={team.name} color={team.color} />
+                <span className="font-mono text-xl font-medium text-highlight">{team.total}</span>
+              </div>
+              <p className="text-[15px] text-body">{team.members.length > 0 ? team.members.join(', ') : 'No one yet'}</p>
+              <TeamHistory team={team.name} history={team.history} />
+            </li>
+          ))}
+        </ul>
+      </AdminGroup>
 
-      {/* Last on the page and two taps, so it is hard to hit by accident in a bar. */}
-      <ConfirmAction
-        key="reset"
-        summary="Reset crawl"
-        body="Hides the teams and every stop, clears the final and takes back every award, so all totals go to 0. Bingo head starts stay. Use it after a test run, not during the crawl."
-        button="Yes, reset the crawl"
-        done="Crawl reset. Every total is 0."
-        action={resetCrawl}
-      />
+      <AdminGroup title="Reset">
+        {/* Last on the page and two taps, so it is hard to hit by accident in a bar. */}
+        <ConfirmAction
+          key="reset"
+          summary="Reset crawl"
+          body="Hides the teams and every stop, clears the final and takes back every award, so all totals go to 0. Bingo head starts stay. Use it after a test run, not during the crawl."
+          button="Yes, reset the crawl"
+          done="Crawl reset. Every total is 0."
+          action={resetCrawl}
+        />
+      </AdminGroup>
     </ToastProvider>
   );
 }
