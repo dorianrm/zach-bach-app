@@ -4,11 +4,13 @@ import { Tag } from '@/components/Tag';
 import { requireAdmin } from '@/lib/auth';
 import { bingoTiles } from '@/content/bingo-tiles';
 import { cardSquares, spotCheck, TILE_COUNT } from '@/lib/bingo';
-import { loadBingoBoard, type BoardRow, type Card } from '@/lib/bingo-card';
+import { bingoOpen, loadBingoBoard, type BoardRow, type Card } from '@/lib/bingo-card';
 import {
   clearAllBingo,
   confirmBingoWinner,
   confirmBlackout,
+  hideBingo,
+  openBingo,
   rejectBingoLine,
   rejectBlackout,
   removeBingoWinner,
@@ -38,7 +40,7 @@ export default function AdminBingoPage() {
 
 async function BingoAdmin() {
   await requireAdmin('/admin/bingo');
-  const board = await loadBingoBoard();
+  const [board, open] = await Promise.all([loadBingoBoard(), bingoOpen()]);
   const nextPlace = Math.max(0, ...board.map((p) => p.place ?? 0)) + 1;
   // A line is only a claim. Dorian checks the card with the guest, then confirms or clears it.
   const waits = (p: BoardRow) => nextPlace <= 3 && p.line && !p.place;
@@ -53,6 +55,20 @@ async function BingoAdmin() {
 
   return (
     <>
+      {/* Like Reveal teams on the crawl: guests see "Bingo opens soon." until this is tapped. */}
+      <p className="text-[15px] text-body">
+        {open ? 'Bingo is open on every phone.' : 'Bingo is hidden. Guests see "Bingo opens soon."'}
+      </p>
+      <ConfirmAction
+        summary={open ? 'Hide bingo' : 'Open bingo'}
+        button={open ? 'Yes, hide from everyone' : 'Yes, open for everyone'}
+        pendingLabel={open ? 'Hiding…' : 'Opening…'}
+        action={open ? hideBingo : openBingo}
+      >
+        {open
+          ? 'Every phone goes back to "Bingo opens soon." within a few seconds. Cards and marks stay.'
+          : 'Every phone shows its card, the winners and who is close within a few seconds.'}
+      </ConfirmAction>
       <p role="status" aria-label="Lines to check" className="text-[15px] font-semibold text-text">
         {nextPlace > 3
           ? 'All three places are given.'
@@ -165,7 +181,7 @@ async function BingoAdmin() {
         pendingLabel="Clearing…"
         action={clearAllBingo}
       >
-        Deletes every card, place, blackout and bingo point. For the reset after testing, before Dec 18. Every guest gets a newly
+        Deletes every card, place, blackout and bingo point, and hides bingo again. For the reset after testing, before Dec 18. Every guest gets a newly
         shuffled card on their next visit.
       </ConfirmAction>
     </>

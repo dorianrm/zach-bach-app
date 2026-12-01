@@ -3,9 +3,8 @@
 import { useCallback, useRef, useState } from 'react';
 import { Confetti, confettiPieces, type ConfettiPiece } from '@/components/Confetti';
 import { bestLine, finishedLines, finishingSquares, hasBlackout } from '@/lib/bingo-lines';
-import { usePolled } from '@/lib/poll';
 import { setMark } from './actions';
-import { BingoTitle, ordinal, Podium, useWinToasts, WhoIsClose, type BingoLive } from './WinnersBanner';
+import { BingoTitle, ordinal, Podium, useBingoLive, useWinToasts, WhoIsClose, type BingoLive } from './WinnersBanner';
 
 type Props = {
   name: string;
@@ -31,7 +30,7 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
   // One poll for the podium, "Who is close" and this guest's place, so a confirm on
   // /admin/bingo shows up here within ~5 s. Guest names are unique. The place stays even if
   // the line is unmarked.
-  const { winners, progress, blackout } = usePolled('/api/bingo', initial);
+  const { winners, progress, blackout } = useBingoLive(initial);
   useWinToasts(winners, blackout, name);
   const place = winners.find((w) => w.name === name)?.place;
   const placesTaken = Math.max(0, ...winners.map((w) => w.place)) >= 3;

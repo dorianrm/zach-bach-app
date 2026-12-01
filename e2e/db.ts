@@ -27,6 +27,8 @@ export async function loadFixtures(target = db) {
   check('insert guests', (await target.from('guests').insert(GUESTS)).error);
   check('insert stops', (await target.from('stops').insert(route.stops)).error);
   check('insert challenges', (await target.from('challenges').insert(route.challenges)).error);
+  // Open, so every file that visits /bingo finds a card. Tests of the closed tab close it.
+  check('open bingo', (await target.from('settings').upsert({ key: 'bingo_open', value: true })).error);
 }
 
 // Clears every PIN and lock, so each test starts from "nobody has joined".
@@ -130,9 +132,16 @@ export async function fileSize(path: string): Promise<number> {
 }
 
 // Deletes every bingo card and bingo award (lines and blackout), so each bingo test starts before anyone opened /bingo.
+// Opens bingo again, in case a test closed it.
 export async function resetBingo() {
   check('clear bingo cards', (await db.from('bingo_cards').delete().not('guest_id', 'is', null)).error);
   check('clear bingo awards', (await db.from('awards').delete().in('source', ['bingo', 'blackout'])).error);
+  await setBingoOpen(true);
+}
+
+// The organizer's Open bingo switch (settings.bingo_open).
+export async function setBingoOpen(value: boolean) {
+  check('set bingo open', (await db.from('settings').upsert({ key: 'bingo_open', value })).error);
 }
 
 // A card with the top row marked, written straight to the database, for claim tests.

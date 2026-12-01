@@ -14,6 +14,24 @@ const done = (message: string): AdminResult => {
   return { message, at: Date.now() };
 };
 
+async function setBingoOpen(value: boolean): Promise<void> {
+  await requireAdmin();
+  const { error } = await db().from('settings').upsert({ key: 'bingo_open', value });
+  if (error) throw error;
+}
+
+// Shows every guest their card, the winners and "Who is close". Phones pick it up on their next poll.
+export async function openBingo(): Promise<AdminResult> {
+  await setBingoOpen(true);
+  return done('Bingo is open. Every phone shows its card within a few seconds.');
+}
+
+// Hides bingo again, for an open tapped too early. Cards and marks stay as they are.
+export async function hideBingo(): Promise<AdminResult> {
+  await setBingoOpen(false);
+  return done('Bingo is hidden. Phones go back to "Bingo opens soon."');
+}
+
 // The guest's marks, place, blackout and name, or null before their first visit.
 const guestCard = async (guestId: string) => {
   const { data, error } = await db()
@@ -162,13 +180,14 @@ export async function removeBlackout(_prev: AdminResult, form: FormData): Promis
 
 // Before the weekend: deletes every card, place, blackout and bingo award, for example after checks
 // on a Vercel preview (which uses the real database). Cards are shuffled again on the next visit.
+// Hides bingo too, so a test that opened it does not give guests an early start.
 export async function clearAllBingo(): Promise<AdminResult> {
-  await requireAdmin();
+  await setBingoOpen(false);
   const cards = await db().from('bingo_cards').delete({ count: 'exact' }).not('guest_id', 'is', null);
   if (cards.error) throw cards.error;
   const awards = await db().from('awards').delete({ count: 'exact' }).in('source', ['bingo', 'blackout']);
   if (awards.error) throw awards.error;
   const n = (count: number | null, word: string) => `${count ?? 0} ${word}${count === 1 ? '' : 's'}`;
-  if (!cards.count && !awards.count) return done('Nothing to clear. No one has a card yet.');
-  return done(`Cleared ${n(cards.count, 'card')} and ${n(awards.count, 'bingo award')}.`);
+  if (!cards.count && !awards.count) return done('Nothing to clear. No one has a card yet. Bingo is hidden.');
+  return done(`Cleared ${n(cards.count, 'card')} and ${n(awards.count, 'bingo award')}. Bingo is hidden.`);
 }

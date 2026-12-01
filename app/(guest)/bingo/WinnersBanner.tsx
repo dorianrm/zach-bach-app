@@ -1,14 +1,28 @@
 'use client';
 
-import type { BingoProgress, BingoWinner } from '@/lib/bingo-card';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { useToast } from '@/components/Toast';
+import type { BingoProgress, BingoWinner } from '@/lib/bingo-card';
 import { usePolled } from '@/lib/poll';
 
 export const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1];
 
-// What the Bingo tab polls: /api/bingo.
-export type BingoLive = { winners: BingoWinner[]; progress: BingoProgress[]; blackout: string | null };
+// What the Bingo tab polls: /api/bingo. While bingo is closed the lists are empty.
+export type BingoLive = { open: boolean; winners: BingoWinner[]; progress: BingoProgress[]; blackout: string | null };
+
+const CLOSED: BingoLive = { open: false, winners: [], progress: [], blackout: null };
+
+// The Bingo tab's poll. When Dorian opens or hides bingo, the page loads again from the
+// server, so the card shows up (or goes away) within ~5 s without a pull to refresh.
+export function useBingoLive(initial: BingoLive): BingoLive {
+  const live = usePolled('/api/bingo', initial);
+  const router = useRouter();
+  useEffect(() => {
+    if (live.open !== initial.open) router.refresh();
+  }, [live.open, initial.open, router]);
+  return live;
+}
 
 // The big title. The badge shows while one tap would finish a line.
 export function BingoTitle({ oneAway = false }: { oneAway?: boolean }) {
@@ -139,7 +153,7 @@ export function useWinToasts(winners: BingoWinner[], blackout: string | null, me
 
 // Zach's view: no card, only the winners and who is close, live within ~5 s.
 export function BingoWatch({ initial }: { initial: BingoLive }) {
-  const { winners, progress, blackout } = usePolled('/api/bingo', initial);
+  const { winners, progress, blackout } = useBingoLive(initial);
   useWinToasts(winners, blackout, null);
   return (
     <>
@@ -147,6 +161,17 @@ export function BingoWatch({ initial }: { initial: BingoLive }) {
       <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">You are the main event, not a player. Winners show here.</p>
       <Podium winners={winners} blackout={blackout} />
       <WhoIsClose progress={progress} me={null} />
+    </>
+  );
+}
+
+// Before Dorian opens bingo: no card, no winners, no "Who is close", so nobody starts early.
+export function BingoClosed() {
+  useBingoLive(CLOSED);
+  return (
+    <>
+      <BingoTitle />
+      <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">Bingo opens soon.</p>
     </>
   );
 }

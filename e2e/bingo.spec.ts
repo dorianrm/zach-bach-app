@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bingoAwards, blackoutAwards, claimBingoBlackout, claimBingoPlace, giveFullCard, giveFullLine, resetBingo, resetCrawl, resetPins, unmarkTile } from './db';
+import { bingoAwards, blackoutAwards, claimBingoBlackout, claimBingoPlace, giveFullCard, giveFullLine, resetBingo, resetCrawl, resetPins, setBingoOpen, unmarkTile } from './db';
 import { enter, join, secondPhone, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -17,6 +17,34 @@ async function tileTexts(page: Page) {
   await expect(tiles(page)).toHaveCount(24);
   return tiles(page).allTextContents();
 }
+
+// Other files visit /bingo without a reset, so a test that closes bingo opens it again.
+test.afterEach(() => setBingoOpen(true));
+
+test('before Dorian opens bingo, the tab shows no card, winners or players, and the API sends none', { tag: '@one-device' }, async ({ page }) => {
+  await giveFullLine('Benjamin Burton');
+  await claimBingoPlace('Benjamin Burton');
+  await setBingoOpen(false);
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/bingo');
+  await expect(page.getByText('Bingo opens soon.')).toBeVisible();
+  await expect(card(page)).toHaveCount(0);
+  await expect(page.getByRole('list', { name: 'Bingo winners' })).toHaveCount(0);
+  await expect(page.getByRole('list', { name: 'Who is close' })).toHaveCount(0);
+  expect(await (await page.request.get('/api/bingo')).json()).toEqual({ open: false, winners: [], progress: [], blackout: null });
+});
+
+test('a card left open after Dorian hides bingo cannot mark, and goes back to "opens soon"', async ({ page }) => {
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/bingo');
+  await expect(tiles(page)).toHaveCount(24);
+  await setBingoOpen(false);
+  await tapTile(page, 0);
+  await expect(page.getByText('Bingo opens soon.')).toBeVisible();
+  await setBingoOpen(true);
+  await page.reload();
+  await expect(card(page).getByRole('button', { pressed: true })).toHaveCount(0);
+});
 
 // Waits for the server action's answer, so a reload cannot abort it mid-flight.
 async function tapTile(page: Page, index: number) {
