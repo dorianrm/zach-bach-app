@@ -29,6 +29,10 @@ export async function setBingoMode(form: FormData): Promise<void> {
   refresh();
 }
 
+// A cleared card also ends the guest's call, so it leaves the waiting list. 0010 keeps
+// line_at and full_at in step with the marks on every tap.
+const clearedMarks = () => ({ marks: emptyMarks(), line_at: null, full_at: null });
+
 // The guest's marks, place, blackout and name, or null before their first visit.
 const guestCard = async (guestId: string) => {
   const { data, error } = await db()
@@ -71,7 +75,7 @@ export async function rejectBingoLine(_prev: AdminResult, form: FormData): Promi
   if (!card) return done('No card yet.');
   const cleared = await db()
     .from('bingo_cards')
-    .update({ marks: emptyMarks() })
+    .update(clearedMarks())
     .eq('guest_id', guestId)
     .is('place', null)
     .select('guest_id');
@@ -94,7 +98,7 @@ export async function removeBingoWinner(_prev: AdminResult, form: FormData): Pro
   // Only if the place has not changed since the read, so a double tap undoes one award.
   const cleared = await db()
     .from('bingo_cards')
-    .update({ place: null, won_at: null, marks: emptyMarks() })
+    .update({ place: null, won_at: null, ...clearedMarks() })
     .eq('guest_id', guestId)
     .eq('place', card.place)
     .select('guest_id');
@@ -138,7 +142,7 @@ export async function rejectBlackout(_prev: AdminResult, form: FormData): Promis
   if (!card) return done('No card yet.');
   const cleared = await db()
     .from('bingo_cards')
-    .update({ marks: emptyMarks() })
+    .update(clearedMarks())
     .eq('guest_id', guestId)
     .is('blackout_at', null)
     .select('guest_id');
@@ -158,7 +162,7 @@ export async function removeBlackout(_prev: AdminResult, form: FormData): Promis
   // Only if the blackout is still there, so a double tap undoes one award.
   const cleared = await db()
     .from('bingo_cards')
-    .update({ blackout_at: null, marks: emptyMarks() })
+    .update({ blackout_at: null, ...clearedMarks() })
     .eq('guest_id', guestId)
     .not('blackout_at', 'is', null)
     .select('guest_id');

@@ -259,6 +259,11 @@ A running list of edge cases found while building, and how each one is covered. 
 | "Clear all bingo" after a blackout | Blackout and its award deleted too | E2E |
 | "Reset crawl" or the crawl undo after a blackout | The blackout award stays, the same as the line head starts | E2E |
 | Blackout pattern | All 25 squares, the free center counts, 24 of 24 needed | Unit |
+| Several lines waiting on `/admin/bingo` | Listed in the order guests finished them (`line_at`, `full_at`), not by name | E2E |
+| Guest breaks a waiting line, then finishes it again | Loses the spot: a new call, at the back of the list | E2E |
+| Quick taps on one card at the same moment | `set_bingo_mark` locks the row, so the call times always match the saved marks | Not tested |
+| "Not a bingo", "Not a blackout" or a remove | Also clears the call times, so the card leaves the list until the guest finishes a line again | Not tested |
+| Card written straight to the database (fixtures, cards from before 0010) | No call time: waits after the timed cards, then by name | Accepted |
 | Spot-check tiles | 3 different random marked tiles, never the free center, in card order. Fewer when fewer are marked. | Unit, E2E |
 | Dorian reloads the admin page | New random spot-check tiles. He could reload until he gets easy ones. | Accepted |
 | Double tap on "Remove blackout" | Undoes one award only | Not tested |

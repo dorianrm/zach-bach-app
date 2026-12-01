@@ -57,6 +57,10 @@ export type BoardRow = {
   // All 24 tiles marked, and whether Dorian confirmed this card's blackout.
   full: boolean;
   blackout: boolean;
+  // When the card got its line and its full card (0010). Null when it has none now, and for
+  // cards written straight to the database.
+  lineAt: string | null;
+  fullAt: string | null;
 };
 
 // Every player for the organizer: card (null before the first visit), tiles marked, line, place,
@@ -65,7 +69,7 @@ export type BoardRow = {
 export async function loadBingoBoard(): Promise<BoardRow[]> {
   const [guests, cards] = await Promise.all([
     db().from('guests').select('id, name').eq('plays_bingo', true).order('name'),
-    db().from('bingo_cards').select('guest_id, tile_order, marks, place, blackout_at'),
+    db().from('bingo_cards').select('guest_id, tile_order, marks, place, blackout_at, line_at, full_at'),
   ]);
   for (const r of [guests, cards]) if (r.error) throw r.error;
   const byGuest = new Map((cards.data ?? []).map((c) => [c.guest_id, c]));
@@ -82,6 +86,8 @@ export async function loadBingoBoard(): Promise<BoardRow[]> {
         place: card?.place ?? null,
         full: card ? hasBlackout(card.marks) : false,
         blackout: Boolean(card?.blackout_at),
+        lineAt: card?.line_at ?? null,
+        fullAt: card?.full_at ?? null,
       };
     })
     .sort((a, b) => (a.place ?? 9) - (b.place ?? 9));

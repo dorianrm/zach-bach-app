@@ -6,7 +6,9 @@ import {
   claimBingoBlackout,
   claimBingoPlace,
   giveFullCard,
+  giveEmptyCard,
   giveFullLine,
+  markTiles,
   resetBingo,
   resetCrawl,
   resetPins,
@@ -141,6 +143,31 @@ test('Dorian checks a line on the card, then confirms it or clears it', async ({
   await expect(page.getByRole('status').filter({ hasText: 'Benjamin' })).toHaveText('Benjamin Burton has no line anymore. Nothing given.');
   expect(await bingoAwards()).toHaveLength(1);
   await alex.context().close();
+});
+
+test('cards to check are listed in the order guests called bingo', { tag: '@one-device' }, async ({ page }) => {
+  const topRow = [0, 1, 2, 3, 4];
+  for (const name of ['Chris Acosta', 'Alex Weirth', 'Benjamin Burton']) {
+    await giveEmptyCard(name);
+    await markTiles(name, topRow);
+  }
+
+  await signIn(page, 'Dorian Raboy');
+  await page.goto('/admin/bingo');
+  const players = page.getByRole('list', { name: 'Players' }).locator(':scope > li');
+  // Call order, not name order.
+  await expect(players.nth(0)).toContainText('Chris Acosta');
+  await expect(players.nth(1)).toContainText('Alex Weirth');
+  await expect(players.nth(2)).toContainText('Benjamin Burton');
+
+  // Chris breaks the line and finishes it again: a new call, at the back.
+  await unmarkTile('Chris Acosta', 0);
+  await markTiles('Chris Acosta', [0]);
+  await page.reload();
+  await expect(players.nth(0)).toContainText('Alex Weirth');
+  await expect(players.nth(1)).toContainText('Benjamin Burton');
+  await expect(players.nth(2)).toContainText('Chris Acosta');
+  for (const i of [0, 1, 2]) await expect(players.nth(i)).toContainText('Check card');
 });
 
 test('clear all bingo deletes every card, blackout and bingo point', async ({ page }) => {

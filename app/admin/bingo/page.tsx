@@ -56,8 +56,22 @@ async function BingoAdmin() {
   const blackoutGiven = board.some((p) => p.blackout);
   const waitsBlackout = (p: BoardRow) => !blackoutGiven && p.full;
   const checking = (p: BoardRow) => waits(p) || waitsBlackout(p);
-  // Cards to check first, then the winners. One list, so a row keeps its message after it moves.
-  const rows = [...board].sort((a, b) => Number(checking(b)) - Number(checking(a)));
+  // When the guest called the check that waits: the earlier of the line and the full card.
+  // A card with no time (written straight to the database) goes after the timed ones.
+  const calledAt = (p: BoardRow) =>
+    Math.min(
+      waits(p) && p.lineAt ? Date.parse(p.lineAt) : Infinity,
+      waitsBlackout(p) && p.fullAt ? Date.parse(p.fullAt) : Infinity,
+    );
+  const byCall = (a: BoardRow, b: BoardRow) => {
+    const [x, y] = [calledAt(a), calledAt(b)];
+    return x === y ? 0 : x < y ? -1 : 1;
+  };
+  // Cards to check first, in the order guests called bingo, then the winners. One list, so a
+  // row keeps its message after it moves.
+  const rows = [...board].sort(
+    (a, b) => Number(checking(b)) - Number(checking(a)) || (checking(a) ? byCall(a, b) : 0),
+  );
   const toCheck = rows.filter(waits).length;
   const blackoutsToCheck = rows.filter(waitsBlackout).length;
 
