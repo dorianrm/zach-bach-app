@@ -109,7 +109,7 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
               aria-hidden="true"
               data-stamp
               style={{ rotate: `${lean(i)}deg` }}
-              className="absolute inset-x-[2px] inset-y-[6px] rounded-full bg-[radial-gradient(circle_at_40%_35%,color-mix(in_srgb,var(--color-highlight)_60%,var(--color-text)),var(--color-highlight)_55%,color-mix(in_srgb,var(--color-highlight)_88%,var(--color-on-highlight)))] opacity-95"
+              className="absolute inset-x-0 inset-y-[3px] rounded-full bg-[radial-gradient(circle_at_40%_35%,color-mix(in_srgb,var(--color-highlight)_60%,var(--color-text)),var(--color-highlight)_55%,color-mix(in_srgb,var(--color-highlight)_88%,var(--color-on-highlight)))] opacity-95"
             />
           );
           return (
@@ -129,7 +129,7 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
                   aria-pressed={on}
                   data-near={near.has(i) || undefined}
                   onClick={() => tap(i)}
-                  className={`${base} ${look} ${flip} text-[10.5px] leading-[1.15] font-bold hyphens-auto [overflow-wrap:break-word] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-0 focus-visible:outline-link`}
+                  className={`${base} ${look} ${flip} text-[10.5px] leading-[1.15] font-bold [overflow-wrap:break-word] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-0 focus-visible:outline-link`}
                 >
                   {stamp}
                   <span className="relative min-w-0">{text}</span>
