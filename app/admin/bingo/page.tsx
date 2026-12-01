@@ -184,9 +184,18 @@ function CardView({ name, card, check }: { name: string; card: Card; check: numb
             key={i}
             data-marked={card.marks[i] || undefined}
             data-check={check.includes(i) || undefined}
-            className={`flex aspect-square items-center justify-center rounded-lg p-1 text-center text-[11px] leading-[1.15] font-semibold hyphens-auto [overflow-wrap:break-word] ${card.marks[i] ? 'bg-highlight text-on-highlight' : 'bg-bg text-body'} ${check.includes(i) ? 'outline-3 outline-offset-1 outline-link' : ''}`}
+            className={`relative flex aspect-square items-center justify-center rounded-lg p-1 text-center text-[11px] leading-[1.15] font-semibold hyphens-auto [overflow-wrap:break-word] ${card.marks[i] ? 'bg-highlight text-on-highlight' : 'bg-bg text-body'} ${check.includes(i) ? 'outline-3 outline-offset-1 outline-link' : ''}`}
           >
-            {text ?? 'FREE'}
+            {text ?? (
+              <>
+                {/* The same face as the guest card. Plain <img>, for the reason in BingoCard.tsx. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/bingo-free.png" alt="" className="absolute inset-0 size-full object-contain p-1" />
+                <span className="absolute bottom-0.5 rounded-full bg-on-highlight px-1 text-[9px] font-bold uppercase text-highlight">
+                  Free
+                </span>
+              </>
+            )}
           </li>
         ))}
       </ol>

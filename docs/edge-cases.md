@@ -24,6 +24,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Session token used as an event token | Rejected | Unit |
 | `/api/health` and the link-preview image | Public, no cookie needed | E2E |
 | Calendar file without the cookie | Gate, not the file | E2E |
+| Free-square photo (`/bingo-free.png`) without the cookie | Gate, not the photo. The card uses a plain `<img>`, because `/_next/image` is not gated. The file is still public in the GitHub repo. | E2E |
 | Env var missing on Vercel | 503 gate page, error in the logs | Not tested |
 | Safari private tab | Cookie lasts only until the tab closes. Guest opens the link again. | Accepted |
 | Link forwarded outside the group chat | A stranger sees the plan and can claim a name with no PIN. Rotate the code to revoke. | Accepted |
@@ -233,7 +234,11 @@ A running list of edge cases found while building, and how each one is covered. 
 | "Who is close" | Every player's best line (x/5) to every guest, "You" first, then closest to done. Names only, so safe before the team reveal. | E2E |
 | Player never opened the Bingo tab | Left out of "Who is close" (no card yet) | Not tested |
 | Another player marks a tile | Their "Who is close" row updates within ~5 s, no reload. Your own row updates on the tap. | E2E |
-| Long winner name on the podium | Cut with an ellipsis in its column | Not tested |
+| Long winner name on the podium | Wraps to a second line in its column, never cut. The step grows to fit. | Not tested |
+| Dorian confirms a line or a blackout | Every phone with the Bingo tab open shows a toast within ~5 s: "<name> got 1st!", "You got 1st!" on the winner's phone, "<name> got the blackout!" | E2E |
+| Wins already confirmed when the Bingo tab opens | No toast. The podium shows them. | E2E |
+| Several wins in one 5 s poll | One toast, naming the last of them. The podium shows all. | Not tested |
+| Guest on another tab when a win is confirmed | No toast there (only the Bingo tab polls). The podium shows it on the next visit. | Accepted |
 | Tile text edited after cards exist | Cards show the new text. Reordering or adding tiles would scramble cards. | Accepted |
 | Guest marks all 24 tiles | No blackout yet. "Blackout! Find Dorian to check your card." Shows at the top of the admin board with "Check blackout" and 3 random marked tiles to check. | E2E |
 | Dorian confirms a blackout | "Blackout: <name>" in a full-width row under the podium on every phone within ~5 s. +3 for the squad, source `blackout`. | E2E |

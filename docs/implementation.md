@@ -32,9 +32,9 @@ Update this table when a thread's PR merges.
 | T3 Reveal teams + scoreboard | Live. Real squads not set yet. | #5 |
 | T4 Award + undo | Live | #7 |
 | T5 Stops, placements, bonus, final | Live. Placeholder stops, real ones not set yet. | #9 |
-| T6 Card + mark | Live. Placeholder tiles, real ones not set yet. | #8 |
+| T6 Card + mark | Live. Final 24 tiles set. Booking manager checks still owed. | #8 |
 | T7 Win + head start | Live | #11 |
-| Bingo blackout (extra, T7 area) | In progress | |
+| Bingo blackout (extra, T7 area) | Live | #31 |
 | T8 Upload + view | Live. Uploads open Dec 18 to 27 (Photos admin switch). | #10 |
 | T9 Tags, filter, delete, hide | Live. Includes a per-guest upload block (Photos admin). | #12, #18 |
 | T10 Testing and dry run | Not started | |
@@ -189,7 +189,7 @@ Build these first in T1, then build every page from them.
 | Component | What it is |
 | --- | --- |
 | `PageShell` | Header band, content area, and `TabBar` |
-| `TabBar` | Plan, Crawl, Bingo, Photos, Me. Active tab in `--color-link`. Me (`/more`, id `more`) shows the name grid when signed out, "Change PIN" (not for Dorian), "Switch guest" and "Sign out" when signed in and, for Dorian, an Organizer section with one link per admin page (`lib/organizer.ts`). |
+| `TabBar` | Plan, Bingo, Crawl, Photos, Me (the order of the night: dinner bingo, then the crawl). Active tab in `--color-link`. Me (`/more`, id `more`) shows the name grid when signed out, "Change PIN" (not for Dorian), "Switch guest" and "Sign out" when signed in and, for Dorian, an Organizer section with one link per admin page (`lib/organizer.ts`). |
 | `DayHeading` | Yellow uppercase section label |
 | `EventCard` | Time column plus body. `now` variant adds the yellow border and a "Now" tag. |
 | `Button` | `primary` (yellow, dark text) and `secondary` (outline in `--color-line`) |
@@ -434,7 +434,8 @@ If missed: printed bingo cards, scored on paper at dessert.
 - `tile_order` stores indexes. After cards exist, edit tile text only, never the order or count.
 - Long tile text: small font, up to 4 lines per tile. Tune while building.
 - Every card uses the same 24 tiles. A larger pool (24 of N per card) was simulated and did not change the pace or pileups, and it would leave the best tiles off some cards.
-- Tile mix: 12 easy, 8 medium, 4 hard. In a simulation of 16 players, this gives the 3 winners at about 7:36, 7:47 and 7:55 PM, with a 2% chance of fewer than 3 winners by 9:30. 14/7/3 ends too early, and harder than 10/10/4 risks no 3rd winner.
+- Tiles are dares. Each tile has a type, a gate (8 instant, 14 service, 2 slow), a difficulty tag (14 easy, 8 medium, 2 hard) and a witness Dorian can ask before he confirms. List and pace: `docs/bingo-tiles.md`.
+- 1 line wins (1st to 3rd). The first blackout is a 4th award (see "Blackout" under T7).
 
 **Done when**
 
@@ -602,7 +603,7 @@ If missed: a shared Google Photos album link in the group chat.
 - [ ] Guest list with team assignments. Needed for T7 testing by Dec 10.
 - [ ] Crawl stops, challenges, points and rules. Needed for T5 by Dec 6. T5 ships with placeholders in `content/crawl.ts`.
 - [ ] Team names and colors. T3 shipped with placeholders (Red, Gray, Gold Squad). Needed before the reveal.
-- [ ] Final 24 bingo tiles (12 easy, 8 medium, 4 hard). Draft and open items in `docs/bingo-tiles.md`. Needed for T6.
+- [ ] Bingo tiles: the final 24 are in `content/bingo-tiles.ts`. Owed: booking manager checks (Malagueta peppers, Feijoada Bar, mocktail menu). Tile text may change after them.
 - [ ] Bingo prize
 - [ ] Saturday start times and pub name for the itinerary
 - [x] Repo host: `dorianrm/zach-bach-app`, Dorian's personal GitHub

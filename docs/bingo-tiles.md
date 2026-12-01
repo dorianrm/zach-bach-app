@@ -1,7 +1,7 @@
 # Bingo tiles: brainstorm and decisions
 
-Last updated: Sat Nov 28, 2026. Owner: Dorian.
-This file holds the tile brainstorm for T6. The tiles go live in `content/bingo-tiles.ts` once the open items below are settled. Rules for the game itself live in `docs/implementation.md` (T6 and T7).
+Last updated: Mon Nov 30, 2026. Owner: Dorian.
+This file holds the tile brainstorm for T6. The final 24 are in `content/bingo-tiles.ts`. Edit tile text in both places. Rules for the game itself live in `docs/implementation.md` (T6 and T7).
 
 ## Fixed constraints
 
@@ -17,18 +17,26 @@ This file holds the tile brainstorm for T6. The tiles go live in `content/bingo-
 | Decision | Why |
 | --- | --- |
 | Keep 24 tiles, no larger pool | A simulation of a 30 or 36 tile pool (each card draws 24) did not change the pace or the pileups. It would also leave the best tiles off a third of the cards. |
-| Mix: 12 easy, 8 medium, 4 hard | See the simulation below. 14/7/3 ends too early. Harder than 10/10/4 risks no 3rd winner. |
+| Tag every tile by gate: instant, service, slow | With dares, the pace depends on when a tile can first happen, not on how hard it is. See "Dare simulation" below. Current count: 8 instant, 14 service, 2 slow. |
+| Every tile also has a difficulty tag (easy, medium, hard) | The tag shows the effort. The gate shows the timing. Current count: 14 easy, 8 medium, 2 hard. |
+| Every tile names a witness | Dorian checks the card with the guest before he confirms a line. Each tile needs someone he can ask: Zach, the guest who took part, a tablemate, or the Photos tab. Tiles that only the guest can know are out. |
+| Zach can get mobbed | He is the star of the weekend. Many guests doing the same Zach tile is fine while it stays wholesome. |
 | Keep the free space | 4 of the 12 lines go through it, so lines come fast enough for a 2.5 hour dinner. |
-| Tiles are mostly dares | You mark a tile only when you did it yourself. A few "table moments" stay, for things no guest controls. |
+| Tiles are dares | You mark a tile only when you did it yourself. No table moments: a moment like a group photo or the bride calling completes the tile for every guest at once. |
 | "Table moment" is a note for Dorian only | It never shows in the tile text. Put it in a code comment next to the tile. |
-| "(1)" on drink tiles means one is enough | It tells guests one drink completes the tile, so nobody feels pushed to drink more. It does not stop other guests from doing the same tile. |
-| Themes | Trying new foods, ordering certain things (a side, a refill), interactions between guests, wholesome moments with Zach. |
+| No "(1)" on drink tiles | Removed by Dorian (Dec 1). It was meant as "one drink is enough", and one drink still completes a drink tile. |
+| Types | Wholesome with Zach, involves Zach, eating challenges suited to Fogo, easy to medium drinking challenges, guest mixing. |
+| Food tiles use items that are almost sure to be there | Fogo's site marks some Market Table items as seasonal. Those are out. Menus are "specific to each location", so the booking manager confirms the rest. |
+| Keep 1 line to win, add a blackout | Lines are the early icebreaker. The blackout keeps the card alive for the rest of dinner. |
+| The first blackout gives the squad +3 | Same as the 1st line. The median blackout comes only about 30 minutes after the lines, so a bigger prize would make the lines feel small. |
+| A line winner can also win the blackout | The fastest line winners are the most likely to chase it. If they cannot win it, their cards are dead after 7:30. |
+| A mocktail counts on the drink tiles, and the tile says so | Otherwise a non-drinker can never black out. Tile 22 already says "drink", which covers a mocktail. |
 
 ### Every tile can happen up to 15 times
 
 Every guest has every tile, so each dare can happen once per guest. This is fine for "Toast Zach". It is not fine for anything that sends Zach drinks or keeps calling on the staff. Rejected for this reason: "Order Zach a drink", "Take a shot with Zach", "Order a round of shots", "Get a gaucho to toast Zach".
 
-## Pace simulation
+## Pace simulation (first version, before dares)
 
 4,000 simulated dinners per setup: 16 players, 150 minutes, each tile happens once for the whole table and each guest spots it with some chance. Rates are guesses, so read the minutes as rough. The comparison between setups is more reliable than the exact times.
 
@@ -40,7 +48,47 @@ Every guest has every tile, so each dare can happen once per guest. This is fine
 | 10/10/4 | 7:41 | 7:53 | 8:04 | 5% |
 | 8/10/6 | 7:48 | 8:05 | 8:17 | 17% |
 
-Caveat: the simulation modeled events that just happen. Dares done on purpose come faster, so easy dares could all be done in the first 15 minutes. It was not re-run for dares.
+Caveat: this version modeled events that just happen. It is replaced by the dare simulation below.
+
+## Dare simulation
+
+**Card check.** 20,000 shuffled cards. Share of cards with a line made only of easy tiles plus the free space:
+
+| Easy/Medium/Hard | Cards with an all-easy line | Of 16 players |
+| --- | --- | --- |
+| 12/8/4 | 31% | about 5 |
+| 10/10/4 | 12% | about 2 |
+| 8/10/6 | 4% | about 0.6 |
+
+Same check by number of instant tiles: 4 gives 0%, 5 gives 0.2%, 6 gives 0.7%, 7 gives 1.8%, 8 gives 3.6% of cards.
+
+**Pace.** 3,000 to 4,000 dinners per setup, 16 motivated players. Each tile has an earliest time and a spread per guest. Instant tiles start at 7:05. Toasts go one at a time, 2 minutes each. Drinks and sides start at 7:15, meat at 7:20. Slow tiles start at 7:30 to 7:40 and spread over an hour. Some guests skip some tiles (for example 40% skip shots). The bride call is at 8:15 if Dorian sets it up. The rates are guesses, so compare setups, not exact minutes.
+
+| Setup | 1st | 2nd | 3rd |
+| --- | --- | --- | --- |
+| Old draft (about 10 instant tiles) | 7:21 | 7:25 | 7:28 |
+| **Current 24: 6 instant, 12 service, 6 slow** | **7:26** | **7:30** | **7:34** |
+| Current 24, no free space | 7:30 | 7:36 | 7:41 |
+| 6 instant, 9 service, 9 slow | 7:30 | 7:36 | 7:42 |
+| 4 instant, 8 service, 12 slow | 7:41 | 7:52 | 7:59 |
+| Current 24, 2 lines to win | 7:39 | 7:46 | 7:52 |
+| 6 instant, 9 service, 9 slow, 2 lines to win | 7:52 | 8:03 | 8:13 |
+
+In every setup, 3 winners came before 9:30. The bride call at 8:15 did not change the times, because it comes after the 3rd winner.
+
+What this shows: with 16 guests who push, the 3 fastest players always finish fast. Capping instant tiles helps a little. Only "2 lines to win" or a mostly slow card moves the 3rd winner past 8:00.
+
+**Decision:** keep 1 line to win, as an early icebreaker, and add a first blackout as the long game. No change to line detection.
+
+**Final 24.** 4,000 dinners, same model:
+
+| Result | Time |
+| --- | --- |
+| 1st, 2nd, 3rd line | 7:25, 7:28, 7:31 |
+| Blackout, nobody chases it | 0.7% of dinners |
+| Blackout, 3 guests chase every tile | every dinner, median 7:56 |
+
+8 instant tiles put a line of only instant tiles on about 3.6% of cards. A blackout uses all 24 tiles, so the shuffle does not matter for it. The slowest tiles decide it: "Try 10 cuts" and "Get a stranger to toast Zach". A blackout happens only if someone chases it, so announce it at the start.
 
 ## Fogo de Chao context
 
@@ -56,49 +104,47 @@ From the group booking manager's Full Churrasco Experience menu (confirmed), plu
 - **Cheese bread:** the size of the table basket is not published. À la carte orders are 12 pieces.
 - **Signature drink and dessert:** caipirinha (cachaça, lime, sugar) and papaya cream (older sources).
 
-## Current 24 (draft)
+## Current 24 (final draft)
 
-Theme tags: Food (trying new foods), Order (ordering something specific or a refill), Guests (guest interactions), Zach (wholesome moments with Zach).
+Gate: **Instant** (anyone can do it at 7:05), **Service** (waits on drinks, sides or gauchos), **Slow** (takes most of the dinner). Difficulty: E, M, H. Witness: who Dorian asks before he confirms. Notes are for Dorian only and never show on the tile.
 
-**Easy (12)**
+| # | Tile | Type | Gate | Diff | Witness | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Give Zach a hug. | Wholesome | Instant | E | Zach |  |
+| 2 | Toast Zach with a memory. | Wholesome | Instant | E | Table | Toasts go one at a time, so they spread out. |
+| 3 | Take a Zach selfie, post to Photos. | Involves Zach | Instant | E | Photos tab | Uploads open Dec 18 at 6 PM. |
+| 4 | Post an old Zach photo to Photos. | Involves Zach | Instant | E | Photos tab | Taken outside the weekend, so it uploads with no tag. A Throwback tag is a possible later add. Part of Zach's keepsake. |
+| 5 | Zach picks your next cut of meat. | Involves Zach | Service | M | Zach | You eat it, not Zach. 15 guests cost Zach 15 answers, not 15 bites. |
+| 6 | Get a stranger to toast Zach. | Involves Zach | Slow | H | Zach |  |
+| 7 | Ask for honey on the pork belly. | Eating | Service | E | Tablemate | Works even if the gaucho never offers. |
+| 8 | Ask for just burnt bits. | Eating | Service | E | Tablemate | The outer edges of each skewer are the most charred. |
+| 9 | Ask for the thinnest slice. | Eating | Service | E | Tablemate |  |
+| 10 | Make a cheese bread slider. | Eating | Service | E | Tablemate | Split a pão de queijo, put a slice of meat inside. |
+| 11 | Get a gaucho to explain a cut. | Eating | Service | M | Tablemate | The animal, where on the animal, how it is cooked. |
+| 12 | Eat feijoada with farofa. | Eating | Instant | E | Tablemate | Fogo FAQ: the Feijoada Bar has the stew, white rice and farofa. Guests learn what farofa is. |
+| 13 | Eat beef, pork, lamb and chicken. | Eating | Service | M | Tablemate |  |
+| 14 | Eat a whole side dish, then reorder. | Eating | Service | M | Tablemate | Any side. The reorder keeps the table fed. |
+| 15 | Ask for just the picanha fat cap. | Eating | Service | M | Tablemate |  |
+| 16 | Try 5 cuts. | Eating | Service | E | Tablemate |  |
+| 17 | Try 10 cuts. | Eating | Slow | H | Tablemate | Was "all 15". The seasonal cut may never come around. |
+| 18 | Eat a Malagueta pepper. | Eating | Instant | M | Tablemate | Hot Brazilian chili on the Market Table antipasti (national site). Confirm for Portland, and whether whole or sliced. |
+| 19 | Cheers with 5 guests. | Drinking | Instant | E | Those guests | Any drink, water too. |
+| 20 | Order a caipirinha or mocktail. | Drinking | Service | E | Tablemate |  |
+| 21 | Shot / mocktail with 3+ guests. | Drinking | Service | E | Those guests |  |
+| 22 | Order a drink Zach suggests. | Drinking | Service | M | Zach | A mocktail counts. Zach can suggest one. |
+| 23 | Learn how a guest met Zach. | Mixing | Instant | E | That guest |  |
+| 24 | Pick a cut for a guest. | Mixing | Service | M | That guest |  |
 
-1. Order a caipirinha (1). Order
-2. Ask for a refill of crispy polenta. Order
-3. Say yes to honey on the pork belly. Order
-4. Try a cut you've never had. Food
-5. Cheers with 5 different guests. Guests
-6. Do a shot with 3+ guests (1). Guests
-7. Learn how a guest met Zach. Guests
-8. Guess your squad out loud. Guests (squads stay hidden until the crawl)
-9. Toast Zach. Zach
-10. Give Zach marriage advice. Zach
-11. Give Zach a hug. Zach
-12. Post a selfie with Zach to Photos. Zach (uploads open Dec 18 at 6 PM, and dinner photos get the Dinner tag)
-
-**Medium (8)**
-
-13. Drink Zach's usual, a [drink] (1). Order
-14. Get a slice of filet mignon. Order (gauchos bring it less often)
-15. Get a gaucho to explain a cut. Order (the animal, where on the animal, how it is cooked)
-16. Go back for seconds on feijoada. Food
-17. Try a Market Table exotic fruit. Food
-18. Learn one fact about 3 new people. Guests
-19. Share a favorite Zach memory. Zach
-20. The bride texts or calls Zach. Zach (table moment)
-
-**Hard (4)**
-
-21. Try all 15 cuts. Food
-22. Learn how every guest met Zach. Guests (scales up tile 7)
-23. Group photo: every guest with Zach. Zach (scales up tile 12)
-24. Get a stranger to congratulate Zach. Zach
+Counts: 2 wholesome, 4 involves Zach, 12 eating, 4 drinking, 2 mixing. 8 instant, 14 service, 2 slow. 14 easy, 8 medium, 2 hard.
 
 ## Open items
 
-- [ ] Zach's usual drink for tile 13. If unknown, use "Order a drink you've never had (1)".
-- [ ] Tile 18: do some guests not know each other? If everyone already knows each other, use "Learn something new about 3 guests".
-- [ ] Booking manager: one green/red card per guest or per table? Are dessert and drinks in the package? Does anyone need the fish or cauliflower option? How big is a cheese bread basket?
-- [ ] Non-drinkers: 3 tiles use alcohol (1, 6, 13). A non-drinker's card still works, just a little harder.
+- [x] Blackout rules: +3 for the squad, and a line winner can also win it. See Decisions.
+- [x] Blackout code: detection in `lib/bingo.ts`, a separate confirm with undo on `/admin/bingo`, and points on the scoreboard. Shipped in PR 31 (T7).
+- [x] Blackout confirm: spot-check 3 tiles with their witnesses, not all 24. Shipped in PR 31.
+- [ ] Booking manager: Malagueta peppers on the Portland Market Table (whole or sliced)? Feijoada Bar with rice and farofa? Are drinks and dessert in the package? Fish or cauliflower option needed? Cheese bread basket size? Is there a mocktail menu?
+- [x] Non-drinkers: a mocktail counts on tiles 20, 21 and 22. See Decisions.
+- [x] Fit at phone size (e2e screenshots, Nov 30). Tile 21 is now "Shot / mocktail with 3+ guests" ("(1)" removed Dec 1): it was 36 characters, and "Shot/mocktail" broke mid-word on Pixel 9. Tiles 6 and 10 were shortened, because they took 5 lines.
 - [ ] Bingo prize.
 
 ## Rejected ideas
@@ -121,11 +167,38 @@ Theme tags: Food (trying new foods), Order (ordering something specific or a ref
 | Zach impression, embarrassing Zach story | Not wholesome enough for the final themes |
 | Someone spills a drink | Removed by Dorian |
 | Talks about work, "I'm so full", owes Dorian, airsoft strategy, last night of freedom | Not fun as dares, or covered by other tiles |
+| Group photo: every guest with Zach | Removed by Dorian. One photo completes it for all 16 guests at once. |
+| The bride texts or calls Zach, still on green at 9 PM | Removed by Dorian |
+| Give Zach marriage advice, tell Zach why he'll be a great husband, tell Zach a story, thank Zach for something | Removed by Dorian |
+| Show Zach an old photo | Now "Post an old Zach photo to Photos", so it is checkable and part of the keepsake |
+| Get Zach to try a cut you picked | Up to 15 bites for Zach. Flipped to "Get Zach to pick a cut for you". |
+| Get 5 guests to sign a napkin for Zach | Removed by Dorian |
+| Learn how every guest met Zach, find 2 who met Zach the same way | Tedious with 16, or depends on the guest mix |
+| Cheers with every guest | Removed by Dorian |
+| Order a drink you've never had, drink Zach's usual | Too close to "Order a drink Zach suggests" |
+| Try a drink a guest ordered | Shared glasses |
+| Order your drink in Portuguese | Removed by Dorian |
+| Get a slice of filet mignon, ask a gaucho for a cut by name, ask for a rare slice | Overlap the gaucho request tiles |
+| Ask for a refill of crispy polenta, eat a bite of every side | Covered by "Eat a whole side dish, then reorder" |
+| Go back for seconds on feijoada, eat a bowl of feijoada | Replaced by "Eat feijoada with rice and farofa" |
+| Get 2 gauchos at your plate at once | Luck, not a dare |
+| Banana and steak in 1 bite, feijoada on cheese bread, stack 3 cuts | Removed by Dorian. Only the slider stayed. |
+| Market Table item you can't name, lamb chop by hand, whole linguiça | Removed by Dorian |
+| Exotic fruits, seasonal salads | Marked seasonal on Fogo's site |
+| A full plate of salad, 3 Market Table salads, heart of palm, what's in cheese bread | Considered for the 24th tile. Malagueta won. |
+| Guess your squad out loud | Removed by Dorian. Nobody can confirm a guess. |
+| Try all 15 cuts | The seasonal cut may never come around. Now "Try 10 cuts". |
+| Try a cut you've never had, learn one fact about 3 new people | Nobody else can confirm them |
+| Try a Market Table exotic fruit | Open from the moment you sit, so it adds an instant tile |
+| Share a favorite Zach memory (on its own) | Merged into the toast tile |
 | Tomahawk or wagyu upgrade | Not fair to dare someone to spend that much |
 
 ## Sources
 
 - [Fogo de Chão steak menu](https://fogodechao.com/menu/steak)
+- [Fogo de Chão Market Table menu](https://fogodechao.com/menu/market-tab)
+- [Fogo de Chão FAQ](https://fogodechao.com/faq/)
+- [Smithsonian: feijoada](https://www.smithsonianmag.com/arts-culture/Celebrate-Brazil-with-Emerils-Feijoada-180951699)
 - [Tasting Table: 14 best items at Fogo](https://www.tastingtable.com/1944145/best-items-fogo-de-chao-brazilian-steakhouse)
 - [Mashed: Fogo meats ranked](https://www.mashed.com/1334610/fogo-de-chao-meats-ranked-worst-best)
 - [Mashed: best side dishes at Fogo](https://www.mashed.com/1606160/fogo-de-chao-best-side-dishes)

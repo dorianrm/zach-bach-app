@@ -5,7 +5,7 @@ import { Confetti, confettiPieces, type ConfettiPiece } from '@/components/Confe
 import { bestLine, finishedLines, finishingSquares, hasBlackout } from '@/lib/bingo-lines';
 import { usePolled } from '@/lib/poll';
 import { setMark } from './actions';
-import { BingoTitle, ordinal, Podium, WhoIsClose, type BingoLive } from './WinnersBanner';
+import { BingoTitle, ordinal, Podium, useWinToasts, WhoIsClose, type BingoLive } from './WinnersBanner';
 
 type Props = {
   name: string;
@@ -32,6 +32,7 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
   // /admin/bingo shows up here within ~5 s. Guest names are unique. The place stays even if
   // the line is unmarked.
   const { winners, progress, blackout } = usePolled('/api/bingo', initial);
+  useWinToasts(winners, blackout, name);
   const place = winners.find((w) => w.name === name)?.place;
   const placesTaken = Math.max(0, ...winners.map((w) => w.place)) >= 3;
   // Taps that the server has not answered yet. Server actions run one at a time, so an
@@ -109,15 +110,19 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
               aria-hidden="true"
               data-stamp
               style={{ rotate: `${lean(i)}deg` }}
-              className="absolute inset-x-[2px] inset-y-[6px] rounded-full bg-[radial-gradient(circle_at_40%_35%,color-mix(in_srgb,var(--color-highlight)_60%,var(--color-text)),var(--color-highlight)_55%,color-mix(in_srgb,var(--color-highlight)_88%,var(--color-on-highlight)))] opacity-95"
+              className="absolute inset-x-0 inset-y-[3px] rounded-full bg-[radial-gradient(circle_at_40%_35%,color-mix(in_srgb,var(--color-highlight)_60%,var(--color-text)),var(--color-highlight)_55%,color-mix(in_srgb,var(--color-highlight)_88%,var(--color-on-highlight)))] opacity-95"
             />
           );
           return (
             <li key={i}>
               {text === null ? (
-                <div className={`${base} ${look} text-sm font-bold uppercase`}>
+                <div className={`${base} ${look} text-[9px] font-bold uppercase`}>
                   {stamp}
-                  <span className="relative">Free</span>
+                  {/* Plain <img>: proxy.ts does not gate /_next/image, so next/image would serve the
+                      face to anyone with the link. /bingo-free.png itself sits behind the event cookie. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/bingo-free.png" alt="" className="relative size-full object-contain" />
+                  <span className="absolute bottom-[3px] rounded-full bg-on-highlight px-1.5 text-highlight">Free</span>
                 </div>
               ) : (
                 <button
@@ -125,7 +130,7 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
                   aria-pressed={on}
                   data-near={near.has(i) || undefined}
                   onClick={() => tap(i)}
-                  className={`${base} ${look} ${flip} text-[10.5px] leading-[1.15] font-bold hyphens-auto [overflow-wrap:break-word] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-0 focus-visible:outline-link`}
+                  className={`${base} ${look} ${flip} text-[10.5px] leading-[1.15] font-bold [overflow-wrap:break-word] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-0 focus-visible:outline-link`}
                 >
                   {stamp}
                   <span className="relative min-w-0">{text}</span>
@@ -136,16 +141,16 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
         })}
       </ol>
       <p className="-mt-1.5 mx-1 text-xs text-muted">
-        Tap a square when it happens, tap again to undo. Dashed squares finish a line. Got a line? Dorian checks your
-        card. First three confirmed lines win, then the first full card wins the blackout.
+        Tap a square to mark the task completed. The first 3 bingos earn points for your team in the bar crawl, and a
+        blackout earns big points.
       </p>
       {failed && (
         <p role="alert" className="text-sm font-semibold text-highlight">
           Not saved. Check your signal and tap again.
         </p>
       )}
-      <WhoIsClose progress={progress} me={{ name, best: bestLine(marks) }} />
       <Podium winners={winners} blackout={blackout} />
+      <WhoIsClose progress={progress} me={{ name, best: bestLine(marks) }} />
     </>
   );
 }

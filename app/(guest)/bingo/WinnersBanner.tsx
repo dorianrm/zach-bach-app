@@ -1,6 +1,8 @@
 'use client';
 
 import type { BingoProgress, BingoWinner } from '@/lib/bingo-card';
+import { useEffect, useRef } from 'react';
+import { useToast } from '@/components/Toast';
 import { usePolled } from '@/lib/poll';
 
 export const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1];
@@ -70,9 +72,9 @@ export function WhoIsClose({ progress, me }: { progress: BingoProgress[]; me: Bi
 // 1st in the middle and tallest, 2nd on the left, 3rd on the right. In the reading order,
 // 1st comes first.
 const STEPS = [
-  { order: 'order-2', height: 'h-24', size: 'text-[26px]' },
-  { order: 'order-1', height: 'h-[74px]', size: 'text-[22px]' },
-  { order: 'order-3', height: 'h-[60px]', size: 'text-xl' },
+  { order: 'order-2', height: 'min-h-28', size: 'text-[26px]' },
+  { order: 'order-1', height: 'min-h-[88px]', size: 'text-[22px]' },
+  { order: 'order-3', height: 'min-h-[72px]', size: 'text-xl' },
 ];
 
 // The winners Dorian confirmed so far, with open places shown as "Open". The blackout gets a
@@ -96,7 +98,8 @@ export function Podium({ winners, blackout }: { winners: BingoWinner[]; blackout
             >
               <span className={`${step.size} leading-none font-black font-stretch-condensed`}>{ordinal(place)}</span>
               <span className="sr-only">: </span>
-              <span className={`w-full truncate text-center text-[11px] ${name ? 'font-semibold text-text' : ''}`}>
+              {/* The name is the news, so it is big and wraps to a second line instead of being cut. */}
+              <span className={`w-full text-center leading-tight [overflow-wrap:anywhere] ${name ? 'text-[15px] font-bold text-text' : 'text-[13px]'}`}>
                 {name ?? 'Open'}
               </span>
             </li>
@@ -106,7 +109,7 @@ export function Podium({ winners, blackout }: { winners: BingoWinner[]; blackout
           <li className="order-4 col-span-3 flex min-w-0 items-center justify-between gap-3 rounded-lg bg-card px-3.5 py-2.5 text-highlight shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-highlight)_50%,transparent)]">
             <span className="text-xl leading-none font-black font-stretch-condensed uppercase">Blackout</span>
             <span className="sr-only">: </span>
-            <span className="truncate text-sm font-semibold text-text">{blackout}</span>
+            <span className="min-w-0 text-right text-xl leading-tight font-bold text-text">{blackout}</span>
           </li>
         )}
       </ol>
@@ -114,15 +117,36 @@ export function Podium({ winners, blackout }: { winners: BingoWinner[]; blackout
   );
 }
 
+// A toast on this phone when Dorian confirms a new win, so guests hear about it without
+// scrolling down to the podium. Wins already there when the page loads do not toast. If one
+// poll brings several wins, the toast names the last one. `me` is null for Zach.
+export function useWinToasts(winners: BingoWinner[], blackout: string | null, me: string | null) {
+  const toast = useToast();
+  const seen = useRef<{ places: Set<string>; blackout: string | null } | null>(null);
+  useEffect(() => {
+    const places = new Set(winners.map((w) => `${w.place}:${w.name}`));
+    if (seen.current) {
+      const who = (name: string) => (name === me ? 'You' : name);
+      const fresh = winners.filter((w) => !seen.current!.places.has(`${w.place}:${w.name}`));
+      let message: string | undefined;
+      for (const w of fresh) message = `${who(w.name)} got ${ordinal(w.place)}!`;
+      if (blackout && blackout !== seen.current.blackout) message = `${who(blackout)} got the blackout!`;
+      if (message) toast({ message, at: Date.now() });
+    }
+    seen.current = { places, blackout };
+  }, [winners, blackout, me, toast]);
+}
+
 // Zach's view: no card, only the winners and who is close, live within ~5 s.
 export function BingoWatch({ initial }: { initial: BingoLive }) {
   const { winners, progress, blackout } = usePolled('/api/bingo', initial);
+  useWinToasts(winners, blackout, null);
   return (
     <>
       <BingoTitle />
       <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">You are the main event, not a player. Winners show here.</p>
-      <WhoIsClose progress={progress} me={null} />
       <Podium winners={winners} blackout={blackout} />
+      <WhoIsClose progress={progress} me={null} />
     </>
   );
 }

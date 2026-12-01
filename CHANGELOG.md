@@ -11,6 +11,10 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ## 2026-12-01
 
+### Changed
+
+- **Bingo:** the final 24 dare tiles, a face photo on the free square and bigger winner names, with a toast on every open Bingo tab when Dorian confirms a win. The Bingo tab now sits before Crawl. (#32)
+
 ### Internal
 
 - **Tests:** `npm run e2e` and `npm run e2e:hosted` take a per-Mac lock, so two worktrees can no longer run the suite at once and reset each other's stacks. (#33)

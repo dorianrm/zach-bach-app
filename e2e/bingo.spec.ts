@@ -249,6 +249,35 @@ test('three wins Dorian confirms show on every phone, in confirm order, with a h
   for (const phone of [...players, dorian]) await phone.context().close();
 });
 
+test('a confirmed win toasts on open phones, but wins from before the page loaded do not', async ({ page, browser }, testInfo) => {
+  // Alex already won 1st before Ben opens the tab. A full card has a line too, and lets Alex
+  // win the blackout later.
+  await giveFullCard('Alex Weirth');
+  expect(await claimBingoPlace('Alex Weirth')).toBe(1);
+  const ben = page;
+  await signIn(ben, 'Benjamin Burton');
+  await ben.goto('/bingo');
+  await expect(podium(ben)).toHaveText(['1st: Alex Weirth', '2nd: Open', '3rd: Open']);
+  await expect(ben.getByText('got 1st!')).toHaveCount(0);
+
+  // Chris has a line that waits for Dorian. The helper writes the card, so it runs before
+  // Chris's phone opens the tab (which would create one).
+  await giveFullLine('Chris Acosta');
+  const chris = await secondPhone(browser, testInfo);
+  await signIn(chris, 'Chris Acosta');
+  await chris.goto('/bingo');
+  await expect(chris.getByText('Bingo! Find Dorian to check your card.')).toBeVisible();
+
+  // Dorian confirms Chris. Other phones name Chris, and Chris's own phone says "You".
+  expect(await claimBingoPlace('Chris Acosta')).toBe(2);
+  await expect(ben.getByText('Chris Acosta got 2nd!')).toBeVisible({ timeout: 8_000 });
+  await expect(chris.getByText('You got 2nd!')).toBeVisible({ timeout: 8_000 });
+
+  expect(await claimBingoBlackout('Alex Weirth')).toBe(true);
+  await expect(ben.getByText('Alex Weirth got the blackout!')).toBeVisible({ timeout: 8_000 });
+  await chris.context().close();
+});
+
 test('the head start shows on the scoreboard after the reveal', async ({ page }) => {
   await giveFullLine('Alex Weirth');
   await giveFullLine('Benjamin Burton');

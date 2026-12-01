@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { PageShell } from '@/components/PageShell';
+import { ToastProvider } from '@/components/Toast';
 import { bingoTiles } from '@/content/bingo-tiles';
 import { requireGuest } from '@/lib/auth';
 import { cardSquares, hasLine } from '@/lib/bingo';
@@ -10,18 +11,21 @@ import { BingoTitle, BingoWatch } from './WinnersBanner';
 export default function BingoPage() {
   return (
     <PageShell active="bingo">
-      <section className="flex flex-col gap-4">
-        <Suspense
-          fallback={
-            <>
-              <BingoTitle />
-              <p className="text-[15px] text-muted">Loading…</p>
-            </>
-          }
-        >
-          <BingoContent />
-        </Suspense>
-      </section>
+      {/* Win toasts (useWinToasts) need the provider. */}
+      <ToastProvider>
+        <section className="flex flex-col gap-4">
+          <Suspense
+            fallback={
+              <>
+                <BingoTitle />
+                <p className="text-[15px] text-muted">Loading…</p>
+              </>
+            }
+          >
+            <BingoContent />
+          </Suspense>
+        </section>
+      </ToastProvider>
     </PageShell>
   );
 }
