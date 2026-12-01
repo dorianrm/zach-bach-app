@@ -16,12 +16,23 @@ type Props = {
   children: ReactNode;
 };
 
+// Zach's face from the bingo free square, cut out on a clear background. Plain <img>, for
+// the reason in BingoCard.tsx. Decorative, so screen readers skip it.
+function Face({ className }: { className: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/bingo-free.png" alt="" width={256} height={256} className={`shrink-0 object-contain ${className}`} />;
+}
+
 export function PageShell({ active, headerNote, headerAside, header = 'compact', compactWhenLive, children }: Props) {
   const fullBody = (
     <div className="mx-auto flex max-w-xl flex-col gap-3.5 px-6 pt-9 pb-7">
       <p className="text-[13px] font-medium uppercase tracking-[0.16em] text-highlight">Zach&apos;s bachelor weekend</p>
       <h1 className="text-[48px] leading-[0.95] font-bold font-stretch-condensed uppercase tracking-[0.01em]">Zachelor Luis</h1>
-      <p className="text-[15px] text-hero-muted">Dec 18-19 · Portland and Hillsboro</p>
+      {/* The face sits on the date row, so the title keeps one line on a 375-point phone. */}
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[15px] text-hero-muted">Dec 18-19 · Portland and Hillsboro</p>
+        <Face className="-my-2 size-14 -rotate-6" />
+      </div>
       {headerNote}
       {headerAside && <div className="flex items-center justify-between gap-3 pt-2">{headerAside}</div>}
     </div>
@@ -32,7 +43,10 @@ export function PageShell({ active, headerNote, headerAside, header = 'compact',
         <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-highlight">Zach&apos;s bachelor weekend</p>
         <h1 className="text-[32px] leading-none font-bold font-stretch-condensed uppercase tracking-[0.01em]">Zachelor Luis</h1>
       </div>
-      <p className="pb-0.5 text-[13px] text-hero-muted">Dec 18-19</p>
+      <div className="flex items-end gap-2">
+        <p className="pb-0.5 text-[13px] text-hero-muted">Dec 18-19</p>
+        <Face className="size-11 -rotate-6" />
+      </div>
     </div>
   );
   let body = compactBody;

@@ -30,6 +30,8 @@ test('before the weekend, the yellow border marks the next event only', async ({
   const next = page.getByRole('article').filter({ has: page.getByText('Next', { exact: true }) });
   await expect(next).toHaveCount(1);
   await expect(next.getByRole('heading', { name: 'Dinner at Fogo de Chao' })).toBeVisible();
+  // The full header, with Zach's face beside the title.
+  await page.screenshot({ path: `test-results/screens/${test.info().project.name}-plan-header.png`, animations: 'disabled' });
   // The Final round keeps its badge, not the border.
   await expect(page.getByRole('article').filter({ hasText: 'Private airsoft' })).not.toHaveClass(/border-highlight/);
 });
