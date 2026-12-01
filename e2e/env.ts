@@ -28,8 +28,8 @@ export const DEVICES = { iphone: devices['iPhone 16'], android: devices['Pixel 9
 
 // Fixture guests, loaded into the test database before each run.
 export const TEAMS = [
-  { id: 'red', name: 'Red Squad', color: '#ff6b5e', sort: 0 },
-  { id: 'gray', name: 'Gray Squad', color: '#c3cad6', sort: 1 },
+  { id: 'red', name: 'Red Team', color: '#ff6b5e', sort: 0 },
+  { id: 'gray', name: 'Gray Team', color: '#c3cad6', sort: 1 },
 ];
 export const GUESTS = [
   { name: 'Dorian Raboy', team_id: 'red', is_admin: true, plays_bingo: true },
@@ -52,7 +52,7 @@ export const STOPS: Stop[] = [
   },
   { id: 'stop-b', name: 'Test Stop B', address: '2 Main St, Portland, OR', challenges: [{ id: 'b-toast', title: 'Best toast', kind: 'award', points: 3 }] },
 ];
-export const ANYTIME: Challenge[] = [{ id: 'any-chant', title: 'Squad chant', kind: 'award', points: 1 }];
+export const ANYTIME: Challenge[] = [{ id: 'any-chant', title: 'Team chant', kind: 'award', points: 1 }];
 
 function readEnvFile(path: string): Record<string, string> {
   if (!existsSync(path)) return {};

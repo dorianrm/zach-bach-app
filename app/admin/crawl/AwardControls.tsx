@@ -24,7 +24,7 @@ export function AwardControls({ teams, groups, undoText, final }: Props) {
   const [note, setNote] = useState('');
   type Action = (prev: AwardResult, form: FormData) => Promise<AwardResult>;
   // Every answer shows as a toast. A saved award also clears the pick, so the next tap on a
-  // squad cannot repeat it by accident.
+  // team cannot repeat it by accident.
   const withToast =
     (action: Action, clearPick = false): Action =>
     async (prev, form) => {
@@ -48,8 +48,8 @@ export function AwardControls({ teams, groups, undoText, final }: Props) {
 
   return (
     <>
-      {/* The challenge pick is page state. Each squad button and the placement have their
-          own form, so the request always carries the challenge and the squad. */}
+      {/* The challenge pick is page state. Each team button and the placement have their
+          own form, so the request always carries the challenge and the team. */}
       <div className="flex flex-col gap-4 rounded-xl bg-card p-[18px]">
         <h3 className="text-base font-semibold text-text">Award a challenge</h3>
         {groups.length === 0 && <p className="text-[15px] text-muted">No challenges yet. Reveal a stop or run the seed.</p>}
@@ -79,7 +79,7 @@ export function AwardControls({ teams, groups, undoText, final }: Props) {
 
         {picked?.kind === 'award' && (
           <fieldset className="flex flex-col gap-2">
-            <legend className="pb-2 text-sm text-body">Tap the squad that won</legend>
+            <legend className="pb-2 text-sm text-body">Tap the team that won</legend>
             <div className="flex flex-col gap-2">
               {teams.map((t) => (
                 <form key={t.id} action={awardAction} className="flex flex-col">
@@ -126,8 +126,8 @@ export function AwardControls({ teams, groups, undoText, final }: Props) {
       </div>
 
       {/* Sent by hand, not with `action`: React resets an action form when the action
-          lands, and that can be after Dorian has picked the next squad, switching it back.
-          The squad and points stay picked after an award. The note clears on submit. */}
+          lands, and that can be after Dorian has picked the next team, switching it back.
+          The team and points stay picked after an award. The note clears on submit. */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -139,7 +139,7 @@ export function AwardControls({ teams, groups, undoText, final }: Props) {
       >
         <h3 className="text-base font-semibold text-text">Bonus points</h3>
         <fieldset className="flex flex-col gap-2">
-          <legend className="pb-2 text-sm text-body">Squad</legend>
+          <legend className="pb-2 text-sm text-body">Team</legend>
           <div className="flex flex-wrap gap-2">
             {teams.map((t) => (
               <Chip key={t.id} name="teamId" value={t.id} label={t.name} checked={bonusTeam === t.id} onPick={setBonusTeam} />

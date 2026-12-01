@@ -23,9 +23,9 @@ export function CrawlView({ initial, myTeamId, rules, teaser }: Props) {
     return (
       <>
         <Title />
-        {/* A hint of the night for guests who look early. Squads, stops and rules come with the reveal. */}
+        {/* A hint of the night for guests who look early. Teams, stops and rules come with the reveal. */}
         <SoonCard title="Teams are revealed after Friday dinner." hint={teaser} />
-        {/* No rules before the reveal either, like Bingo before it opens. They show with the squads. */}
+        {/* No rules before the reveal either, like Bingo before it opens. They show with the teams. */}
       </>
     );
   }
@@ -164,7 +164,7 @@ function Route({ revealed, total, final }: { revealed: number; total: number; fi
   );
 }
 
-// One squad in the race: place, name, total, and a bar in its color against the leader.
+// One team in the race: place, name, total, and a bar in its color against the leader.
 function RaceCard({ row, mine }: { row: RaceRow; mine: boolean }) {
   let status: string | null = null;
   if (row.crown) status = row.tiedFirst ? 'Tied for 1st' : 'Leading';
@@ -174,7 +174,7 @@ function RaceCard({ row, mine }: { row: RaceRow; mine: boolean }) {
 
   return (
     <li
-      aria-label={`${row.name}: ${row.total} points${mine ? ', your squad' : ''}`}
+      aria-label={`${row.name}: ${row.total} points${mine ? ', your team' : ''}`}
       className={`grid grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 rounded-xl bg-card ${
         mine ? 'border-2 border-highlight p-3.5' : 'p-4'
       }`}
@@ -274,7 +274,7 @@ function Challenges({
   );
 }
 
-// The newest awards across every squad. Undone awards are already left out.
+// The newest awards across every team. Undone awards are already left out.
 function Feed({ lines, final }: { lines: FeedLine[]; final: boolean }) {
   const now = useNow();
   const shown = lines.slice(0, FEED_SIZE);

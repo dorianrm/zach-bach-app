@@ -36,7 +36,7 @@ export function feed(list: Standing[]): FeedLine[] {
 
 export type Winner = { name: string; color: string };
 
-// Who took a challenge so far. An award challenge lists every squad that got it. A
+// Who took a challenge so far. An award challenge lists every team that got it. A
 // placement lists 1st place only. Empty while it is still open.
 export function winners(list: Standing[], challengeId: string, kind: 'award' | 'placement'): Winner[] {
   const scored = list

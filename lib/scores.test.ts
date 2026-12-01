@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { placeOf, standings, type AwardRow, type Standing, type TeamRow } from './scores';
 
 const teams: TeamRow[] = [
-  { id: 'red', name: 'Red Squad', color: '#ff6b5e', sort: 0 },
-  { id: 'gray', name: 'Gray Squad', color: '#c3cad6', sort: 1 },
-  { id: 'gold', name: 'Gold Squad', color: '#ffd84d', sort: 2 },
+  { id: 'red', name: 'Red Team', color: '#ff6b5e', sort: 0 },
+  { id: 'gray', name: 'Gray Team', color: '#c3cad6', sort: 1 },
+  { id: 'gold', name: 'Gold Team', color: '#ffd84d', sort: 2 },
 ];
 let seq = 0;
 // A live bonus row. Each new row is one minute after the last one.

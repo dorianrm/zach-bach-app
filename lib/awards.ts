@@ -11,7 +11,7 @@ export type Bonus = { teamId: string; points: number; note: string | null };
 
 // Checks the bonus form. A blank note is stored as null and shows as "Bonus".
 export function parseBonus(teamId: unknown, points: unknown, note: unknown): Bonus | { error: string } {
-  if (typeof teamId !== 'string' || teamId === '') return { error: 'Pick a squad.' };
+  if (typeof teamId !== 'string' || teamId === '') return { error: 'Pick a team.' };
   const n = Number(points);
   if (!Number.isInteger(n) || n < 1 || n > MAX_BONUS) return { error: `Points must be 1 to ${MAX_BONUS}.` };
   const text = typeof note === 'string' ? note.trim() : '';
@@ -32,19 +32,19 @@ export function awardLabel(row: { source: AwardSource; note: string | null }): s
   return row.note ?? SOURCE_LABELS[row.source];
 }
 
-// "+2 Red Squad: groom's choice"
+// "+2 Red Team: groom's choice"
 export function awardText(points: number, teamName: string, label: string): string {
   return `${points >= 0 ? '+' : ''}${points} ${teamName}: ${label}`;
 }
 
 
-// Head-to-head result (T5): 1st and 2nd are needed, 3rd only when a third squad played.
+// Head-to-head result (T5): 1st and 2nd are needed, 3rd only when a third team played.
 // Returns team ids in finishing order, all different.
 export function parsePlacement(places: unknown[]): string[] | { error: string } {
   const [first, second, third] = places.map((p) => (typeof p === 'string' ? p : ''));
   if (!first || !second) return { error: 'Pick 1st and 2nd.' };
   const order = third ? [first, second, third] : [first, second];
-  if (new Set(order).size !== order.length) return { error: 'A squad can only place once.' };
+  if (new Set(order).size !== order.length) return { error: 'A team can only place once.' };
   return order;
 }
 

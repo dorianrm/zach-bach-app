@@ -106,7 +106,7 @@ async function CrawlAdmin() {
         />
       </AdminGroup>
 
-      <AdminGroup title="Squads">
+      <AdminGroup title="Teams">
         {/* Dorian sees the rosters before the reveal, to check them. */}
         <ul className="flex flex-col gap-3">
           {teams.map((team) => (

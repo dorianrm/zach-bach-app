@@ -13,9 +13,9 @@ export type Guest = {
 
 // Order here is the display order. Colors are data, not tokens.
 export const teams: Team[] = [
-  { id: 'red', name: 'Red Squad', color: '#ff6b5e' },
-  { id: 'gray', name: 'Gray Squad', color: '#c3cad6' },
-  { id: 'gold', name: 'Gold Squad', color: '#ffd84d' },
+  { id: 'red', name: 'Red Team', color: '#ff6b5e' },
+  { id: 'gray', name: 'Gray Team', color: '#c3cad6' },
+  { id: 'gold', name: 'Gold Team', color: '#ffd84d' },
 ];
 
 export const guests: Guest[] = [

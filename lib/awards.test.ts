@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { awardLabel, awardText, parseBonus, parsePlacement, topTie } from './awards';
 
 describe('parseBonus', () => {
-  it('accepts a squad, whole points and a note', () => {
+  it('accepts a team, whole points and a note', () => {
     expect(parseBonus('red', '2', "  Groom's choice ")).toEqual({ teamId: 'red', points: 2, note: "Groom's choice" });
   });
 
@@ -11,9 +11,9 @@ describe('parseBonus', () => {
     expect(parseBonus('red', '1', null)).toEqual({ teamId: 'red', points: 1, note: null });
   });
 
-  it('needs a squad', () => {
-    expect(parseBonus(null, '2', '')).toEqual({ error: 'Pick a squad.' });
-    expect(parseBonus('', '2', '')).toEqual({ error: 'Pick a squad.' });
+  it('needs a team', () => {
+    expect(parseBonus(null, '2', '')).toEqual({ error: 'Pick a team.' });
+    expect(parseBonus('', '2', '')).toEqual({ error: 'Pick a team.' });
   });
 
   it('refuses points that are not a whole number from 1 to 10', () => {
@@ -35,7 +35,7 @@ describe('award text', () => {
   });
 
   it('reads like the toast', () => {
-    expect(awardText(2, 'Red Squad', "Groom's choice")).toBe("+2 Red Squad: Groom's choice");
+    expect(awardText(2, 'Red Team', "Groom's choice")).toBe("+2 Red Team: Groom's choice");
   });
 });
 
@@ -44,7 +44,7 @@ describe('parsePlacement', () => {
     expect(parsePlacement(['gold', 'red', 'gray'])).toEqual(['gold', 'red', 'gray']);
   });
 
-  it('allows a head-to-head with two squads', () => {
+  it('allows a head-to-head with two teams', () => {
     expect(parsePlacement(['gray', 'red', ''])).toEqual(['gray', 'red']);
     expect(parsePlacement(['gray', 'red', null])).toEqual(['gray', 'red']);
   });
@@ -54,9 +54,9 @@ describe('parsePlacement', () => {
     expect(parsePlacement([null, null, null])).toEqual({ error: 'Pick 1st and 2nd.' });
   });
 
-  it('refuses a squad placed twice', () => {
-    expect(parsePlacement(['red', 'red', ''])).toEqual({ error: 'A squad can only place once.' });
-    expect(parsePlacement(['red', 'gray', 'red'])).toEqual({ error: 'A squad can only place once.' });
+  it('refuses a team placed twice', () => {
+    expect(parsePlacement(['red', 'red', ''])).toEqual({ error: 'A team can only place once.' });
+    expect(parsePlacement(['red', 'gray', 'red'])).toEqual({ error: 'A team can only place once.' });
   });
 });
 

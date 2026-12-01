@@ -362,8 +362,8 @@ test('the head start shows on the scoreboard after the reveal', async ({ page })
   await page.goto('/admin/crawl');
   await submitAction(page, 'Open');
   await page.goto('/crawl');
-  await expect(page.getByRole('listitem', { name: /Red Squad: 3 points, your squad/ })).toBeVisible();
-  await expect(page.getByRole('listitem', { name: /Gray Squad: 2 points$/ })).toBeVisible();
+  await expect(page.getByRole('listitem', { name: /Red Team: 3 points, your team/ })).toBeVisible();
+  await expect(page.getByRole('listitem', { name: /Gray Team: 2 points$/ })).toBeVisible();
 });
 
 test('unmarking after a win keeps the place', async ({ page }) => {

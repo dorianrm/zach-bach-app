@@ -6,14 +6,14 @@ const RING = 2 * Math.PI * 32; // Circumference of the bingo ring.
 const tile = 'flex flex-col gap-2.5 rounded-xl bg-card p-4 text-text no-underline';
 const label = 'text-[11px] font-semibold uppercase tracking-[0.14em] text-muted';
 
-// The live tiles on Plan: your squad, your bingo card, the newest photo. `tonight` is null for
+// The live tiles on Plan: your team, your bingo card, the newest photo. `tonight` is null for
 // a visitor who has not signed in, who gets one tile that asks them to.
 export function TonightTiles({ tonight }: { tonight: Tonight | null }) {
   if (!tonight) {
     return (
       <a href="/join?next=%2F" className={`${tile} items-start`}>
         <span className={label}>Your weekend</span>
-        <span className="text-[15px] font-semibold">Sign in to see your squad, your bingo card and the latest photos.</span>
+        <span className="text-[15px] font-semibold">Sign in to see your team, your bingo card and the latest photos.</span>
       </a>
     );
   }
@@ -24,7 +24,7 @@ export function TonightTiles({ tonight }: { tonight: Tonight | null }) {
         <a href="/crawl" aria-label={`${squad.name}: ${ordinal(squad.place)} with ${squad.total} points`} className={tile}>
           <span className={`${label} flex items-center gap-1.5`}>
             <span aria-hidden="true" className="size-2 rounded-full" style={{ background: squad.color }} />
-            Your squad
+            Your team
           </span>
           <span className="flex items-baseline gap-1.5">
             <span className="text-[44px] leading-[0.9] font-bold font-stretch-condensed">{ordinal(squad.place)}</span>
