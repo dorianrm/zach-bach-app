@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import type { Card } from '../content/itinerary';
-import { cardStatuses, currentCardIndex, mapUrl, parsePlanView, showsLive, timeRange, weekendWindow } from './itinerary';
+import { cards as contentCards, type Card } from '../content/itinerary';
+import {
+  applyEdits,
+  cardStatuses,
+  currentCardIndex,
+  itineraryUpdated,
+  mapUrl,
+  NO_EDITS,
+  parseEdits,
+  parsePlanView,
+  sameAsContent,
+  showsLive,
+  timeRange,
+  validateEdit,
+  weekendWindow,
+  withEdit,
+} from './itinerary';
 import { pacificToUtc } from './time';
 
 const cards: Card[] = [
@@ -115,5 +130,103 @@ describe('Plan view switch', () => {
     expect(parsePlanView('live')).toBe('live');
     expect(parsePlanView(undefined)).toBe('auto');
     expect(parsePlanView('nope')).toBe('auto');
+  });
+});
+
+describe('itinerary edits', () => {
+  const dinner = cards[0];
+  const topgolf = cards[2];
+  const edit = (input: Partial<Record<'start' | 'end' | 'place' | 'address', string>>, card = dinner) =>
+    validateEdit(card, { start: '', end: '', place: '', address: '', ...input });
+
+  it('needs a different tag on every content card, since edits are keyed by tag', () => {
+    const tags = contentCards.map((c) => c.tag);
+    expect(new Set(tags).size).toBe(tags.length);
+  });
+
+  it('accepts a start on the card day and an end after it', () => {
+    expect(edit({ start: '2026-12-18T19:30', end: '2026-12-18T22:00', place: '  Fogo  de Chao ' })).toEqual({
+      edit: { start: '2026-12-18T19:30', end: '2026-12-18T22:00', place: 'Fogo de Chao', address: null },
+    });
+  });
+
+  it('lets an end run past midnight', () => {
+    expect(edit({ start: '2026-12-18T21:30', end: '2026-12-19T01:30' })).toHaveProperty('edit');
+  });
+
+  it('refuses a start on another day, an end before the start, and an end with no start', () => {
+    expect(edit({ start: '2026-12-19T19:00' })).toEqual({ error: 'The start must be on Friday, Dec 18.' });
+    expect(edit({ start: '2026-12-18T19:00', end: '2026-12-18T19:00' })).toEqual({
+      error: 'The end must come after the start.',
+    });
+    expect(edit({ end: '2026-12-18T21:00' })).toEqual({ error: 'Add a start time, or clear the end.' });
+    expect(edit({ start: '2026-12-18 19:00' })).toEqual({ error: 'The start time is not a valid time.' });
+    expect(edit({ start: '2026-12-18T25:00' })).toEqual({ error: 'The start time is not a valid time.' });
+  });
+
+  it('refuses a place or address that is too long', () => {
+    expect(edit({ place: 'x'.repeat(121) })).toHaveProperty('error');
+  });
+
+  it('gives a TBD card a time, and a blank start makes a card TBD again', () => {
+    const r = edit({ start: '2026-12-19T15:00' }, topgolf);
+    if (!('edit' in r)) throw new Error(r.error);
+    const timed = applyEdits(cards, withEdit(NO_EDITS, 'Topgolf', r.edit, 0));
+    expect(timed[2].start).toBe('2026-12-19T15:00');
+
+    const cleared = applyEdits(cards, {
+      updatedAt: null,
+      cards: { Dinner: { start: null, end: null, place: null, address: null } },
+    });
+    expect(cleared[0].start).toBeUndefined();
+    expect(timeRange(cleared[0])).toBe('TBD');
+  });
+
+  it('replaces only the edited card and keeps its other fields', () => {
+    const edited = applyEdits(contentCards, {
+      updatedAt: null,
+      cards: { Airsoft: { start: '2026-12-19T21:00', end: null, place: 'Arena', address: '1 Main St' } },
+    });
+    const airsoft = edited.find((c) => c.tag === 'Airsoft')!;
+    expect(airsoft).toMatchObject({ start: '2026-12-19T21:00', place: 'Arena', address: '1 Main St', label: 'Final round' });
+    expect(airsoft.end).toBeUndefined();
+    expect(edited.filter((c) => c.tag !== 'Airsoft')).toEqual(contentCards.filter((c) => c.tag !== 'Airsoft'));
+  });
+
+  it('moves the live window with the edits', () => {
+    const edited = applyEdits(cards, {
+      updatedAt: null,
+      cards: { Airsoft: { start: '2026-12-19T21:00', end: '2026-12-19T23:30', place: null, address: null } },
+    });
+    expect(weekendWindow(edited).endMs).toBe(at('2026-12-19T23:30'));
+  });
+
+  it('resets one card and stamps every change', () => {
+    const one = { start: '2026-12-18T20:00', end: null, place: null, address: null };
+    const saved = withEdit(NO_EDITS, 'Dinner', one, at('2026-12-18T18:05'));
+    expect(saved).toEqual({ updatedAt: '2026-12-18T18:05', cards: { Dinner: one } });
+    expect(withEdit(saved, 'Dinner', null, at('2026-12-18T18:10'))).toEqual({ updatedAt: '2026-12-18T18:10', cards: {} });
+  });
+
+  it('spots an edit that matches the content, so saving it unchanged is a reset', () => {
+    const same = { start: '2026-12-18T19:00', end: '2026-12-18T21:30', place: null, address: null };
+    expect(sameAsContent(dinner, same)).toBe(true);
+    expect(sameAsContent(dinner, { ...same, place: 'Fogo' })).toBe(false);
+    expect(sameAsContent(topgolf, { start: null, end: null, place: null, address: null })).toBe(true);
+  });
+
+  it('reads a bad stored value as no edits, and drops bad entries', () => {
+    expect(parseEdits(undefined)).toEqual(NO_EDITS);
+    expect(parseEdits('nope')).toEqual(NO_EDITS);
+    const good = { start: '2026-12-18T20:00', end: null, place: null, address: null };
+    expect(
+      parseEdits({ updatedAt: '2026-12-18T18:05', cards: { Dinner: good, Crawl: { start: 'soon' }, Pub: null } }),
+    ).toEqual({ updatedAt: '2026-12-18T18:05', cards: { Dinner: good } });
+  });
+
+  it('shows the later of the content stamp and the last edit', () => {
+    expect(itineraryUpdated('2026-11-25T21:00', NO_EDITS)).toBe('2026-11-25T21:00');
+    expect(itineraryUpdated('2026-11-25T21:00', { updatedAt: '2026-12-18T18:05', cards: {} })).toBe('2026-12-18T18:05');
+    expect(itineraryUpdated('2026-12-20T09:00', { updatedAt: '2026-12-18T18:05', cards: {} })).toBe('2026-12-20T09:00');
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ago, countdown, countdownParts, formatClock, formatStamp, pacificToUtc, startsIn } from './time';
+import { ago, countdown, countdownParts, formatClock, formatStamp, pacificToUtc, startsIn, utcToPacific } from './time';
 
 describe('pacificToUtc', () => {
   it('converts PST (UTC-8) wall clock to UTC', () => {
@@ -12,6 +12,17 @@ describe('pacificToUtc', () => {
 
   it('rejects a malformed time', () => {
     expect(() => pacificToUtc('2026-12-18 19:00')).toThrow();
+  });
+});
+
+describe('utcToPacific', () => {
+  it('turns an instant into a Pacific wall clock', () => {
+    expect(utcToPacific(Date.parse('2026-12-19T03:00:00Z'))).toBe('2026-12-18T19:00');
+    expect(utcToPacific(Date.parse('2026-12-19T08:05:00Z'))).toBe('2026-12-19T00:05');
+  });
+
+  it('round-trips with pacificToUtc', () => {
+    expect(utcToPacific(pacificToUtc('2026-12-19T22:30'))).toBe('2026-12-19T22:30');
   });
 });
 

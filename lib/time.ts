@@ -24,6 +24,23 @@ export function pacificToUtc(local: string): number {
   return asUtc - pacificOffsetMinutes(asUtc) * 60_000;
 }
 
+const localFormat = new Intl.DateTimeFormat('en-CA', {
+  timeZone: TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+// Epoch ms to a Pacific wall clock: '2026-12-18T19:00'. The reverse of pacificToUtc.
+export function utcToPacific(utcMs: number): string {
+  const parts = localFormat.formatToParts(utcMs);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`;
+}
+
 const clockFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: TIME_ZONE,
   hour: 'numeric',
