@@ -123,5 +123,6 @@ The remaining threads run as three tracks (Crawl, Bingo, Gallery). See "Parallel
 - Repo: `dorianrm/zach-bach-app` (Dorian's personal GitHub). The local git config holds the noreply email. Never use a work email.
 - One branch and one draft PR per thread. Conventional, atomic commits. Never push to `main`.
 - Ask before committing, pushing, editing a PR description or merging.
-- The PR description ends with a "Before merge" checklist (migrations applied, `npm run e2e:hosted` if the PR needs it, env vars, phone checks).
+- Every PR adds one entry to `CHANGELOG.md` in the same PR. The rules are at the top of that file. After a rebase, move the entry to the merge date if it changed.
+- The PR description ends with a "Before merge" checklist (migrations applied, `npm run e2e:hosted` if the PR needs it, env vars, phone checks, `CHANGELOG.md` entry).
 - PRs merge with a merge commit. Vercel deploys `main` to production.
