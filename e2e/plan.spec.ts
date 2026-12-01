@@ -105,8 +105,8 @@ test('Dorian forces the live view and the itinerary from Plan admin, then sets A
   await expect(page.getByRole('button', { name: 'Auto', pressed: true })).toBeVisible();
 
   // Before the weekend (the suite runs before Dec 18), Live shows what is next.
-  await submitAction(page, 'Live now');
-  await expect(page.getByRole('button', { name: 'Live now', pressed: true })).toBeVisible();
+  await submitAction(page, 'Live');
+  await expect(page.getByRole('button', { name: 'Live', pressed: true })).toBeVisible();
   await guest.goto('/');
   await expect(guest.getByRole('region', { name: 'Next up' }).getByRole('heading', { name: 'Dinner at Fogo de Chao' })).toBeVisible();
   await expect(guest.getByRole('timer')).toHaveCount(0);

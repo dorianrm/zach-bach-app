@@ -22,7 +22,7 @@ function choices(window: { startMs: number; endMs: number }): { value: PlanView;
       label: 'Auto',
       detail: `The itinerary until Fri ${fmt(window.startMs)}, the live view until Sat ${fmt(window.endMs)}, then the itinerary again.`,
     },
-    { value: 'live', label: 'Live now', detail: 'The live view now, for testing on your phone before the weekend. Set back to Auto after.' },
+    { value: 'live', label: 'Live', detail: 'The live view now, for testing on your phone before the weekend. Set back to Auto after.' },
     { value: 'before', label: 'Itinerary', detail: 'The full itinerary all weekend, with no live view.' },
   ];
 }
