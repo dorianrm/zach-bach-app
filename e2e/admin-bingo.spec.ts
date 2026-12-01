@@ -28,11 +28,11 @@ test('Dorian opens, locks and hides bingo from the phone', async ({ page, browse
   const guest = await secondPhone(browser, testInfo);
   await signIn(guest, 'Alex Weirth');
   await guest.goto('/bingo');
-  await expect(guest.getByText('Bingo opens soon.')).toBeVisible();
+  await expect(guest.getByText('Bingo opens at dinner.')).toBeVisible();
 
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/bingo');
-  await expect(page.getByText('Bingo is hidden. Guests see "Bingo opens soon."')).toBeVisible();
+  await expect(page.getByText('Bingo is hidden. Guests see "Bingo opens at dinner."')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Hidden', pressed: true })).toBeVisible();
   // One row on a phone: the three choices share a line, so the player board starts high.
   const tops = await Promise.all(['Hidden', 'Open', 'Locked'].map(async (n) => (await page.getByRole('button', { name: n, exact: true }).boundingBox())!.y));
@@ -53,8 +53,8 @@ test('Dorian opens, locks and hides bingo from the phone', async ({ page, browse
   await expect(guestTiles.first()).toBeDisabled();
 
   await submitAction(page, 'Hidden');
-  await expect(page.getByText('Bingo is hidden. Guests see "Bingo opens soon."')).toBeVisible();
-  await expect(guest.getByText('Bingo opens soon.')).toBeVisible();
+  await expect(page.getByText('Bingo is hidden. Guests see "Bingo opens at dinner."')).toBeVisible();
+  await expect(guest.getByText('Bingo opens at dinner.')).toBeVisible();
   await expect(guest.getByRole('list', { name: 'Your bingo card' })).toHaveCount(0);
   await guest.context().close();
 });
@@ -169,7 +169,7 @@ test('clear all bingo deletes every card, blackout and bingo point', async ({ pa
   expect(await bingoAwards()).toEqual([]);
   expect(await blackoutAwards()).toEqual([]);
   // Clearing after a test closes bingo again, so no guest starts early.
-  await expect(page.getByText('Bingo is hidden. Guests see "Bingo opens soon."')).toBeVisible();
+  await expect(page.getByText('Bingo is hidden. Guests see "Bingo opens at dinner."')).toBeVisible();
 
   // A second clear says there was nothing left.
   await page.getByText('Clear all bingo').click();

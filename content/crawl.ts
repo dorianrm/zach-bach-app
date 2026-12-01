@@ -19,7 +19,7 @@ export const rules: string[] = [
 // What guests see on the Crawl tab before Dorian reveals the teams: what the crawl is, with no
 // squads, stops or rules yet. Read on every page load, so an edit needs no seed.
 export const teaser =
-  'After dinner we split into squads for an Old Town bar crawl. Squads score points for challenges at each stop, and the top squad wins.';
+  'We split into squads for an Old Town bar crawl. Squads score points for challenges at each stop, and the top squad wins.';
 
 export const stops: Stop[] = [
   {

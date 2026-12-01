@@ -176,7 +176,7 @@ export function BingoClosed() {
   return (
     <>
       <BingoTitle />
-      <SoonCard title="Bingo opens soon." hint={teaser} />
+      <SoonCard title="Bingo opens at dinner." hint={teaser} />
     </>
   );
 }

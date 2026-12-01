@@ -7,7 +7,7 @@ import type { CrawlMode } from '@/lib/crawl';
 import { setCrawlMode, type AwardResult } from './actions';
 
 const modes = [
-  { value: 'hidden', label: 'Hidden', detail: 'Teams are hidden. Guests see "Teams revealed soon."' },
+  { value: 'hidden', label: 'Hidden', detail: 'Teams are hidden. Guests see "Teams are revealed after dinner."' },
   { value: 'open', label: 'Open', detail: 'Teams are revealed. Guests see rosters and scores.' },
   { value: 'locked', label: 'Locked', detail: 'The crawl is over. Guests see the winner, and no points change.' },
 ] satisfies { value: CrawlMode; label: string; detail: string }[];

@@ -32,7 +32,7 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
     return (
       <>
         <h2 className="text-[34px] leading-[0.9] font-bold font-stretch-condensed uppercase">Photos</h2>
-        <SoonCard title="Uploads open soon." hint={teaser} />
+        <SoonCard title="Photos open when the weekend starts." hint={teaser} />
       </>
     );
   }

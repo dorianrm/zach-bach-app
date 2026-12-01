@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 test('before the reveal, guests see no rosters, even in /api/state', { tag: '@one-device' }, async ({ page }) => {
   await signIn(page, 'Alex Weirth');
   await page.goto('/crawl');
-  await expect(page.getByText('Teams revealed soon.')).toBeVisible();
+  await expect(page.getByText('Teams are revealed after dinner.')).toBeVisible();
   // The rules wait for the reveal too. A one-line teaser says what the crawl is.
   await expect(page.getByRole('heading', { name: 'Rules' })).toHaveCount(0);
   await expect(page.getByText(teaser)).toBeVisible();
@@ -31,7 +31,7 @@ test('Dorian reveals the teams, a guest phone shows them within ~5 s, and hiding
   const guest = await secondPhone(browser, testInfo);
   await signIn(guest, 'Alex Weirth');
   await guest.goto('/crawl');
-  await expect(guest.getByText('Teams revealed soon.')).toBeVisible();
+  await expect(guest.getByText('Teams are revealed after dinner.')).toBeVisible();
   await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-hidden.png`, animations: 'disabled' });
 
   await signIn(page, 'Dorian Raboy');
@@ -67,7 +67,7 @@ test('Dorian reveals the teams, a guest phone shows them within ~5 s, and hiding
   // A reveal tapped too early can be hidden again.
   await submitAction(page, 'Hidden');
   await expect(page.getByText('Teams are hidden.')).toBeVisible();
-  await expect(guest.getByText('Teams revealed soon.')).toBeVisible({ timeout: 8_000 });
+  await expect(guest.getByText('Teams are revealed after dinner.')).toBeVisible({ timeout: 8_000 });
   await guest.context().close();
 });
 
