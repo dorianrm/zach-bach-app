@@ -13,7 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Added
 
-- **Admin:** Plan admin edits each event's start, end, place and address, or marks it TBD, with no deploy. Plan, the live view, the calendar file and the photo tag guess follow on the next load. Reset puts back the original. (#PR)
+- **Admin:** Plan admin edits each event's start, end, place and address, or marks it TBD, with no deploy. Plan, the live view, the calendar file and the photo tag guess follow on the next load. Reset puts back the original. (#37)
 
 ### Changed
 
