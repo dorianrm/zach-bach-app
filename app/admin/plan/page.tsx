@@ -81,8 +81,8 @@ async function PlanAdmin() {
       </ul>
       <h3 className="pt-4 text-[13px] font-semibold uppercase tracking-[0.16em] text-muted">Times and places</h3>
       <p className="text-[15px] text-body">
-        Move an event or change where it is. Plan, the calendar file and the live view all follow. Clear the start to show
-        TBD.
+        Move an event or change where it is. Plan, the calendar file and the live view all follow. Reset puts back the
+        original, so a TBD event goes back to TBD.
       </p>
       <ul className="flex flex-col gap-3">
         {cards.map((card, i) => {

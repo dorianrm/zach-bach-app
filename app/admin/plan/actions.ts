@@ -31,10 +31,9 @@ export async function saveCardEdit(_prev: EditResult, form: FormData): Promise<E
 
   let edit: CardEdit | null = null;
   if (!reset) {
-    const tbd = form.get('tbd') === 'on';
     const fields = {
-      start: tbd ? null : form.get('start'),
-      end: tbd ? null : form.get('end'),
+      start: form.get('start'),
+      end: form.get('end'),
       place: form.get('place'),
       address: form.get('address'),
     };

@@ -304,8 +304,8 @@ A running list of edge cases found while building, and how each one is covered. 
 | Edit that moves an event past its neighbor (Dinner to 10 PM, after the 9:30 crawl) | Refused with "This would start after Bar crawl (9:30 PM). Move that one first." Plan lists events in content order, so the start must stay between the timed events around it. Equal starts and TBD events in between are fine | Unit, E2E |
 | Edit with a start on another day | The phone's picker keeps the start on the event's day. The server refuses it too | Unit |
 | Edit with an end and no start | Refused with "Add a start time, or clear the end." | Unit |
-| Make an event TBD from a phone | "No time yet (TBD)" clears both times. A phone's time picker cannot always be cleared | E2E |
-| Give a TBD event a time | It shows its time and joins the calendar file | Unit, E2E |
+| Put a TBD event back to TBD from a phone | Reset puts back the original, TBD included. A phone's time picker cannot always be cleared, so there is no TBD switch | E2E |
+| Give a TBD event a time (Saturday's dinner and drinks) | It shows its time and place, and joins the calendar file. A blank start keeps it TBD, so a place can come first | Unit, E2E |
 | Save an event with its original values | Counts as a reset, so it is not marked "Edited" | Unit |
 | Edited last end later than the content's | Plan stays live and the live dot stays on until the edited end | Unit, E2E |
 | Calendar file after an edit | New times, same UID as before the edit (from the content start), so a calendar app can match it | Unit, E2E |

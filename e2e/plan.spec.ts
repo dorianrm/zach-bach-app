@@ -144,12 +144,10 @@ test('the Plan tab gets a live dot while Plan shows the live view, on every tab'
 });
 
 // Saves an event's form on Plan admin and waits for the server action's answer.
-async function saveEvent(page: Page, title: string, fields: { tbd?: boolean; start?: string; end?: string; place?: string }) {
+async function saveEvent(page: Page, title: string, fields: { start?: string; end?: string; place?: string }) {
   const row = page.locator('details').filter({ hasText: title });
   if (!(await row.evaluate((d: HTMLDetailsElement) => d.open))) await row.locator('summary').click();
-  const { tbd, ...text } = fields;
-  if (tbd !== undefined) await row.getByLabel('No time yet (TBD)').setChecked(tbd);
-  for (const [name, value] of Object.entries(text)) await row.getByLabel(name[0].toUpperCase() + name.slice(1), { exact: true }).fill(value);
+  for (const [name, value] of Object.entries(fields)) await row.getByLabel(name[0].toUpperCase() + name.slice(1), { exact: true }).fill(value);
   const done = page.waitForResponse((r) => r.request().method() === 'POST');
   await row.getByRole('button', { name: 'Save' }).click();
   await done;
@@ -193,15 +191,26 @@ test('Dorian moves an event from Plan admin, guests see it, and Reset puts it ba
   await guest.context().close();
 });
 
-test('No time yet makes an event TBD, and a TBD event can get a time', async ({ page }) => {
+test('a TBD event gets a time and a place, and Reset makes it TBD again', async ({ page }) => {
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/plan');
-  await saveEvent(page, 'Dinner at Fogo de Chao', { tbd: true });
-  await saveEvent(page, 'Topgolf', { tbd: false, start: '2026-12-19T15:00' });
+  const row = await saveEvent(page, 'Dinner and drinks', { start: '2026-12-19T18:00', place: 'Test Tavern' });
+  await expect(row.getByText('Saved. Phones get it on their next load.')).toBeVisible();
 
   await page.goto('/');
-  await expect(page.getByRole('article').filter({ hasText: 'Dinner at Fogo de Chao' })).toContainText('TBD');
-  await expect(page.getByRole('article').filter({ hasText: 'Topgolf' })).toContainText(/3:00\s*PM/);
+  const card = page.getByRole('article').filter({ hasText: 'Dinner and drinks' });
+  await expect(card).toContainText(/6:00\s*PM/);
+  await expect(card).toContainText('Test Tavern');
+
+  await page.goto('/admin/plan');
+  const again = page.locator('details').filter({ hasText: 'Dinner and drinks' });
+  await again.locator('summary').click();
+  const done = page.waitForResponse((r) => r.request().method() === 'POST');
+  await again.getByRole('button', { name: 'Reset' }).click();
+  await done;
+  await expect(again.getByText('Back to the original times and place.')).toBeVisible();
+  await page.goto('/');
+  await expect(page.getByRole('article').filter({ hasText: 'Dinner and drinks' })).toContainText('evening');
 });
 
 test('an edited end keeps Plan live and moves the calendar file', { tag: '@one-device' }, async ({ page }) => {
