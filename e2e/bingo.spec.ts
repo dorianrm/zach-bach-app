@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bingoAwards, blackoutAwards, claimBingoBlackout, claimBingoPlace, giveFullCard, giveFullLine, resetBingo, resetCrawl, resetPins, setBingoOpen, unmarkTile } from './db';
+import { bingoAwards, blackoutAwards, claimBingoBlackout, claimBingoPlace, giveFullCard, giveFullLine, resetBingo, resetCrawl, resetPins, setBingoOpen, setTeamsRevealed, setUploadMode, unmarkTile } from './db';
 import { enter, join, secondPhone, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -32,6 +32,28 @@ test('before Dorian opens bingo, the tab shows no card, winners or players, and 
   await expect(page.getByRole('list', { name: 'Bingo winners' })).toHaveCount(0);
   await expect(page.getByRole('list', { name: 'Who is close' })).toHaveCount(0);
   expect(await (await page.request.get('/api/bingo')).json()).toEqual({ open: false, winners: [], progress: [], blackout: null });
+});
+
+test('the tab bar marks Crawl and Bingo "Soon" until Dorian opens them', async ({ page }, testInfo) => {
+  // Photos follows the upload window, so its badge is unit-tested (uploadsSoon). Open here.
+  await Promise.all([setBingoOpen(false), setUploadMode('open')]);
+  const tab = (name: string) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name });
+  const badge = (name: string) => tab(name).getByTestId('soon-badge');
+  await page.goto('/');
+  await expect(tab('Crawl, opens soon')).toBeVisible();
+  await expect(tab('Bingo, opens soon')).toBeVisible();
+  await expect(badge('Photos')).toHaveCount(0);
+  await expect(badge('Plan')).toHaveCount(0);
+  // The pill stays inside its own tab, so it never covers the next label.
+  const box = (await badge('Bingo').boundingBox())!;
+  const cell = (await tab('Bingo').boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(cell.x + cell.width);
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-tab-soon.png` });
+
+  await Promise.all([setTeamsRevealed(true), setBingoOpen(true)]);
+  await page.reload();
+  await expect(page.getByTestId('soon-badge')).toHaveCount(0);
+  await expect(tab('Crawl')).toHaveAccessibleName('Crawl');
 });
 
 test('a card left open after Dorian hides bingo cannot mark, and goes back to "opens soon"', async ({ page }) => {

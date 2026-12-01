@@ -14,6 +14,7 @@ import {
   photoTime,
   suggestTag,
   uploadsOpen,
+  uploadsSoon,
   withBlocked,
 } from './photos';
 import { pacificToUtc } from './time';
@@ -46,6 +47,25 @@ describe('uploadsOpen', () => {
     expect(parseUploadMode(true)).toBe('auto');
     expect(parseUploadMode('open')).toBe('open');
     expect(parseUploadMode('closed')).toBe('closed');
+  });
+});
+
+describe('uploadsSoon', () => {
+  const at = (local: string) => pacificToUtc(local);
+
+  it('shows before uploads open, on Auto or Closed', () => {
+    expect(uploadsSoon(at('2026-12-18T17:59'), 'auto')).toBe(true);
+    expect(uploadsSoon(at('2026-12-01T12:00'), 'closed')).toBe(true);
+  });
+
+  it("goes away once uploads open, and when Dorian sets 'open' early", () => {
+    expect(uploadsSoon(at('2026-12-18T18:00'), 'auto')).toBe(false);
+    expect(uploadsSoon(at('2026-12-01T12:00'), 'open')).toBe(false);
+  });
+
+  it('does not come back for a pause during the weekend or after the window', () => {
+    expect(uploadsSoon(at('2026-12-19T12:00'), 'closed')).toBe(false);
+    expect(uploadsSoon(at('2026-12-28T00:00'), 'auto')).toBe(false);
   });
 });
 

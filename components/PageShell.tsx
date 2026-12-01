@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from 'react';
 import { PhaseSwitch } from './PhaseSwitch';
 import { PlanViewLoader } from './PlanViewLoader';
 import { TabBar, type Tab } from './TabBar';
+import { TabBarLoader } from './TabBarLoader';
 
 type Props = {
   active?: Tab; // Omit to hide the tab bar (gate and join pages).
@@ -56,7 +57,10 @@ export function PageShell({ active, headerNote, headerAside, header = 'compact',
       </main>
       {active && (
         <>
-          <TabBar active={active} />
+          {/* The badges need the database, so the bar shows at once and they appear after. */}
+          <Suspense fallback={<TabBar active={active} />}>
+            <TabBarLoader active={active} />
+          </Suspense>
           {/* The Plan view switch, for Plan's content and the live dot on its tab. */}
           <Suspense fallback={null}>
             <PlanViewLoader />

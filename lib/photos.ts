@@ -38,6 +38,12 @@ export function uploadsOpen(now: number, mode: UploadMode): boolean {
   return now >= OPENS && now < CLOSES;
 }
 
+// The "Soon" badge on the Photos tab: uploads have not opened yet. Not after the window,
+// and not for a pause during the weekend, where "Soon" would be wrong.
+export function uploadsSoon(now: number, mode: UploadMode): boolean {
+  return now < OPENS && !uploadsOpen(now, mode);
+}
+
 // Photos per pick. Each one gets two signed upload URLs, so this caps one call's work.
 export const MAX_PER_UPLOAD = 20;
 
