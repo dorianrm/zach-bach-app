@@ -11,6 +11,8 @@ test('before the reveal, guests see no rosters, even in /api/state', { tag: '@on
   await signIn(page, 'Alex Weirth');
   await page.goto('/crawl');
   await expect(page.getByText('Teams revealed soon.')).toBeVisible();
+  // The rules wait for the reveal too.
+  await expect(page.getByRole('heading', { name: 'Rules' })).toHaveCount(0);
 
   const state = await page.request.get('/api/state');
   // Bingo winners are names only, so they may show before the reveal.
@@ -56,6 +58,7 @@ test('Dorian reveals the teams, a guest phone shows them within ~5 s, and hiding
   await expect(guest.getByText('2 stops')).toBeVisible();
   await expect(guest.getByRole('list', { name: 'Route' }).getByRole('listitem', { name: /upcoming/ })).toHaveCount(2);
   await expect(guest.getByText('No points yet.')).toBeVisible();
+  await expect(guest.getByRole('heading', { name: 'Rules' })).toBeVisible();
   await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl.png` });
 
   // A reveal tapped too early can be hidden again.

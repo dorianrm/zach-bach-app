@@ -26,7 +26,7 @@ export function CrawlView({ initial, myTeamId, rules }: Props) {
           <DayHeading>Squads</DayHeading>
           <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">Teams revealed soon.</p>
         </section>
-        <Rules rules={rules} />
+        {/* No rules before the reveal either, like Bingo before it opens. They show with the squads. */}
       </>
     );
   }
