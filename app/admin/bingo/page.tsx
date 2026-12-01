@@ -23,7 +23,7 @@ const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1];
 
 // One tap each: Hidden and Open undo each other, and Locked keeps every card as it is.
 const modes: { value: BingoMode; label: string; detail: string }[] = [
-  { value: 'hidden', label: 'Hidden', detail: 'Bingo is hidden. Guests see "Bingo opens at dinner."' },
+  { value: 'hidden', label: 'Hidden', detail: 'Bingo is hidden. Guests see "Bingo opens at Friday dinner."' },
   { value: 'open', label: 'Open', detail: 'Bingo is open. Guests mark their cards.' },
   { value: 'locked', label: 'Locked', detail: 'Bingo is locked. Cards and winners stay up, no marks change.' },
 ];

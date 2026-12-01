@@ -153,7 +153,7 @@ export async function hideLastStop(): Promise<void> {
 }
 
 // The Crawl switch: Hidden, Open or Locked in one tap, the same three words as Bingo and Photos.
-// Hidden: rosters, scores and stops leave every phone ("Teams are revealed after dinner."), and any final is cleared.
+// Hidden: rosters, scores and stops leave every phone ("Teams are revealed after Friday dinner."), and any final is cleared.
 // Open: rosters and the scoreboard show, points unlock. From Locked this reopens the crawl, points stay.
 // Locked: the crawl is final. Every phone shows the winner and points lock. A tie at the top is refused, so Zach can pick
 // a tiebreaker and Dorian enters it as a +1 bonus first.

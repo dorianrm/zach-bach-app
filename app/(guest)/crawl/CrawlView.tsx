@@ -24,7 +24,7 @@ export function CrawlView({ initial, myTeamId, rules, teaser }: Props) {
       <>
         <Title />
         {/* A hint of the night for guests who look early. Squads, stops and rules come with the reveal. */}
-        <SoonCard title="Teams are revealed after dinner." hint={teaser} />
+        <SoonCard title="Teams are revealed after Friday dinner." hint={teaser} />
         {/* No rules before the reveal either, like Bingo before it opens. They show with the squads. */}
       </>
     );

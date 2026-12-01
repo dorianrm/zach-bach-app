@@ -28,9 +28,9 @@ test('before Dorian opens bingo, the tab shows no card, winners or players, and 
   await setBingoMode('hidden');
   await signIn(page, 'Alex Weirth');
   await page.goto('/bingo');
-  await expect(page.getByText('Bingo opens at dinner.')).toBeVisible();
+  await expect(page.getByText('Bingo opens at Friday dinner.')).toBeVisible();
   // A one-line hint of what bingo is, in the same card.
-  await expect(page.getByRole('status').filter({ hasText: 'Bingo opens at dinner.' })).toContainText(teaser);
+  await expect(page.getByRole('status').filter({ hasText: 'Bingo opens at Friday dinner.' })).toContainText(teaser);
   await expect(card(page)).toHaveCount(0);
   await expect(page.getByRole('list', { name: 'Bingo winners' })).toHaveCount(0);
   await expect(page.getByRole('list', { name: 'Who is close' })).toHaveCount(0);
@@ -84,7 +84,7 @@ test('a card left open after Dorian hides bingo cannot mark, and goes back to "o
   await expect(tiles(page)).toHaveCount(24);
   await setBingoMode('hidden');
   await tapTile(page, 0);
-  await expect(page.getByText('Bingo opens at dinner.')).toBeVisible();
+  await expect(page.getByText('Bingo opens at Friday dinner.')).toBeVisible();
   await setBingoMode('open');
   await page.reload();
   await expect(card(page).getByRole('button', { pressed: true })).toHaveCount(0);
@@ -358,7 +358,7 @@ test('the head start shows on the scoreboard after the reveal', async ({ page })
 
   await signIn(page, 'Dorian Raboy');
   await page.goto('/crawl');
-  await expect(page.getByText('Teams are revealed after dinner.')).toBeVisible();
+  await expect(page.getByText('Teams are revealed after Friday dinner.')).toBeVisible();
   await page.goto('/admin/crawl');
   await submitAction(page, 'Open');
   await page.goto('/crawl');
