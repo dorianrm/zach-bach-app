@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/Button';
-import { cards } from '@/content/itinerary';
+import type { Card } from '@/content/itinerary';
 import { CAPTION_MAX, MAX_PER_UPLOAD, suggestTag } from '@/lib/photos';
 import { createUploadUrls, savePhoto } from './actions';
 import { preparePhoto, putFile, type Prepared } from './prepare';
@@ -26,7 +26,7 @@ type Progress = { index: number; count: number; loaded: number; total: number };
 // The floating button picks photos. A sheet then takes captions and tags, and uploads.
 // Each photo is resized on the phone first, then sent straight to the bucket with signed URLs,
 // one photo at a time.
-export function UploadForm({ tags }: { tags: string[] }) {
+export function UploadForm({ tags, cards }: { tags: string[]; cards: Card[] }) {
   const sheet = useRef<HTMLDialogElement>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [preparing, setPreparing] = useState(false);

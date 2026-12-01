@@ -1,17 +1,15 @@
 'use client';
 
-import { cards } from '@/content/itinerary';
-import { showsLive, weekendWindow } from '@/lib/itinerary';
+import { showsLive } from '@/lib/itinerary';
 import { useNow } from '@/lib/now';
-import { usePlanView } from '@/lib/plan-view-store';
-
-const window = weekendWindow(cards);
+import { useLiveWindow, usePlanView } from '@/lib/plan-view-store';
 
 // A small pulsing red dot on the Plan tab while Plan shows the live view. It follows the same
 // rule as Plan (the clock on Auto, or the organizer's switch), so the two never disagree.
 export function LiveDot() {
   const now = useNow();
   const view = usePlanView();
+  const window = useLiveWindow();
   if (!showsLive(view, now, window)) return null;
   return (
     <span

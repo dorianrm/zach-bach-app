@@ -1,4 +1,4 @@
-import type { Card } from '../content/itinerary';
+import { cards as contentCards, type Card } from '../content/itinerary';
 import { pacificToUtc, TIME_ZONE } from './time';
 
 // RFC 5545 text escaping.
@@ -50,6 +50,13 @@ export function pickCards(cards: Card[], events: string | null): Card[] {
   return cards.filter((card) => tags.includes(card.tag));
 }
 
+// A calendar app matches events by UID. It comes from the start in content/itinerary.ts, not
+// the edited one, so an edited event keeps its UID and a calendar app can match it.
+function uid(card: Card): string {
+  const start = contentCards.find((c) => c.tag === card.tag)?.start ?? 'tbd';
+  return `${start}-${card.tag.toLowerCase()}@zach-attack`;
+}
+
 // Every card with a start time. TBD cards are left out.
 export function buildCalendar(cards: Card[], lastUpdated: string): string {
   const stamp = utcStamp(pacificToUtc(lastUpdated));
@@ -58,7 +65,7 @@ export function buildCalendar(cards: Card[], lastUpdated: string): string {
     const { description, location } = details(card);
     return [
       'BEGIN:VEVENT',
-      `UID:${card.start}-${card.tag.toLowerCase()}@zach-attack`,
+      `UID:${uid(card)}`,
       `DTSTAMP:${stamp}`,
       `DTSTART:${utcStamp(pacificToUtc(card.start))}`,
       ...(card.end ? [`DTEND:${utcStamp(pacificToUtc(card.end))}`] : []),

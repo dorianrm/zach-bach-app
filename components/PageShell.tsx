@@ -10,12 +10,12 @@ type Props = {
   // The full header is for the first screens a guest sees (Plan, gate). Every other page
   // gets the compact one, so its content starts higher on a phone.
   header?: 'full' | 'compact';
-  // With a full header: while the weekend is live, the header turns compact (Plan's live view).
-  liveWindow?: { startMs: number; endMs: number };
+  // With a full header: while Plan shows the live view, the header turns compact.
+  compactWhenLive?: boolean;
   children: ReactNode;
 };
 
-export function PageShell({ active, headerNote, headerAside, header = 'compact', liveWindow, children }: Props) {
+export function PageShell({ active, headerNote, headerAside, header = 'compact', compactWhenLive, children }: Props) {
   const fullBody = (
     <div className="mx-auto flex max-w-xl flex-col gap-3.5 px-6 pt-9 pb-7">
       <p className="text-[13px] font-medium uppercase tracking-[0.16em] text-highlight">Zach&apos;s bachelor weekend</p>
@@ -35,7 +35,7 @@ export function PageShell({ active, headerNote, headerAside, header = 'compact',
     </div>
   );
   let body = compactBody;
-  if (header === 'full') body = liveWindow ? <PhaseSwitch {...liveWindow} before={fullBody} during={compactBody} /> : fullBody;
+  if (header === 'full') body = compactWhenLive ? <PhaseSwitch before={fullBody} during={compactBody} /> : fullBody;
   return (
     <>
       <header className="relative isolate overflow-hidden border-b border-line bg-[linear-gradient(180deg,var(--color-hero),var(--color-hero-deep))] text-hero-text">

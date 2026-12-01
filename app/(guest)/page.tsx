@@ -7,55 +7,75 @@ import { LiveNow } from '@/components/LiveNow';
 import { PageShell } from '@/components/PageShell';
 import { PhaseSwitch } from '@/components/PhaseSwitch';
 import { TonightTiles } from '@/components/TonightTiles';
-import { cards, lastUpdated } from '@/content/itinerary';
+import { cards as contentCards, type Card } from '@/content/itinerary';
 import { currentGuest } from '@/lib/auth';
 import { googleCalendarUrl } from '@/lib/ics';
-import { weekendWindow } from '@/lib/itinerary';
+import { loadItinerary } from '@/lib/itinerary-edits';
 import { loadTonight } from '@/lib/tonight';
 import { formatClock, formatStamp } from '@/lib/time';
 
-// From the first card's start to the last card's end. The countdown runs to the start.
-const live = weekendWindow(cards);
-
 // TBD cards have no time yet, so they cannot go in a calendar.
-const calendarEvents: CalendarEvent[] = cards.flatMap((card) => {
-  const googleUrl = googleCalendarUrl(card);
-  if (!card.start || !googleUrl) return [];
-  const { clock, period } = formatClock(card.start);
-  const day = card.day === 'fri' ? 'Fri' : 'Sat';
-  return [{ tag: card.tag, title: card.title, when: `${day} ${clock} ${period}`, googleUrl }];
-});
+function calendarEvents(cards: Card[]): CalendarEvent[] {
+  return cards.flatMap((card) => {
+    const googleUrl = googleCalendarUrl(card);
+    if (!card.start || !googleUrl) return [];
+    const { clock, period } = formatClock(card.start);
+    const day = card.day === 'fri' ? 'Fri' : 'Sat';
+    return [{ tag: card.tag, title: card.title, when: `${day} ${clock} ${period}`, googleUrl }];
+  });
+}
 
+// The times come from content/itinerary.ts with the organizer's edits on top, so the content
+// and the calendar button read the database. The countdown and the header follow the live
+// window from PageShell's loader.
 export default function PlanPage() {
   return (
     <PageShell
       active="plan"
       header="full"
-      headerNote={<Countdown startMs={live.startMs} />}
-      headerAside={<CalendarPicker events={calendarEvents} variant="primary" />}
-      liveWindow={live}
+      headerNote={<Countdown />}
+      headerAside={
+        // Same button with the content's times until the edits arrive, so the header never jumps.
+        <Suspense fallback={<CalendarPicker events={calendarEvents(contentCards)} variant="primary" />}>
+          <PlanCalendar />
+        </Suspense>
+      }
+      compactWhenLive
     >
-      {/* Before (and after) the weekend: the full itinerary. During it: the live view. */}
-      <PhaseSwitch
-        {...live}
-        before={
-          <>
-            <Itinerary cards={cards} />
-            <p className="text-center font-mono text-[11px] text-muted">Updated {formatStamp(lastUpdated)}</p>
-          </>
-        }
-        during={
-          <LiveNow
-            cards={cards}
-            tiles={
-              <Suspense fallback={null}>
-                <Tiles />
-              </Suspense>
-            }
-          />
-        }
-      />
+      <Suspense fallback={<p className="text-[15px] text-muted">Loading…</p>}>
+        <PlanContent />
+      </Suspense>
     </PageShell>
+  );
+}
+
+async function PlanCalendar() {
+  const { cards } = await loadItinerary();
+  return <CalendarPicker events={calendarEvents(cards)} variant="primary" />;
+}
+
+async function PlanContent() {
+  const { cards, lastUpdated } = await loadItinerary();
+  // Before (and after) the weekend: the full itinerary. During it: the live view.
+  return (
+    <PhaseSwitch
+      before={
+        <>
+          <Itinerary cards={cards} />
+          <p className="text-center font-mono text-[11px] text-muted">Updated {formatStamp(lastUpdated)}</p>
+        </>
+      }
+      during={
+        <LiveNow
+          cards={cards}
+          tiles={
+            <Suspense fallback={null}>
+              <Tiles />
+            </Suspense>
+          }
+        />
+      }
+    />
   );
 }
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cards, lastUpdated } from '../content/itinerary';
+import { applyEdits } from './itinerary';
 import { buildCalendar, googleCalendarUrl, pickCards } from './ics';
 
 const ics = buildCalendar(cards, lastUpdated);
@@ -67,5 +68,25 @@ describe('googleCalendarUrl', () => {
 
   it('is null for a TBD card', () => {
     expect(googleCalendarUrl(cards.find((c) => c.tag === 'Topgolf')!)).toBeNull();
+  });
+});
+
+describe('calendar UIDs', () => {
+  it('keeps the content UID when the organizer moves an event', () => {
+    const edited = applyEdits(cards, {
+      updatedAt: null,
+      cards: { Dinner: { start: '2026-12-18T19:45', end: null, place: null, address: null } },
+    });
+    const out = buildCalendar(edited, lastUpdated).replace(/\r\n /g, '');
+    expect(out).toContain('UID:2026-12-18T19:00-dinner@zach-attack');
+    expect(out).toContain('DTSTART:20261219T034500Z');
+  });
+
+  it('gives a TBD event a fixed UID once it gets a time', () => {
+    const edited = applyEdits(cards, {
+      updatedAt: null,
+      cards: { Topgolf: { start: '2026-12-19T15:00', end: null, place: null, address: null } },
+    });
+    expect(buildCalendar(edited, lastUpdated)).toContain('UID:tbd-topgolf@zach-attack');
   });
 });

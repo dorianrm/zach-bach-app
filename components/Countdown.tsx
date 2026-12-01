@@ -1,6 +1,7 @@
 'use client';
 
 import { useNow } from '@/lib/now';
+import { useLiveWindow } from '@/lib/plan-view-store';
 import { countdown, countdownParts } from '@/lib/time';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -8,8 +9,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 // Days, hours and minutes until the weekend starts, as three tiles on the header. Gone once it
 // starts. The server does not know the phone's clock, so it renders the tiles with dashes, at
 // the same size: the header does not jump when the numbers arrive.
-export function Countdown({ startMs }: { startMs: number }) {
+export function Countdown() {
   const now = useNow();
+  const { startMs } = useLiveWindow();
   const parts = now === null ? null : countdownParts(now, startMs);
   if (now !== null && parts === null) return null;
 
