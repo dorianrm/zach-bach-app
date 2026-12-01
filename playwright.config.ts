@@ -1,5 +1,8 @@
 import { defineConfig } from '@playwright/test';
-import { BASE_URL, baseUrlFor, DEVICES, portFor, serverEnv, WORKERS } from './e2e/env';
+import { assertE2eLock, BASE_URL, baseUrlFor, DEVICES, portFor, serverEnv, WORKERS } from './e2e/env';
+
+// Before anything touches the stacks or ports 3020 and 3021. See scripts/e2e.sh.
+assertE2eLock();
 
 // End-to-end tests on phone-sized WebKit (Safari engine) and Chromium (Android).
 // Run: npm run e2e (local Supabase stacks) or npm run e2e:hosted (the hosted test project).

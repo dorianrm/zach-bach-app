@@ -10,8 +10,8 @@
     "test": "vitest run",
     "seed": "node --env-file=.env.local supabase/seed.ts",
     "hash-admin-pin": "node scripts/hash-admin-pin.ts",
-    "e2e": "playwright test",
-    "e2e:hosted": "E2E_DB=hosted playwright test",
+    "e2e": "sh scripts/e2e.sh",
+    "e2e:hosted": "E2E_DB=hosted sh scripts/e2e.sh",
     "db:start": "sh scripts/db-start.sh"
   },
   "dependencies": {
