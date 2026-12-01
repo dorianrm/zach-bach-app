@@ -195,7 +195,7 @@ export async function reopenCrawl(): Promise<void> {
 
 // Back to before the crawl: teams and stops hidden, no final, every total at 0.
 // Awards are marked undone, never deleted, so the points can still be recovered with SQL.
-// Bingo head starts (T7) stay: they come from the dinner cards and cannot be redone by hand.
+// Bingo head starts (T7) and the blackout stay: they come from the dinner cards and cannot be redone by hand.
 export async function resetCrawl(): Promise<void> {
   await requireAdmin();
   const settings = await db().from('settings').upsert([
@@ -209,7 +209,7 @@ export async function resetCrawl(): Promise<void> {
     .from('awards')
     .update({ undone_at: new Date().toISOString() })
     .is('undone_at', null)
-    .neq('source', 'bingo');
+    .not('source', 'in', '(bingo,blackout)');
   if (awards.error) throw awards.error;
   refresh();
 }

@@ -3,7 +3,7 @@ import { PageShell } from '@/components/PageShell';
 import { bingoTiles } from '@/content/bingo-tiles';
 import { requireGuest } from '@/lib/auth';
 import { cardSquares, hasLine } from '@/lib/bingo';
-import { getOrCreateCard, loadBingoProgress, loadBingoWinners } from '@/lib/bingo-card';
+import { getOrCreateCard, loadBingoBlackout, loadBingoProgress, loadBingoWinners } from '@/lib/bingo-card';
 import { BingoCard } from './BingoCard';
 import { BingoTitle, BingoWatch } from './WinnersBanner';
 
@@ -30,19 +30,19 @@ async function BingoContent() {
   const me = await requireGuest('/bingo');
   // Zach does not play. He sees the winners and who is close only.
   if (!me.playsBingo) {
-    const [winners, progress] = await Promise.all([loadBingoWinners(), loadBingoProgress()]);
-    return <BingoWatch initial={{ winners, progress }} />;
+    const [winners, progress, blackout] = await Promise.all([loadBingoWinners(), loadBingoProgress(), loadBingoBlackout()]);
+    return <BingoWatch initial={{ winners, progress, blackout }} />;
   }
   // The card first, so a first visit counts in "Who is close" right away.
   const card = await getOrCreateCard(me.id);
-  const [winners, progress] = await Promise.all([loadBingoWinners(), loadBingoProgress()]);
+  const [winners, progress, blackout] = await Promise.all([loadBingoWinners(), loadBingoProgress(), loadBingoBlackout()]);
   return (
     <BingoCard
       name={me.name}
       squares={cardSquares(card.tileOrder, bingoTiles)}
       initialMarks={card.marks}
       initialLine={hasLine(card.marks)}
-      initial={{ winners, progress }}
+      initial={{ winners, progress, blackout }}
     />
   );
 }

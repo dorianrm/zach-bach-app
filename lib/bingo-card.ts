@@ -1,6 +1,6 @@
 import 'server-only';
 import { db } from './db';
-import { emptyMarks, hasLine, shuffleTiles } from './bingo';
+import { emptyMarks, hasBlackout, hasLine, shuffleTiles } from './bingo';
 import { bestLine } from './bingo-lines';
 
 export type Card = { tileOrder: number[]; marks: boolean[] };
@@ -32,6 +32,13 @@ export async function loadBingoWinners(): Promise<BingoWinner[]> {
   return data.map((row) => ({ place: row.place, name: (row.guests as unknown as { name: string }).name }));
 }
 
+// The guest Dorian confirmed the blackout for, or null. A name only, like the winners.
+export async function loadBingoBlackout(): Promise<string | null> {
+  const { data, error } = await db().from('bingo_cards').select('guests (name)').not('blackout_at', 'is', null).maybeSingle();
+  if (error) throw error;
+  return data ? (data.guests as unknown as { name: string }).name : null;
+}
+
 export type BoardRow = {
   guestId: string;
   name: string;
@@ -39,14 +46,18 @@ export type BoardRow = {
   marked: number | null;
   line: boolean;
   place: number | null;
+  // All 24 tiles marked, and whether Dorian confirmed this card's blackout.
+  full: boolean;
+  blackout: boolean;
 };
 
-// Every player for the organizer: card (null before the first visit), tiles marked, line, place.
+// Every player for the organizer: card (null before the first visit), tiles marked, line, place,
+// blackout.
 // Players with a place come first, in place order, then by name.
 export async function loadBingoBoard(): Promise<BoardRow[]> {
   const [guests, cards] = await Promise.all([
     db().from('guests').select('id, name').eq('plays_bingo', true).order('name'),
-    db().from('bingo_cards').select('guest_id, tile_order, marks, place'),
+    db().from('bingo_cards').select('guest_id, tile_order, marks, place, blackout_at'),
   ]);
   for (const r of [guests, cards]) if (r.error) throw r.error;
   const byGuest = new Map((cards.data ?? []).map((c) => [c.guest_id, c]));
@@ -61,6 +72,8 @@ export async function loadBingoBoard(): Promise<BoardRow[]> {
         marked: card ? card.marks.filter(Boolean).length - 1 : null,
         line: card ? hasLine(card.marks) : false,
         place: card?.place ?? null,
+        full: card ? hasBlackout(card.marks) : false,
+        blackout: Boolean(card?.blackout_at),
       };
     })
     .sort((a, b) => (a.place ?? 9) - (b.place ?? 9));

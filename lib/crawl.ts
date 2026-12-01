@@ -77,14 +77,14 @@ export async function crawlState(): Promise<CrawlState> {
 
 // What "Undo last" takes back: the newest live award that Dorian gave, with every row of
 // it (a placement is up to three rows, written in one insert, so they share created_at).
-// Bingo rows (T7) come from guests, so undo skips them.
+// Bingo rows (T7, and the blackout) come from guests, so undo skips them.
 export async function lastUndoable(): Promise<{ ids: string[]; text: string } | null> {
   const live = () =>
     db()
       .from('awards')
       .select('id, points, source, note, challenge_id, created_at, teams (name)')
       .is('undone_at', null)
-      .neq('source', 'bingo');
+      .not('source', 'in', '(bingo,blackout)');
   const { data: last, error } = await live().order('created_at', { ascending: false }).limit(1).maybeSingle();
   if (error) throw error;
   if (!last) return null;

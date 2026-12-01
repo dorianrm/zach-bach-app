@@ -6,7 +6,7 @@ import { usePolled } from '@/lib/poll';
 export const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1];
 
 // What the Bingo tab polls: /api/bingo.
-export type BingoLive = { winners: BingoWinner[]; progress: BingoProgress[] };
+export type BingoLive = { winners: BingoWinner[]; progress: BingoProgress[]; blackout: string | null };
 
 // The big title. The badge shows while one tap would finish a line.
 export function BingoTitle({ oneAway = false }: { oneAway?: boolean }) {
@@ -75,8 +75,9 @@ const STEPS = [
   { order: 'order-3', height: 'h-[60px]', size: 'text-xl' },
 ];
 
-// The winners Dorian confirmed so far, with open places shown as "Open".
-export function Podium({ winners }: { winners: BingoWinner[] }) {
+// The winners Dorian confirmed so far, with open places shown as "Open". The blackout gets a
+// full-width row under the podium once Dorian confirms it.
+export function Podium({ winners, blackout }: { winners: BingoWinner[]; blackout: string | null }) {
   return (
     <section aria-live="polite" className="mx-1.5">
       <ol aria-label="Bingo winners" className="grid grid-cols-3 items-end gap-2">
@@ -101,6 +102,13 @@ export function Podium({ winners }: { winners: BingoWinner[] }) {
             </li>
           );
         })}
+        {blackout && (
+          <li className="order-4 col-span-3 flex min-w-0 items-center justify-between gap-3 rounded-lg bg-card px-3.5 py-2.5 text-highlight shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-highlight)_50%,transparent)]">
+            <span className="text-xl leading-none font-black font-stretch-condensed uppercase">Blackout</span>
+            <span className="sr-only">: </span>
+            <span className="truncate text-sm font-semibold text-text">{blackout}</span>
+          </li>
+        )}
       </ol>
     </section>
   );
@@ -108,13 +116,13 @@ export function Podium({ winners }: { winners: BingoWinner[] }) {
 
 // Zach's view: no card, only the winners and who is close, live within ~5 s.
 export function BingoWatch({ initial }: { initial: BingoLive }) {
-  const { winners, progress } = usePolled('/api/bingo', initial);
+  const { winners, progress, blackout } = usePolled('/api/bingo', initial);
   return (
     <>
       <BingoTitle />
       <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">You are the main event, not a player. Winners show here.</p>
       <WhoIsClose progress={progress} me={null} />
-      <Podium winners={winners} />
+      <Podium winners={winners} blackout={blackout} />
     </>
   );
 }
