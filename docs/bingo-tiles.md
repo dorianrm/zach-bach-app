@@ -9,7 +9,7 @@ This file holds the tile brainstorm for T6. The final 24 are in `content/bingo-t
 - After guests have cards, edit tile text only. Never reorder, add or remove tiles: each card stores indexes into the list. Run "Clear all bingo" after preview checks, before Dec 18.
 - Tile text fits a square on a 375-point phone: up to 4 lines, about 35 characters at most.
 - About 16 players (everyone except Zach). Dinner is Fri Dec 18, 7:00 to 9:30 PM, at Fogo de Chao, 930 SW 6th Ave, Portland.
-- Winning is unchanged: the first 3 lines Dorian confirms win a prize and give the squad +3, +2 and +1.
+- Winning is unchanged: the first 3 lines Dorian confirms win a prize and give the team +3, +2 and +1.
 - Tile text changes need a code push. On the night Dorian has only his phone, so every tile must work with no edits.
 
 ## Decisions
@@ -28,7 +28,7 @@ This file holds the tile brainstorm for T6. The final 24 are in `content/bingo-t
 | Types | Wholesome with Zach, involves Zach, eating challenges suited to Fogo, easy to medium drinking challenges, guest mixing. |
 | Food tiles use items that are almost sure to be there | Fogo's site marks some Market Table items as seasonal. Those are out. Menus are "specific to each location", so the booking manager confirms the rest. |
 | Keep 1 line to win, add a blackout | Lines are the early icebreaker. The blackout keeps the card alive for the rest of dinner. |
-| The first blackout gives the squad +3 | Same as the 1st line. The median blackout comes only about 30 minutes after the lines, so a bigger prize would make the lines feel small. |
+| The first blackout gives the team +3 | Same as the 1st line. The median blackout comes only about 30 minutes after the lines, so a bigger prize would make the lines feel small. |
 | A line winner can also win the blackout | The fastest line winners are the most likely to chase it. If they cannot win it, their cards are dead after 7:30. |
 | A mocktail counts on the drink tiles, and the tile says so | Otherwise a non-drinker can never black out. Tile 22 already says "drink", which covers a mocktail. |
 
@@ -139,7 +139,7 @@ Counts: 2 wholesome, 4 involves Zach, 12 eating, 4 drinking, 2 mixing. 8 instant
 
 ## Open items
 
-- [x] Blackout rules: +3 for the squad, and a line winner can also win it. See Decisions.
+- [x] Blackout rules: +3 for the team, and a line winner can also win it. See Decisions.
 - [x] Blackout code: detection in `lib/bingo.ts`, a separate confirm with undo on `/admin/bingo`, and points on the scoreboard. Shipped in PR 31 (T7).
 - [x] Blackout confirm: spot-check 3 tiles with their witnesses, not all 24. Shipped in PR 31.
 - [ ] Booking manager: Malagueta peppers on the Portland Market Table (whole or sliced)? Feijoada Bar with rice and farofa? Are drinks and dessert in the package? Fish or cauliflower option needed? Cheese bread basket size? Is there a mocktail menu?
@@ -186,7 +186,7 @@ Counts: 2 wholesome, 4 involves Zach, 12 eating, 4 drinking, 2 mixing. 8 instant
 | Market Table item you can't name, lamb chop by hand, whole linguiça | Removed by Dorian |
 | Exotic fruits, seasonal salads | Marked seasonal on Fogo's site |
 | A full plate of salad, 3 Market Table salads, heart of palm, what's in cheese bread | Considered for the 24th tile. Malagueta won. |
-| Guess your squad out loud | Removed by Dorian. Nobody can confirm a guess. |
+| Guess your team out loud | Removed by Dorian. Nobody can confirm a guess. |
 | Try all 15 cuts | The seasonal cut may never come around. Now "Try 10 cuts". |
 | Try a cut you've never had, learn one fact about 3 new people | Nobody else can confirm them |
 | Try a Market Table exotic fruit | Open from the moment you sit, so it adds an instant tile |

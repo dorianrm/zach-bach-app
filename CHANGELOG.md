@@ -19,7 +19,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 ### Changed
 
 - **Plan:** the calendar sheet has an Apple and Google switch. Apple keeps the checkboxes and one file. Google shows one button per event, with its time and name, instead of one button that stepped through them. A tapped button turns to "Opened". (#40)
-- **Crawl, Bingo, Photos:** before Dorian opens each tab, it shows one card with "opens soon" and a one-line hint of the event. The crawl rules wait for the reveal, and the Photos gallery waits for uploads to open. (#38)
+- **UI:** before Dorian opens Crawl, Bingo or Photos, each shows when it opens and a one-line hint of the event, with no rules or gallery yet. The site now says "team" everywhere instead of "squad". (#38)
 - **Bingo:** the final 24 dare tiles, a face photo on the free square and bigger winner names, with a toast on every open Bingo tab when Dorian confirms a win. The Bingo tab now sits before Crawl. (#32)
 
 ### Internal

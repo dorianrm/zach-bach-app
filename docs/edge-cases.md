@@ -83,31 +83,31 @@ A running list of edge cases found while building, and how each one is covered. 
 | Guest reads `/api/state` before the reveal | `{ teamsRevealed: false }`, no rosters or scores | E2E |
 | `/api/state` without a session | 401 | E2E |
 | Guest opens `/admin/crawl` | Sent back to `/admin` | E2E |
-| Dorian reveals, guest phone not reloaded | Rosters and 0 points within ~5 s, own squad highlighted | E2E |
+| Dorian reveals, guest phone not reloaded | Rosters and 0 points within ~5 s, own team highlighted | E2E |
 | Stray tap on Open (Crawl switch) | One tap reveals, like Bingo and Photos. Dorian chose this over a confirm step. Hidden takes it back. | E2E |
-| Crawl Hidden | Guests see "Teams are revealed after Friday dinner." and a one-line hint in one card (`teaser` in `content/crawl.ts`), no rules. The rules show with the squads, with no reload. | E2E |
-| Reveal tapped too early | Hidden on the Crawl switch sends phones back to "Teams are revealed after Friday dinner." within ~5 s. Anyone who already looked has seen the squads. | E2E |
+| Crawl Hidden | Guests see "Teams are revealed after Friday dinner." and a one-line hint in one card (`teaser` in `content/crawl.ts`), no rules. The rules show with the teams, with no reload. | E2E |
+| Reveal tapped too early | Hidden on the Crawl switch sends phones back to "Teams are revealed after Friday dinner." within ~5 s. Anyone who already looked has seen the teams. | E2E |
 | Locked picked while Hidden (Crawl) | Reveals the teams and ends the crawl in one step (no tie) | None |
 | Undone award | Left out of the totals | Unit |
 | Dorian awards +2, guest phone not reloaded | New total within ~5 s, and a line in the Live feed | E2E |
 | Dorian undoes it | Guest total drops back within ~5 s. The row stays in the database with `undone_at` set. | E2E |
 | Undone award in team history | Left out of the history | Unit, E2E |
-| The race before anyone scores | Every squad shares 1st, no crown, empty bars (no divide by zero) | Unit |
-| Two squads tied at the top | Both show 1 and a crown, "Tied for 1st" | Unit |
-| Squad below the leader | "N behind" and a bar sized against the leader | Unit, E2E |
+| The race before anyone scores | Every team shares 1st, no crown, empty bars (no divide by zero) | Unit |
+| Two teams tied at the top | Both show 1 and a crown, "Tied for 1st" | Unit |
+| Team below the leader | "N behind" and a bar sized against the leader | Unit, E2E |
 | Negative total | Bar stays empty, never negative | Unit |
-| Live feed | Every squad's live awards, newest first. A placement's 1st comes before its 2nd. Five show, the rest behind "Show all". | Unit, E2E |
+| Live feed | Every team's live awards, newest first. A placement's 1st comes before its 2nd. Five show, the rest behind "Show all". | Unit, E2E |
 | Feed times | "now", then "2m", then the Pacific clock from an hour on. Before the phone clock loads, the clock time. | Unit |
-| Challenge card after an award | "Won by" each squad that got it. A placement shows 1st only. Undo turns it back to "Open". | Unit, E2E |
+| Challenge card after an award | "Won by" each team that got it. A placement shows 1st only. Undo turns it back to "Open". | Unit, E2E |
 | Newest award is a bingo row (T7) | "Undo last" skips it and takes back the newest award Dorian gave | E2E |
 | Nothing left to undo | "No awards to undo.", button disabled. A stale page gets "Nothing to undo." | E2E |
 | Two undo taps race | The second one finds the row already undone and says so, never undoes two rows | Not tested |
-| Bonus with no squad, points outside 1 to 10, or a note over 60 characters | Toast with the reason, nothing saved | Unit |
+| Bonus with no team, points outside 1 to 10, or a note over 60 characters | Toast with the reason, nothing saved | Unit |
 | Blank note | History and toast say "Bonus" | Unit |
 | Award times | History shows Pacific time, whatever the phone's time zone | Unit |
-| After "Give points" | Squad and points stay picked, the note clears. React's form reset is not used: it could land after the next pick and switch it back. | E2E |
+| After "Give points" | Team and points stay picked, the note clears. React's form reset is not used: it could land after the next pick and switch it back. | E2E |
 | Two teams tied | Content order (`teams.sort`) | Unit |
-| Guest with no team (Zach) | Not on any roster, no "Your squad" | Unit |
+| Guest with no team (Zach) | Not on any roster, no "Your team" | Unit |
 | Guest reads `/api/state` after a stop reveal | Only revealed stops. Upcoming stops never leave the server. | E2E |
 | Route strip | Done stops filled with a check, the current one glowing ("Here"), the rest hollow with "?" and the last one "Final". Only the stop count reaches the phone, never upcoming names. | E2E |
 | Route after the final | No stop glows. The title says "Final". | Not tested |
@@ -118,11 +118,11 @@ A running list of edge cases found while building, and how each one is covered. 
 | Stop revealed too early | "Hide last stop" (two taps) takes it off phones. Points already given stay. | E2E |
 | Every stop revealed | No "Reveal next stop" panel | Not tested |
 | Award a head-to-head challenge with one tap | Server refuses: "That one is head to head. Enter the placement." | Not tested |
-| Placement with one squad picked twice, or no 2nd | "A squad can only place once." or "Pick 1st and 2nd." | Unit |
-| Placement with only 2 squads | 3rd is optional, so 3 and 2 points | Unit |
+| Placement with one team picked twice, or no 2nd | "A team can only place once." or "Pick 1st and 2nd." | Unit |
+| Placement with only 2 teams | 3rd is optional, so 3 and 2 points | Unit |
 | Undo right after a placement | Takes back all of its rows at once (one insert, same `created_at`) | E2E |
-| Award saved | The challenge pick clears, so a second squad tap cannot repeat it | Manual |
-| Locked with the top two tied (Crawl) | Refused with a toast naming the tied squads. The switch stays on Open. | Unit, E2E |
+| Award saved | The challenge pick clears, so a second team tap cannot repeat it | Manual |
+| Locked with the top two tied (Crawl) | Refused with a toast naming the tied teams. The switch stays on Open. | Unit, E2E |
 | After the final | Every phone shows the winner. Award, bonus and undo are gone and the server refuses them. | E2E |
 | Challenge nobody took, after the final | Says "Closed" instead of "Open", because points are locked | E2E |
 | Final tapped by mistake | Live on the Crawl switch clears the final. Award controls come back, points stay. | E2E |
@@ -245,7 +245,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Guest on another tab when a win is confirmed | No toast there (only the Bingo tab polls). The podium shows it on the next visit. | Accepted |
 | Tile text edited after cards exist | Cards show the new text. Reordering or adding tiles would scramble cards. | Accepted |
 | Guest marks all 24 tiles | No blackout yet. "Blackout! Find Dorian to check your card." Shows at the top of the admin board with "Check blackout" and 3 random marked tiles to check. | E2E |
-| Dorian confirms a blackout | "Blackout: <name>" in a full-width row under the podium on every phone within ~5 s. +3 for the squad, source `blackout`. | E2E |
+| Dorian confirms a blackout | "Blackout: <name>" in a full-width row under the podium on every phone within ~5 s. +3 for the team, source `blackout`. | E2E |
 | Full card after someone else got the blackout | "Blackout! Someone already got the blackout." | E2E |
 | Blackout winner whose line is not confirmed yet | Sees both "Bingo! Find Dorian to check your card." and "Blackout! You got the blackout." Both are true. | Accepted |
 | Line winner blacks out | Keeps the line place and also gets the blackout | E2E |
@@ -324,7 +324,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Between events (Saturday morning) | The big card shows the next event as "Next up" | E2E |
 | After the weekend | Plan goes back to the full itinerary, with no countdown | E2E |
 | Visitor not signed in, during the weekend | One tile asks them to sign in | E2E |
-| Squads not revealed, or guest with no squad | No squad tile | Not tested |
+| Teams not revealed, or guest with no team | No team tile | Not tested |
 | No bingo card yet (Bingo tab never opened) | No bingo tile. Plan never creates a card | Not tested |
 | First load during the weekend | The page shows the itinerary for a moment, then the live view once the page script runs | Accepted |
 | Plan view set to Live | Every phone shows the live view, even before or after the weekend (Next up before it starts) | E2E |
