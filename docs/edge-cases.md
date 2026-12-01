@@ -85,7 +85,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Guest opens `/admin/crawl` | Sent back to `/admin` | E2E |
 | Dorian reveals, guest phone not reloaded | Rosters and 0 points within ~5 s, own squad highlighted | E2E |
 | Stray tap on Open (Crawl switch) | One tap reveals, like Bingo and Photos. Dorian chose this over a confirm step. Hidden takes it back. | E2E |
-| Crawl Hidden | Guests see only "Teams revealed soon.", no rules. The rules show with the squads, with no reload. | E2E |
+| Crawl Hidden | Guests see a one-line teaser (`teaser` in `content/crawl.ts`) and "Teams revealed soon.", no rules. The rules show with the squads, with no reload. | E2E |
 | Reveal tapped too early | Hidden on the Crawl switch sends phones back to "Teams revealed soon." within ~5 s. Anyone who already looked has seen the squads. | E2E |
 | Locked picked while Hidden (Crawl) | Reveals the teams and ends the crawl in one step (no tie) | None |
 | Undone award | Left out of the totals | Unit |
