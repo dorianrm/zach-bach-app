@@ -128,7 +128,7 @@ Palette "Dusk", picked Nov 29 after trying it on a preview, from the directions 
 - **Header:** deep indigo with a strong violet and blue glow that drifts slowly. The full header (title, dates, countdown) is on Plan and the gate only. Every other page gets a compact header, so content starts higher.
 - **Two accents, two jobs.** Cobalt is for things you tap (links, map addresses, the active tab). Yellow is for what matters now: times, "Now", your squad's score, marked bingo squares. Primary buttons are a blue-to-violet gradient with white text (`bg-primary text-hero-text`). Section labels stay quiet in muted lavender-gray.
 - **Raised cards.** Rounder corners (20px), a thin outline, a faint top light and a soft violet shadow, so cards separate from the page.
-- **Plan has two states.** Before the weekend: countdown tiles, Add to calendar, and the full itinerary as a timeline (big day headings, a dot per event). From the first start to the last end, by the phone's clock: a live view with a big Now card (or Next up between events), Up next, the guest's tiles (squad, bingo, latest photo), a short weekend timeline, and the full plan one tap away. After the weekend it goes back to the itinerary. On Plan admin (`/admin/plan`), Dorian can force either view (Live now, Itinerary) or leave it on Auto (`settings.plan_view`, no row means Auto). Plan admin also edits each event's start, end, place and address (`settings.itinerary_edits`, keyed by card tag, on top of `content/itinerary.ts`). Plan, the live window, the live dot, the calendar file and the photo tag guess all follow. Reset puts back the content's values.
+- **Plan has two states.** Before the weekend: countdown tiles, Add to calendar, and the full itinerary as a timeline (big day headings, a dot per event). From the first start to the last end, by the phone's clock: a live view with a big Now card (or Next up between events), Up next, the guest's tiles (squad, bingo, latest photo), a short weekend timeline, and the full plan one tap away. After the weekend it goes back to the itinerary. On Plan admin (`/admin/plan`), Dorian can force either view (Live, Itinerary) or leave it on Auto (`settings.plan_view`, no row means Auto). Plan admin also edits each event's start, end, place and address (`settings.itinerary_edits`, keyed by card tag, on top of `content/itinerary.ts`). Plan, the live window, the live dot, the calendar file and the photo tag guess all follow. Reset puts back the content's values.
 - **Mature, lightly themed.** Airsoft is the "Final round." Teams are "squads." No game UI chrome, no "OBJ" or "Operation" language.
 - **Palette source:** Zach's colorway (cobalt, from his Tacoma and a custom controller), warmed toward indigo and violet for a night out.
 
@@ -190,8 +190,8 @@ Build these first in T1, then build every page from them.
 | Component | What it is |
 | --- | --- |
 | `PageShell` | Header band, content area, and `TabBar` |
-| `ModeSwitch` | An admin switch in one row: one tap per state, the current one in yellow, and one line under it for what that state means. Bingo, Crawl, Photos and Plan admin use it. Crawl's answers show as a toast, because Final can be refused on a tie. Short labels only, so three fit at 375 points. |
-| `TabBar` | Plan, Bingo, Crawl, Photos, Me (the order of the night: dinner bingo, then the crawl). Active tab in `--color-link`. A yellow "Soon" pill sits on each tab Dorian has not opened yet: Crawl while it is Hidden, Bingo while it is Hidden, Photos until uploads open (`TabBarLoader`, one settings read per page load). Me (`/more`, id `more`) shows the name grid when signed out, "Change PIN" (not for Dorian), "Switch guest" and "Sign out" when signed in and, for Dorian, an Organizer section with one link per admin page (`lib/organizer.ts`). |
+| `ModeSwitch` | An admin switch in one row: one tap per state, the current one in yellow, and one line under it for what that state means. Bingo, Crawl and Photos all use Hidden, Open, Locked. Plan uses Auto, Live, Itinerary, because it picks a view by the clock. Crawl's answers show as a toast, because Locked can be refused on a tie. Short labels only, so three fit at 375 points. |
+| `TabBar` | Plan, Bingo, Crawl, Photos, Me (the order of the night: dinner bingo, then the crawl). Active tab in `--color-link`. A yellow "Soon" pill sits on each tab Dorian has not opened yet: Crawl while it is Hidden, Bingo while it is Hidden, Photos while it is Hidden (`TabBarLoader`, one settings read per page load). Me (`/more`, id `more`) shows the name grid when signed out, "Change PIN" (not for Dorian), "Switch guest" and "Sign out" when signed in and, for Dorian, an Organizer section with one link per admin page (`lib/organizer.ts`). |
 | `DayHeading` | Yellow uppercase section label |
 | `EventCard` | Time column plus body. `now` variant adds the yellow border and a "Now" tag. |
 | `Button` | `primary` (yellow, dark text) and `secondary` (outline in `--color-line`) |
@@ -223,7 +223,7 @@ If missed: send the itinerary as a group chat message.
 - Supabase project. Migration `0001`: a `settings` table (`key`, `value` jsonb), with RLS on.
 - `lib/db.ts` with the server-only Supabase client
 - `GET /api/health`: reads one `settings` row and returns ok
-- Daily Vercel cron on `/api/health`. A free Supabase project pauses after 1 week without traffic, so this keeps it awake through the upload window (Dec 27).
+- Daily Vercel cron on `/api/health`. A free Supabase project pauses after 1 week without traffic, so this keeps it awake while guests still upload after the weekend.
 - `content/itinerary.ts` and the `/` page
 - `GET /api/calendar.ics`, with `?events=` to keep only picked cards (by tag)
 - Env vars: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
@@ -345,7 +345,7 @@ Scores are always computed from `awards`, never stored. Undo and history then wo
 **Behavior**
 
 - Before the reveal: `/crawl` shows "Teams revealed soon." `/api/state` sends no rosters or scores.
-- Dorian sees the rosters on `/admin/crawl` before the reveal. The Crawl switch (Hidden, Live, Final, one row at the top) reveals with one tap on Live. Hidden takes the rosters back, for a reveal tapped too early.
+- Dorian sees the rosters on `/admin/crawl` before the reveal. The Crawl switch (Hidden, Open, Locked, one row at the top) reveals with one tap on Open. Hidden takes the rosters back, for a reveal tapped too early.
 - After: rosters with team colors, the guest's own team highlighted, and team totals.
 
 **Done when**
@@ -394,7 +394,7 @@ Scores are always computed from `awards`, never stored. Undo and history then wo
 | `hideLastStop()` | Clears `revealed_at` on the newest revealed stop |
 | `award(challengeId, teamId)` | One `awards` row with the challenge's points |
 | `placement(challengeId, [first, second, third])` | Three rows: 3, 2, 1 |
-| `setCrawlMode(mode)` | Hidden: `teams_revealed` and `crawl_final` false. Live: revealed, not final. Final: both true. |
+| `setCrawlMode(mode)` | Hidden: `teams_revealed` and `crawl_final` false. Open: revealed, not final. Locked: both true. |
 
 - `/api/state` adds revealed stops, their challenges, and `crawlFinal`
 
@@ -403,8 +403,8 @@ Scores are always computed from `awards`, never stored. Undo and history then wo
 - Guests see the rules, the current stop with a map link and its challenges, anytime challenges, and past stops collapsed.
 - Upcoming stops are never sent to the browser.
 - Admin award buttons show the current stop's challenges first, then anytime challenges. Award = pick the challenge, then the team.
-- Final on the Crawl switch: if the top two totals tie, a toast warns and the switch stays on Live. Zach picks a tiebreaker game. Dorian enters it as a +1 bonus, then taps Final.
-- After Final, every phone shows the winning team, and award controls are disabled. Live reopens the crawl with points as they are.
+- Locked on the Crawl switch ends the crawl (`crawl_final`). If the top two totals tie, a toast warns and the switch stays on Open. Zach picks a tiebreaker game. Dorian enters it as a +1 bonus, then taps Locked.
+- After Locked, every phone shows the winning team, and award controls are disabled. Open reopens the crawl with points as they are.
 - A route change on the night: edit `content/crawl.ts`, push, re-run the seed. The paper passport is the fallback.
 
 **Done when**
@@ -536,7 +536,7 @@ If missed: a shared Google Photos album link in the group chat.
 1. The guest picks one or more photos.
 2. The client reads the original timestamp with `exifr`, before resizing strips it.
 3. The client resizes: full size at max 2000 px (~500 KB JPEG) and a 400 px thumbnail. This also converts HEIC.
-4. `createUploadUrls` checks the session and the upload window (Fri Dec 18 6:00 PM to the end of Sun Dec 27, Pacific, so guests have the week after to upload), then returns two signed upload URLs per photo.
+4. `createUploadUrls` checks the session and that the upload switch is Open, then returns two signed upload URLs per photo.
 5. The client uploads both files straight to the bucket, one photo at a time, with progress.
 6. `savePhoto` inserts the row with caption and `taken_at`.
 
@@ -545,7 +545,7 @@ If missed: a shared Google Photos album link in the group chat.
 - The grid uses signed thumbnail URLs that last 1 hour. Tap a photo for a signed full-size URL.
 - Plain `<img>` tags, not `next/image`. Photos are already resized, and this avoids Vercel's image optimization quota.
 - Each photo shows the uploader's name and caption. No polling. Guests pull to refresh.
-- Upload switch on `/admin/photos` (`settings.uploads_mode`): Auto (the window), Open now (testing before the weekend), Closed (stops uploads if something goes wrong). No row means Auto. It replaced an `UPLOADS_OPEN` env var, so no redeploy is needed.
+- Upload switch on `/admin/photos` (`settings.uploads_mode`): Hidden (before the weekend, "Soon" on the tab), Open (Dorian taps it Fri Dec 18 at 6:00 PM, or earlier for testing), Locked (stops uploads, the gallery stays). The same three words as Bingo and Crawl. No row means Hidden, and the old values `auto` and `closed` read as Hidden and Locked. There is no timer: Dorian chose one switch model over an automatic open. It replaced an `UPLOADS_OPEN` env var, so no redeploy is needed.
 
 **Done when**
 
@@ -607,8 +607,8 @@ If missed: a shared Google Photos album link in the group chat.
 
 - [ ] Real guest names and teams in `content/guests.ts`, then seed
 - [ ] Real Vercel env vars, including a fresh `ADMIN_PIN_HASH`
-- [ ] Photos admin upload switch set back to Auto, and no guest left blocked from uploading
-- [ ] Teams hidden on Crawl admin and bingo set to Hidden on Bingo admin, so Crawl and Bingo show "Soon"
+- [ ] Bingo, Crawl and Photos admin all set to Hidden, so the three tabs show "Soon", and no guest left blocked from uploading
+- [ ] On Fri Dec 18 at 6:00 PM: tap Open on Photos admin
 - [ ] Health cron confirmed running
 - [ ] Paper fallbacks printed: bingo cards, crawl passports, tally sheet
 - [ ] Code freeze
