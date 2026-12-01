@@ -65,7 +65,7 @@ export function CrawlView({ initial, myTeamId, rules }: Props) {
         {current ? (
           <>
             <StopTitle stop={current} />
-            <Challenges label="Challenges at this stop" challenges={current.challenges} standings={state.standings} />
+            <Challenges label="Challenges at this stop" challenges={current.challenges} standings={state.standings} final={state.crawlFinal} />
           </>
         ) : (
           <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">First stop revealed soon.</p>
@@ -75,7 +75,7 @@ export function CrawlView({ initial, myTeamId, rules }: Props) {
       {state.anytime.length > 0 && (
         <section className="flex flex-col gap-3">
           <DayHeading>Anytime</DayHeading>
-          <Challenges label="Anytime challenges" challenges={state.anytime} standings={state.standings} />
+          <Challenges label="Anytime challenges" challenges={state.anytime} standings={state.standings} final={state.crawlFinal} />
         </section>
       )}
 
@@ -91,7 +91,7 @@ export function CrawlView({ initial, myTeamId, rules }: Props) {
                 <a href={mapUrl(s.address)} target="_blank" rel="noopener noreferrer" className="text-sm text-link">
                   {s.address}
                 </a>
-                <Challenges label={`${s.name} challenges`} challenges={s.challenges} standings={state.standings} />
+                <Challenges label={`${s.name} challenges`} challenges={s.challenges} standings={state.standings} final={state.crawlFinal} />
               </div>
             </details>
           ))}
@@ -226,8 +226,19 @@ function StopTitle({ stop }: { stop: StopView }) {
   );
 }
 
-// Challenge cards with a point badge, and who took each one so far.
-function Challenges({ label, challenges, standings }: { label: string; challenges: ChallengeView[]; standings: Standing[] }) {
+// Challenge cards with a point badge, and who took each one so far. After the final, one
+// nobody took says Closed, because points are locked.
+function Challenges({
+  label,
+  challenges,
+  standings,
+  final,
+}: {
+  label: string;
+  challenges: ChallengeView[];
+  standings: Standing[];
+  final: boolean;
+}) {
   return (
     <ul aria-label={label} className="grid grid-cols-2 gap-2.5">
       {challenges.map((c) => {
@@ -255,7 +266,7 @@ function Challenges({ label, challenges, standings }: { label: string; challenge
                 ))}
               </p>
             ) : (
-              <p className="text-xs text-muted">Open</p>
+              <p className="text-xs text-muted">{final ? 'Closed' : 'Open'}</p>
             )}
           </li>
         );

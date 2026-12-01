@@ -181,6 +181,8 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-admin-final.png` });
 
   await expect(guest.getByText('Final: Gray Squad wins with 3 points!')).toBeVisible({ timeout: 8_000 });
+  // Points are locked, so a challenge nobody took says Closed, not Open.
+  await expect(guest.getByRole('list', { name: 'Anytime challenges' }).getByRole('listitem').filter({ hasText: 'Squad chant' })).toContainText('Closed');
   await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-final.png` });
 
   // A final tapped too early can be reopened. Points stay.
