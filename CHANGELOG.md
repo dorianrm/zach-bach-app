@@ -14,7 +14,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 ### Added
 
 - **Admin:** Plan admin edits each event's start, end, place and address, with no deploy. Plan, the live view, the calendar file and the photo tag guess follow on the next load. A start that would put events out of order is refused. Reset puts back the original. (#37)
-- **Bingo:** a Hidden, Open, Locked switch on Bingo admin. Bingo starts hidden, so no one gets a head start, and Locked keeps cards and winners up after bingo with no more marks. The tab bar shows a yellow "Soon" pill on Crawl, Bingo and Photos until each one opens. The Bingo, Crawl, Photos and Plan admin switches now sit in one row. Bingo, Crawl and Photos use the same three states (Hidden, Open, Locked), one tap each. Photos no longer opens on a timer: Dorian taps Open. (#36)
+- **Bingo:** a Hidden, Open, Locked switch on Bingo admin. Bingo starts hidden, so no one gets a head start, and Locked keeps cards and winners up after bingo with no more marks. The tab bar shows a yellow "Soon" pill on Crawl, Bingo and Photos until each one opens. The Bingo, Crawl, Photos and Plan admin switches now sit in one row. Bingo, Crawl and Photos use the same three states (Hidden, Open, Locked), one tap each. Photos no longer opens on a timer: Dorian taps Open. Bingo and Crawl admin put the switch in its own "Guests see" panel and label each group of tools. (#36)
 
 ### Changed
 
