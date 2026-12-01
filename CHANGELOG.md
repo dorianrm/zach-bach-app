@@ -14,7 +14,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 ### Added
 
 - **Admin:** Plan admin edits each event's start, end, place and address, with no deploy. Plan, the live view, the calendar file and the photo tag guess follow on the next load. A start that would put events out of order is refused. Reset puts back the original. (#37)
-- **Bingo:** hidden until Dorian taps Open bingo on Bingo admin, like Reveal teams on the crawl, so no one gets a head start. The tab bar shows a yellow "Soon" pill on Crawl, Bingo and Photos until each one opens. (#TBD)
+- **Bingo:** hidden until Dorian taps Open bingo on Bingo admin, like Reveal teams on the crawl, so no one gets a head start. The tab bar shows a yellow "Soon" pill on Crawl, Bingo and Photos until each one opens. (#36)
 
 ### Changed
 
