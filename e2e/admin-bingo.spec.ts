@@ -90,15 +90,8 @@ test('Dorian sees every player, and removing a wrong win keeps the other places'
     { team_id: 'red', points: 3, note: 'Bingo 1st: Alex Weirth' },
     { team_id: 'gray', points: 1, note: 'Bingo 3rd: Chris Acosta' },
   ]);
-  // 2nd was not the last place taken, so it stays empty. Ben can still play.
+  // The next confirm gets the lowest free place: the freed 2nd.
   await giveFullLine('Dorian Raboy');
-  expect(await claimBingoPlace('Dorian Raboy')).toBeNull();
-
-  // Removing the last place taken opens the places after the highest one left:
-  // only 1st remains, so the next lines get 2nd, then 3rd.
-  await page.reload();
-  await page.getByText("Remove Chris Acosta's win").click();
-  await submitAction(page, 'Yes, remove 3rd');
   expect(await claimBingoPlace('Dorian Raboy')).toBe(2);
 });
 
