@@ -14,10 +14,5 @@ start . zach-bach-app
 
 # Stack 2: the same config, pins and migrations, with ports 544xx. Rebuilt on every start, so it
 # always follows supabase/.
-dir=.e2e-stack-2
-mkdir -p "$dir/supabase/.temp"
-sed -E -e 's/"project_id": "zach-bach-app"/"project_id": "zach-bach-app-2"/' \
-  -e 's/"(port|shadow_port)": 543/"\1": 544/' supabase/config.jsonc > "$dir/supabase/config.jsonc"
-cp supabase/.temp/rest-version supabase/.temp/storage-version "$dir/supabase/.temp/"
-ln -sfn ../../supabase/migrations "$dir/supabase/migrations"
-start "$dir" zach-bach-app-2
+sh scripts/e2e-stack-dir.sh
+start .e2e-stack-2 zach-bach-app-2

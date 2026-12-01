@@ -65,7 +65,7 @@ function readEnvFile(path: string): Record<string, string> {
   );
 }
 
-// The Supabase CLI folder of each local stack. scripts/db-start.sh makes stack 2.
+// The Supabase CLI folder of each local stack. scripts/e2e-stack-dir.sh makes stack 2.
 export const stackDir = (slot: number) => (slot === 0 ? '.' : `.e2e-stack-${slot + 1}`);
 
 const stacks = new Map<number, Record<string, string>>();
@@ -75,6 +75,9 @@ function localStack(slot: number): Record<string, string> {
 }
 
 function readStack(slot: number): Record<string, string> {
+  // The stacks run once per Mac, so a worktree that never ran `npm run db:start` has no
+  // stack 2 folder, and the CLI cannot find the running stack without it.
+  if (slot > 0 && !existsSync(`${stackDir(slot)}/supabase/config.jsonc`)) execSync('sh scripts/e2e-stack-dir.sh');
   try {
     return Object.fromEntries(
       execSync(`supabase status --workdir ${stackDir(slot)} -o env`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
