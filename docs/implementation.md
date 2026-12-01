@@ -190,8 +190,8 @@ Build these first in T1, then build every page from them.
 | Component | What it is |
 | --- | --- |
 | `PageShell` | Header band, content area, and `TabBar` |
-| `ModeSwitch` | An admin switch in one row: one tap per state, the current one in yellow, and one line under it for what that state means. Bingo, Photos and Plan admin use it. Short labels only, so three fit at 375 points. |
-| `TabBar` | Plan, Bingo, Crawl, Photos, Me (the order of the night: dinner bingo, then the crawl). Active tab in `--color-link`. A yellow "Soon" pill sits on each tab Dorian has not opened yet: Crawl until Reveal teams, Bingo while it is Hidden, Photos until uploads open (`TabBarLoader`, one settings read per page load). Me (`/more`, id `more`) shows the name grid when signed out, "Change PIN" (not for Dorian), "Switch guest" and "Sign out" when signed in and, for Dorian, an Organizer section with one link per admin page (`lib/organizer.ts`). |
+| `ModeSwitch` | An admin switch in one row: one tap per state, the current one in yellow, and one line under it for what that state means. Bingo, Crawl, Photos and Plan admin use it. Crawl's answers show as a toast, because Final can be refused on a tie. Short labels only, so three fit at 375 points. |
+| `TabBar` | Plan, Bingo, Crawl, Photos, Me (the order of the night: dinner bingo, then the crawl). Active tab in `--color-link`. A yellow "Soon" pill sits on each tab Dorian has not opened yet: Crawl while it is Hidden, Bingo while it is Hidden, Photos until uploads open (`TabBarLoader`, one settings read per page load). Me (`/more`, id `more`) shows the name grid when signed out, "Change PIN" (not for Dorian), "Switch guest" and "Sign out" when signed in and, for Dorian, an Organizer section with one link per admin page (`lib/organizer.ts`). |
 | `DayHeading` | Yellow uppercase section label |
 | `EventCard` | Time column plus body. `now` variant adds the yellow border and a "Now" tag. |
 | `Button` | `primary` (yellow, dark text) and `secondary` (outline in `--color-line`) |
@@ -319,7 +319,7 @@ If missed: paper passports for the route and challenges, and Zach's tally sheet 
 
 ### T3: Reveal teams + scoreboard
 
-**Slice:** Dorian taps "Reveal teams." Guest phones show rosters and a scoreboard at 0 points.
+**Slice:** Dorian taps Live on the Crawl switch. Guest phones show rosters and a scoreboard at 0 points.
 
 **Adds**
 
@@ -328,7 +328,7 @@ If missed: paper passports for the route and challenges, and Zach's tally sheet 
 - Client polling hook, 5 s, paused when the tab is hidden
 - `/crawl` guest page (joined guests only) and `/admin/crawl`, linked from the Organizer section on More
 - `settings.teams_revealed` row, `false` until the reveal
-- Server actions `revealTeams()` and `hideTeams()`: set `settings.teams_revealed` to `true` or `false`
+- Server action `setCrawlMode()` (the Crawl switch, see T5): Hidden sets `settings.teams_revealed` to `false`, Live and Final set it to `true`
 
 **Score query**
 
@@ -345,7 +345,7 @@ Scores are always computed from `awards`, never stored. Undo and history then wo
 **Behavior**
 
 - Before the reveal: `/crawl` shows "Teams revealed soon." `/api/state` sends no rosters or scores.
-- Dorian sees the rosters on `/admin/crawl` before the reveal. "Reveal teams" and "Hide teams" each take two taps. Hiding is for a reveal tapped too early.
+- Dorian sees the rosters on `/admin/crawl` before the reveal. The Crawl switch (Hidden, Live, Final, one row at the top) reveals with one tap on Live. Hidden takes the rosters back, for a reveal tapped too early.
 - After: rosters with team colors, the guest's own team highlighted, and team totals.
 
 **Done when**
@@ -394,7 +394,7 @@ Scores are always computed from `awards`, never stored. Undo and history then wo
 | `hideLastStop()` | Clears `revealed_at` on the newest revealed stop |
 | `award(challengeId, teamId)` | One `awards` row with the challenge's points |
 | `placement(challengeId, [first, second, third])` | Three rows: 3, 2, 1 |
-| `finalize()` | `settings.crawl_final = true` |
+| `setCrawlMode(mode)` | Hidden: `teams_revealed` and `crawl_final` false. Live: revealed, not final. Final: both true. |
 
 - `/api/state` adds revealed stops, their challenges, and `crawlFinal`
 
@@ -403,8 +403,8 @@ Scores are always computed from `awards`, never stored. Undo and history then wo
 - Guests see the rules, the current stop with a map link and its challenges, anytime challenges, and past stops collapsed.
 - Upcoming stops are never sent to the browser.
 - Admin award buttons show the current stop's challenges first, then anytime challenges. Award = pick the challenge, then the team.
-- `finalize()`: if the top two totals tie, the admin page warns instead of finalizing. Zach picks a tiebreaker game. Dorian enters it as a +1 bonus, then finalizes.
-- After `finalize()`, every phone shows the winning team, and award controls are disabled.
+- Final on the Crawl switch: if the top two totals tie, a toast warns and the switch stays on Live. Zach picks a tiebreaker game. Dorian enters it as a +1 bonus, then taps Final.
+- After Final, every phone shows the winning team, and award controls are disabled. Live reopens the crawl with points as they are.
 - A route change on the night: edit `content/crawl.ts`, push, re-run the seed. The paper passport is the fallback.
 
 **Done when**

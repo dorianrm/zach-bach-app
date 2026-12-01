@@ -84,9 +84,9 @@ A running list of edge cases found while building, and how each one is covered. 
 | `/api/state` without a session | 401 | E2E |
 | Guest opens `/admin/crawl` | Sent back to `/admin` | E2E |
 | Dorian reveals, guest phone not reloaded | Rosters and 0 points within ~5 s, own squad highlighted | E2E |
-| Stray tap on "Reveal teams" | Needs a second tap ("Yes, reveal to everyone") | E2E |
-| Reveal tapped too early | "Hide teams" sends phones back to "Teams revealed soon." within ~5 s. Anyone who already looked has seen the squads. | E2E |
-| "Hide teams" right after a reveal | Opens closed, so the first tap opens it (React used to reuse the open reveal panel) | E2E |
+| Stray tap on Live (Crawl switch) | One tap reveals, like Bingo and Photos. Dorian chose this over a confirm step. Hidden takes it back. | E2E |
+| Reveal tapped too early | Hidden on the Crawl switch sends phones back to "Teams revealed soon." within ~5 s. Anyone who already looked has seen the squads. | E2E |
+| Final picked while Hidden | Reveals the teams and ends the crawl in one step (no tie) | None |
 | Undone award | Left out of the totals | Unit |
 | Dorian awards +2, guest phone not reloaded | New total within ~5 s, and a line in the Live feed | E2E |
 | Dorian undoes it | Guest total drops back within ~5 s. The row stays in the database with `undone_at` set. | E2E |
@@ -113,7 +113,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | No stops in content | No route strip, the title says "0 stops" | Not tested |
 | No stop revealed yet | "First stop revealed soon." Anytime challenges and rules still show. | E2E |
 | Stop revealed, guest phone not reloaded | New current stop with a map link within ~5 s. The previous stop moves to "Past stops". | E2E |
-| Dorian reveals a stop before the teams | Not possible: "Reveal teams first." replaces the stop panel, and the server refuses. Guests get no stops before the teams reveal. | E2E |
+| Dorian reveals a stop before the teams | Not possible: "Set the crawl to Live first." replaces the stop panel, and the server refuses. Guests get no stops before the teams reveal. | E2E |
 | Stop revealed too early | "Hide last stop" (two taps) takes it off phones. Points already given stay. | E2E |
 | Every stop revealed | No "Reveal next stop" panel | Not tested |
 | Award a head-to-head challenge with one tap | Server refuses: "That one is head to head. Enter the placement." | Not tested |
@@ -121,9 +121,9 @@ A running list of edge cases found while building, and how each one is covered. 
 | Placement with only 2 squads | 3rd is optional, so 3 and 2 points | Unit |
 | Undo right after a placement | Takes back all of its rows at once (one insert, same `created_at`) | E2E |
 | Award saved | The challenge pick clears, so a second squad tap cannot repeat it | Manual |
-| Final with the top two tied | Refused with a toast naming the tied squads | Unit, E2E |
+| Final with the top two tied | Refused with a toast naming the tied squads. The switch stays on Live. | Unit, E2E |
 | After the final | Every phone shows the winner. Award, bonus and undo are gone and the server refuses them. | E2E |
-| Final tapped by mistake | "Reopen crawl" (two taps) clears the final. Award controls come back, points stay. | E2E |
+| Final tapped by mistake | Live on the Crawl switch clears the final. Award controls come back, points stay. | E2E |
 | Test run before the crawl | "Reset crawl" (two taps, last on the page) hides teams and stops, clears the final, takes back every award | E2E |
 | Reset crawl after bingo head starts (T7) | Bingo rows stay. Other awards are marked undone, not deleted, so SQL can bring them back. | E2E |
 | Challenge removed from `content/crawl.ts` after it was awarded | Re-seed deletes it. Its awards keep their points and lose the link. | Not tested |
