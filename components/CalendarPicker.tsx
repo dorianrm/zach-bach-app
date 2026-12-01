@@ -8,10 +8,10 @@ export type CalendarEvent = { tag: string; title: string; when: string; googleUr
 const sheetButton =
   'flex min-h-12 w-full flex-col items-center justify-center rounded-full px-6 py-2 text-[15px] font-semibold no-underline';
 
-// One button opens a sheet. The guest picks a calendar (Apple or Google), then ticks the events they attend.
-// Apple: one calendar file holds every ticked event.
+// One button opens a sheet. The guest picks a calendar (Apple or Google).
+// Apple: the guest ticks the events they attend, and one calendar file holds them all.
 // Google: a link holds one event, and phones block opening several tabs from one tap,
-// so each ticked event gets its own Google button.
+// so every event gets its own Google button, and tapping it is the pick.
 // `variant` styles the opening button: primary on the Plan header.
 export function CalendarPicker({ events, variant = 'secondary' }: { events: CalendarEvent[]; variant?: 'primary' | 'secondary' }) {
   const sheet = useRef<HTMLDialogElement>(null);
@@ -26,18 +26,13 @@ export function CalendarPicker({ events, variant = 'secondary' }: { events: Cale
       if (!next.delete(tag)) next.add(tag);
       return next;
     });
-    setOpened((prev) => {
-      const next = new Set(prev);
-      next.delete(tag);
-      return next;
-    });
   };
   const open = () => {
     setOpened(new Set());
     sheet.current?.showModal();
   };
 
-  // Content order, so the file and the Google buttons go by time.
+  // Content order, so the file goes by time.
   const chosen = events.filter((e) => picked.has(e.tag));
 
   return (
@@ -90,62 +85,55 @@ export function CalendarPicker({ events, variant = 'secondary' }: { events: Cale
             ))}
           </ul>
 
-          <ul className="flex flex-col">
-            {events.map((e) => (
-              <li key={e.tag} className="border-t border-line first:border-t-0">
-                <label className="flex min-h-12 items-center gap-3 py-2 text-[15px]">
-                  <input
-                    type="checkbox"
-                    checked={picked.has(e.tag)}
-                    onChange={() => toggle(e.tag)}
-                    className="size-5 shrink-0 accent-link"
-                  />
-                  <span className="flex min-w-0 flex-col">
-                    <span className="font-mono text-xs text-muted">{e.when}</span>
-                    <span>{e.title}</span>
-                  </span>
-                </label>
-              </li>
-            ))}
-          </ul>
-
-          {chosen.length === 0 ? (
-            <p className="text-sm text-muted">Pick at least one event.</p>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {app === 'apple' ? (
+          {app === 'apple' ? (
+            <>
+              <ul className="flex flex-col">
+                {events.map((e) => (
+                  <li key={e.tag} className="border-t border-line first:border-t-0">
+                    <label className="flex min-h-12 items-center gap-3 py-2 text-[15px]">
+                      <input
+                        type="checkbox"
+                        checked={picked.has(e.tag)}
+                        onChange={() => toggle(e.tag)}
+                        className="size-5 shrink-0 accent-link"
+                      />
+                      <span className="flex min-w-0 flex-col">
+                        <span className="font-mono text-xs text-muted">{e.when}</span>
+                        <span>{e.title}</span>
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+              {chosen.length === 0 ? (
+                <p className="text-sm text-muted">Pick at least one event.</p>
+              ) : (
                 <a
                   href={`/api/calendar.ics?events=${chosen.map((e) => encodeURIComponent(e.tag)).join(',')}`}
                   className={`${sheetButton} bg-primary text-hero-text`}
                 >
                   Apple Calendar ({chosen.length})
                 </a>
-              ) : (
-                <>
-                  {chosen.map((e) => (
-                    <a
-                      key={e.tag}
-                      href={e.googleUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setOpened((prev) => new Set(prev).add(e.tag))}
-                      className={`${sheetButton} border border-line text-text`}
-                    >
-                      {opened.has(e.tag) ? (
-                        <>
-                          Opened
-                          <span className="text-xs font-normal text-muted">{e.title}</span>
-                        </>
-                      ) : (
-                        `${e.title} ↗`
-                      )}
-                    </a>
-                  ))}
-                  <p className="text-center text-sm text-muted">
-                    Google adds one event per tap. Tap each one and save it there.
-                  </p>
-                </>
               )}
+            </>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {events.map((e) => (
+                <a
+                  key={e.tag}
+                  href={e.googleUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setOpened((prev) => new Set(prev).add(e.tag))}
+                  className={`${sheetButton} border border-line text-text`}
+                >
+                  <span className="font-mono text-xs font-normal text-muted">{opened.has(e.tag) ? 'Opened' : e.when}</span>
+                  <span>{opened.has(e.tag) ? e.title : `${e.title} ↗`}</span>
+                </a>
+              ))}
+              <p className="text-center text-sm text-muted">
+                Google adds one event per tap. Tap each one and save it there.
+              </p>
             </div>
           )}
         </div>
