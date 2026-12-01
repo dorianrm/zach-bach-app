@@ -5,7 +5,7 @@ import { Confetti, confettiPieces, type ConfettiPiece } from '@/components/Confe
 import { bestLine, finishedLines, finishingSquares, hasBlackout } from '@/lib/bingo-lines';
 import { usePolled } from '@/lib/poll';
 import { setMark } from './actions';
-import { BingoTitle, ordinal, Podium, WhoIsClose, type BingoLive } from './WinnersBanner';
+import { BingoTitle, ordinal, Podium, useWinToasts, WhoIsClose, type BingoLive } from './WinnersBanner';
 
 type Props = {
   name: string;
@@ -32,6 +32,7 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
   // /admin/bingo shows up here within ~5 s. Guest names are unique. The place stays even if
   // the line is unmarked.
   const { winners, progress, blackout } = usePolled('/api/bingo', initial);
+  useWinToasts(winners, blackout, name);
   const place = winners.find((w) => w.name === name)?.place;
   const placesTaken = Math.max(0, ...winners.map((w) => w.place)) >= 3;
   // Taps that the server has not answered yet. Server actions run one at a time, so an
@@ -148,8 +149,8 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
           Not saved. Check your signal and tap again.
         </p>
       )}
-      <WhoIsClose progress={progress} me={{ name, best: bestLine(marks) }} />
       <Podium winners={winners} blackout={blackout} />
+      <WhoIsClose progress={progress} me={{ name, best: bestLine(marks) }} />
     </>
   );
 }
