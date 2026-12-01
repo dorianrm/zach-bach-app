@@ -75,6 +75,12 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
     <>
       {burst && <Confetti pieces={burst} onDone={endBurst} />}
       <BingoTitle oneAway={near.size > 0} />
+      {/* Above the card, so the tab bar never covers it. */}
+      {locked && (
+        <p role="status" className="rounded-xl bg-card p-[18px] text-[15px] font-semibold text-text">
+          Bingo is over. Cards are locked.
+        </p>
+      )}
       {place ? (
         <p role="status" className="text-base font-semibold text-highlight">
           Bingo! You got {ordinal(place)}.
@@ -144,11 +150,7 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
           );
         })}
       </ol>
-      {locked ? (
-        <p role="status" className="-mt-1.5 mx-1 text-sm font-semibold text-text">
-          Bingo is over. Cards are locked.
-        </p>
-      ) : (
+      {!locked && (
         <p className="-mt-1.5 mx-1 text-xs text-muted">
           Tap a square to mark the task completed. The first 3 bingos earn points for your team in the bar crawl, and a
           blackout earns big points.

@@ -56,7 +56,7 @@ test('the tab bar marks Crawl and Bingo "Soon" until Dorian opens them', async (
   await expect(tab('Crawl')).toHaveAccessibleName('Crawl');
 });
 
-test('a locked card keeps its marks and the winners, but no tap changes it', async ({ page }) => {
+test('a locked card keeps its marks and the winners, but no tap changes it', async ({ page }, testInfo) => {
   await giveFullLine('Benjamin Burton');
   await claimBingoPlace('Benjamin Burton');
   await signIn(page, 'Alex Weirth');
@@ -66,6 +66,7 @@ test('a locked card keeps its marks and the winners, but no tap changes it', asy
   // The open page locks on its next poll, without a reload.
   await expect(page.getByText('Bingo is over. Cards are locked.')).toBeVisible();
   await expect(tiles(page).nth(0)).toBeDisabled();
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-bingo-locked.png`, animations: 'disabled' });
   await expect(card(page).getByRole('button', { pressed: true })).toHaveCount(1);
   await expect(podium(page).first()).toContainText('Benjamin Burton');
   await expect(page.getByRole('list', { name: 'Who is close' })).toBeVisible();
