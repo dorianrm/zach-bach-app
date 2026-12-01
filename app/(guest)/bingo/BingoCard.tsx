@@ -140,8 +140,8 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
         })}
       </ol>
       <p className="-mt-1.5 mx-1 text-xs text-muted">
-        Tap a square when it happens, tap again to undo. Dashed squares finish a line. Got a line? Dorian checks your
-        card. First three confirmed lines win, then the first full card wins the blackout.
+        Tap a square to mark the task completed. The first 3 bingos earn points for your team in the bar crawl, and a
+        blackout earns big points.
       </p>
       {failed && (
         <p role="alert" className="text-sm font-semibold text-highlight">
