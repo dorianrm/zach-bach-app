@@ -258,20 +258,27 @@ A running list of edge cases found while building, and how each one is covered. 
 | Spot-check tiles | 3 different random marked tiles, never the free center, in card order. Fewer when fewer are marked. | Unit, E2E |
 | Dorian reloads the admin page | New random spot-check tiles. He could reload until he gets easy ones. | Accepted |
 | Double tap on "Remove blackout" | Undoes one award only | Not tested |
-| Guest opens `/bingo` before Dorian opens bingo | "Bingo opens soon." No card made, no winners, no "Who is close" | E2E |
-| Guest reads `/api/bingo` before Dorian opens bingo | `{ open: false }`, empty lists, no names | E2E |
+| Guest opens `/bingo` while bingo is Hidden | "Bingo opens soon." No card made, no winners, no "Who is close" | E2E |
+| Guest reads `/api/bingo` while bingo is Hidden | `{ mode: 'hidden' }`, empty lists, no names | E2E |
+| No `bingo_mode` row, or an unknown value | Hidden | Unit |
 | Dorian opens bingo while a guest watches | Card shows on the next poll, no reload | E2E |
+| Dorian locks bingo while a guest has the card open | Card locks on the next poll: marks, podium and "Who is close" stay, tiles disabled, "Bingo is over. Cards are locked." | E2E |
+| Guest taps a tile on a locked card from an old page | `setMark` refuses it, nothing saved | E2E (hidden), Not tested (locked) |
+| Locked card one tap from a line | No "1 away!" and no dashed hints | Not tested |
+| Dorian confirms a line after locking | Works: admin actions ignore the switch | Not tested |
 | Dorian hides bingo while a guest has the card open | Tap is refused and not saved. Page goes back to "opens soon" on the next poll | E2E |
-| "Clear all bingo" after Dorian opened it to test | Bingo is hidden again | E2E |
-| Zach before Dorian opens bingo | "Bingo opens soon." like everyone | Not tested |
+| "Clear all bingo" after Dorian opened it to test | Bingo is Hidden again | E2E |
+| Bingo switch on a 375 to 412 point phone | Hidden, Open and Locked in one row | E2E |
+| Zach while bingo is Hidden or Locked | "Bingo opens soon." like everyone, or the winners with "Bingo is over." | Not tested |
 | Guest who already has a card, after Dorian hides bingo | Plan's bingo ring still shows their own progress | Accepted |
 
 ## Tab bar
 
 | Edge case | Expected | Status |
 |---|---|---|
-| Before the reveal and before Open bingo | "Soon" pill on Crawl and Bingo. Screen readers hear "Crawl, opens soon" | E2E |
+| Before the reveal, with bingo Hidden | "Soon" pill on Crawl and Bingo. Screen readers hear "Crawl, opens soon" | E2E |
 | Dorian reveals teams and opens bingo | Pills gone on the next page load | E2E |
+| Bingo Locked | No "Soon" on Bingo | Not tested |
 | Photos before Fri Dec 18 6:00 PM, on Auto or Closed | "Soon" on Photos | Unit |
 | Dorian sets uploads to Open now early | No "Soon" on Photos | Unit, E2E |
 | Uploads paused during the weekend, or after Dec 27 | No "Soon" on Photos (it would be wrong) | Unit |
@@ -312,8 +319,8 @@ A running list of edge cases found while building, and how each one is covered. 
 | Squads not revealed, or guest with no squad | No squad tile | Not tested |
 | No bingo card yet (Bingo tab never opened) | No bingo tile. Plan never creates a card | Not tested |
 | First load during the weekend | The page shows the itinerary for a moment, then the live view once the page script runs | Accepted |
-| Plan view set to Live view now | Every phone shows the live view, even before or after the weekend (Next up before it starts) | E2E |
-| Plan view set to Itinerary only | Every phone shows the itinerary, even during the weekend | E2E |
+| Plan view set to Live now | Every phone shows the live view, even before or after the weekend (Next up before it starts) | E2E |
+| Plan view set to Itinerary | Every phone shows the itinerary, even during the weekend | E2E |
 | Plan view back to Auto | Plan follows the clock again on the next load | E2E |
 | Plan view changed while a guest has Plan open | The guest sees it on their next load | Accepted |
 | A guest opens /admin/plan | "This page is for the organizer only." | E2E |

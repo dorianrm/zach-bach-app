@@ -78,12 +78,12 @@ One shared album, for photos taken during the weekend only. Photos only, no vide
 - The first three lines Dorian confirms win a prize, in the order he confirms them. Their teams also get a crawl head start: 3, 2, and 1 points.
 - Each guest's team comes from the guest list, so guests do not need to know their team at dinner.
 - Zach does not play.
-- Hidden until Dorian taps Open bingo on the admin page, like the crawl's Reveal teams. Before that, guests see no card, no winners and no "Who is close", so no one gets a head start. No lock window in v1.
+- A switch on the admin page: Hidden, Open, Locked. Hidden until Dorian opens it, so no one gets a head start: guests see no card, no winners and no "Who is close". Locked is for when bingo is done: cards and winners stay up, but no mark changes.
 - Tiles are finalized during implementation. Draft tiles live in the project's weekend plan.
 
 **Page features (MVP):** shuffled card per guest, tap to mark and undo (saved on the server), line detection that sends the guest to Dorian, Dorian's confirm on the admin page, then a 1st/2nd/3rd banner on every phone and head start points posted to the crawl scoreboard.
 
-**Later:** lock window, Zach confirmation for Zach tiles, "who's close" board, witness tagging.
+**Later:** Zach confirmation for Zach tiles, "who's close" board, witness tagging.
 
 ## Crawl hub
 

@@ -128,7 +128,7 @@ Palette "Dusk", picked Nov 29 after trying it on a preview, from the directions 
 - **Header:** deep indigo with a strong violet and blue glow that drifts slowly. The full header (title, dates, countdown) is on Plan and the gate only. Every other page gets a compact header, so content starts higher.
 - **Two accents, two jobs.** Cobalt is for things you tap (links, map addresses, the active tab). Yellow is for what matters now: times, "Now", your squad's score, marked bingo squares. Primary buttons are a blue-to-violet gradient with white text (`bg-primary text-hero-text`). Section labels stay quiet in muted lavender-gray.
 - **Raised cards.** Rounder corners (20px), a thin outline, a faint top light and a soft violet shadow, so cards separate from the page.
-- **Plan has two states.** Before the weekend: countdown tiles, Add to calendar, and the full itinerary as a timeline (big day headings, a dot per event). From the first start to the last end, by the phone's clock: a live view with a big Now card (or Next up between events), Up next, the guest's tiles (squad, bingo, latest photo), a short weekend timeline, and the full plan one tap away. After the weekend it goes back to the itinerary. On Plan admin (`/admin/plan`), Dorian can force either view (Live view now, Itinerary only) or leave it on Auto (`settings.plan_view`, no row means Auto). Plan admin also edits each event's start, end, place and address (`settings.itinerary_edits`, keyed by card tag, on top of `content/itinerary.ts`). Plan, the live window, the live dot, the calendar file and the photo tag guess all follow. Reset puts back the content's values.
+- **Plan has two states.** Before the weekend: countdown tiles, Add to calendar, and the full itinerary as a timeline (big day headings, a dot per event). From the first start to the last end, by the phone's clock: a live view with a big Now card (or Next up between events), Up next, the guest's tiles (squad, bingo, latest photo), a short weekend timeline, and the full plan one tap away. After the weekend it goes back to the itinerary. On Plan admin (`/admin/plan`), Dorian can force either view (Live now, Itinerary) or leave it on Auto (`settings.plan_view`, no row means Auto). Plan admin also edits each event's start, end, place and address (`settings.itinerary_edits`, keyed by card tag, on top of `content/itinerary.ts`). Plan, the live window, the live dot, the calendar file and the photo tag guess all follow. Reset puts back the content's values.
 - **Mature, lightly themed.** Airsoft is the "Final round." Teams are "squads." No game UI chrome, no "OBJ" or "Operation" language.
 - **Palette source:** Zach's colorway (cobalt, from his Tacoma and a custom controller), warmed toward indigo and violet for a night out.
 
@@ -190,7 +190,8 @@ Build these first in T1, then build every page from them.
 | Component | What it is |
 | --- | --- |
 | `PageShell` | Header band, content area, and `TabBar` |
-| `TabBar` | Plan, Bingo, Crawl, Photos, Me (the order of the night: dinner bingo, then the crawl). Active tab in `--color-link`. A yellow "Soon" pill sits on each tab Dorian has not opened yet: Crawl until Reveal teams, Bingo until Open bingo, Photos until uploads open (`TabBarLoader`, one settings read per page load). Me (`/more`, id `more`) shows the name grid when signed out, "Change PIN" (not for Dorian), "Switch guest" and "Sign out" when signed in and, for Dorian, an Organizer section with one link per admin page (`lib/organizer.ts`). |
+| `ModeSwitch` | An admin switch in one row: one tap per state, the current one in yellow, and one line under it for what that state means. Bingo, Photos and Plan admin use it. Short labels only, so three fit at 375 points. |
+| `TabBar` | Plan, Bingo, Crawl, Photos, Me (the order of the night: dinner bingo, then the crawl). Active tab in `--color-link`. A yellow "Soon" pill sits on each tab Dorian has not opened yet: Crawl until Reveal teams, Bingo while it is Hidden, Photos until uploads open (`TabBarLoader`, one settings read per page load). Me (`/more`, id `more`) shows the name grid when signed out, "Change PIN" (not for Dorian), "Switch guest" and "Sign out" when signed in and, for Dorian, an Organizer section with one link per admin page (`lib/organizer.ts`). |
 | `DayHeading` | Yellow uppercase section label |
 | `EventCard` | Time column plus body. `now` variant adds the yellow border and a "Now" tag. |
 | `Button` | `primary` (yellow, dark text) and `secondary` (outline in `--color-line`) |
@@ -498,16 +499,19 @@ Lines are the early icebreaker, and the 3rd line comes at about 7:31. The blacko
 - The confirm checks the card again, in case a tile was unmarked since the page loaded. Unmarking after the confirm keeps the blackout.
 - A guest with no team gets the blackout, but no award row.
 
-**Open bingo (extra)**
+**Bingo switch (extra)**
 
-Bingo stays hidden until Dorian opens it, like the crawl's Reveal teams, so no guest marks tiles before dinner.
+Bingo stays hidden until Dorian opens it, so no guest marks tiles before dinner. When bingo is done, he locks it: the cards and winners stay up, but no mark changes.
 
-- `settings.bingo_open`. No row means hidden, so a fresh database starts hidden.
-- While hidden, `/bingo` shows only "Bingo opens soon." No card is made, and no winners or "Who is close" show. `/api/bingo` sends `{ open: false }` with empty lists, so the network tab shows no names.
-- `setMark` refuses taps while hidden, so a card left open from before cannot keep marking.
-- Phones switch between the card and "opens soon" on their next poll (about 5 s), without a reload.
-- `/admin/bingo`: "Open bingo" and "Hide bingo" at the top, two taps each. Hiding keeps every card and mark.
-- "Clear all bingo" hides it too, so a test that opened it does not give guests an early start.
+- `settings.bingo_mode`: `hidden`, `open` or `locked` (`parseBingoMode` in `lib/bingo.ts`). No row or an unknown value means `hidden`, so a fresh database starts hidden.
+- Hidden: `/bingo` shows only "Bingo opens soon." No card is made, and no winners or "Who is close" show. `/api/bingo` sends `{ mode: 'hidden' }` with empty lists, so the network tab shows no names.
+- Open: guests mark their cards.
+- Locked: the card, the podium and "Who is close" stay up. Tiles are disabled, "1 away!" and the dashed hints go away, and the card says "Bingo is over. Cards are locked." Zach's view says "Bingo is over."
+- `setMark` refuses taps unless bingo is open, so a card left open from before cannot keep marking.
+- Dorian's confirms and removes on `/admin/bingo` still work while locked, so he can lock first and confirm the last cards after.
+- Phones follow the switch on their next poll (about 5 s), without a reload.
+- `/admin/bingo`: Hidden, Open and Locked in one row at the top (`ModeSwitch`), one tap each, with one line under it that says what the current state means. It keeps the player board near the top of the screen. Every mode keeps every card and mark.
+- "Clear all bingo" sets it back to Hidden, so a test that opened it does not give guests an early start.
 
 **Thickens later:** v2 adds a "who's close" board.
 
@@ -604,7 +608,7 @@ If missed: a shared Google Photos album link in the group chat.
 - [ ] Real guest names and teams in `content/guests.ts`, then seed
 - [ ] Real Vercel env vars, including a fresh `ADMIN_PIN_HASH`
 - [ ] Photos admin upload switch set back to Auto, and no guest left blocked from uploading
-- [ ] Teams hidden on Crawl admin and bingo hidden on Bingo admin, so Crawl and Bingo show "Soon"
+- [ ] Teams hidden on Crawl admin and bingo set to Hidden on Bingo admin, so Crawl and Bingo show "Soon"
 - [ ] Health cron confirmed running
 - [ ] Paper fallbacks printed: bingo cards, crawl passports, tally sheet
 - [ ] Code freeze
