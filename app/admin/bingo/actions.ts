@@ -2,7 +2,7 @@
 
 import { refresh } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
-import { emptyMarks, hasBlackout, hasLine } from '@/lib/bingo';
+import { BINGO_MODES, emptyMarks, hasBlackout, hasLine, type BingoMode } from '@/lib/bingo';
 import { db } from '@/lib/db';
 
 // What the admin page says after a tap, so Dorian sees the result without scrolling.
@@ -14,22 +14,19 @@ const done = (message: string): AdminResult => {
   return { message, at: Date.now() };
 };
 
-async function setBingoOpen(value: boolean): Promise<void> {
+async function saveBingoMode(mode: BingoMode): Promise<void> {
   await requireAdmin();
-  const { error } = await db().from('settings').upsert({ key: 'bingo_open', value });
+  const { error } = await db().from('settings').upsert({ key: 'bingo_mode', value: mode });
   if (error) throw error;
 }
 
-// Shows every guest their card, the winners and "Who is close". Phones pick it up on their next poll.
-export async function openBingo(): Promise<AdminResult> {
-  await setBingoOpen(true);
-  return done('Bingo is open. Every phone shows its card within a few seconds.');
-}
-
-// Hides bingo again, for an open tapped too early. Cards and marks stay as they are.
-export async function hideBingo(): Promise<AdminResult> {
-  await setBingoOpen(false);
-  return done('Bingo is hidden. Phones go back to "Bingo opens soon."');
+// Hidden, Open or Locked for every guest. Phones pick it up on their next poll. Cards and
+// marks stay as they are in every mode.
+export async function setBingoMode(form: FormData): Promise<void> {
+  const mode = BINGO_MODES.find((m) => m === form.get('mode'));
+  if (!mode) return;
+  await saveBingoMode(mode);
+  refresh();
 }
 
 // The guest's marks, place, blackout and name, or null before their first visit.
@@ -182,7 +179,7 @@ export async function removeBlackout(_prev: AdminResult, form: FormData): Promis
 // on a Vercel preview (which uses the real database). Cards are shuffled again on the next visit.
 // Hides bingo too, so a test that opened it does not give guests an early start.
 export async function clearAllBingo(): Promise<AdminResult> {
-  await setBingoOpen(false);
+  await saveBingoMode('hidden');
   const cards = await db().from('bingo_cards').delete({ count: 'exact' }).not('guest_id', 'is', null);
   if (cards.error) throw cards.error;
   const awards = await db().from('awards').delete({ count: 'exact' }).in('source', ['bingo', 'blackout']);

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bingoAwards, blackoutAwards, claimBingoBlackout, claimBingoPlace, giveFullCard, giveFullLine, resetBingo, resetCrawl, resetPins, setBingoOpen, setTeamsRevealed, setUploadMode, unmarkTile } from './db';
+import { bingoAwards, blackoutAwards, claimBingoBlackout, claimBingoPlace, giveFullCard, giveFullLine, resetBingo, resetCrawl, resetPins, setBingoMode, setTeamsRevealed, setUploadMode, unmarkTile } from './db';
 import { enter, join, secondPhone, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -18,25 +18,25 @@ async function tileTexts(page: Page) {
   return tiles(page).allTextContents();
 }
 
-// Other files visit /bingo without a reset, so a test that closes bingo opens it again.
-test.afterEach(() => setBingoOpen(true));
+// Other files visit /bingo without a reset, so a test that hides or locks bingo opens it again.
+test.afterEach(() => setBingoMode('open'));
 
 test('before Dorian opens bingo, the tab shows no card, winners or players, and the API sends none', { tag: '@one-device' }, async ({ page }) => {
   await giveFullLine('Benjamin Burton');
   await claimBingoPlace('Benjamin Burton');
-  await setBingoOpen(false);
+  await setBingoMode('hidden');
   await signIn(page, 'Alex Weirth');
   await page.goto('/bingo');
   await expect(page.getByText('Bingo opens soon.')).toBeVisible();
   await expect(card(page)).toHaveCount(0);
   await expect(page.getByRole('list', { name: 'Bingo winners' })).toHaveCount(0);
   await expect(page.getByRole('list', { name: 'Who is close' })).toHaveCount(0);
-  expect(await (await page.request.get('/api/bingo')).json()).toEqual({ open: false, winners: [], progress: [], blackout: null });
+  expect(await (await page.request.get('/api/bingo')).json()).toEqual({ mode: 'hidden', winners: [], progress: [], blackout: null });
 });
 
 test('the tab bar marks Crawl and Bingo "Soon" until Dorian opens them', async ({ page }, testInfo) => {
   // Photos follows the upload window, so its badge is unit-tested (uploadsSoon). Open here.
-  await Promise.all([setBingoOpen(false), setUploadMode('open')]);
+  await Promise.all([setBingoMode('hidden'), setUploadMode('open')]);
   const tab = (name: string) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name });
   const badge = (name: string) => tab(name).getByTestId('soon-badge');
   await page.goto('/');
@@ -50,20 +50,38 @@ test('the tab bar marks Crawl and Bingo "Soon" until Dorian opens them', async (
   expect(box.x + box.width).toBeLessThanOrEqual(cell.x + cell.width);
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-tab-soon.png` });
 
-  await Promise.all([setTeamsRevealed(true), setBingoOpen(true)]);
+  await Promise.all([setTeamsRevealed(true), setBingoMode('open')]);
   await page.reload();
   await expect(page.getByTestId('soon-badge')).toHaveCount(0);
   await expect(tab('Crawl')).toHaveAccessibleName('Crawl');
+});
+
+test('a locked card keeps its marks and the winners, but no tap changes it', async ({ page }) => {
+  await giveFullLine('Benjamin Burton');
+  await claimBingoPlace('Benjamin Burton');
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/bingo');
+  await tapTile(page, 0);
+  await setBingoMode('locked');
+  // The open page locks on its next poll, without a reload.
+  await expect(page.getByText('Bingo is over. Cards are locked.')).toBeVisible();
+  await expect(tiles(page).nth(0)).toBeDisabled();
+  await expect(card(page).getByRole('button', { pressed: true })).toHaveCount(1);
+  await expect(podium(page).first()).toContainText('Benjamin Burton');
+  await expect(page.getByRole('list', { name: 'Who is close' })).toBeVisible();
+  await page.reload();
+  await expect(tiles(page).nth(5)).toBeDisabled();
+  await expect(card(page).getByRole('button', { pressed: true })).toHaveCount(1);
 });
 
 test('a card left open after Dorian hides bingo cannot mark, and goes back to "opens soon"', async ({ page }) => {
   await signIn(page, 'Alex Weirth');
   await page.goto('/bingo');
   await expect(tiles(page)).toHaveCount(24);
-  await setBingoOpen(false);
+  await setBingoMode('hidden');
   await tapTile(page, 0);
   await expect(page.getByText('Bingo opens soon.')).toBeVisible();
-  await setBingoOpen(true);
+  await setBingoMode('open');
   await page.reload();
   await expect(card(page).getByRole('button', { pressed: true })).toHaveCount(0);
 });

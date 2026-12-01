@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bingoTiles } from '@/content/bingo-tiles';
 import { bestLine, finishedLines, finishingSquares } from './bingo-lines';
-import { cardSquares, emptyMarks, FREE, hasBlackout, hasLine, isMarkable, LINES, shuffleTiles, SIZE, spotCheck, TILE_COUNT } from './bingo';
+import { cardSquares, emptyMarks, parseBingoMode, FREE, hasBlackout, hasLine, isMarkable, LINES, shuffleTiles, SIZE, spotCheck, TILE_COUNT } from './bingo';
 
 describe('bingo tiles', () => {
   it('has exactly 24 tiles, all different', () => {
@@ -227,5 +227,18 @@ describe('spotCheck', () => {
   it('returns positions in card order, so the admin page lists them top to bottom', () => {
     const picks = spotCheck(full, (n) => n - 1);
     expect(picks).toEqual([...picks].sort((a, b) => a - b));
+  });
+});
+
+describe('parseBingoMode', () => {
+  it("reads a missing or unknown setting as 'hidden'", () => {
+    expect(parseBingoMode(undefined)).toBe('hidden');
+    expect(parseBingoMode(true)).toBe('hidden');
+    expect(parseBingoMode('Open')).toBe('hidden');
+  });
+
+  it('keeps a known mode', () => {
+    expect(parseBingoMode('open')).toBe('open');
+    expect(parseBingoMode('locked')).toBe('locked');
   });
 });

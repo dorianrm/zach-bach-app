@@ -1,24 +1,31 @@
 import { Suspense } from 'react';
+import { ModeSwitch } from '@/components/ModeSwitch';
 import { PageShell } from '@/components/PageShell';
 import { Tag } from '@/components/Tag';
 import { requireAdmin } from '@/lib/auth';
 import { bingoTiles } from '@/content/bingo-tiles';
-import { cardSquares, spotCheck, TILE_COUNT } from '@/lib/bingo';
-import { bingoOpen, loadBingoBoard, type BoardRow, type Card } from '@/lib/bingo-card';
+import { cardSquares, spotCheck, TILE_COUNT, type BingoMode } from '@/lib/bingo';
+import { bingoMode, loadBingoBoard, type BoardRow, type Card } from '@/lib/bingo-card';
 import {
   clearAllBingo,
   confirmBingoWinner,
   confirmBlackout,
-  hideBingo,
-  openBingo,
   rejectBingoLine,
   rejectBlackout,
   removeBingoWinner,
   removeBlackout,
+  setBingoMode,
 } from './actions';
 import { ConfirmAction } from './ConfirmAction';
 
 const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1];
+
+// One tap each: Hidden and Open undo each other, and Locked keeps every card as it is.
+const modes: { value: BingoMode; label: string; detail: string }[] = [
+  { value: 'hidden', label: 'Hidden', detail: 'Bingo is hidden. Guests see "Bingo opens soon."' },
+  { value: 'open', label: 'Open', detail: 'Bingo is open. Guests mark their cards.' },
+  { value: 'locked', label: 'Locked', detail: 'Bingo is locked. Cards and winners stay up, no marks change.' },
+];
 
 export default function AdminBingoPage() {
   return (
@@ -40,7 +47,7 @@ export default function AdminBingoPage() {
 
 async function BingoAdmin() {
   await requireAdmin('/admin/bingo');
-  const [board, open] = await Promise.all([loadBingoBoard(), bingoOpen()]);
+  const [board, mode] = await Promise.all([loadBingoBoard(), bingoMode()]);
   const nextPlace = Math.max(0, ...board.map((p) => p.place ?? 0)) + 1;
   // A line is only a claim. Dorian checks the card with the guest, then confirms or clears it.
   const waits = (p: BoardRow) => nextPlace <= 3 && p.line && !p.place;
@@ -55,20 +62,7 @@ async function BingoAdmin() {
 
   return (
     <>
-      {/* Like Reveal teams on the crawl: guests see "Bingo opens soon." until this is tapped. */}
-      <p className="text-[15px] text-body">
-        {open ? 'Bingo is open on every phone.' : 'Bingo is hidden. Guests see "Bingo opens soon."'}
-      </p>
-      <ConfirmAction
-        summary={open ? 'Hide bingo' : 'Open bingo'}
-        button={open ? 'Yes, hide from everyone' : 'Yes, open for everyone'}
-        pendingLabel={open ? 'Hiding…' : 'Opening…'}
-        action={open ? hideBingo : openBingo}
-      >
-        {open
-          ? 'Every phone goes back to "Bingo opens soon." within a few seconds. Cards and marks stay.'
-          : 'Every phone shows its card, the winners and who is close within a few seconds.'}
-      </ConfirmAction>
+      <ModeSwitch label="Bingo switch" choices={modes} current={mode} action={setBingoMode} />
       <p role="status" aria-label="Lines to check" className="text-[15px] font-semibold text-text">
         {nextPlace > 3
           ? 'All three places are given.'

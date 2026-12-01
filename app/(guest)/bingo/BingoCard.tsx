@@ -30,7 +30,9 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
   // One poll for the podium, "Who is close" and this guest's place, so a confirm on
   // /admin/bingo shows up here within ~5 s. Guest names are unique. The place stays even if
   // the line is unmarked.
-  const { winners, progress, blackout } = useBingoLive(initial);
+  const { mode, winners, progress, blackout } = useBingoLive(initial);
+  // Dorian locked bingo: the card stays up as it was, but no square can change.
+  const locked = mode === 'locked';
   useWinToasts(winners, blackout, name);
   const place = winners.find((w) => w.name === name)?.place;
   const placesTaken = Math.max(0, ...winners.map((w) => w.place)) >= 3;
@@ -39,6 +41,7 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
   const pending = useRef(0);
 
   async function tap(position: number) {
+    if (locked) return;
     const marked = !marks[position];
     const next = marks.map((v, i) => (i === position ? marked : v));
     // Confetti when this tap finishes a new line. Not with Reduce Motion on.
@@ -65,7 +68,8 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
   // Squares in a finished line glow. Before the first line, the squares that would finish one
   // get a dashed outline, and the title says "1 away!".
   const lit = new Set(finishedLines(marks).flat());
-  const near = new Set(lit.size === 0 ? finishingSquares(marks) : []);
+  // Not once bingo is locked: no tap can finish a line then.
+  const near = new Set(lit.size === 0 && !locked ? finishingSquares(marks) : []);
 
   return (
     <>
@@ -127,6 +131,7 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
                 <button
                   type="button"
                   aria-pressed={on}
+                  disabled={locked}
                   data-near={near.has(i) || undefined}
                   onClick={() => tap(i)}
                   className={`${base} ${look} ${flip} text-[10.5px] leading-[1.15] font-bold [overflow-wrap:break-word] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-0 focus-visible:outline-link`}
@@ -139,10 +144,16 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
           );
         })}
       </ol>
-      <p className="-mt-1.5 mx-1 text-xs text-muted">
-        Tap a square to mark the task completed. The first 3 bingos earn points for your team in the bar crawl, and a
-        blackout earns big points.
-      </p>
+      {locked ? (
+        <p role="status" className="-mt-1.5 mx-1 text-sm font-semibold text-text">
+          Bingo is over. Cards are locked.
+        </p>
+      ) : (
+        <p className="-mt-1.5 mx-1 text-xs text-muted">
+          Tap a square to mark the task completed. The first 3 bingos earn points for your team in the bar crawl, and a
+          blackout earns big points.
+        </p>
+      )}
       {failed && (
         <p role="alert" className="text-sm font-semibold text-highlight">
           Not saved. Check your signal and tap again.

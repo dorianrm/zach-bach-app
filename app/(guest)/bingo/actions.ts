@@ -2,7 +2,7 @@
 
 import { requireGuest } from '@/lib/auth';
 import { hasLine, isMarkable } from '@/lib/bingo';
-import { bingoOpen } from '@/lib/bingo-card';
+import { bingoMode } from '@/lib/bingo-card';
 import { db } from '@/lib/db';
 
 export type MarkResult = { marks: boolean[]; line: boolean };
@@ -14,8 +14,8 @@ export async function setMark(position: number, marked: boolean): Promise<MarkRe
   const me = await requireGuest('/bingo');
   if (!me.playsBingo) throw new Error('This guest does not play bingo.');
   if (!isMarkable(position) || typeof marked !== 'boolean') throw new Error('Not a tile on the card.');
-  // A card left open from before Dorian hid bingo cannot keep marking.
-  if (!(await bingoOpen())) throw new Error('Bingo is not open.');
+  // Only while bingo is open. A card left open from before Dorian hid or locked it cannot keep marking.
+  if ((await bingoMode()) !== 'open') throw new Error('Bingo is not open.');
   const { data: marks, error } = await db().rpc('set_bingo_mark', { p_guest: me.id, p_position: position, p_marked: marked });
   if (error) throw error;
   if (!marks) throw new Error('No card yet. Reload the page.');

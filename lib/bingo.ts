@@ -3,6 +3,18 @@ import { hasBlackout, LINES } from './bingo-lines';
 
 export { hasBlackout, LINES };
 
+// Dorian's bingo switch on /admin/bingo (settings.bingo_mode), like the Photos upload switch.
+// 'hidden': guests see "Bingo opens soon." 'open': guests mark their cards. 'locked': cards,
+// winners and "Who is close" stay up, but no one can change a mark (bingo is over).
+export const BINGO_MODES = ['hidden', 'open', 'locked'] as const;
+export type BingoMode = (typeof BINGO_MODES)[number];
+
+// The stored setting, or 'hidden' when it is missing or not a known mode, so no guest
+// starts early by accident.
+export function parseBingoMode(value: unknown): BingoMode {
+  return BINGO_MODES.find((m) => m === value) ?? 'hidden';
+}
+
 // A card is 5x5, positions 0 to 24 row by row. The center is the free square, always marked.
 export const SIZE = 25;
 export const FREE = 12;

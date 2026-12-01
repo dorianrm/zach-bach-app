@@ -10,7 +10,7 @@ import {
   resetBingo,
   resetCrawl,
   resetPins,
-  setBingoOpen,
+  setBingoMode,
   unmarkTile,
 } from './db';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
@@ -20,11 +20,11 @@ test.beforeEach(async ({ page }) => {
   await enter(page);
 });
 
-// Other files visit /bingo without a reset, so a test that hides bingo opens it again.
-test.afterEach(() => setBingoOpen(true));
+// Other files visit /bingo without a reset, so a test that hides or locks bingo opens it again.
+test.afterEach(() => setBingoMode('open'));
 
-test('Dorian opens bingo for every phone, and hides it again', async ({ page, browser }, testInfo) => {
-  await setBingoOpen(false);
+test('Dorian opens, locks and hides bingo from the phone', async ({ page, browser }, testInfo) => {
+  await setBingoMode('hidden');
   const guest = await secondPhone(browser, testInfo);
   await signIn(guest, 'Alex Weirth');
   await guest.goto('/bingo');
@@ -33,14 +33,26 @@ test('Dorian opens bingo for every phone, and hides it again', async ({ page, br
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/bingo');
   await expect(page.getByText('Bingo is hidden. Guests see "Bingo opens soon."')).toBeVisible();
-  await page.getByText('Open bingo', { exact: true }).click();
-  await submitAction(page, 'Yes, open for everyone');
-  await expect(page.getByText('Bingo is open on every phone.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Hidden', pressed: true })).toBeVisible();
+  // One row on a phone: the three choices share a line, so the player board starts high.
+  const tops = await Promise.all(['Hidden', 'Open', 'Locked'].map(async (n) => (await page.getByRole('button', { name: n, exact: true }).boundingBox())!.y));
+  expect(new Set(tops).size).toBe(1);
+  await submitAction(page, 'Open');
+  await expect(page.getByRole('button', { name: 'Open', pressed: true })).toBeVisible();
+  await expect(page.getByText('Bingo is open. Guests mark their cards.')).toBeVisible();
   // The guest's phone shows the card on its next poll, without a reload.
-  await expect(guest.getByRole('list', { name: 'Your bingo card' }).getByRole('button')).toHaveCount(24);
+  const guestTiles = guest.getByRole('list', { name: 'Your bingo card' }).getByRole('button');
+  await expect(guestTiles).toHaveCount(24);
+  await expect(guestTiles.first()).toBeEnabled();
 
-  await page.getByText('Hide bingo', { exact: true }).click();
-  await submitAction(page, 'Yes, hide from everyone');
+  await submitAction(page, 'Locked');
+  await expect(page.getByRole('button', { name: 'Locked', pressed: true })).toBeVisible();
+  await expect(page.getByText('Bingo is locked. Cards and winners stay up, no marks change.')).toBeVisible();
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-bingo-admin-switch.png` });
+  await expect(guest.getByText('Bingo is over. Cards are locked.')).toBeVisible();
+  await expect(guestTiles.first()).toBeDisabled();
+
+  await submitAction(page, 'Hidden');
   await expect(page.getByText('Bingo is hidden. Guests see "Bingo opens soon."')).toBeVisible();
   await expect(guest.getByText('Bingo opens soon.')).toBeVisible();
   await expect(guest.getByRole('list', { name: 'Your bingo card' })).toHaveCount(0);

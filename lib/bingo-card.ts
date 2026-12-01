@@ -1,16 +1,16 @@
 import 'server-only';
 import { db } from './db';
-import { emptyMarks, hasBlackout, hasLine, shuffleTiles } from './bingo';
+import { emptyMarks, hasBlackout, hasLine, parseBingoMode, shuffleTiles, type BingoMode } from './bingo';
 import { bestLine } from './bingo-lines';
 
 export type Card = { tileOrder: number[]; marks: boolean[] };
 
-// Dorian's Open bingo switch (settings.bingo_open), like Reveal teams on the crawl. No row
-// means closed: guests get no card, no winners and no "Who is close", so nobody starts early.
-export async function bingoOpen(): Promise<boolean> {
-  const { data, error } = await db().from('settings').select('value').eq('key', 'bingo_open').maybeSingle();
+// Dorian's bingo switch (settings.bingo_mode). No row means 'hidden': guests get no card,
+// no winners and no "Who is close", so nobody starts early.
+export async function bingoMode(): Promise<BingoMode> {
+  const { data, error } = await db().from('settings').select('value').eq('key', 'bingo_mode').maybeSingle();
   if (error) throw error;
-  return data?.value === true;
+  return parseBingoMode(data?.value);
 }
 
 // The guest's card. The first visit shuffles one and saves it. If two first visits race
