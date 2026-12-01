@@ -50,7 +50,7 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
           <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">
             {/* A blocked guest sees what everyone sees when uploads are paused, so a block is never
                 singled out. Before Dorian opens uploads, everyone sees the same "soon". */}
-            {mode === 'hidden' ? 'Uploads open soon.' : 'Uploads are paused right now.'}
+            {mode === 'hidden' ? 'Uploads open soon.' : 'Uploads are paused.'}
           </p>
         )}
       </section>

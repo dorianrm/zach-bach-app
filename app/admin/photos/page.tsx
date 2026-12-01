@@ -12,7 +12,7 @@ import { deleteAllPhotos, setGuestBlocked, setUploadMode } from './actions';
 const choices: { value: UploadMode; label: string; detail: string }[] = [
   { value: 'hidden', label: 'Hidden', detail: 'No uploads yet. Guests see "Uploads open soon." Tap Open on Fri Dec 18 at 6:00 PM.' },
   { value: 'open', label: 'Open', detail: 'Guests add photos.' },
-  { value: 'locked', label: 'Locked', detail: 'No new uploads. Guests still see the gallery.' },
+  { value: 'locked', label: 'Locked', detail: 'Uploads are paused. Guests still see the gallery.' },
 ];
 
 export default function AdminPhotosPage() {

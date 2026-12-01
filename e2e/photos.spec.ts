@@ -148,10 +148,10 @@ test('Dorian hides, opens and locks uploads from the phone', async ({ page, brow
   // Locked: no uploads, the gallery stays.
   await submitAction(page, 'Locked');
   await expect(page.getByRole('button', { name: 'Locked', pressed: true })).toBeVisible();
-  await expect(page.getByText('No new uploads. Guests still see the gallery.')).toBeVisible();
+  await expect(page.getByText('Uploads are paused. Guests still see the gallery.')).toBeVisible();
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-photos-admin.png` });
   await guest.goto('/photos');
-  await expect(guest.getByText('Uploads are paused right now.')).toBeVisible();
+  await expect(guest.getByText('Uploads are paused.')).toBeVisible();
   await expect(guest.getByLabel('Add photos')).toHaveCount(0);
   // Locked is after the weekend, so no Soon pill.
   await expect(guest.getByRole('link', { name: 'Photos', exact: true })).toBeVisible();
@@ -189,7 +189,7 @@ test('Dorian blocks one guest from uploading and allows them again, and their ph
 
   await guest.goto('/photos');
   // The same words as a paused upload, so the guest is not singled out.
-  await expect(guest.getByText('Uploads are paused right now.')).toBeVisible();
+  await expect(guest.getByText('Uploads are paused.')).toBeVisible();
   await expect(guest.getByLabel('Add photos')).toHaveCount(0);
   await expect(wall(guest).getByRole('button', { name: 'Photo by Alex Weirth: Before the block' })).toBeVisible();
 

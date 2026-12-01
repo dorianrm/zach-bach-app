@@ -9,7 +9,7 @@ import { BUCKET, cleanCaption, cleanTag, cleanTakenAt, MAX_PER_UPLOAD, ownedPhot
 import { isBlocked, uploadStatus } from '@/lib/uploads';
 
 // Same words as a paused upload, so a blocked guest is not singled out.
-const BLOCKED = 'Uploads are paused right now.';
+const BLOCKED = 'Uploads are paused.';
 
 export type UploadTicket = { path: string; thumbPath: string; url: string; thumbUrl: string };
 export type TicketsResult = { tickets: UploadTicket[] } | { error: string };
@@ -18,7 +18,7 @@ export type TicketsResult = { tickets: UploadTicket[] } | { error: string };
 // path the server picked, inside the guest's own folder, and stops working after 2 hours.
 export async function createUploadUrls(count: number): Promise<TicketsResult> {
   const me = await requireGuest('/photos');
-  if (!(await uploadStatus()).open) return { error: 'Uploads are closed right now.' };
+  if (!(await uploadStatus()).open) return { error: 'Uploads are paused.' };
   if (await isBlocked(me.id)) return { error: BLOCKED };
   if (!Number.isInteger(count) || count < 1 || count > MAX_PER_UPLOAD) {
     return { error: `Pick up to ${MAX_PER_UPLOAD} photos at a time.` };
