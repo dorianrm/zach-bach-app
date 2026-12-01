@@ -123,6 +123,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Award saved | The challenge pick clears, so a second squad tap cannot repeat it | Manual |
 | Locked with the top two tied (Crawl) | Refused with a toast naming the tied squads. The switch stays on Open. | Unit, E2E |
 | After the final | Every phone shows the winner. Award, bonus and undo are gone and the server refuses them. | E2E |
+| Challenge nobody took, after the final | Says "Closed" instead of "Open", because points are locked | E2E |
 | Final tapped by mistake | Live on the Crawl switch clears the final. Award controls come back, points stay. | E2E |
 | Test run before the crawl | "Reset crawl" (two taps, last on the page) hides teams and stops, clears the final, takes back every award | E2E |
 | Reset crawl after bingo head starts (T7) | Bingo rows stay. Other awards are marked undone, not deleted, so SQL can bring them back. | E2E |
@@ -138,7 +139,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Visitor opens `/photos` without joining | Sent to `/join?next=/photos` | E2E |
 | Upload while Photos is Hidden (before Dorian opens it) | Upload form replaced by "Uploads open soon." `createUploadUrls` refuses too. | E2E |
 | Upload switch missing or an unknown value | Read as Auto (the window) | Unit |
-| Dorian sets uploads to Locked | Guests see "Uploads are paused right now.", no picker | E2E |
+| Dorian sets uploads to Locked | Guests see "Uploads are paused.", no picker | E2E |
 | Dorian sets uploads to Open before the weekend (testing) | Picker shows any day. Set it back to Hidden after. | E2E |
 | Dorian forgets to tap Open on Fri Dec 18 | No uploads until he does. The launch checklist has the step. | None |
 | Old stored value `auto` or `closed` | Read as Hidden or Locked | Unit |
@@ -174,7 +175,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Admin window ended, Dorian taps Hide | PIN prompt, then back to `/photos` | Not tested |
 | Tag select on iPhone | 44 points tall (WebKit ignores `min-height` on `<select>`) | E2E (screenshot) |
 | Test photos left from phone checks | "Delete all photos" on Photos admin, two taps, also removes stray files | E2E |
-| Dorian blocks a guest from uploading | Guest sees "Uploads are paused right now." (the same as Locked, so they are not singled out), no picker. While Hidden they see "Uploads open soon." like everyone. Their photos stay up. Others still upload | E2E |
+| Dorian blocks a guest from uploading | Guest sees "Uploads are paused." (the same as Locked, so they are not singled out), no picker. While Hidden they see "Uploads open soon." like everyone. Their photos stay up. Others still upload | E2E |
 | Dorian unblocks the guest | Picker back on their next load | E2E |
 | Guest blocked mid-upload | `savePhoto` refuses, the photo is not added (files stay as strays, cleared by "Delete all photos") | Not tested |
 | Dorian tries to block himself | Organizers are not in the list, and the action ignores them | E2E (list only) |
