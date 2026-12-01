@@ -43,9 +43,10 @@ export function PageShell({ active, headerNote, headerAside, header = 'compact',
         <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-highlight">Zach&apos;s bachelor weekend</p>
         <h1 className="text-[32px] leading-none font-bold font-stretch-condensed uppercase tracking-[0.01em]">Zachelor Luis</h1>
       </div>
-      <div className="flex items-end gap-2">
-        <p className="pb-0.5 text-[13px] text-hero-muted">Dec 18-19</p>
+      {/* The face sits above the date, so it adds no width and the title keeps one line on Pixel. */}
+      <div className="flex flex-col items-end gap-1">
         <Face className="size-11 -rotate-6" />
+        <p className="pb-0.5 text-[13px] text-hero-muted">Dec 18-19</p>
       </div>
     </div>
   );
