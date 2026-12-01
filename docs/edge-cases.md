@@ -85,8 +85,8 @@ A running list of edge cases found while building, and how each one is covered. 
 | Guest opens `/admin/crawl` | Sent back to `/admin` | E2E |
 | Dorian reveals, guest phone not reloaded | Rosters and 0 points within ~5 s, own squad highlighted | E2E |
 | Stray tap on Open (Crawl switch) | One tap reveals, like Bingo and Photos. Dorian chose this over a confirm step. Hidden takes it back. | E2E |
-| Crawl Hidden | Guests see "Teams are revealed after dinner." and a one-line hint in one card (`teaser` in `content/crawl.ts`), no rules. The rules show with the squads, with no reload. | E2E |
-| Reveal tapped too early | Hidden on the Crawl switch sends phones back to "Teams are revealed after dinner." within ~5 s. Anyone who already looked has seen the squads. | E2E |
+| Crawl Hidden | Guests see "Teams are revealed after Friday dinner." and a one-line hint in one card (`teaser` in `content/crawl.ts`), no rules. The rules show with the squads, with no reload. | E2E |
+| Reveal tapped too early | Hidden on the Crawl switch sends phones back to "Teams are revealed after Friday dinner." within ~5 s. Anyone who already looked has seen the squads. | E2E |
 | Locked picked while Hidden (Crawl) | Reveals the teams and ends the crawl in one step (no tie) | None |
 | Undone award | Left out of the totals | Unit |
 | Dorian awards +2, guest phone not reloaded | New total within ~5 s, and a line in the Live feed | E2E |
@@ -262,7 +262,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Spot-check tiles | 3 different random marked tiles, never the free center, in card order. Fewer when fewer are marked. | Unit, E2E |
 | Dorian reloads the admin page | New random spot-check tiles. He could reload until he gets easy ones. | Accepted |
 | Double tap on "Remove blackout" | Undoes one award only | Not tested |
-| Guest opens `/bingo` while bingo is Hidden | "Bingo opens at dinner." and a one-line hint in one card (`teaser` in `content/bingo-tiles.ts`). No card made, no winners, no "Who is close" | E2E |
+| Guest opens `/bingo` while bingo is Hidden | "Bingo opens at Friday dinner." and a one-line hint in one card (`teaser` in `content/bingo-tiles.ts`). No card made, no winners, no "Who is close" | E2E |
 | Guest opens `/photos` while uploads are Hidden | "Photos open when the weekend starts." and a one-line hint in one card (`content/photos.ts`). No gallery, tags or counts, and no photo leaves the server | E2E |
 | Guest reads `/api/bingo` while bingo is Hidden | `{ mode: 'hidden' }`, empty lists, no names | E2E |
 | No `bingo_mode` row, or an unknown value | Hidden | Unit |
@@ -275,7 +275,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Dorian hides bingo while a guest has the card open | Tap is refused and not saved. Page goes back to "opens soon" on the next poll | E2E |
 | "Clear all bingo" after Dorian opened it to test | Bingo is Hidden again | E2E |
 | Bingo switch on a 375 to 412 point phone | Hidden, Open and Locked in one row | E2E |
-| Zach while bingo is Hidden or Locked | "Bingo opens at dinner." like everyone, or the winners with "Bingo is over." | Not tested |
+| Zach while bingo is Hidden or Locked | "Bingo opens at Friday dinner." like everyone, or the winners with "Bingo is over." | Not tested |
 | Guest who already has a card, after Dorian hides bingo | Plan's bingo ring still shows their own progress | Accepted |
 
 ## Tab bar
