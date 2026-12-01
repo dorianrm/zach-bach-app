@@ -115,9 +115,13 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
           return (
             <li key={i}>
               {text === null ? (
-                <div className={`${base} ${look} text-sm font-bold uppercase`}>
+                <div className={`${base} ${look} text-[9px] font-bold uppercase`}>
                   {stamp}
-                  <span className="relative">Free</span>
+                  {/* Plain <img>: proxy.ts does not gate /_next/image, so next/image would serve the
+                      face to anyone with the link. /bingo-free.png itself sits behind the event cookie. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/bingo-free.png" alt="" className="relative size-full object-contain" />
+                  <span className="absolute bottom-[3px] rounded-full bg-on-highlight px-1.5 text-highlight">Free</span>
                 </div>
               ) : (
                 <button
