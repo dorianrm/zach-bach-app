@@ -1,5 +1,14 @@
-import { expect, test } from '@playwright/test';
-import { insertAward, resetBingo, resetCrawl, resetPhotos, resetPins, setPlanView, setTeamsRevealed } from './db';
+import { expect, test, type Page } from '@playwright/test';
+import {
+  insertAward,
+  resetBingo,
+  resetCrawl,
+  resetPhotos,
+  resetPins,
+  setItineraryEdits,
+  setPlanView,
+  setTeamsRevealed,
+} from './db';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
 
 // Plan follows the phone's clock, so tests set it.
@@ -7,11 +16,11 @@ const at = (page: import('@playwright/test').Page, pacific: string) => page.cloc
 
 // Leave the switch on Auto for the suites that run after this one.
 test.afterAll(async () => {
-  await setPlanView('auto');
+  await Promise.all([setPlanView('auto'), setItineraryEdits(null)]);
 });
 
 test.beforeEach(async ({ page }) => {
-  await Promise.all([resetCrawl(), resetPins(), resetBingo(), resetPhotos(), setPlanView('auto')]);
+  await Promise.all([resetCrawl(), resetPins(), resetBingo(), resetPhotos(), setPlanView('auto'), setItineraryEdits(null)]);
   await enter(page);
 });
 
@@ -132,4 +141,94 @@ test('the Plan tab gets a live dot while Plan shows the live view, on every tab'
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Me' })).toBeVisible();
   await expect(dot).toHaveCount(0);
+});
+
+// Saves an event's form on Plan admin and waits for the server action's answer.
+async function saveEvent(page: Page, title: string, fields: { start?: string; end?: string; place?: string }) {
+  const row = page.locator('details').filter({ hasText: title });
+  if (!(await row.evaluate((d: HTMLDetailsElement) => d.open))) await row.locator('summary').click();
+  for (const [name, value] of Object.entries(fields)) await row.getByLabel(name[0].toUpperCase() + name.slice(1), { exact: true }).fill(value);
+  const done = page.waitForResponse((r) => r.request().method() === 'POST');
+  await row.getByRole('button', { name: 'Save' }).click();
+  await done;
+  return row;
+}
+
+test('Dorian moves an event from Plan admin, guests see it, and Reset puts it back', async ({ page, browser }, testInfo) => {
+  const guest = await secondPhone(browser, testInfo);
+  await signIn(page, 'Dorian Raboy');
+  await page.goto('/admin/plan');
+
+  // An end before the start is refused, and nothing is saved. (The phone's picker already
+  // keeps the start on the event's day.)
+  let row = await saveEvent(page, 'Private airsoft', { start: '2026-12-19T21:00', end: '2026-12-19T20:00' });
+  await expect(row.getByText('The end must come after the start.')).toBeVisible();
+  await expect(row.getByText('Edited', { exact: true })).toHaveCount(0);
+
+  // A start after the next event would put Plan out of time order.
+  const dinner = await saveEvent(page, 'Dinner at Fogo de Chao', { start: '2026-12-18T22:00', end: '2026-12-18T23:00' });
+  await expect(dinner.getByText('This would start after Bar crawl (9:30 PM). Move that one first.')).toBeVisible();
+  await expect(dinner.getByText('Edited', { exact: true })).toHaveCount(0);
+
+  row = await saveEvent(page, 'Private airsoft', { start: '2026-12-19T21:00', end: '2026-12-19T23:30', place: 'Back field' });
+  await expect(row.getByText('Saved. Phones get it on their next load.')).toBeVisible();
+  await expect(row.getByText('Edited', { exact: true })).toBeVisible();
+  await expect(row.getByText('Original: 8:30 PM to 10:30 · Oregon Airsoft Arena, Hillsboro')).toBeVisible();
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-plan-admin-edit.png` });
+
+  await guest.goto('/');
+  const card = guest.getByRole('article').filter({ hasText: 'Private airsoft' });
+  await expect(card).toContainText(/9:00\s*PM to 11:30/);
+  await expect(card.getByRole('link', { name: 'Back field' })).toBeVisible();
+
+  const done = page.waitForResponse((r) => r.request().method() === 'POST');
+  await row.getByRole('button', { name: 'Reset' }).click();
+  await done;
+  await expect(row.getByText('Back to the original times and place.')).toBeVisible();
+  await expect(row.getByText('Edited', { exact: true })).toHaveCount(0);
+  await guest.reload();
+  await expect(guest.getByRole('article').filter({ hasText: 'Private airsoft' })).toContainText(/8:30\s*PM to 10:30/);
+  await guest.context().close();
+});
+
+test('a TBD event gets a time and a place, and Reset makes it TBD again', async ({ page }) => {
+  await signIn(page, 'Dorian Raboy');
+  await page.goto('/admin/plan');
+  const row = await saveEvent(page, 'Dinner and drinks', { start: '2026-12-19T18:00', place: 'Test Tavern' });
+  await expect(row.getByText('Saved. Phones get it on their next load.')).toBeVisible();
+
+  await page.goto('/');
+  const card = page.getByRole('article').filter({ hasText: 'Dinner and drinks' });
+  await expect(card).toContainText(/6:00\s*PM/);
+  await expect(card).toContainText('Test Tavern');
+
+  await page.goto('/admin/plan');
+  const again = page.locator('details').filter({ hasText: 'Dinner and drinks' });
+  await again.locator('summary').click();
+  const done = page.waitForResponse((r) => r.request().method() === 'POST');
+  await again.getByRole('button', { name: 'Reset' }).click();
+  await done;
+  await expect(again.getByText('Back to the original times and place.')).toBeVisible();
+  await page.goto('/');
+  await expect(page.getByRole('article').filter({ hasText: 'Dinner and drinks' })).toContainText('evening');
+});
+
+test('an edited end keeps Plan live and moves the calendar file', { tag: '@one-device' }, async ({ page }) => {
+  await setItineraryEdits({
+    updatedAt: '2026-12-01T09:00',
+    cards: { Airsoft: { start: '2026-12-19T21:00', end: '2026-12-19T23:30', place: null, address: null } },
+  });
+
+  // 11:00 PM Saturday is after the code's last end (10:30), but before the edited one.
+  await at(page, '2026-12-19T23:00:00');
+  await page.goto('/more');
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByTestId('live-dot')).toBeVisible();
+  await page.goto('/');
+  await expect(page.getByRole('region', { name: 'Happening now' }).getByRole('heading', { name: 'Private airsoft' })).toBeVisible();
+
+  // Same UID as before the edit, so a calendar app can match the event.
+  const ics = (await (await page.request.get('/api/calendar.ics')).text()).replace(/\r\n /g, '');
+  expect(ics).toContain('UID:2026-12-19T20:30-airsoft@zach-attack');
+  expect(ics).toContain('DTSTART:20261220T050000Z');
+  expect(ics).toContain('DTEND:20261220T073000Z');
 });

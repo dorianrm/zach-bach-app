@@ -1,8 +1,8 @@
 import { Suspense } from 'react';
 import { PageShell } from '@/components/PageShell';
-import { cards } from '@/content/itinerary';
 import { requireGuest, type Guest } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { loadItinerary } from '@/lib/itinerary-edits';
 import { BUCKET, photoTags, photoTime } from '@/lib/photos';
 import { isBlocked, uploadStatus } from '@/lib/uploads';
 import { Gallery, type GalleryPhoto } from './Gallery';
@@ -23,6 +23,7 @@ export default function PhotosPage(props: PageProps<'/photos'>) {
 
 async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photos'>['searchParams'] }) {
   const me = await requireGuest('/photos');
+  const { cards } = await loadItinerary();
   const tags = photoTags(cards);
   const asked = (await searchParams).tag;
   // An unknown ?tag= shows every photo.
@@ -84,7 +85,7 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
           </nav>
         }
       />
-      {open && !blocked && <UploadForm tags={tags} />}
+      {open && !blocked && <UploadForm tags={tags} cards={cards} />}
     </>
   );
 }

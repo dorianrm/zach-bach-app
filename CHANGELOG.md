@@ -11,6 +11,10 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ## 2026-12-01
 
+### Added
+
+- **Admin:** Plan admin edits each event's start, end, place and address, with no deploy. Plan, the live view, the calendar file and the photo tag guess follow on the next load. A start that would put events out of order is refused. Reset puts back the original. (#37)
+
 ### Changed
 
 - **Bingo:** the final 24 dare tiles, a face photo on the free square and bigger winner names, with a toast on every open Bingo tab when Dorian confirms a win. The Bingo tab now sits before Crawl. (#32)

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { crawlRows } from '../lib/crawl-rows';
+import type { ItineraryEdits } from '../lib/itinerary';
 import { ANYTIME, GUESTS, SLOT, STOPS, TEAMS, testDb } from './env';
 
 // A client for one test database. Tests use this worker's own (db). The global setup loads
@@ -92,6 +93,14 @@ export async function resetPhotos() {
 // The organizer's Plan view switch (settings.plan_view).
 export async function setPlanView(view: 'auto' | 'live' | 'before') {
   check('plan view', (await db.from('settings').upsert({ key: 'plan_view', value: view })).error);
+}
+
+// The organizer's itinerary edits (settings.itinerary_edits). Null removes the row: no edits.
+export async function setItineraryEdits(value: ItineraryEdits | null) {
+  const result = value
+    ? await db.from('settings').upsert({ key: 'itinerary_edits', value })
+    : await db.from('settings').delete().eq('key', 'itinerary_edits');
+  check('itinerary edits', result.error);
 }
 
 // The organizer's upload switch (settings.uploads_mode).

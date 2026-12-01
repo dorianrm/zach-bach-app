@@ -1,16 +1,24 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import type { PlanView } from './itinerary';
+import { cards } from '@/content/itinerary';
+import { weekendWindow, type PlanView } from './itinerary';
 
-// The organizer's Plan view, shared by the header and the content. It starts as 'auto' and
-// takes the saved value once the server sends it (PlanViewSync).
+export type LiveWindow = { startMs: number; endMs: number };
+
+// The organizer's Plan view and the live window, shared by the header, the content and the
+// live dot. They start as 'auto' and the content's times, and take the saved values (with the
+// organizer's itinerary edits) once the server sends them (PlanViewSync).
 let current: PlanView = 'auto';
+let currentWindow: LiveWindow = weekendWindow(cards);
 const listeners = new Set<() => void>();
 
-export function setPlanView(view: PlanView) {
-  if (view === current) return;
+export function setPlanView(view: PlanView, window: LiveWindow) {
+  const sameWindow = window.startMs === currentWindow.startMs && window.endMs === currentWindow.endMs;
+  if (view === current && sameWindow) return;
   current = view;
+  // A new object only when the times change, so the snapshot stays stable.
+  if (!sameWindow) currentWindow = window;
   listeners.forEach((l) => l());
 }
 
@@ -21,4 +29,10 @@ function subscribe(onChange: () => void) {
 
 export function usePlanView(): PlanView {
   return useSyncExternalStore(subscribe, () => current, () => 'auto');
+}
+
+const serverWindow = currentWindow;
+
+export function useLiveWindow(): LiveWindow {
+  return useSyncExternalStore(subscribe, () => currentWindow, () => serverWindow);
 }
