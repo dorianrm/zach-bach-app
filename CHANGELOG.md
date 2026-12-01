@@ -11,6 +11,10 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ## 2026-12-03
 
+### Added
+
+- **Admin:** Bingo admin lists the cards to check in the order guests called bingo, and Dorian can give 1st to 3rd or the blackout by hand, taking it from the current holder in one step. Confirm now gives the lowest free place. Migration `0010`. (#35)
+
 ### Changed
 
 - **Plan:** Airsoft starts at 8:15 PM, so guests arrive before the 8:30 games, and the "Arrive 15-30 min early" line is gone. Saturday dinner is now "Pre-game at Steeplejack". (#44)
