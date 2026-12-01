@@ -8,11 +8,11 @@ import { setCrawlMode, type AwardResult } from './actions';
 
 const modes = [
   { value: 'hidden', label: 'Hidden', detail: 'Teams are hidden. Guests see "Teams revealed soon."' },
-  { value: 'live', label: 'Live', detail: 'Teams are revealed. Guests see rosters and scores.' },
-  { value: 'final', label: 'Final', detail: 'The crawl is over. Guests see the winner.' },
+  { value: 'open', label: 'Open', detail: 'Teams are revealed. Guests see rosters and scores.' },
+  { value: 'locked', label: 'Locked', detail: 'The crawl is over. Guests see the winner, and no points change.' },
 ] satisfies { value: CrawlMode; label: string; detail: string }[];
 
-// The Crawl switch. Unlike Bingo and Photos, Final can be refused (a tie at the top), so
+// The Crawl switch. Unlike Bingo and Photos, Locked can be refused (a tie at the top), so
 // every answer shows as a toast.
 export function CrawlSwitch({ current }: { current: CrawlMode }) {
   const toast = useToast();

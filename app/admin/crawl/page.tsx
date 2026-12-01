@@ -53,7 +53,7 @@ async function CrawlAdmin() {
 
   return (
     <ToastProvider>
-      {/* One tap, like the Bingo and Photos switches. Final is refused on a tie. */}
+      {/* One tap, like the Bingo and Photos switches. Locked is refused on a tie. */}
       <CrawlSwitch current={toCrawlMode(revealed, final)} />
 
       {final && <Banner>Final: {teams[0]?.name} wins with {teams[0]?.total} points.</Banner>}
@@ -72,7 +72,7 @@ async function CrawlAdmin() {
         {/* Guests get no stops until the teams are revealed, so a stop revealed earlier
             would show on no phone. */}
         {next && !revealed && (
-          <p className="rounded-xl bg-card p-[18px] text-[15px] text-muted">Set the crawl to Live first. Then you can reveal stops.</p>
+          <p className="rounded-xl bg-card p-[18px] text-[15px] text-muted">Set the crawl to Open first. Then you can reveal stops.</p>
         )}
         {next && revealed && (
           <ConfirmAction

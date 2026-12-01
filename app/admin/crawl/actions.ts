@@ -152,31 +152,31 @@ export async function hideLastStop(): Promise<void> {
   refresh();
 }
 
-// The Crawl switch: Hidden, Live or Final in one tap.
+// The Crawl switch: Hidden, Open or Locked in one tap, the same three words as Bingo and Photos.
 // Hidden: rosters, scores and stops leave every phone ("Teams revealed soon."), and any final is cleared.
-// Live: rosters and the scoreboard show, points unlock. From Final this reopens the crawl, points stay.
-// Final: every phone shows the winner and points lock. A tie at the top is refused, so Zach can pick
+// Open: rosters and the scoreboard show, points unlock. From Locked this reopens the crawl, points stay.
+// Locked: the crawl is final. Every phone shows the winner and points lock. A tie at the top is refused, so Zach can pick
 // a tiebreaker and Dorian enters it as a +1 bonus first.
 // Guest phones pick each change up on their next poll.
 export async function setCrawlMode(_prev: AwardResult, form: FormData): Promise<AwardResult> {
   await requireAdmin();
   const mode = CRAWL_MODES.find((m) => m === form.get('mode'));
-  if (!mode) return fail('Pick Hidden, Live or Final.');
-  if (mode === 'final') {
+  if (!mode) return fail('Pick Hidden, Open or Locked.');
+  if (mode === 'locked') {
     const tie = topTie(await loadStandings());
     if (tie) {
       const names = tie.map((t) => t.name).join(' and ');
-      return fail(`${names} are tied at ${tie[0].total}. Play a tiebreaker, give the winner +1, then pick Final.`);
+      return fail(`${names} are tied at ${tie[0].total}. Play a tiebreaker, give the winner +1, then pick Locked.`);
     }
   }
   const wasFinal = await crawlFinal();
   const { error } = await db().from('settings').upsert([
     { key: 'teams_revealed', value: mode !== 'hidden' },
-    { key: 'crawl_final', value: mode === 'final' },
+    { key: 'crawl_final', value: mode === 'locked' },
   ]);
   if (error) throw error;
   refresh();
-  const message = { hidden: 'Teams hidden.', live: wasFinal ? 'Crawl reopened.' : 'Teams revealed.', final: 'The crawl is final.' }[mode];
+  const message = { hidden: 'Teams hidden.', open: wasFinal ? 'Crawl reopened.' : 'Teams revealed.', locked: 'Crawl locked. The winner shows.' }[mode];
   return { message, at: Date.now() };
 }
 

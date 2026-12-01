@@ -35,7 +35,7 @@ test('before Dorian opens bingo, the tab shows no card, winners or players, and 
 });
 
 test('the tab bar marks Crawl and Bingo "Soon" until Dorian opens them', async ({ page }, testInfo) => {
-  // Photos follows the upload window, so its badge is unit-tested (uploadsSoon). Open here.
+  // Photos is open here, so only Crawl and Bingo show Soon.
   await Promise.all([setBingoMode('hidden'), setUploadMode('open')]);
   const tab = (name: string) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name });
   const badge = (name: string) => tab(name).getByTestId('soon-badge');
@@ -356,7 +356,7 @@ test('the head start shows on the scoreboard after the reveal', async ({ page })
   await page.goto('/crawl');
   await expect(page.getByText('Teams revealed soon.')).toBeVisible();
   await page.goto('/admin/crawl');
-  await submitAction(page, 'Live');
+  await submitAction(page, 'Open');
   await page.goto('/crawl');
   await expect(page.getByRole('listitem', { name: /Red Squad: 3 points, your squad/ })).toBeVisible();
   await expect(page.getByRole('listitem', { name: /Gray Squad: 2 points$/ })).toBeVisible();

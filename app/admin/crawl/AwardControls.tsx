@@ -14,7 +14,7 @@ type Props = { teams: Team[]; groups: Group[]; undoText: string | null; final: b
 
 const PLACES = ['1st', '2nd', '3rd'];
 
-// Award, placement, bonus and undo. The Crawl switch above sets Final. After each tap a toast says what changed, so
+// Award, placement, bonus and undo. Locked on the Crawl switch above ends the crawl. After each tap a toast says what changed, so
 // Dorian can check it without reading the scoreboard. After the final, points are locked.
 export function AwardControls({ teams, groups, undoText, final }: Props) {
   const [picked, setPicked] = useState<ChallengeView | null>(null);

@@ -37,8 +37,8 @@ test('Dorian reveals the teams, a guest phone shows them within ~5 s, and hiding
   await expect(page.getByText('Alex Weirth, Dorian Raboy')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Hidden', pressed: true })).toBeVisible();
   // One tap reveals.
-  await submitAction(page, 'Live');
-  await expect(page.getByRole('button', { name: 'Live', pressed: true })).toBeVisible();
+  await submitAction(page, 'Open');
+  await expect(page.getByRole('button', { name: 'Open', pressed: true })).toBeVisible();
   await expect(page.getByText('Teams are revealed.')).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Teams revealed.');
   // The three states sit in one row, so all three fit on the phone.
@@ -163,19 +163,19 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   await page.getByRole('group', { name: 'Points' }).getByText('+2').click();
   await submitAction(page, 'Give points');
   await expect(toast).toHaveText('+2 Gray Squad: Bonus');
-  await submitAction(page, 'Final');
+  await submitAction(page, 'Locked');
   await expect(toast).toContainText('Red Squad and Gray Squad are tied at 2');
-  await expect(page.getByRole('button', { name: 'Live', pressed: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open', pressed: true })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Squad' }).getByRole('radio', { name: 'Gray Squad' })).toBeChecked();
   await expect(page.getByLabel('Note (optional)')).toHaveValue('');
   await page.getByRole('group', { name: 'Points' }).getByText('+1').click();
   await page.getByLabel('Note (optional)').fill('Tiebreaker');
   await submitAction(page, 'Give points');
   await expect(toast).toHaveText('+1 Gray Squad: Tiebreaker');
-  await submitAction(page, 'Final');
+  await submitAction(page, 'Locked');
   // The winner banner is a status too, so match the toast by its text.
-  await expect(page.getByRole('status').filter({ hasText: 'The crawl is final.' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Final', pressed: true })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Crawl locked. The winner shows.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Locked', pressed: true })).toBeVisible();
   await expect(page.getByText('The crawl is final. Points are locked.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Give points' })).toHaveCount(0);
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-admin-final.png` });
@@ -184,7 +184,7 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-final.png` });
 
   // A final tapped too early can be reopened. Points stay.
-  await submitAction(page, 'Live');
+  await submitAction(page, 'Open');
   // The winner banner is a status too, so match the toast by its text.
   await expect(page.getByRole('status').filter({ hasText: 'Crawl reopened.' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Give points' })).toBeVisible();
@@ -196,12 +196,12 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
 test('stops stay locked until the teams are revealed', async ({ page }) => {
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/crawl');
-  await expect(page.getByText('Set the crawl to Live first. Then you can reveal stops.')).toBeVisible();
+  await expect(page.getByText('Set the crawl to Open first. Then you can reveal stops.')).toBeVisible();
   await expect(page.getByText('Reveal next stop: Test Stop A')).toHaveCount(0);
 
-  await submitAction(page, 'Live');
+  await submitAction(page, 'Open');
   await expect(page.getByText('Reveal next stop: Test Stop A')).toBeVisible();
-  await expect(page.getByText('Set the crawl to Live first.')).toHaveCount(0);
+  await expect(page.getByText('Set the crawl to Open first.')).toHaveCount(0);
 });
 
 test('hiding the last stop takes it off guest phones', async ({ page }) => {
