@@ -6,7 +6,14 @@ type Common = {
   children: ReactNode;
 };
 type LinkProps = Common & { href: string };
-type ButtonProps = Common & { href?: undefined; type?: 'button' | 'submit'; disabled?: boolean; onClick?: () => void };
+type ButtonProps = Common & {
+  href?: undefined;
+  type?: 'button' | 'submit';
+  disabled?: boolean;
+  onClick?: () => void;
+  name?: string; // With value: tells a form's action which button sent it.
+  value?: string;
+};
 
 const variants = {
   primary: 'bg-primary text-hero-text px-[18px] text-sm',
@@ -25,7 +32,14 @@ export function Button(props: LinkProps | ButtonProps) {
     );
   }
   return (
-    <button type={props.type ?? 'button'} disabled={props.disabled} onClick={props.onClick} className={classes}>
+    <button
+      type={props.type ?? 'button'}
+      disabled={props.disabled}
+      onClick={props.onClick}
+      name={props.name}
+      value={props.value}
+      className={classes}
+    >
       {children}
     </button>
   );
