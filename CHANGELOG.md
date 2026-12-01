@@ -1,0 +1,89 @@
+# Changelog
+
+What changed on the live site (`main`, deployed by Vercel on every merge), newest first.
+
+## How to add an entry
+
+- Every PR adds one bullet in the same PR, under the date it merges (Pacific). Add the date heading if it is missing.
+- Pick one section: **Added** (new feature or control), **Changed** (existing behavior or look), **Fixed** (bug), **Internal** (tests, docs, tooling, nothing a guest or Dorian sees).
+- Format: `- **Area:** what changed, in one or two short sentences. (#PR)`. Areas: Plan, Join, Me, Crawl, Bingo, Photos, Admin, UI, Tests, Docs.
+- Say what a guest or Dorian notices, not how the code does it. Name a migration (`0009`) when there is one, because it must be pasted into both hosted projects.
+
+## 2026-12-01
+
+### Internal
+
+- **Tests:** `npm run e2e` and `npm run e2e:hosted` take a per-Mac lock, so two worktrees can no longer run the suite at once and reset each other's stacks. (#33)
+
+## 2026-11-30
+
+### Added
+
+- **Bingo:** blackout. The first full card Dorian confirms wins +3 for the squad. Admin gets a 3-tile spot-check, confirm, reject and remove. Migration `0009`. (#31)
+
+### Changed
+
+- **Bingo:** tab redesign. Dauber stamps, "1 away!" badge, a live "Who is close" list and a podium. New `/api/bingo`. (#27)
+- **Crawl:** tab redesign as "The race". Route strip, ranked standings with a crown, challenge cards and a live feed. (#25)
+- **Photos:** one hero card with the newest photo and its upload time, above a wall with every photo. Replaces the swipe row. (#28)
+
+### Fixed
+
+- **Tests:** the e2e setup recovers the shared local stacks (missing stack 2 folder, another branch's migration). (#30)
+
+### Internal
+
+- **Tests:** e2e runs against two local Supabase stacks in Docker, about 5x faster (10.5 to 2 min). The hosted run stays as `npm run e2e:hosted`. (#29)
+
+## 2026-11-29
+
+### Changed
+
+- **Plan:** redesign with a live weekend view. Countdown, timeline itinerary, and a "Next" or "Now" card. (#24)
+- **Photos:** tab redesign as "The roll". Swipe cards, a two-column wall, tag counts and a floating "Add photos" button. (#26)
+- **UI:** Dusk palette replaces Twilight. Gradient primary buttons, yellow kept for times, scores and stamps. (#23)
+- **Join:** the guest Zach is now "Zachelor". The database row was renamed in place, so his PIN and photos stay. (#22)
+
+## 2026-11-28
+
+### Added
+
+- **Bingo:** win and head start (T7). Dorian confirms the first three lines on `/admin/bingo`. 1st, 2nd and 3rd give the squad 3, 2 and 1 crawl points. Migration `0008`. (#11)
+- **Photos:** tags, filter, delete and hide (T9). Tag at upload, filter chips, owner or organizer delete, organizer hide, "Delete all photos". (#12)
+- **Crawl:** stops, placements, bonus and final (T5). Reveal or hide stops, award in 2 taps, end the crawl. Placeholder stops. Migration `0005`. (#9)
+- **Photos:** Dorian can block one guest from uploading, from Photos admin. (#18)
+- **Admin:** "Reopen crawl" and "Reset crawl" on Crawl admin, and every crawl action shows that it ran. (#13)
+- **Me:** the More tab is now "Me". It shows the name grid when signed out, plus sign out and change PIN. (#19)
+
+### Changed
+
+- **UI:** Twilight palette, compact header outside Plan, and the site is renamed "Zachelor Luis". (#21)
+- **UI:** motion and depth. Tab cross-fades, a sliding tab pill, rising cards. Off under Reduce Motion. (#17)
+
+### Internal
+
+- **Docs:** bingo tile draft with the 12 easy, 8 medium, 4 hard mix. (#20)
+- **Docs:** spec and dry run describe the bingo confirm flow (a line never wins on its own). (#16)
+- **Tests:** e2e suite about 30% faster, then 13% more by seeding PINs and lockouts. (#14, #15)
+
+## 2026-11-27
+
+### Added
+
+- **Crawl:** award and undo (T4). Bonus points, "Undo last", toasts and point history per squad. (#7)
+- **Photos:** upload and gallery (T8). Resized on the phone, uploaded straight to Storage, open Dec 18 to 27 by an admin switch. Migration `0007`. (#10)
+- **Bingo:** card and mark (T6). Each guest gets a shuffled card, and marks survive a reload and a second phone. Placeholder tiles. Migration `0006`. (#8)
+- **Crawl:** reveal teams and the scoreboard (T3). Scores are summed from award rows. Migration `0004`. (#5)
+- **Plan:** pick events to add to Apple or Google Calendar. (#3)
+- **Join:** guests pick their name and set a PIN. Dorian's admin PIN unlocks admin. Wrong PINs lock a name. Migrations `0002`, `0003`. (#2)
+
+### Internal
+
+- **Docs:** progress table and the three parallel tracks (Crawl, Bingo, Gallery) with reserved migration numbers. (#6)
+- **Docs:** `CLAUDE.md` for agent sessions. (#4)
+
+## 2026-11-26
+
+### Added
+
+- **Plan:** first deploy. Itinerary page, calendar file, health route and the design system (tokens, fonts, base components). (#1)
