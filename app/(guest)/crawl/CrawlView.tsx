@@ -10,18 +10,20 @@ import { feed, raceRows, winners, type FeedLine, type RaceRow } from '@/lib/race
 import type { Standing } from '@/lib/scores';
 import { ago } from '@/lib/time';
 
-type Props = { initial: CrawlState; myTeamId: string | null; rules: string[] };
+type Props = { initial: CrawlState; myTeamId: string | null; rules: string[]; teaser: string };
 
 // The feed shows this many awards. The rest are one tap away.
 const FEED_SIZE = 5;
 
-export function CrawlView({ initial, myTeamId, rules }: Props) {
+export function CrawlView({ initial, myTeamId, rules, teaser }: Props) {
   const state = usePolled('/api/state', initial);
 
   if (!state.teamsRevealed) {
     return (
       <>
         <Title />
+        {/* A hint of the night for guests who look early. Squads, stops and rules come with the reveal. */}
+        <p className="text-[15px] text-body">{teaser}</p>
         <section className="flex flex-col gap-3">
           <DayHeading>Squads</DayHeading>
           <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">Teams revealed soon.</p>

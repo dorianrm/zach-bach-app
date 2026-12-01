@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { teaser } from '../content/crawl';
 import { insertAward, resetCrawl, resetPins, setTeamsRevealed } from './db';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
 
@@ -11,8 +12,9 @@ test('before the reveal, guests see no rosters, even in /api/state', { tag: '@on
   await signIn(page, 'Alex Weirth');
   await page.goto('/crawl');
   await expect(page.getByText('Teams revealed soon.')).toBeVisible();
-  // The rules wait for the reveal too.
+  // The rules wait for the reveal too. A one-line teaser says what the crawl is.
   await expect(page.getByRole('heading', { name: 'Rules' })).toHaveCount(0);
+  await expect(page.getByText(teaser)).toBeVisible();
 
   const state = await page.request.get('/api/state');
   // Bingo winners are names only, so they may show before the reveal.
@@ -30,6 +32,7 @@ test('Dorian reveals the teams, a guest phone shows them within ~5 s, and hiding
   await signIn(guest, 'Alex Weirth');
   await guest.goto('/crawl');
   await expect(guest.getByText('Teams revealed soon.')).toBeVisible();
+  await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-hidden.png`, animations: 'disabled' });
 
   await signIn(page, 'Dorian Raboy');
   await page.goto('/more');
