@@ -90,14 +90,15 @@ export function CalendarPicker({ events, variant = 'secondary' }: { events: Cale
               <ul className="flex flex-col">
                 {events.map((e) => (
                   <li key={e.tag} className="border-t border-line first:border-t-0">
-                    <label className="flex min-h-12 items-center gap-3 py-2 text-[15px]">
+                    {/* Checkbox on the left, text centered on the row: the empty right column matches the checkbox. */}
+                    <label className="grid min-h-12 grid-cols-[1.25rem_1fr_1.25rem] items-center gap-3 py-2 text-[15px]">
                       <input
                         type="checkbox"
                         checked={picked.has(e.tag)}
                         onChange={() => toggle(e.tag)}
-                        className="size-5 shrink-0 accent-link"
+                        className="size-5 accent-link"
                       />
-                      <span className="flex min-w-0 flex-col">
+                      <span className="flex min-w-0 flex-col items-center text-center">
                         <span className="font-mono text-xs text-muted">{e.when}</span>
                         <span>{e.title}</span>
                       </span>
@@ -106,7 +107,7 @@ export function CalendarPicker({ events, variant = 'secondary' }: { events: Cale
                 ))}
               </ul>
               {chosen.length === 0 ? (
-                <p className="text-sm text-muted">Pick at least one event.</p>
+                <p className="text-center text-sm text-muted">Pick at least one event.</p>
               ) : (
                 <a
                   href={`/api/calendar.ics?events=${chosen.map((e) => encodeURIComponent(e.tag)).join(',')}`}
