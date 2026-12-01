@@ -59,7 +59,8 @@ Both e2e commands run on iPhone 16 (WebKit) and Pixel 9 (Chromium). They build o
 - Always start with `npm run db:start` (`scripts/db-start.sh`), not plain `supabase start`. It first creates each stack's Docker network bound to `127.0.0.1`, so the databases are not reachable from the local network. Plain `supabase start` listens on every interface, and does not start stack 2.
 - The suite accepts only a `127.0.0.1` or `localhost` URL, so a local run never touches a hosted database.
 - The e2e setup runs `supabase migration up` before it loads fixtures, so new migration files are applied by themselves.
-- The two stacks are per Mac. Every worktree shares them, so a migration from one branch stays applied when another branch runs. Together they use about 2 to 4 GB of RAM.
+- The two stacks are per Mac. Every worktree shares them, so a migration from one branch stays applied when another branch runs. If a stack has a migration this branch lacks, `migration up` fails with `MigrationMissingLocalError`, and the e2e setup resets that stack to this branch's migrations (`supabase db reset`). The other branch's next run applies its migration again. Together the stacks use about 2 to 4 GB of RAM.
+- A worktree that never ran `npm run db:start` has no `.e2e-stack-2/` folder. The e2e setup writes it (`scripts/e2e-stack-dir.sh`), so the CLI finds the running stack 2.
 - PostgREST and Storage are pinned to the hosted test project's versions in `supabase/.temp/rest-version` and `supabase/.temp/storage-version`. Postgres follows `db.major_version` in `supabase/config.jsonc`. When Supabase upgrades the hosted project (Dashboard > Settings > Infrastructure), update the pins. After `brew upgrade supabase`, run the full local suite once.
 - One-time setup per Mac: `brew install supabase/tap/supabase colima docker`, then `network.hostAddresses: true` in `~/.colima/default/colima.yaml`.
 
