@@ -189,7 +189,7 @@ Build these first in T1, then build every page from them.
 | Component | What it is |
 | --- | --- |
 | `PageShell` | Header band, content area, and `TabBar` |
-| `TabBar` | Plan, Crawl, Bingo, Photos, Me. Active tab in `--color-link`. Me (`/more`, id `more`) shows the name grid when signed out, "Change PIN" (not for Dorian), "Switch guest" and "Sign out" when signed in and, for Dorian, an Organizer section with one link per admin page (`lib/organizer.ts`). |
+| `TabBar` | Plan, Bingo, Crawl, Photos, Me (the order of the night: dinner bingo, then the crawl). Active tab in `--color-link`. Me (`/more`, id `more`) shows the name grid when signed out, "Change PIN" (not for Dorian), "Switch guest" and "Sign out" when signed in and, for Dorian, an Organizer section with one link per admin page (`lib/organizer.ts`). |
 | `DayHeading` | Yellow uppercase section label |
 | `EventCard` | Time column plus body. `now` variant adds the yellow border and a "Now" tag. |
 | `Button` | `primary` (yellow, dark text) and `secondary` (outline in `--color-line`) |
