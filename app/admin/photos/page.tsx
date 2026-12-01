@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { ModeSwitch } from '@/components/ModeSwitch';
 import { PageShell } from '@/components/PageShell';
 import { Tag } from '@/components/Tag';
 import { requireAdmin } from '@/lib/auth';
@@ -7,10 +8,10 @@ import type { UploadMode } from '@/lib/photos';
 import { blockedGuests, uploadStatus } from '@/lib/uploads';
 import { deleteAllPhotos, setGuestBlocked, setUploadMode } from './actions';
 
-const choices: { mode: UploadMode; label: string; detail: string }[] = [
-  { mode: 'auto', label: 'Auto', detail: 'Open Fri Dec 18 at 6:00 PM, closed after Sun Dec 27.' },
-  { mode: 'open', label: 'Open now', detail: 'For testing before the weekend. Set back to Auto after.' },
-  { mode: 'closed', label: 'Closed', detail: 'Stops new uploads. Guests still see the gallery.' },
+const choices: { value: UploadMode; label: string; detail: string }[] = [
+  { value: 'auto', label: 'Auto', detail: 'Open Fri Dec 18 at 6:00 PM, closed after Sun Dec 27.' },
+  { value: 'open', label: 'Open now', detail: 'For testing before the weekend. Set back to Auto after.' },
+  { value: 'closed', label: 'Closed', detail: 'Stops new uploads. Guests still see the gallery.' },
 ];
 
 export default function AdminPhotosPage() {
@@ -45,35 +46,7 @@ async function PhotosAdmin() {
   return (
     <>
       <p className="text-[15px] text-body">{open ? 'Uploads are open right now.' : 'Uploads are closed right now.'}</p>
-      <ul className="flex flex-col gap-3">
-        {choices.map((c) => {
-          const current = c.mode === mode;
-          return (
-            <li key={c.mode}>
-              <form action={setUploadMode}>
-                <input type="hidden" name="mode" value={c.mode} />
-                <button
-                  type="submit"
-                  aria-pressed={current}
-                  aria-label={c.label}
-                  aria-describedby={`mode-${c.mode}`}
-                  className={`flex min-h-14 w-full flex-col gap-1 rounded-xl bg-card px-[18px] py-3 text-left ${
-                    current ? 'border-2 border-highlight' : ''
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5 text-base font-semibold text-link">
-                    {c.label}
-                    {current && <Tag>Current</Tag>}
-                  </span>
-                  <span id={`mode-${c.mode}`} className="text-[14px] text-body">
-                    {c.detail}
-                  </span>
-                </button>
-              </form>
-            </li>
-          );
-        })}
-      </ul>
+      <ModeSwitch label="Upload switch" choices={choices} current={mode} action={setUploadMode} />
 
       {/* The title counts blocked guests, so a block shows even while this is closed. Not opened
           by code: a tap stays open after the refresh, even when it allows the last blocked guest. */}
