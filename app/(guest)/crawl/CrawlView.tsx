@@ -2,6 +2,7 @@
 
 import { Banner } from '@/components/Banner';
 import { DayHeading } from '@/components/DayHeading';
+import { SoonCard } from '@/components/SoonCard';
 import type { ChallengeView, CrawlState, StopView } from '@/lib/crawl';
 import { mapUrl } from '@/lib/itinerary';
 import { useNow } from '@/lib/now';
@@ -23,11 +24,7 @@ export function CrawlView({ initial, myTeamId, rules, teaser }: Props) {
       <>
         <Title />
         {/* A hint of the night for guests who look early. Squads, stops and rules come with the reveal. */}
-        <p className="text-[15px] text-body">{teaser}</p>
-        <section className="flex flex-col gap-3">
-          <DayHeading>Squads</DayHeading>
-          <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">Teams revealed soon.</p>
-        </section>
+        <SoonCard title="Teams revealed soon." hint={teaser} />
         {/* No rules before the reveal either, like Bingo before it opens. They show with the squads. */}
       </>
     );

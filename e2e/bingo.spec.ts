@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { teaser } from '../content/bingo-tiles';
 import { bingoAwards, blackoutAwards, claimBingoBlackout, claimBingoPlace, giveFullCard, giveFullLine, resetBingo, resetCrawl, resetPins, setBingoMode, setTeamsRevealed, setUploadMode, unmarkTile } from './db';
 import { enter, join, secondPhone, signIn, submitAction } from './helpers';
 
@@ -28,6 +29,8 @@ test('before Dorian opens bingo, the tab shows no card, winners or players, and 
   await signIn(page, 'Alex Weirth');
   await page.goto('/bingo');
   await expect(page.getByText('Bingo opens soon.')).toBeVisible();
+  // A one-line hint of what bingo is, in the same card.
+  await expect(page.getByRole('status').filter({ hasText: 'Bingo opens soon.' })).toContainText(teaser);
   await expect(card(page)).toHaveCount(0);
   await expect(page.getByRole('list', { name: 'Bingo winners' })).toHaveCount(0);
   await expect(page.getByRole('list', { name: 'Who is close' })).toHaveCount(0);

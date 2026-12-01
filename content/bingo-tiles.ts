@@ -3,6 +3,9 @@
 // Once guests have cards, edit the text only. Never reorder, add or remove tiles:
 // each card stores indexes into this list.
 
+// What guests see on the Bingo tab before Dorian opens bingo. Edit freely, no seed needed.
+export const teaser = 'A bingo card of Zach and Fogo de Chao challenges at dinner, to score points for your squad before the crawl.';
+
 export const bingoTiles: string[] = [
   'Give Zach a hug',
   'Toast Zach with a memory',

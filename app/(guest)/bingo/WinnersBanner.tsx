@@ -2,7 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+import { SoonCard } from '@/components/SoonCard';
 import { useToast } from '@/components/Toast';
+import { teaser } from '@/content/bingo-tiles';
 import type { BingoMode } from '@/lib/bingo';
 import type { BingoProgress, BingoWinner } from '@/lib/bingo-card';
 import { usePolled } from '@/lib/poll';
@@ -174,7 +176,7 @@ export function BingoClosed() {
   return (
     <>
       <BingoTitle />
-      <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">Bingo opens soon.</p>
+      <SoonCard title="Bingo opens soon." hint={teaser} />
     </>
   );
 }
