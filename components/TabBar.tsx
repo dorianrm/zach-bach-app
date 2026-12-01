@@ -45,7 +45,9 @@ const tabs: { id: Tab; label: string; href: string; ready: boolean; icon: ReactN
   },
 ];
 
-export function TabBar({ active }: { active: Tab }) {
+// `soon` lists the tabs Dorian has not opened yet (see TabBarLoader). Each gets a small
+// "Soon" pill on its icon. The tab still opens: its page says what is coming.
+export function TabBar({ active, soon = [] }: { active: Tab; soon?: Tab[] }) {
   return (
     <nav
       aria-label="Main"
@@ -66,19 +68,30 @@ export function TabBar({ active }: { active: Tab }) {
             );
           }
           return (
-            <a key={tab.id} href={tab.href} aria-current={tab.id === active ? 'page' : undefined} className={className}>
+            <a
+              key={tab.id}
+              href={tab.href}
+              aria-current={tab.id === active ? 'page' : undefined}
+              aria-label={soon.includes(tab.id) ? `${tab.label}, opens soon` : undefined}
+              className={className}
+            >
               {/* One pill per page with the same transition name, so it slides to the new tab. */}
               {tab.id === active && (
                 <span aria-hidden="true" className="absolute inset-x-2 inset-y-2 -z-10 rounded-2xl bg-link/15 [view-transition-name:tab-pill]" />
               )}
-              {tab.id === 'plan' ? (
-                <span className="relative">
-                  {tab.icon}
-                  <LiveDot />
-                </span>
-              ) : (
-                tab.icon
-              )}
+              <span className="relative">
+                {tab.icon}
+                {tab.id === 'plan' && <LiveDot />}
+                {soon.includes(tab.id) && (
+                  <span
+                    aria-hidden="true"
+                    data-testid="soon-badge"
+                    className="absolute -top-2 left-1/2 -ml-1 rounded-full bg-highlight px-1 py-[2px] text-[10px] leading-none font-bold text-on-highlight shadow-[0_0_0_2px_var(--color-bar)]"
+                  >
+                    Soon
+                  </span>
+                )}
+              </span>
               {tab.label}
             </a>
           );

@@ -14,6 +14,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 ### Added
 
 - **Admin:** Plan admin edits each event's start, end, place and address, with no deploy. Plan, the live view, the calendar file and the photo tag guess follow on the next load. A start that would put events out of order is refused. Reset puts back the original. (#37)
+- **Admin:** one-tap Hidden, Open, Locked switches on Bingo, Crawl and Photos admin, so bingo starts hidden and Photos opens when Dorian taps Open, with no timer. A yellow "Soon" pill marks each tab until it opens, and each admin page keeps its switch in a "Guests see" panel. (#36)
 
 ### Changed
 

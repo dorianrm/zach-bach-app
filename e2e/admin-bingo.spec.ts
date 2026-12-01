@@ -10,6 +10,7 @@ import {
   resetBingo,
   resetCrawl,
   resetPins,
+  setBingoMode,
   unmarkTile,
 } from './db';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
@@ -17,6 +18,45 @@ import { enter, secondPhone, signIn, submitAction } from './helpers';
 test.beforeEach(async ({ page }) => {
   await Promise.all([resetPins(), resetCrawl(), resetBingo()]);
   await enter(page);
+});
+
+// Other files visit /bingo without a reset, so a test that hides or locks bingo opens it again.
+test.afterEach(() => setBingoMode('open'));
+
+test('Dorian opens, locks and hides bingo from the phone', async ({ page, browser }, testInfo) => {
+  await setBingoMode('hidden');
+  const guest = await secondPhone(browser, testInfo);
+  await signIn(guest, 'Alex Weirth');
+  await guest.goto('/bingo');
+  await expect(guest.getByText('Bingo opens soon.')).toBeVisible();
+
+  await signIn(page, 'Dorian Raboy');
+  await page.goto('/admin/bingo');
+  await expect(page.getByText('Bingo is hidden. Guests see "Bingo opens soon."')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Hidden', pressed: true })).toBeVisible();
+  // One row on a phone: the three choices share a line, so the player board starts high.
+  const tops = await Promise.all(['Hidden', 'Open', 'Locked'].map(async (n) => (await page.getByRole('button', { name: n, exact: true }).boundingBox())!.y));
+  expect(new Set(tops).size).toBe(1);
+  await submitAction(page, 'Open');
+  await expect(page.getByRole('button', { name: 'Open', pressed: true })).toBeVisible();
+  await expect(page.getByText('Bingo is open. Guests mark their cards.')).toBeVisible();
+  // The guest's phone shows the card on its next poll, without a reload.
+  const guestTiles = guest.getByRole('list', { name: 'Your bingo card' }).getByRole('button');
+  await expect(guestTiles).toHaveCount(24);
+  await expect(guestTiles.first()).toBeEnabled();
+
+  await submitAction(page, 'Locked');
+  await expect(page.getByRole('button', { name: 'Locked', pressed: true })).toBeVisible();
+  await expect(page.getByText('Bingo is locked. Cards and winners stay up, no marks change.')).toBeVisible();
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-bingo-admin-switch.png` });
+  await expect(guest.getByText('Bingo is over. Cards are locked.')).toBeVisible();
+  await expect(guestTiles.first()).toBeDisabled();
+
+  await submitAction(page, 'Hidden');
+  await expect(page.getByText('Bingo is hidden. Guests see "Bingo opens soon."')).toBeVisible();
+  await expect(guest.getByText('Bingo opens soon.')).toBeVisible();
+  await expect(guest.getByRole('list', { name: 'Your bingo card' })).toHaveCount(0);
+  await guest.context().close();
 });
 
 test('Dorian sees every player, and removing a wrong win keeps the other places', async ({ page }, testInfo) => {
@@ -121,18 +161,20 @@ test('clear all bingo deletes every card, blackout and bingo point', async ({ pa
   await page.getByText('Clear all bingo').click();
   await submitAction(page, 'Yes, clear every card');
   // The answer shows right under the button, which sits below the player list.
-  await expect(page.getByRole('status').filter({ hasText: 'Cleared' })).toHaveText('Cleared 2 cards and 2 bingo awards.');
+  await expect(page.getByRole('status').filter({ hasText: 'Cleared' })).toHaveText('Cleared 2 cards and 2 bingo awards. Bingo is hidden.');
   await expect(page.getByRole('status').filter({ hasText: 'Cleared' })).toBeInViewport();
   await expect(page.getByRole('button', { name: 'Yes, clear every card' })).toBeHidden();
   await expect(page.getByRole('list', { name: 'Players' }).getByText('No card yet')).toHaveCount(4);
   expect(await bingoCardCount()).toBe(0);
   expect(await bingoAwards()).toEqual([]);
   expect(await blackoutAwards()).toEqual([]);
+  // Clearing after a test closes bingo again, so no guest starts early.
+  await expect(page.getByText('Bingo is hidden. Guests see "Bingo opens soon."')).toBeVisible();
 
   // A second clear says there was nothing left.
   await page.getByText('Clear all bingo').click();
   await submitAction(page, 'Yes, clear every card');
-  await expect(page.getByRole('status').filter({ hasText: 'Nothing' })).toHaveText('Nothing to clear. No one has a card yet.');
+  await expect(page.getByRole('status').filter({ hasText: 'Nothing' })).toHaveText('Nothing to clear. No one has a card yet. Bingo is hidden.');
 });
 
 test('Dorian spot-checks a blackout and confirms it, and removing 1st keeps it', async ({ page }, testInfo) => {

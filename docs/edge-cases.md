@@ -84,9 +84,9 @@ A running list of edge cases found while building, and how each one is covered. 
 | `/api/state` without a session | 401 | E2E |
 | Guest opens `/admin/crawl` | Sent back to `/admin` | E2E |
 | Dorian reveals, guest phone not reloaded | Rosters and 0 points within ~5 s, own squad highlighted | E2E |
-| Stray tap on "Reveal teams" | Needs a second tap ("Yes, reveal to everyone") | E2E |
-| Reveal tapped too early | "Hide teams" sends phones back to "Teams revealed soon." within ~5 s. Anyone who already looked has seen the squads. | E2E |
-| "Hide teams" right after a reveal | Opens closed, so the first tap opens it (React used to reuse the open reveal panel) | E2E |
+| Stray tap on Open (Crawl switch) | One tap reveals, like Bingo and Photos. Dorian chose this over a confirm step. Hidden takes it back. | E2E |
+| Reveal tapped too early | Hidden on the Crawl switch sends phones back to "Teams revealed soon." within ~5 s. Anyone who already looked has seen the squads. | E2E |
+| Locked picked while Hidden (Crawl) | Reveals the teams and ends the crawl in one step (no tie) | None |
 | Undone award | Left out of the totals | Unit |
 | Dorian awards +2, guest phone not reloaded | New total within ~5 s, and a line in the Live feed | E2E |
 | Dorian undoes it | Guest total drops back within ~5 s. The row stays in the database with `undone_at` set. | E2E |
@@ -113,7 +113,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | No stops in content | No route strip, the title says "0 stops" | Not tested |
 | No stop revealed yet | "First stop revealed soon." Anytime challenges and rules still show. | E2E |
 | Stop revealed, guest phone not reloaded | New current stop with a map link within ~5 s. The previous stop moves to "Past stops". | E2E |
-| Dorian reveals a stop before the teams | Not possible: "Reveal teams first." replaces the stop panel, and the server refuses. Guests get no stops before the teams reveal. | E2E |
+| Dorian reveals a stop before the teams | Not possible: "Set the crawl to Open first." replaces the stop panel, and the server refuses. Guests get no stops before the teams reveal. | E2E |
 | Stop revealed too early | "Hide last stop" (two taps) takes it off phones. Points already given stay. | E2E |
 | Every stop revealed | No "Reveal next stop" panel | Not tested |
 | Award a head-to-head challenge with one tap | Server refuses: "That one is head to head. Enter the placement." | Not tested |
@@ -121,9 +121,10 @@ A running list of edge cases found while building, and how each one is covered. 
 | Placement with only 2 squads | 3rd is optional, so 3 and 2 points | Unit |
 | Undo right after a placement | Takes back all of its rows at once (one insert, same `created_at`) | E2E |
 | Award saved | The challenge pick clears, so a second squad tap cannot repeat it | Manual |
-| Final with the top two tied | Refused with a toast naming the tied squads | Unit, E2E |
+| Locked with the top two tied (Crawl) | Refused with a toast naming the tied squads. The switch stays on Open. | Unit, E2E |
 | After the final | Every phone shows the winner. Award, bonus and undo are gone and the server refuses them. | E2E |
-| Final tapped by mistake | "Reopen crawl" (two taps) clears the final. Award controls come back, points stay. | E2E |
+| Challenge nobody took, after the final | Says "Closed" instead of "Open", because points are locked | E2E |
+| Final tapped by mistake | Live on the Crawl switch clears the final. Award controls come back, points stay. | E2E |
 | Test run before the crawl | "Reset crawl" (two taps, last on the page) hides teams and stops, clears the final, takes back every award | E2E |
 | Reset crawl after bingo head starts (T7) | Bingo rows stay. Other awards are marked undone, not deleted, so SQL can bring them back. | E2E |
 | Challenge removed from `content/crawl.ts` after it was awarded | Re-seed deletes it. Its awards keep their points and lose the link. | Not tested |
@@ -136,10 +137,12 @@ A running list of edge cases found while building, and how each one is covered. 
 | Edge case | Expected | Status |
 |---|---|---|
 | Visitor opens `/photos` without joining | Sent to `/join?next=/photos` | E2E |
-| Upload before Fri Dec 18 6:00 PM or after Sun Dec 27 (Auto) | Upload form replaced by the open and close times. `createUploadUrls` refuses too. | Unit, E2E |
+| Upload while Photos is Hidden (before Dorian opens it) | Upload form replaced by "Uploads open soon." `createUploadUrls` refuses too. | E2E |
 | Upload switch missing or an unknown value | Read as Auto (the window) | Unit |
-| Dorian sets uploads to Closed | Guests see "Uploads are paused right now.", no picker | E2E |
-| Dorian sets uploads to Open now before the weekend | Picker shows any day | E2E |
+| Dorian sets uploads to Locked | Guests see "Uploads are paused.", no picker | E2E |
+| Dorian sets uploads to Open before the weekend (testing) | Picker shows any day. Set it back to Hidden after. | E2E |
+| Dorian forgets to tap Open on Fri Dec 18 | No uploads until he does. The launch checklist has the step. | None |
+| Old stored value `auto` or `closed` | Read as Hidden or Locked | Unit |
 | Guest opens `/admin/photos` | Sent to `/admin` for the PIN | E2E |
 | E2E run during Dec 18-27 | The Auto check expects closed, so it fails inside the window | Accepted |
 | 12 MP camera photo | Resized on the phone to 2000 px (under 1 MB) plus a 400 px thumbnail | E2E |
@@ -172,7 +175,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Admin window ended, Dorian taps Hide | PIN prompt, then back to `/photos` | Not tested |
 | Tag select on iPhone | 44 points tall (WebKit ignores `min-height` on `<select>`) | E2E (screenshot) |
 | Test photos left from phone checks | "Delete all photos" on Photos admin, two taps, also removes stray files | E2E |
-| Dorian blocks a guest from uploading | Guest sees "Uploads are paused right now." (the same as Closed, so they are not singled out), no picker. Before Dec 18 they see the same dates as everyone. Their photos stay up. Others still upload | E2E |
+| Dorian blocks a guest from uploading | Guest sees "Uploads are paused." (the same as Locked, so they are not singled out), no picker. While Hidden they see "Uploads open soon." like everyone. Their photos stay up. Others still upload | E2E |
 | Dorian unblocks the guest | Picker back on their next load | E2E |
 | Guest blocked mid-upload | `savePhoto` refuses, the photo is not added (files stay as strays, cleared by "Delete all photos") | Not tested |
 | Dorian tries to block himself | Organizers are not in the list, and the action ignores them | E2E (list only) |
@@ -258,6 +261,32 @@ A running list of edge cases found while building, and how each one is covered. 
 | Spot-check tiles | 3 different random marked tiles, never the free center, in card order. Fewer when fewer are marked. | Unit, E2E |
 | Dorian reloads the admin page | New random spot-check tiles. He could reload until he gets easy ones. | Accepted |
 | Double tap on "Remove blackout" | Undoes one award only | Not tested |
+| Guest opens `/bingo` while bingo is Hidden | "Bingo opens soon." No card made, no winners, no "Who is close" | E2E |
+| Guest reads `/api/bingo` while bingo is Hidden | `{ mode: 'hidden' }`, empty lists, no names | E2E |
+| No `bingo_mode` row, or an unknown value | Hidden | Unit |
+| Dorian opens bingo while a guest watches | Card shows on the next poll, no reload | E2E |
+| Dorian locks bingo while a guest has the card open | Card locks on the next poll: marks, podium and "Who is close" stay, tiles disabled, "Bingo is over. Cards are locked." | E2E |
+| Guest taps a tile on a locked card from an old page | `setMark` refuses it, nothing saved | E2E (hidden), Not tested (locked) |
+| Locked card one tap from a line | No "1 away!" and no dashed hints | Not tested |
+| Locked notice on a phone | Sits above the card, so the tab bar never covers it (it was under the card and hidden) | E2E (screenshot) |
+| Dorian confirms a line after locking | Works: admin actions ignore the switch | Not tested |
+| Dorian hides bingo while a guest has the card open | Tap is refused and not saved. Page goes back to "opens soon" on the next poll | E2E |
+| "Clear all bingo" after Dorian opened it to test | Bingo is Hidden again | E2E |
+| Bingo switch on a 375 to 412 point phone | Hidden, Open and Locked in one row | E2E |
+| Zach while bingo is Hidden or Locked | "Bingo opens soon." like everyone, or the winners with "Bingo is over." | Not tested |
+| Guest who already has a card, after Dorian hides bingo | Plan's bingo ring still shows their own progress | Accepted |
+
+## Tab bar
+
+| Edge case | Expected | Status |
+|---|---|---|
+| Before the reveal, with bingo Hidden | "Soon" pill on Crawl and Bingo. Screen readers hear "Crawl, opens soon" | E2E |
+| Dorian reveals teams and opens bingo | Pills gone on the next page load | E2E |
+| Bingo Locked | No "Soon" on Bingo | Not tested |
+| Photos Hidden | "Soon" on Photos | E2E |
+| Photos Open | No "Soon" on Photos | E2E |
+| Photos Locked (a pause or after the weekend) | No "Soon" on Photos (it would be wrong) | E2E |
+| "Soon" pill on a 375 to 412 point phone | Stays inside its own tab | E2E |
 
 ## Calendar
 
@@ -294,8 +323,8 @@ A running list of edge cases found while building, and how each one is covered. 
 | Squads not revealed, or guest with no squad | No squad tile | Not tested |
 | No bingo card yet (Bingo tab never opened) | No bingo tile. Plan never creates a card | Not tested |
 | First load during the weekend | The page shows the itinerary for a moment, then the live view once the page script runs | Accepted |
-| Plan view set to Live view now | Every phone shows the live view, even before or after the weekend (Next up before it starts) | E2E |
-| Plan view set to Itinerary only | Every phone shows the itinerary, even during the weekend | E2E |
+| Plan view set to Live | Every phone shows the live view, even before or after the weekend (Next up before it starts) | E2E |
+| Plan view set to Itinerary | Every phone shows the itinerary, even during the weekend | E2E |
 | Plan view back to Auto | Plan follows the clock again on the next load | E2E |
 | Plan view changed while a guest has Plan open | The guest sees it on their next load | Accepted |
 | A guest opens /admin/plan | "This page is for the organizer only." | E2E |

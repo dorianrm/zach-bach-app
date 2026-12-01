@@ -3,26 +3,9 @@
 import { refresh } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
 import { awardLabel, awardText, parseBonus, parsePlacement, topTie } from '@/lib/awards';
-import { crawlFinal, lastUndoable, loadStandings, teamsRevealed } from '@/lib/crawl';
+import { CRAWL_MODES, crawlFinal, lastUndoable, loadStandings, teamsRevealed } from '@/lib/crawl';
 import { PLACEMENT_POINTS } from '@/lib/crawl-rows';
 import { db } from '@/lib/db';
-
-async function setTeamsRevealed(value: boolean): Promise<void> {
-  await requireAdmin();
-  const { error } = await db().from('settings').upsert({ key: 'teams_revealed', value });
-  if (error) throw error;
-  refresh();
-}
-
-// Shows rosters and the scoreboard on every phone. Guest phones pick it up on their next poll.
-export async function revealTeams(): Promise<void> {
-  await setTeamsRevealed(true);
-}
-
-// Hides them again, for a reveal tapped too early. Phones go back to "Teams revealed soon."
-export async function hideTeams(): Promise<void> {
-  await setTeamsRevealed(false);
-}
 
 // What the toast on /admin/crawl shows after an award or an undo. `at` makes each answer
 // new, so the same text twice in a row still shows the toast again.
@@ -169,28 +152,32 @@ export async function hideLastStop(): Promise<void> {
   refresh();
 }
 
-// Ends the crawl: every phone shows the winner and points lock. A tie at the top is
-// refused, so Zach can pick a tiebreaker and Dorian enters it as a +1 bonus first.
-export async function finalize(): Promise<AwardResult> {
+// The Crawl switch: Hidden, Open or Locked in one tap, the same three words as Bingo and Photos.
+// Hidden: rosters, scores and stops leave every phone ("Teams revealed soon."), and any final is cleared.
+// Open: rosters and the scoreboard show, points unlock. From Locked this reopens the crawl, points stay.
+// Locked: the crawl is final. Every phone shows the winner and points lock. A tie at the top is refused, so Zach can pick
+// a tiebreaker and Dorian enters it as a +1 bonus first.
+// Guest phones pick each change up on their next poll.
+export async function setCrawlMode(_prev: AwardResult, form: FormData): Promise<AwardResult> {
   await requireAdmin();
-  const tie = topTie(await loadStandings());
-  if (tie) {
-    const names = tie.map((t) => t.name).join(' and ');
-    return fail(`${names} are tied at ${tie[0].total}. Play a tiebreaker, give the winner +1, then finalize.`);
+  const mode = CRAWL_MODES.find((m) => m === form.get('mode'));
+  if (!mode) return fail('Pick Hidden, Open or Locked.');
+  if (mode === 'locked') {
+    const tie = topTie(await loadStandings());
+    if (tie) {
+      const names = tie.map((t) => t.name).join(' and ');
+      return fail(`${names} are tied at ${tie[0].total}. Play a tiebreaker, give the winner +1, then pick Locked.`);
+    }
   }
-  const { error } = await db().from('settings').upsert({ key: 'crawl_final', value: true });
+  const wasFinal = await crawlFinal();
+  const { error } = await db().from('settings').upsert([
+    { key: 'teams_revealed', value: mode !== 'hidden' },
+    { key: 'crawl_final', value: mode === 'locked' },
+  ]);
   if (error) throw error;
   refresh();
-  return { message: 'The crawl is final.', at: Date.now() };
-}
-
-// Undoes a final tapped too early: the winner banner goes away and points unlock.
-// Awards stay as they are.
-export async function reopenCrawl(): Promise<void> {
-  await requireAdmin();
-  const { error } = await db().from('settings').upsert({ key: 'crawl_final', value: false });
-  if (error) throw error;
-  refresh();
+  const message = { hidden: 'Teams hidden.', open: wasFinal ? 'Crawl reopened.' : 'Teams revealed.', locked: 'Crawl locked. The winner shows.' }[mode];
+  return { message, at: Date.now() };
 }
 
 // Back to before the crawl: teams and stops hidden, no final, every total at 0.

@@ -27,6 +27,8 @@ export async function loadFixtures(target = db) {
   check('insert guests', (await target.from('guests').insert(GUESTS)).error);
   check('insert stops', (await target.from('stops').insert(route.stops)).error);
   check('insert challenges', (await target.from('challenges').insert(route.challenges)).error);
+  // Open, so every file that visits /bingo finds a card. Tests of the closed tab close it.
+  check('open bingo', (await target.from('settings').upsert({ key: 'bingo_mode', value: 'open' })).error);
 }
 
 // Clears every PIN and lock, so each test starts from "nobody has joined".
@@ -104,7 +106,7 @@ export async function setItineraryEdits(value: ItineraryEdits | null) {
 }
 
 // The organizer's upload switch (settings.uploads_mode).
-export async function setUploadMode(mode: 'auto' | 'open' | 'closed') {
+export async function setUploadMode(mode: 'hidden' | 'open' | 'locked') {
   check('upload mode', (await db.from('settings').upsert({ key: 'uploads_mode', value: mode })).error);
 }
 
@@ -130,9 +132,16 @@ export async function fileSize(path: string): Promise<number> {
 }
 
 // Deletes every bingo card and bingo award (lines and blackout), so each bingo test starts before anyone opened /bingo.
+// Opens bingo again, in case a test closed it.
 export async function resetBingo() {
   check('clear bingo cards', (await db.from('bingo_cards').delete().not('guest_id', 'is', null)).error);
   check('clear bingo awards', (await db.from('awards').delete().in('source', ['bingo', 'blackout'])).error);
+  await setBingoMode('open');
+}
+
+// The organizer's bingo switch (settings.bingo_mode).
+export async function setBingoMode(mode: 'hidden' | 'open' | 'locked') {
+  check('set bingo mode', (await db.from('settings').upsert({ key: 'bingo_mode', value: mode })).error);
 }
 
 // A card with the top row marked, written straight to the database, for claim tests.

@@ -128,7 +128,7 @@ Palette "Dusk", picked Nov 29 after trying it on a preview, from the directions 
 - **Header:** deep indigo with a strong violet and blue glow that drifts slowly. The full header (title, dates, countdown) is on Plan and the gate only. Every other page gets a compact header, so content starts higher.
 - **Two accents, two jobs.** Cobalt is for things you tap (links, map addresses, the active tab). Yellow is for what matters now: times, "Now", your squad's score, marked bingo squares. Primary buttons are a blue-to-violet gradient with white text (`bg-primary text-hero-text`). Section labels stay quiet in muted lavender-gray.
 - **Raised cards.** Rounder corners (20px), a thin outline, a faint top light and a soft violet shadow, so cards separate from the page.
-- **Plan has two states.** Before the weekend: countdown tiles, Add to calendar, and the full itinerary as a timeline (big day headings, a dot per event). From the first start to the last end, by the phone's clock: a live view with a big Now card (or Next up between events), Up next, the guest's tiles (squad, bingo, latest photo), a short weekend timeline, and the full plan one tap away. After the weekend it goes back to the itinerary. On Plan admin (`/admin/plan`), Dorian can force either view (Live view now, Itinerary only) or leave it on Auto (`settings.plan_view`, no row means Auto). Plan admin also edits each event's start, end, place and address (`settings.itinerary_edits`, keyed by card tag, on top of `content/itinerary.ts`). Plan, the live window, the live dot, the calendar file and the photo tag guess all follow. Reset puts back the content's values.
+- **Plan has two states.** Before the weekend: countdown tiles, Add to calendar, and the full itinerary as a timeline (big day headings, a dot per event). From the first start to the last end, by the phone's clock: a live view with a big Now card (or Next up between events), Up next, the guest's tiles (squad, bingo, latest photo), a short weekend timeline, and the full plan one tap away. After the weekend it goes back to the itinerary. On Plan admin (`/admin/plan`), Dorian can force either view (Live, Itinerary) or leave it on Auto (`settings.plan_view`, no row means Auto). Plan admin also edits each event's start, end, place and address (`settings.itinerary_edits`, keyed by card tag, on top of `content/itinerary.ts`). Plan, the live window, the live dot, the calendar file and the photo tag guess all follow. Reset puts back the content's values.
 - **Mature, lightly themed.** Airsoft is the "Final round." Teams are "squads." No game UI chrome, no "OBJ" or "Operation" language.
 - **Palette source:** Zach's colorway (cobalt, from his Tacoma and a custom controller), warmed toward indigo and violet for a night out.
 
@@ -190,7 +190,9 @@ Build these first in T1, then build every page from them.
 | Component | What it is |
 | --- | --- |
 | `PageShell` | Header band, content area, and `TabBar` |
-| `TabBar` | Plan, Bingo, Crawl, Photos, Me (the order of the night: dinner bingo, then the crawl). Active tab in `--color-link`. Me (`/more`, id `more`) shows the name grid when signed out, "Change PIN" (not for Dorian), "Switch guest" and "Sign out" when signed in and, for Dorian, an Organizer section with one link per admin page (`lib/organizer.ts`). |
+| `ModeSwitch` | An admin switch in one row: one tap per state, the current one in yellow, and one line under it for what that state means. Bingo, Crawl and Photos all use Hidden, Open, Locked. Plan uses Auto, Live, Itinerary, because it picks a view by the clock. Crawl's answers show as a toast, because Locked can be refused on a tie. Short labels only, so three fit at 375 points. |
+| `GuestsSee`, `AdminGroup` | Admin page layout (`components/AdminGroup.tsx`). `GuestsSee` is a darker tray with a border around the page switch: what every guest sees. `AdminGroup` puts a small uppercase heading over each group of organizer tools. Every admin page with a switch uses the tray. Bingo admin: Check cards, Reset. Crawl admin: Stops, Points, Squads, Reset. Photos admin: Uploaders, Gallery, Reset. Plan admin: Times and places (the itinerary editor). |
+| `TabBar` | Plan, Bingo, Crawl, Photos, Me (the order of the night: dinner bingo, then the crawl). Active tab in `--color-link`. A yellow "Soon" pill sits on each tab Dorian has not opened yet: Crawl while it is Hidden, Bingo while it is Hidden, Photos while it is Hidden (`TabBarLoader`, one settings read per page load). Me (`/more`, id `more`) shows the name grid when signed out, "Change PIN" (not for Dorian), "Switch guest" and "Sign out" when signed in and, for Dorian, an Organizer section with one link per admin page, in tab bar order (`lib/organizer.ts`). |
 | `DayHeading` | Yellow uppercase section label |
 | `EventCard` | Time column plus body. `now` variant adds the yellow border and a "Now" tag. |
 | `Button` | `primary` (yellow, dark text) and `secondary` (outline in `--color-line`) |
@@ -222,7 +224,7 @@ If missed: send the itinerary as a group chat message.
 - Supabase project. Migration `0001`: a `settings` table (`key`, `value` jsonb), with RLS on.
 - `lib/db.ts` with the server-only Supabase client
 - `GET /api/health`: reads one `settings` row and returns ok
-- Daily Vercel cron on `/api/health`. A free Supabase project pauses after 1 week without traffic, so this keeps it awake through the upload window (Dec 27).
+- Daily Vercel cron on `/api/health`. A free Supabase project pauses after 1 week without traffic, so this keeps it awake while guests still upload after the weekend.
 - `content/itinerary.ts` and the `/` page
 - `GET /api/calendar.ics`, with `?events=` to keep only picked cards (by tag)
 - Env vars: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
@@ -318,7 +320,7 @@ If missed: paper passports for the route and challenges, and Zach's tally sheet 
 
 ### T3: Reveal teams + scoreboard
 
-**Slice:** Dorian taps "Reveal teams." Guest phones show rosters and a scoreboard at 0 points.
+**Slice:** Dorian taps Live on the Crawl switch. Guest phones show rosters and a scoreboard at 0 points.
 
 **Adds**
 
@@ -327,7 +329,7 @@ If missed: paper passports for the route and challenges, and Zach's tally sheet 
 - Client polling hook, 5 s, paused when the tab is hidden
 - `/crawl` guest page (joined guests only) and `/admin/crawl`, linked from the Organizer section on More
 - `settings.teams_revealed` row, `false` until the reveal
-- Server actions `revealTeams()` and `hideTeams()`: set `settings.teams_revealed` to `true` or `false`
+- Server action `setCrawlMode()` (the Crawl switch, see T5): Hidden sets `settings.teams_revealed` to `false`, Live and Final set it to `true`
 
 **Score query**
 
@@ -344,7 +346,7 @@ Scores are always computed from `awards`, never stored. Undo and history then wo
 **Behavior**
 
 - Before the reveal: `/crawl` shows "Teams revealed soon." `/api/state` sends no rosters or scores.
-- Dorian sees the rosters on `/admin/crawl` before the reveal. "Reveal teams" and "Hide teams" each take two taps. Hiding is for a reveal tapped too early.
+- Dorian sees the rosters on `/admin/crawl` before the reveal. The Crawl switch (Hidden, Open, Locked, one row at the top) reveals with one tap on Open. Hidden takes the rosters back, for a reveal tapped too early.
 - After: rosters with team colors, the guest's own team highlighted, and team totals.
 
 **Done when**
@@ -393,7 +395,7 @@ Scores are always computed from `awards`, never stored. Undo and history then wo
 | `hideLastStop()` | Clears `revealed_at` on the newest revealed stop |
 | `award(challengeId, teamId)` | One `awards` row with the challenge's points |
 | `placement(challengeId, [first, second, third])` | Three rows: 3, 2, 1 |
-| `finalize()` | `settings.crawl_final = true` |
+| `setCrawlMode(mode)` | Hidden: `teams_revealed` and `crawl_final` false. Open: revealed, not final. Locked: both true. |
 
 - `/api/state` adds revealed stops, their challenges, and `crawlFinal`
 
@@ -402,8 +404,8 @@ Scores are always computed from `awards`, never stored. Undo and history then wo
 - Guests see the rules, the current stop with a map link and its challenges, anytime challenges, and past stops collapsed.
 - Upcoming stops are never sent to the browser.
 - Admin award buttons show the current stop's challenges first, then anytime challenges. Award = pick the challenge, then the team.
-- `finalize()`: if the top two totals tie, the admin page warns instead of finalizing. Zach picks a tiebreaker game. Dorian enters it as a +1 bonus, then finalizes.
-- After `finalize()`, every phone shows the winning team, and award controls are disabled.
+- Locked on the Crawl switch ends the crawl (`crawl_final`). If the top two totals tie, a toast warns and the switch stays on Open. Zach picks a tiebreaker game. Dorian enters it as a +1 bonus, then taps Locked.
+- After Locked, every phone shows the winning team, and award controls are disabled. Open reopens the crawl with points as they are.
 - A route change on the night: edit `content/crawl.ts`, push, re-run the seed. The paper passport is the fallback.
 
 **Done when**
@@ -474,7 +476,7 @@ Dorian has only his phone on the weekend, so every bingo fix is a control here, 
 - Player board: lines to check first ("Check card", with the card and its marked tiles), then winners, then the rest. A count at the top says how many lines wait. It updates on reload.
 - "Confirm" (two taps) gives the next place. "Not a bingo" (two taps) clears the card, so the guest leaves the top of the list.
 - "Remove a win" (two taps): clears the place, undoes the head start (`undone_at`, never deleted), and clears that guest's marks. Without the clear, their next tap would win the place back. Other winners keep their places. A freed place goes to the next line only if no one holds a later place.
-- "Clear all bingo" (two taps): deletes every card, place and bingo award. For the reset after preview checks, before Dec 18.
+- "Clear all bingo" (two taps): deletes every card, place and bingo award, and hides bingo again. For the reset after preview checks, before Dec 18.
 
 **Done when**
 
@@ -498,7 +500,21 @@ Lines are the early icebreaker, and the 3rd line comes at about 7:31. The blacko
 - The confirm checks the card again, in case a tile was unmarked since the page loaded. Unmarking after the confirm keeps the blackout.
 - A guest with no team gets the blackout, but no award row.
 
-**Thickens later:** v2 adds an open and lock window and a "who's close" board.
+**Bingo switch (extra)**
+
+Bingo stays hidden until Dorian opens it, so no guest marks tiles before dinner. When bingo is done, he locks it: the cards and winners stay up, but no mark changes.
+
+- `settings.bingo_mode`: `hidden`, `open` or `locked` (`parseBingoMode` in `lib/bingo.ts`). No row or an unknown value means `hidden`, so a fresh database starts hidden.
+- Hidden: `/bingo` shows only "Bingo opens soon." No card is made, and no winners or "Who is close" show. `/api/bingo` sends `{ mode: 'hidden' }` with empty lists, so the network tab shows no names.
+- Open: guests mark their cards.
+- Locked: the card, the podium and "Who is close" stay up. Tiles are disabled, "1 away!" and the dashed hints go away, and the card says "Bingo is over. Cards are locked." Zach's view says "Bingo is over."
+- `setMark` refuses taps unless bingo is open, so a card left open from before cannot keep marking.
+- Dorian's confirms and removes on `/admin/bingo` still work while locked, so he can lock first and confirm the last cards after.
+- Phones follow the switch on their next poll (about 5 s), without a reload.
+- `/admin/bingo`: Hidden, Open and Locked in one row at the top (`ModeSwitch`), one tap each, with one line under it that says what the current state means. It keeps the player board near the top of the screen. Every mode keeps every card and mark.
+- "Clear all bingo" sets it back to Hidden, so a test that opened it does not give guests an early start.
+
+**Thickens later:** v2 adds a "who's close" board.
 
 ## M4: Gallery ready (Dec 14)
 
@@ -521,7 +537,7 @@ If missed: a shared Google Photos album link in the group chat.
 1. The guest picks one or more photos.
 2. The client reads the original timestamp with `exifr`, before resizing strips it.
 3. The client resizes: full size at max 2000 px (~500 KB JPEG) and a 400 px thumbnail. This also converts HEIC.
-4. `createUploadUrls` checks the session and the upload window (Fri Dec 18 6:00 PM to the end of Sun Dec 27, Pacific, so guests have the week after to upload), then returns two signed upload URLs per photo.
+4. `createUploadUrls` checks the session and that the upload switch is Open, then returns two signed upload URLs per photo.
 5. The client uploads both files straight to the bucket, one photo at a time, with progress.
 6. `savePhoto` inserts the row with caption and `taken_at`.
 
@@ -530,7 +546,7 @@ If missed: a shared Google Photos album link in the group chat.
 - The grid uses signed thumbnail URLs that last 1 hour. Tap a photo for a signed full-size URL.
 - Plain `<img>` tags, not `next/image`. Photos are already resized, and this avoids Vercel's image optimization quota.
 - Each photo shows the uploader's name and caption. No polling. Guests pull to refresh.
-- Upload switch on `/admin/photos` (`settings.uploads_mode`): Auto (the window), Open now (testing before the weekend), Closed (stops uploads if something goes wrong). No row means Auto. It replaced an `UPLOADS_OPEN` env var, so no redeploy is needed.
+- Upload switch on `/admin/photos` (`settings.uploads_mode`): Hidden (before the weekend, "Soon" on the tab), Open (Dorian taps it Fri Dec 18 at 6:00 PM, or earlier for testing), Locked (stops uploads, the gallery stays). The same three words as Bingo and Crawl. No row means Hidden, and the old values `auto` and `closed` read as Hidden and Locked. There is no timer: Dorian chose one switch model over an automatic open. It replaced an `UPLOADS_OPEN` env var, so no redeploy is needed.
 
 **Done when**
 
@@ -592,7 +608,8 @@ If missed: a shared Google Photos album link in the group chat.
 
 - [ ] Real guest names and teams in `content/guests.ts`, then seed
 - [ ] Real Vercel env vars, including a fresh `ADMIN_PIN_HASH`
-- [ ] Photos admin upload switch set back to Auto, and no guest left blocked from uploading
+- [ ] Bingo, Crawl and Photos admin all set to Hidden, so the three tabs show "Soon", and no guest left blocked from uploading
+- [ ] On Fri Dec 18 at 6:00 PM: tap Open on Photos admin
 - [ ] Health cron confirmed running
 - [ ] Paper fallbacks printed: bingo cards, crawl passports, tally sheet
 - [ ] Code freeze

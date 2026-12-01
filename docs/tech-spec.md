@@ -51,7 +51,7 @@ One shared album, for photos taken during the weekend only. Photos only, no vide
 
 **Decisions**
 
-- Uploads open Fri Dec 18 at 6:00 PM and close at the end of Sun Dec 27, so guests have a week to upload.
+- Dorian opens uploads on Fri Dec 18 at 6:00 PM and locks them when he chooses, so guests have the week after to upload.
 - Every guest sees all photos right away. Dorian hides anything that should not be there, and can stop one guest from uploading.
 - Zach can see the gallery at any time.
 - Upload prompt: "Anything from this weekend." No upload cap.
@@ -78,24 +78,24 @@ One shared album, for photos taken during the weekend only. Photos only, no vide
 - The first three lines Dorian confirms win a prize, in the order he confirms them. Their teams also get a crawl head start: 3, 2, and 1 points.
 - Each guest's team comes from the guest list, so guests do not need to know their team at dinner.
 - Zach does not play.
-- No open or lock window in v1.
+- A switch on the admin page: Hidden, Open, Locked. Hidden until Dorian opens it, so no one gets a head start: guests see no card, no winners and no "Who is close". Locked is for when bingo is done: cards and winners stay up, but no mark changes.
 - Tiles are finalized during implementation. Draft tiles live in the project's weekend plan.
 
 **Page features (MVP):** shuffled card per guest, tap to mark and undo (saved on the server), line detection that sends the guest to Dorian, Dorian's confirm on the admin page, then a 1st/2nd/3rd banner on every phone and head start points posted to the crawl scoreboard.
 
-**Later:** open and lock window, Zach confirmation for Zach tiles, "who's close" board, witness tagging.
+**Later:** Zach confirmation for Zach tiles, "who's close" board, witness tagging.
 
 ## Crawl hub
 
 One page for the crawl: rules, rosters, the current stop, and its challenges. Guests only view it. Dorian runs it.
 
 - No guest claims. No proof photos. Dorian awards every point from the admin screen.
-- Rosters stay hidden until Dorian taps "Reveal teams." The scoreboard stays hidden until then too.
+- Rosters stay hidden until Dorian sets the crawl to Open. The scoreboard stays hidden until then too.
 - Guests see changes within a few seconds.
 
 **Guest view (MVP):** rules, team rosters with colors (own team highlighted), current stop with a map link and its challenges and points, past stops collapsed below.
 
-**Admin screen (MVP):** "Reveal teams", "Next stop", award in 2 taps (challenge, then team), head-to-head placement (1st/2nd/3rd), "+N for team" bonus, undo last award.
+**Admin screen (MVP):** a Hidden, Open, Locked switch, "Next stop", award in 2 taps (challenge, then team), head-to-head placement (1st/2nd/3rd), "+N for team" bonus, undo last award.
 
 **Later:** guest claims and a claim feed, proof photos, push notification when a stop opens, timer per stop.
 
@@ -103,11 +103,11 @@ One page for the crawl: rules, rosters, the current stop, and its challenges. Gu
 
 ## Crawl scoreboard
 
-- Lives at the top of the crawl hub page. Hidden until "Reveal teams."
+- Lives at the top of the crawl hub page. Hidden until the crawl is Open.
 - Shows team totals. Tap a team to see its point history.
 - Bingo head starts show as history lines, such as "Bingo 1st: +3."
 - Dorian adds all other points. Undo fixes a wrong award.
-- Dorian taps "Final" to end the crawl. Every phone shows the winning team.
+- Dorian taps Locked on the Crawl switch to end the crawl. Every phone shows the winning team.
 - Tie: Zach picks a tiebreaker game. Dorian enters the result as +1.
 - Zach's paper tally is the backup.
 

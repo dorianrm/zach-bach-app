@@ -13,7 +13,6 @@ import {
   photoTags,
   photoTime,
   suggestTag,
-  uploadsOpen,
   withBlocked,
 } from './photos';
 import { pacificToUtc } from './time';
@@ -22,30 +21,23 @@ const GUEST = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
 const PHOTO = '33333333-3333-4333-8333-333333333333';
 
-describe('uploadsOpen', () => {
-  const at = (local: string) => pacificToUtc(local);
-
-  it('opens Fri Dec 18 at 6:00 PM Pacific', () => {
-    expect(uploadsOpen(at('2026-12-18T17:59'), 'auto')).toBe(false);
-    expect(uploadsOpen(at('2026-12-18T18:00'), 'auto')).toBe(true);
-  });
-
-  it('closes at the end of Sun Dec 27 Pacific', () => {
-    expect(uploadsOpen(at('2026-12-27T23:59'), 'auto')).toBe(true);
-    expect(uploadsOpen(at('2026-12-28T00:00'), 'auto')).toBe(false);
-  });
-
-  it("'open' opens it any day, 'closed' closes it inside the window", () => {
-    expect(uploadsOpen(at('2026-11-27T12:00'), 'open')).toBe(true);
-    expect(uploadsOpen(at('2026-12-19T12:00'), 'closed')).toBe(false);
-  });
-
-  it("reads a missing or unknown setting as 'auto'", () => {
-    expect(parseUploadMode(undefined)).toBe('auto');
-    expect(parseUploadMode('true')).toBe('auto');
-    expect(parseUploadMode(true)).toBe('auto');
+describe('parseUploadMode', () => {
+  it('reads the three modes', () => {
+    expect(parseUploadMode('hidden')).toBe('hidden');
     expect(parseUploadMode('open')).toBe('open');
-    expect(parseUploadMode('closed')).toBe('closed');
+    expect(parseUploadMode('locked')).toBe('locked');
+  });
+
+  it('reads the old Auto as Hidden and the old Closed as Locked', () => {
+    expect(parseUploadMode('auto')).toBe('hidden');
+    expect(parseUploadMode('closed')).toBe('locked');
+  });
+
+  it("reads a missing or unknown setting as 'hidden', so uploads never open by mistake", () => {
+    expect(parseUploadMode(undefined)).toBe('hidden');
+    expect(parseUploadMode('true')).toBe('hidden');
+    expect(parseUploadMode(true)).toBe('hidden');
+    expect(parseUploadMode('toString')).toBe('hidden');
   });
 });
 

@@ -35,9 +35,17 @@ test('Dorian reveals the teams, a guest phone shows them within ~5 s, and hiding
   await page.getByRole('link', { name: 'Crawl admin' }).click();
   // Rosters show to Dorian before the reveal.
   await expect(page.getByText('Alex Weirth, Dorian Raboy')).toBeVisible();
-  await page.getByText('Reveal teams', { exact: true }).click();
-  await submitAction(page, 'Yes, reveal to everyone');
+  await expect(page.getByRole('button', { name: 'Hidden', pressed: true })).toBeVisible();
+  // One tap reveals.
+  await submitAction(page, 'Open');
+  await expect(page.getByRole('button', { name: 'Open', pressed: true })).toBeVisible();
   await expect(page.getByText('Teams are revealed.')).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('Teams revealed.');
+  // The three states sit in one row, so all three fit on the phone.
+  const row = page.getByRole('list', { name: 'Crawl switch' }).getByRole('button');
+  const tops = await row.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+  expect(new Set(tops).size).toBe(1);
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-admin-switch.png` });
 
   const red = guest.getByRole('listitem', { name: /Red Squad: 0 points, your squad/ });
   await expect(red).toBeVisible({ timeout: 8_000 });
@@ -51,8 +59,7 @@ test('Dorian reveals the teams, a guest phone shows them within ~5 s, and hiding
   await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl.png` });
 
   // A reveal tapped too early can be hidden again.
-  await page.getByText('Hide teams').click();
-  await submitAction(page, 'Yes, hide from everyone');
+  await submitAction(page, 'Hidden');
   await expect(page.getByText('Teams are hidden.')).toBeVisible();
   await expect(guest.getByText('Teams revealed soon.')).toBeVisible({ timeout: 8_000 });
   await guest.context().close();
@@ -156,26 +163,32 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   await page.getByRole('group', { name: 'Points' }).getByText('+2').click();
   await submitAction(page, 'Give points');
   await expect(toast).toHaveText('+2 Gray Squad: Bonus');
-  await page.getByText('Final', { exact: true }).click();
-  await submitAction(page, 'Yes, end the crawl');
+  await submitAction(page, 'Locked');
   await expect(toast).toContainText('Red Squad and Gray Squad are tied at 2');
+  await expect(page.getByRole('button', { name: 'Open', pressed: true })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Squad' }).getByRole('radio', { name: 'Gray Squad' })).toBeChecked();
   await expect(page.getByLabel('Note (optional)')).toHaveValue('');
   await page.getByRole('group', { name: 'Points' }).getByText('+1').click();
   await page.getByLabel('Note (optional)').fill('Tiebreaker');
   await submitAction(page, 'Give points');
   await expect(toast).toHaveText('+1 Gray Squad: Tiebreaker');
-  await submitAction(page, 'Yes, end the crawl');
+  await submitAction(page, 'Locked');
+  // The winner banner is a status too, so match the toast by its text.
+  await expect(page.getByRole('status').filter({ hasText: 'Crawl locked. The winner shows.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Locked', pressed: true })).toBeVisible();
   await expect(page.getByText('The crawl is final. Points are locked.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Give points' })).toHaveCount(0);
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-admin-final.png` });
 
   await expect(guest.getByText('Final: Gray Squad wins with 3 points!')).toBeVisible({ timeout: 8_000 });
+  // Points are locked, so a challenge nobody took says Closed, not Open.
+  await expect(guest.getByRole('list', { name: 'Anytime challenges' }).getByRole('listitem').filter({ hasText: 'Squad chant' })).toContainText('Closed');
   await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-final.png` });
 
   // A final tapped too early can be reopened. Points stay.
-  await page.getByText('Reopen crawl').click();
-  await submitAction(page, 'Yes, reopen the crawl');
+  await submitAction(page, 'Open');
+  // The winner banner is a status too, so match the toast by its text.
+  await expect(page.getByRole('status').filter({ hasText: 'Crawl reopened.' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Give points' })).toBeVisible();
   await expect(guest.getByText('Final: Gray Squad wins')).toHaveCount(0, { timeout: 8_000 });
   await expect(guest.getByRole('listitem', { name: /Gray Squad: 3 points$/ })).toBeVisible();
@@ -185,13 +198,12 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
 test('stops stay locked until the teams are revealed', async ({ page }) => {
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/crawl');
-  await expect(page.getByText('Reveal teams first. Then you can reveal stops.')).toBeVisible();
+  await expect(page.getByText('Set the crawl to Open first. Then you can reveal stops.')).toBeVisible();
   await expect(page.getByText('Reveal next stop: Test Stop A')).toHaveCount(0);
 
-  await page.getByText('Reveal teams', { exact: true }).click();
-  await submitAction(page, 'Yes, reveal to everyone');
+  await submitAction(page, 'Open');
   await expect(page.getByText('Reveal next stop: Test Stop A')).toBeVisible();
-  await expect(page.getByText('Reveal teams first.')).toHaveCount(0);
+  await expect(page.getByText('Set the crawl to Open first.')).toHaveCount(0);
 });
 
 test('hiding the last stop takes it off guest phones', async ({ page }) => {

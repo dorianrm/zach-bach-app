@@ -10,7 +10,7 @@ import { readEdits } from '@/lib/itinerary-edits';
 // Sets what Plan shows every guest. Guest phones pick it up on their next load.
 export async function setPlanView(form: FormData): Promise<void> {
   await requireAdmin('/admin/plan');
-  const view = PLAN_VIEWS.find((v) => v === form.get('view'));
+  const view = PLAN_VIEWS.find((v) => v === form.get('mode'));
   if (!view) return;
   const { error } = await db().from('settings').upsert({ key: 'plan_view', value: view });
   if (error) throw error;
