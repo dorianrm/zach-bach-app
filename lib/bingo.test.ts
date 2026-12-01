@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bingoTiles } from '@/content/bingo-tiles';
-import { bestLine, finishedLines } from './bingo-lines';
+import { bestLine, finishedLines, finishingSquares } from './bingo-lines';
 import { cardSquares, emptyMarks, FREE, hasLine, isMarkable, LINES, shuffleTiles, TILE_COUNT } from './bingo';
 
 describe('bingo tiles', () => {
@@ -142,5 +142,27 @@ describe('bestLine', () => {
     expect(bestLine(marks)).toBe(4);
     marks[4] = true;
     expect(bestLine(marks)).toBe(5);
+  });
+});
+
+describe('finishingSquares', () => {
+  it('finds nothing on a fresh card', () => {
+    expect(finishingSquares(emptyMarks())).toEqual([]);
+  });
+
+  it('finds the one open square of each line that is 4 of 5, once each', () => {
+    const marks = emptyMarks();
+    // Top row 0 to 3 (open: 4), and the middle column 2, 7, 17 with the free center (open: 22).
+    for (const p of [0, 1, 2, 3, 7, 17]) marks[p] = true;
+    expect(finishingSquares(marks)).toEqual([4, 22]);
+    // 4 also finishes the right column once 9, 14 and 19 are marked, and is listed once.
+    for (const p of [9, 14, 19, 24]) marks[p] = true;
+    expect(finishingSquares(marks)).toEqual([4, 22]);
+  });
+
+  it('skips finished lines', () => {
+    const marks = emptyMarks();
+    for (const p of [10, 11, 13, 14]) marks[p] = true;
+    expect(finishingSquares(marks)).toEqual([]);
   });
 });
