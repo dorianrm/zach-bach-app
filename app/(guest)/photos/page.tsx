@@ -31,7 +31,7 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
   if (mode === 'hidden') {
     return (
       <>
-        <h2 className="text-[34px] leading-[0.9] font-bold font-stretch-condensed uppercase">Photos</h2>
+        <Title eyebrow="All weekend" />
         <SoonCard title="Photos open when the weekend starts." hint={teaser} />
       </>
     );
@@ -52,13 +52,9 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
   return (
     <>
       <section className="flex flex-col gap-3">
-        <div className="flex flex-col gap-0.5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-highlight">
-            {rows.length} {rows.length === 1 ? 'photo' : 'photos'}
-            {people > 0 && ` · ${people} ${people === 1 ? 'person' : 'people'}`}
-          </p>
-          <h2 className="text-[34px] leading-[0.9] font-bold font-stretch-condensed uppercase">Photos</h2>
-        </div>
+        <Title
+          eyebrow={`${rows.length} ${rows.length === 1 ? 'photo' : 'photos'}${people > 0 ? ` · ${people} ${people === 1 ? 'person' : 'people'}` : ''}`}
+        />
         {!(open && !blocked) && (
           <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">
             {/* A blocked guest sees what everyone sees when uploads are paused, so a block is never singled out. */}
@@ -97,6 +93,16 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
       />
       {open && !blocked && <UploadForm tags={tags} cards={cards} />}
     </>
+  );
+}
+
+// The same title as Bingo and Crawl: a yellow line over the big name.
+function Title({ eyebrow }: { eyebrow: string }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-highlight">{eyebrow}</p>
+      <h2 className="text-[52px] leading-[0.9] font-black font-stretch-condensed uppercase">Photos</h2>
+    </div>
   );
 }
 

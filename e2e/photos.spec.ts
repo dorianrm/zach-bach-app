@@ -163,6 +163,7 @@ test('Dorian hides, opens and locks uploads from the phone', async ({ page, brow
   await guest.reload();
   await expect(guest.getByText('Photos open when the weekend starts.')).toBeVisible();
   await expect(guest.getByText(teaser)).toBeVisible();
+  await expect(guest.getByText('All weekend')).toBeVisible();
   await expect(guest.getByLabel('Add photos')).toHaveCount(0);
   // Nothing of the gallery shows, like Bingo and Crawl before they open.
   await expect(guest.getByRole('navigation', { name: 'Filter by tag' })).toHaveCount(0);
