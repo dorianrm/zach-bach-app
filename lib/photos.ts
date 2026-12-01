@@ -6,19 +6,21 @@ import { pacificToUtc, TIME_ZONE } from './time';
 
 export const BUCKET = 'photos';
 
-// Uploads open Fri Dec 18 6:00 PM and close at the end of Sun Dec 27, Pacific. The week
-// after the weekend gives guests time to upload from their camera rolls.
-const OPENS = pacificToUtc('2026-12-18T18:00');
-const CLOSES = pacificToUtc('2026-12-28T00:00');
-
-// Set by Dorian on /admin/photos. 'auto' follows the window, 'open' is for testing before
-// the weekend, 'closed' stops uploads if something goes wrong.
-export const UPLOAD_MODES = ['auto', 'open', 'closed'] as const;
+// Dorian's upload switch on /admin/photos, the same three words as Bingo and Crawl. No clock:
+// Dorian taps Open on Fri Dec 18 at 6:00 PM, and Locked when he wants uploads to stop.
+// Hidden: no uploads yet, and the tab bar shows "Soon". Locked: no uploads, the gallery stays up.
+export const UPLOAD_MODES = ['hidden', 'open', 'locked'] as const;
 export type UploadMode = (typeof UPLOAD_MODES)[number];
 
-// The stored setting, or 'auto' when it is missing or not a known mode.
+// Values saved before the switch had these names.
+const OLD_MODES = new Map<unknown, UploadMode>([
+  ['auto', 'hidden'],
+  ['closed', 'locked'],
+]);
+
+// The stored setting, or 'hidden' when it is missing or not a known mode.
 export function parseUploadMode(value: unknown): UploadMode {
-  return UPLOAD_MODES.find((m) => m === value) ?? 'auto';
+  return UPLOAD_MODES.find((m) => m === value) ?? OLD_MODES.get(value) ?? 'hidden';
 }
 
 // settings.uploads_blocked: guest ids the organizer stopped from uploading. Anything else
@@ -33,16 +35,6 @@ export function withBlocked(list: string[], guestId: string, blocked: boolean): 
   return blocked ? [...rest, guestId] : rest;
 }
 
-export function uploadsOpen(now: number, mode: UploadMode): boolean {
-  if (mode !== 'auto') return mode === 'open';
-  return now >= OPENS && now < CLOSES;
-}
-
-// The "Soon" badge on the Photos tab: uploads have not opened yet. Not after the window,
-// and not for a pause during the weekend, where "Soon" would be wrong.
-export function uploadsSoon(now: number, mode: UploadMode): boolean {
-  return now < OPENS && !uploadsOpen(now, mode);
-}
 
 // Photos per pick. Each one gets two signed upload URLs, so this caps one call's work.
 export const MAX_PER_UPLOAD = 20;

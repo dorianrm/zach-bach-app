@@ -136,32 +136,38 @@ test('the bucket is private: a file cannot be read without a signed URL', async 
   expect(res.ok()).toBe(false);
 });
 
-test('Dorian closes, opens and sets uploads back to Auto from the phone', async ({ page, browser }, testInfo) => {
+test('Dorian hides, opens and locks uploads from the phone', async ({ page, browser }, testInfo) => {
   const guest = await secondPhone(browser, testInfo);
   await signIn(guest, 'Alex Weirth');
 
   await signIn(page, 'Dorian Raboy');
   await page.goto('/more');
   await page.getByRole('link', { name: 'Photos admin' }).click();
-  await expect(page.getByText('Uploads are open right now.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open', pressed: true })).toBeVisible();
 
-  await submitAction(page, 'Closed');
-  await expect(page.getByRole('button', { name: 'Closed', pressed: true })).toBeVisible();
-  await expect(page.getByText('Uploads are closed right now.')).toBeVisible();
+  // Locked: no uploads, the gallery stays.
+  await submitAction(page, 'Locked');
+  await expect(page.getByRole('button', { name: 'Locked', pressed: true })).toBeVisible();
+  await expect(page.getByText('No new uploads. Guests still see the gallery.')).toBeVisible();
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-photos-admin.png` });
   await guest.goto('/photos');
   await expect(guest.getByText('Uploads are paused right now.')).toBeVisible();
   await expect(guest.getByLabel('Add photos')).toHaveCount(0);
+  // Locked is after the weekend, so no Soon pill.
+  await expect(guest.getByRole('link', { name: 'Photos', exact: true })).toBeVisible();
 
-  // Auto follows the Dec 18-27 window. The suite runs before it, so uploads stay closed.
-  await submitAction(page, 'Auto');
-  await expect(page.getByRole('button', { name: 'Auto', pressed: true })).toBeVisible();
+  // Hidden: before the weekend. No uploads, and Photos gets its Soon pill.
+  await submitAction(page, 'Hidden');
+  await expect(page.getByRole('button', { name: 'Hidden', pressed: true })).toBeVisible();
   await guest.reload();
-  await expect(guest.getByText('Uploads open Fri Dec 18 at 6:00 PM and stay open through Sun Dec 27.')).toBeVisible();
+  await expect(guest.getByText('Uploads open soon.')).toBeVisible();
+  await expect(guest.getByLabel('Add photos')).toHaveCount(0);
+  await expect(guest.getByRole('link', { name: 'Photos, opens soon' })).toBeVisible();
 
-  await submitAction(page, 'Open now');
+  await submitAction(page, 'Open');
   await guest.reload();
   await expect(guest.getByLabel('Add photos')).toBeVisible();
+  await expect(guest.getByRole('link', { name: 'Photos', exact: true })).toBeVisible();
   await guest.context().close();
 });
 

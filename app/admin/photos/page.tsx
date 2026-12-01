@@ -9,9 +9,9 @@ import { blockedGuests, uploadStatus } from '@/lib/uploads';
 import { deleteAllPhotos, setGuestBlocked, setUploadMode } from './actions';
 
 const choices: { value: UploadMode; label: string; detail: string }[] = [
-  { value: 'auto', label: 'Auto', detail: 'Open Fri Dec 18 at 6:00 PM, closed after Sun Dec 27.' },
-  { value: 'open', label: 'Open now', detail: 'For testing before the weekend. Set back to Auto after.' },
-  { value: 'closed', label: 'Closed', detail: 'Stops new uploads. Guests still see the gallery.' },
+  { value: 'hidden', label: 'Hidden', detail: 'No uploads yet. Guests see "Uploads open soon." Tap Open on Fri Dec 18 at 6:00 PM.' },
+  { value: 'open', label: 'Open', detail: 'Guests add photos.' },
+  { value: 'locked', label: 'Locked', detail: 'No new uploads. Guests still see the gallery.' },
 ];
 
 export default function AdminPhotosPage() {
@@ -34,7 +34,7 @@ export default function AdminPhotosPage() {
 
 async function PhotosAdmin() {
   await requireAdmin('/admin/photos');
-  const [{ mode, open }, total, hidden, guests, blocked] = await Promise.all([
+  const [{ mode }, total, hidden, guests, blocked] = await Promise.all([
     uploadStatus(),
     countPhotos(false),
     countPhotos(true),
@@ -45,7 +45,6 @@ async function PhotosAdmin() {
 
   return (
     <>
-      <p className="text-[15px] text-body">{open ? 'Uploads are open right now.' : 'Uploads are closed right now.'}</p>
       <ModeSwitch label="Upload switch" choices={choices} current={mode} action={setUploadMode} />
 
       {/* The title counts blocked guests, so a block shows even while this is closed. Not opened

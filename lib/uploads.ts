@@ -1,8 +1,8 @@
 import 'server-only';
 import { db } from './db';
-import { parseBlocked, parseUploadMode, uploadsOpen, type UploadMode } from './photos';
+import { parseBlocked, parseUploadMode, type UploadMode } from './photos';
 
-// The upload switch lives in settings.uploads_mode. No row means 'auto'.
+// The upload switch lives in settings.uploads_mode. No row means 'hidden'.
 export async function uploadMode(): Promise<UploadMode> {
   const { data, error } = await db().from('settings').select('value').eq('key', 'uploads_mode').maybeSingle();
   if (error) throw error;
@@ -11,7 +11,7 @@ export async function uploadMode(): Promise<UploadMode> {
 
 export async function uploadStatus(): Promise<{ mode: UploadMode; open: boolean }> {
   const mode = await uploadMode();
-  return { mode, open: uploadsOpen(Date.now(), mode) };
+  return { mode, open: mode === 'open' };
 }
 
 // Guests the organizer stopped from uploading (settings.uploads_blocked). No row means nobody.

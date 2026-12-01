@@ -1,7 +1,7 @@
 import { connection } from 'next/server';
 import { db } from '@/lib/db';
 import { parseBingoMode } from '@/lib/bingo';
-import { parseUploadMode, uploadsSoon } from '@/lib/photos';
+import { parseUploadMode } from '@/lib/photos';
 import { TabBar, type Tab } from './TabBar';
 
 // The tabs Dorian has not opened yet. Each follows the switch that locks its page, so the
@@ -17,7 +17,7 @@ async function soonTabs(): Promise<Tab[]> {
   const soon: Tab[] = [];
   if (value('teams_revealed') !== true) soon.push('crawl');
   if (parseBingoMode(value('bingo_mode')) === 'hidden') soon.push('bingo');
-  if (uploadsSoon(Date.now(), parseUploadMode(value('uploads_mode')))) soon.push('photos');
+  if (parseUploadMode(value('uploads_mode')) === 'hidden') soon.push('photos');
   return soon;
 }
 
