@@ -88,7 +88,7 @@ What this shows: with 16 guests who push, the 3 fastest players always finish fa
 | Blackout, nobody chases it | 0.7% of dinners |
 | Blackout, 3 guests chase every tile | every dinner, median 7:56 |
 
-8 instant tiles put a line of only instant tiles on about 3.6% of cards. A blackout uses all 24 tiles, so the shuffle does not matter for it. The slowest tiles decide it: "Try 10 different cuts" and "Get a stranger to congratulate Zach". A blackout happens only if someone chases it, so announce it at the start.
+8 instant tiles put a line of only instant tiles on about 3.6% of cards. A blackout uses all 24 tiles, so the shuffle does not matter for it. The slowest tiles decide it: "Try 10 different cuts" and "Get a stranger to toast Zach". A blackout happens only if someone chases it, so announce it at the start.
 
 ## Fogo de Chao context
 
@@ -115,11 +115,11 @@ Gate: **Instant** (anyone can do it at 7:05), **Service** (waits on drinks, side
 | 3 | Take a Zach selfie, post to Photos. | Involves Zach | Instant | E | Photos tab | Uploads open Dec 18 at 6 PM. |
 | 4 | Post an old Zach photo to Photos. | Involves Zach | Instant | E | Photos tab | Taken outside the weekend, so it uploads with no tag. A Throwback tag is a possible later add. Part of Zach's keepsake. |
 | 5 | Get Zach to pick a cut for you. | Involves Zach | Service | M | Zach | You eat it, not Zach. 15 guests cost Zach 15 answers, not 15 bites. |
-| 6 | Get a stranger to congratulate Zach. | Involves Zach | Slow | H | Zach |  |
+| 6 | Get a stranger to toast Zach. | Involves Zach | Slow | H | Zach |  |
 | 7 | Ask for honey on the pork belly. | Eating | Service | E | Tablemate | Works even if the gaucho never offers. |
 | 8 | Ask a gaucho for just burnt bits. | Eating | Service | E | Tablemate | The outer edges of each skewer are the most charred. |
 | 9 | Ask for the thinnest slice possible. | Eating | Service | E | Tablemate |  |
-| 10 | Make a cheese bread steak slider. | Eating | Service | E | Tablemate | Split a pão de queijo, put a slice of meat inside. |
+| 10 | Make a cheese bread slider. | Eating | Service | E | Tablemate | Split a pão de queijo, put a slice of meat inside. |
 | 11 | Get a gaucho to explain a cut. | Eating | Service | M | Tablemate | The animal, where on the animal, how it is cooked. |
 | 12 | Eat feijoada with rice and farofa. | Eating | Instant | E | Tablemate | Fogo FAQ: the Feijoada Bar has the stew, white rice and farofa. Guests learn what farofa is. |
 | 13 | Eat beef, pork, lamb and chicken. | Eating | Service | M | Tablemate |  |
@@ -130,7 +130,7 @@ Gate: **Instant** (anyone can do it at 7:05), **Service** (waits on drinks, side
 | 18 | Eat a Malagueta pepper. | Eating | Instant | M | Tablemate | Hot Brazilian chili on the Market Table antipasti (national site). Confirm for Portland, and whether whole or sliced. |
 | 19 | Cheers with 5 different guests. | Drinking | Instant | E | Those guests | Any drink, water too. |
 | 20 | Order a caipirinha or mocktail. | Drinking | Service | E | Tablemate |  |
-| 21 | Shot/mocktail with 3+ guests (1). | Drinking | Service | E | Those guests |  |
+| 21 | Shot / mocktail with 3+ guests (1). | Drinking | Service | E | Those guests |  |
 | 22 | Order a drink Zach suggests (1). | Drinking | Service | M | Zach | A mocktail counts. Zach can suggest one. |
 | 23 | Learn how a guest met Zach. | Mixing | Instant | E | That guest |  |
 | 24 | Get a guest to try a cut you picked. | Mixing | Service | M | That guest |  |
@@ -144,7 +144,7 @@ Counts: 2 wholesome, 4 involves Zach, 12 eating, 4 drinking, 2 mixing. 8 instant
 - [x] Blackout confirm: spot-check 3 tiles with their witnesses, not all 24. Shipped in PR 31.
 - [ ] Booking manager: Malagueta peppers on the Portland Market Table (whole or sliced)? Feijoada Bar with rice and farofa? Are drinks and dessert in the package? Fish or cauliflower option needed? Cheese bread basket size? Is there a mocktail menu?
 - [x] Non-drinkers: a mocktail counts on tiles 20, 21 and 22. See Decisions.
-- [x] Tile 21 was 36 characters. Now "Shot/mocktail with 3+ guests (1)" (32). The longest tiles are 35.
+- [x] Fit at phone size (e2e screenshots, Nov 30). Tile 21 is now "Shot / mocktail with 3+ guests (1)": it was 36 characters, and "Shot/mocktail" broke mid-word on Pixel 9. Tiles 6 and 10 were shortened, because they took 5 lines.
 - [ ] Bingo prize.
 
 ## Rejected ideas
