@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { teaser } from '../content/photos';
 import { fileExists, fileSize, photosOf, resetPhotos, resetPins, seedPhoto, setUploadBlocked, setUploadMode } from './db';
 import { testDb } from './env';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
@@ -160,9 +161,15 @@ test('Dorian hides, opens and locks uploads from the phone', async ({ page, brow
   await submitAction(page, 'Hidden');
   await expect(page.getByRole('button', { name: 'Hidden', pressed: true })).toBeVisible();
   await guest.reload();
-  await expect(guest.getByText('Uploads open soon.')).toBeVisible();
+  await expect(guest.getByText('Photos open when the weekend starts.')).toBeVisible();
+  await expect(guest.getByText(teaser)).toBeVisible();
+  await expect(guest.getByText('All weekend')).toBeVisible();
   await expect(guest.getByLabel('Add photos')).toHaveCount(0);
+  // Nothing of the gallery shows, like Bingo and Crawl before they open.
+  await expect(guest.getByRole('navigation', { name: 'Filter by tag' })).toHaveCount(0);
+  await expect(guest.getByText('No photos yet.')).toHaveCount(0);
   await expect(guest.getByRole('link', { name: 'Photos, opens soon' })).toBeVisible();
+  await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-photos-hidden.png`, animations: 'disabled' });
 
   await submitAction(page, 'Open');
   await guest.reload();

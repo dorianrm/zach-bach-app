@@ -10,7 +10,7 @@ import { Tag } from './Tag';
 
 // The tab that goes with an event, for the big button on the Now card.
 const ACTIONS: Record<string, { href: string; label: string }> = {
-  Crawl: { href: '/crawl', label: 'Open the race' },
+  Crawl: { href: '/crawl', label: 'Open the crawl' },
   Dinner: { href: '/bingo', label: 'Open bingo' },
 };
 const NIGHT: Record<Card['day'], string> = { fri: 'Friday · Night 1', sat: 'Saturday · Night 2' };

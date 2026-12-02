@@ -147,7 +147,7 @@ main > :nth-child(4) { animation-delay: 150ms; }
 main > :nth-child(n + 5) { animation-delay: 200ms; }
 
 /* Cards look raised: a thin outline, a faint light edge on top and a soft violet shadow.
-   The outline is a shadow ring, not a border, so a card's own border-2 (Now, your squad)
+   The outline is a shadow ring, not a border, so a card's own border-2 (Now, your team)
    still shows. */
 .rounded-xl.bg-card {
   box-shadow:

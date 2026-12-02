@@ -105,7 +105,7 @@ export async function lastUndoable(): Promise<{ ids: string[]; text: string } | 
   // awards.team_id points at one team, so Supabase returns an object here. The untyped
   // client cannot know that and guesses an array.
   const text = rows
-    .map((r) => awardText(r.points, (r.teams as unknown as { name: string } | null)?.name ?? 'Unknown squad', awardLabel(r)))
+    .map((r) => awardText(r.points, (r.teams as unknown as { name: string } | null)?.name ?? 'Unknown team', awardLabel(r)))
     .join(', ');
   return { ids: rows.map((r) => r.id), text };
 }

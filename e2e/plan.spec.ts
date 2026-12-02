@@ -109,7 +109,7 @@ test('the calendar sheet: ticks and one file on Apple, one button per event on G
   await page.screenshot({ path: `test-results/screens/${test.info().project.name}-calendar-sheet-375.png` });
 });
 
-test('during the crawl, Plan shows it big with the race, what is next, and your tiles', async ({ page }) => {
+test('during the crawl, Plan shows it big with the scoreboard, what is next, and your tiles', async ({ page }) => {
   await setTeamsRevealed(true);
   await insertAward({ team_id: 'red', points: 3, source: 'bonus' });
   await signIn(page, 'Alex Weirth');
@@ -119,10 +119,10 @@ test('during the crawl, Plan shows it big with the race, what is next, and your 
 
   const now = page.getByRole('region', { name: 'Happening now' });
   await expect(now.getByRole('heading', { name: 'Bar crawl' })).toBeVisible();
-  await expect(now.getByRole('link', { name: 'Open the race' })).toHaveAttribute('href', '/crawl');
+  await expect(now.getByRole('link', { name: 'Open the crawl' })).toHaveAttribute('href', '/crawl');
   await expect(page.getByRole('region', { name: 'Up next' })).toContainText('Topgolf');
   await expect(page.getByRole('region', { name: 'Up next' })).toContainText('afternoon');
-  await expect(page.getByRole('link', { name: 'Red Squad: 1st with 3 points' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Red Team: 1st with 3 points' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Bingo: best line 1 of 5' })).toBeVisible();
   await expect(page.getByText('No photos yet. Add the first one.')).toBeVisible();
   await expect(page.getByRole('region', { name: 'The weekend' })).toContainText('Dinner at Fogo de Chao (done)');
@@ -148,7 +148,7 @@ test('a visitor who has not signed in gets a sign-in tile during the weekend', a
   await at(page, '2026-12-18T19:30:00');
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'Happening now' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Sign in to see your squad/ })).toHaveAttribute('href', '/join?next=%2F');
+  await expect(page.getByRole('link', { name: /Sign in to see your team/ })).toHaveAttribute('href', '/join?next=%2F');
 });
 
 test('after the weekend, Plan goes back to the full itinerary', async ({ page }) => {

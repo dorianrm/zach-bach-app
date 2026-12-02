@@ -27,7 +27,7 @@ export async function bonus(_prev: AwardResult, form: FormData): Promise<AwardRe
   const input = parseBonus(form.get('teamId'), form.get('points'), form.get('note'));
   if ('error' in input) return { error: input.error, at: Date.now() };
   const name = await teamName(input.teamId);
-  if (!name) return { error: 'That squad no longer exists.', at: Date.now() };
+  if (!name) return { error: 'That team no longer exists.', at: Date.now() };
 
   const { error } = await db()
     .from('awards')
@@ -68,7 +68,7 @@ async function challenge(id: unknown): Promise<ChallengeRow | null> {
   return data;
 }
 
-// Award in 2 taps: pick the challenge, then tap the squad. Gives the challenge's points.
+// Award in 2 taps: pick the challenge, then tap the team. Gives the challenge's points.
 export async function award(_prev: AwardResult, form: FormData): Promise<AwardResult> {
   await requireAdmin();
   if (await crawlFinal()) return fail(FINAL_ERROR);
@@ -77,7 +77,7 @@ export async function award(_prev: AwardResult, form: FormData): Promise<AwardRe
   if (c.kind !== 'award') return fail('That one is head to head. Enter the placement.');
   const teamId = form.get('teamId');
   const name = typeof teamId === 'string' ? await teamName(teamId) : null;
-  if (!name) return fail('Pick a squad.');
+  if (!name) return fail('Pick a team.');
 
   const { error } = await db()
     .from('awards')
@@ -96,11 +96,11 @@ export async function placement(_prev: AwardResult, form: FormData): Promise<Awa
   if (await crawlFinal()) return fail(FINAL_ERROR);
   const c = await challenge(form.get('challengeId'));
   if (!c) return fail('Pick a challenge.');
-  if (c.kind !== 'placement') return fail('That one is not head to head. Tap a squad instead.');
+  if (c.kind !== 'placement') return fail('That one is not head to head. Tap a team instead.');
   const order = parsePlacement([form.get('first'), form.get('second'), form.get('third')]);
   if ('error' in order) return fail(order.error);
   const names = await Promise.all(order.map(teamName));
-  if (names.some((n) => n === null)) return fail('That squad no longer exists.');
+  if (names.some((n) => n === null)) return fail('That team no longer exists.');
 
   const { error } = await db()
     .from('awards')
@@ -153,7 +153,7 @@ export async function hideLastStop(): Promise<void> {
 }
 
 // The Crawl switch: Hidden, Open or Locked in one tap, the same three words as Bingo and Photos.
-// Hidden: rosters, scores and stops leave every phone ("Teams revealed soon."), and any final is cleared.
+// Hidden: rosters, scores and stops leave every phone ("Teams are revealed after Friday dinner."), and any final is cleared.
 // Open: rosters and the scoreboard show, points unlock. From Locked this reopens the crawl, points stay.
 // Locked: the crawl is final. Every phone shows the winner and points lock. A tie at the top is refused, so Zach can pick
 // a tiebreaker and Dorian enters it as a +1 bonus first.

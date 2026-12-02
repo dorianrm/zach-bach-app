@@ -2,6 +2,7 @@
 
 import { Banner } from '@/components/Banner';
 import { DayHeading } from '@/components/DayHeading';
+import { SoonCard } from '@/components/SoonCard';
 import type { ChallengeView, CrawlState, StopView } from '@/lib/crawl';
 import { mapUrl } from '@/lib/itinerary';
 import { useNow } from '@/lib/now';
@@ -10,23 +11,21 @@ import { feed, raceRows, winners, type FeedLine, type RaceRow } from '@/lib/race
 import type { Standing } from '@/lib/scores';
 import { ago } from '@/lib/time';
 
-type Props = { initial: CrawlState; myTeamId: string | null; rules: string[] };
+type Props = { initial: CrawlState; myTeamId: string | null; rules: string[]; teaser: string };
 
 // The feed shows this many awards. The rest are one tap away.
 const FEED_SIZE = 5;
 
-export function CrawlView({ initial, myTeamId, rules }: Props) {
+export function CrawlView({ initial, myTeamId, rules, teaser }: Props) {
   const state = usePolled('/api/state', initial);
 
   if (!state.teamsRevealed) {
     return (
       <>
         <Title />
-        <section className="flex flex-col gap-3">
-          <DayHeading>Squads</DayHeading>
-          <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">Teams revealed soon.</p>
-        </section>
-        <Rules rules={rules} />
+        {/* A hint of the night for guests who look early. Teams, stops and rules come with the reveal. */}
+        <SoonCard title="Teams are revealed after Friday dinner." hint={teaser} />
+        {/* No rules before the reveal either, like Bingo before it opens. They show with the teams. */}
       </>
     );
   }
@@ -105,12 +104,13 @@ export function CrawlView({ initial, myTeamId, rules }: Props) {
 
 function Title({ progress }: { progress?: string }) {
   return (
-    <div className="flex items-end justify-between gap-3">
-      <div className="flex flex-col gap-0.5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-highlight">Bar crawl</p>
-        <h2 className="text-[52px] leading-[0.9] font-black font-stretch-condensed uppercase">The race</h2>
+    // The stop count sits on the yellow line's row, so "Bar crawl" keeps one line on a 375-point phone.
+    <div className="flex flex-col gap-0.5">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-highlight">Old Town PDX</p>
+        {progress && <p className="font-mono text-xs whitespace-nowrap text-muted">{progress}</p>}
       </div>
-      {progress && <p className="pb-1.5 font-mono text-xs text-muted">{progress}</p>}
+      <h2 className="text-[52px] leading-[0.9] font-black font-stretch-condensed uppercase">Bar crawl</h2>
     </div>
   );
 }
@@ -165,7 +165,7 @@ function Route({ revealed, total, final }: { revealed: number; total: number; fi
   );
 }
 
-// One squad in the race: place, name, total, and a bar in its color against the leader.
+// One team on the scoreboard: place, name, total, and a bar in its color against the leader.
 function RaceCard({ row, mine }: { row: RaceRow; mine: boolean }) {
   let status: string | null = null;
   if (row.crown) status = row.tiedFirst ? 'Tied for 1st' : 'Leading';
@@ -175,7 +175,7 @@ function RaceCard({ row, mine }: { row: RaceRow; mine: boolean }) {
 
   return (
     <li
-      aria-label={`${row.name}: ${row.total} points${mine ? ', your squad' : ''}`}
+      aria-label={`${row.name}: ${row.total} points${mine ? ', your team' : ''}`}
       className={`grid grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 rounded-xl bg-card ${
         mine ? 'border-2 border-highlight p-3.5' : 'p-4'
       }`}
@@ -275,7 +275,7 @@ function Challenges({
   );
 }
 
-// The newest awards across every squad. Undone awards are already left out.
+// The newest awards across every team. Undone awards are already left out.
 function Feed({ lines, final }: { lines: FeedLine[]; final: boolean }) {
   const now = useNow();
   const shown = lines.slice(0, FEED_SIZE);

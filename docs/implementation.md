@@ -29,7 +29,7 @@ Update this table when a thread's PR merges.
 | T1 Deploy + itinerary | Live | #1 |
 | T2 Join with name + PIN | Live | #2 |
 | Calendar picker (extra, T1 area) | Live | #3 |
-| T3 Reveal teams + scoreboard | Live. Real squads not set yet. | #5 |
+| T3 Reveal teams + scoreboard | Live. Real teams not set yet. | #5 |
 | T4 Award + undo | Live | #7 |
 | T5 Stops, placements, bonus, final | Live. Placeholder stops, real ones not set yet. | #9 |
 | T6 Card + mark | Live. Final 24 tiles set. Booking manager checks still owed. | #8 |
@@ -126,10 +126,10 @@ Palette "Dusk", picked Nov 29 after trying it on a preview, from the directions 
 - **Name:** "Zachelor Luis" (Zach Luis + bachelor), picked Nov 28. Subtitle "Zach's bachelor weekend." Before that the site was "Zach Attack", from his handle.
 - **Dark theme for night use, on the lighter side.** Deep indigo, not black. Bright text and vivid accents so nothing is hard to read in a bar.
 - **Header:** deep indigo with a strong violet and blue glow that drifts slowly. The full header (title, dates, countdown) is on Plan and the gate only. Every other page gets a compact header, so content starts higher.
-- **Two accents, two jobs.** Cobalt is for things you tap (links, map addresses, the active tab). Yellow is for what matters now: times, "Now", your squad's score, marked bingo squares. Primary buttons are a blue-to-violet gradient with white text (`bg-primary text-hero-text`). Section labels stay quiet in muted lavender-gray.
+- **Two accents, two jobs.** Cobalt is for things you tap (links, map addresses, the active tab). Yellow is for what matters now: times, "Now", your team's score, marked bingo squares. Primary buttons are a blue-to-violet gradient with white text (`bg-primary text-hero-text`). Section labels stay quiet in muted lavender-gray.
 - **Raised cards.** Rounder corners (20px), a thin outline, a faint top light and a soft violet shadow, so cards separate from the page.
-- **Plan has two states.** Before the weekend: countdown tiles, Add to calendar, and the full itinerary as a timeline (big day headings, a dot per event). From the first start to the last end, by the phone's clock: a live view with a big Now card (or Next up between events), Up next, the guest's tiles (squad, bingo, latest photo), a short weekend timeline, and the full plan one tap away. After the weekend it goes back to the itinerary. On Plan admin (`/admin/plan`), Dorian can force either view (Live, Itinerary) or leave it on Auto (`settings.plan_view`, no row means Auto). Plan admin also edits each event's start, end, place and address (`settings.itinerary_edits`, keyed by card tag, on top of `content/itinerary.ts`). Plan, the live window, the live dot, the calendar file and the photo tag guess all follow. Reset puts back the content's values.
-- **Mature, lightly themed.** Airsoft is the "Final round." Teams are "squads." No game UI chrome, no "OBJ" or "Operation" language.
+- **Plan has two states.** Before the weekend: countdown tiles, Add to calendar, and the full itinerary as a timeline (big day headings, a dot per event). From the first start to the last end, by the phone's clock: a live view with a big Now card (or Next up between events), Up next, the guest's tiles (team, bingo, latest photo), a short weekend timeline, and the full plan one tap away. After the weekend it goes back to the itinerary. On Plan admin (`/admin/plan`), Dorian can force either view (Live, Itinerary) or leave it on Auto (`settings.plan_view`, no row means Auto). Plan admin also edits each event's start, end, place and address (`settings.itinerary_edits`, keyed by card tag, on top of `content/itinerary.ts`). Plan, the live window, the live dot, the calendar file and the photo tag guess all follow. Reset puts back the content's values.
+- **Mature, lightly themed.** Airsoft is the "Final round." Teams are "teams." No game UI chrome, no "OBJ" or "Operation" language.
 - **Palette source:** Zach's colorway (cobalt, from his Tacoma and a custom controller), warmed toward indigo and violet for a night out.
 
 ### Tokens
@@ -149,12 +149,12 @@ Defined once in `app/globals.css` with a Tailwind `@theme` block. Pages use toke
 | `--color-bar` | `#19183a` | Tab bar |
 | `--color-line` | `#3e3c68` | Dividers, card outlines, outline buttons |
 | `--color-text` | `#f7f5ff` | Headings |
-| `--color-body` | `#dedbf2` | Body text, other squads' scores |
+| `--color-body` | `#dedbf2` | Body text, other teams' scores |
 | `--color-muted` | `#b0acd0` | Section labels, small details, inactive tabs |
 | `--color-link` | `#a9bdff` | Links, active tab |
 | `--color-primary-from` | `#4a63f0` | Primary button gradient, start |
 | `--color-primary-to` | `#7b45e0` | Primary button gradient, end (white text on both passes 4.5:1) |
-| `--color-highlight` | `#ffd84d` | Times, "Now", your squad's score, marked bingo squares, toasts |
+| `--color-highlight` | `#ffd84d` | Times, "Now", your team's score, marked bingo squares, toasts |
 | `--color-on-highlight` | `#14161a` | Text on yellow |
 | `--color-live` | `#ff6b6b` | The LIVE badge on Plan during the weekend |
 
@@ -191,13 +191,14 @@ Build these first in T1, then build every page from them.
 | --- | --- |
 | `PageShell` | Header band, content area, and `TabBar` |
 | `ModeSwitch` | An admin switch in one row: one tap per state, the current one in yellow, and one line under it for what that state means. Bingo, Crawl and Photos all use Hidden, Open, Locked. Plan uses Auto, Live, Itinerary, because it picks a view by the clock. Crawl's answers show as a toast, because Locked can be refused on a tie. Short labels only, so three fit at 375 points. |
-| `GuestsSee`, `AdminGroup` | Admin page layout (`components/AdminGroup.tsx`). `GuestsSee` is a darker tray with a border around the page switch: what every guest sees. `AdminGroup` puts a small uppercase heading over each group of organizer tools. Every admin page with a switch uses the tray. Bingo admin: Check cards, Reset. Crawl admin: Stops, Points, Squads, Reset. Photos admin: Uploaders, Gallery, Reset. Plan admin: Times and places (the itinerary editor). |
+| `SoonCard` | What Crawl, Bingo and Photos show before Dorian opens them: one card with the "soon" line in bold and a one-line hint of the event under it. Each hint is a `teaser` in its content file (`content/crawl.ts`, `content/bingo-tiles.ts`, `content/photos.ts`). |
+| `GuestsSee`, `AdminGroup` | Admin page layout (`components/AdminGroup.tsx`). `GuestsSee` is a darker tray with a border around the page switch: what every guest sees. `AdminGroup` puts a small uppercase heading over each group of organizer tools. Every admin page with a switch uses the tray. Bingo admin: Check cards, Reset. Crawl admin: Stops, Points, Teams, Reset. Photos admin: Uploaders, Gallery, Reset. Plan admin: Times and places (the itinerary editor). |
 | `TabBar` | Plan, Bingo, Crawl, Photos, Me (the order of the night: dinner bingo, then the crawl). Active tab in `--color-link`. A yellow "Soon" pill sits on each tab Dorian has not opened yet: Crawl while it is Hidden, Bingo while it is Hidden, Photos while it is Hidden (`TabBarLoader`, one settings read per page load). Me (`/more`, id `more`) shows the name grid when signed out, "Change PIN" (not for Dorian), "Switch guest" and "Sign out" when signed in and, for Dorian, an Organizer section with one link per admin page, in tab bar order (`lib/organizer.ts`). |
 | `DayHeading` | Yellow uppercase section label |
 | `EventCard` | Time column plus body. `now` variant adds the yellow border and a "Now" tag. |
 | `Button` | `primary` (yellow, dark text) and `secondary` (outline in `--color-line`) |
 | `Tag` | Small rounded label, such as "Now" or "Final round" |
-| `TeamChip` | Team color dot plus squad name. Color comes from the database. |
+| `TeamChip` | Team color dot plus team name. Color comes from the database. |
 | `Banner` | Full-width notice, such as bingo winners or the crawl winner |
 
 ### Rules
@@ -345,13 +346,13 @@ Scores are always computed from `awards`, never stored. Undo and history then wo
 
 **Behavior**
 
-- Before the reveal: `/crawl` shows "Teams revealed soon." `/api/state` sends no rosters or scores.
+- Before the reveal: `/crawl` shows "Teams are revealed after Friday dinner." `/api/state` sends no rosters or scores.
 - Dorian sees the rosters on `/admin/crawl` before the reveal. The Crawl switch (Hidden, Open, Locked, one row at the top) reveals with one tap on Open. Hidden takes the rosters back, for a reveal tapped too early.
 - After: rosters with team colors, the guest's own team highlighted, and team totals.
 
 **Done when**
 
-- A guest phone shows "Teams revealed soon"
+- A guest phone shows "Teams are revealed after Friday dinner"
 - Dorian taps reveal, and the guest phone shows rosters and 0 points within ~5 s
 
 **Thickens later:** T4 adds points.
@@ -489,7 +490,7 @@ Dorian has only his phone on the weekend, so every bingo fix is a control here, 
 
 Lines are the early icebreaker, and the 3rd line comes at about 7:31. The blackout keeps the card alive for the rest of dinner. Simulation and reasons: `docs/bingo-tiles.md`.
 
-- The first guest to mark all 24 tiles, once Dorian confirms it, gets +3 for their squad (the same as 1st line). There is one blackout only.
+- The first guest to mark all 24 tiles, once Dorian confirms it, gets +3 for their team (the same as 1st line). There is one blackout only.
 - A line winner can also win the blackout. The fastest players are the ones most likely to chase it.
 - Migration `0009`: `bingo_cards.blackout_at`, a unique index so only one card can hold it, `'blackout'` added to the `awards.source` check, and `claim_bingo_blackout(guest_id)`. It locks the table, gives the blackout only if no one holds it, and inserts the award (note "Bingo blackout: <name>").
 - The award has its own source, not `'bingo'`. Removing 1st place undoes the live `'bingo'` row worth 3 points. With the same source, it would also take back the blackout.
@@ -505,7 +506,7 @@ Lines are the early icebreaker, and the 3rd line comes at about 7:31. The blacko
 Bingo stays hidden until Dorian opens it, so no guest marks tiles before dinner. When bingo is done, he locks it: the cards and winners stay up, but no mark changes.
 
 - `settings.bingo_mode`: `hidden`, `open` or `locked` (`parseBingoMode` in `lib/bingo.ts`). No row or an unknown value means `hidden`, so a fresh database starts hidden.
-- Hidden: `/bingo` shows only "Bingo opens soon." No card is made, and no winners or "Who is close" show. `/api/bingo` sends `{ mode: 'hidden' }` with empty lists, so the network tab shows no names.
+- Hidden: `/bingo` shows only "Bingo opens at Friday dinner." No card is made, and no winners or "Who is close" show. `/api/bingo` sends `{ mode: 'hidden' }` with empty lists, so the network tab shows no names.
 - Open: guests mark their cards.
 - Locked: the card, the podium and "Who is close" stay up. Tiles are disabled, "1 away!" and the dashed hints go away, and the card says "Bingo is over. Cards are locked." Zach's view says "Bingo is over."
 - `setMark` refuses taps unless bingo is open, so a card left open from before cannot keep marking.
@@ -620,7 +621,7 @@ If missed: a shared Google Photos album link in the group chat.
 
 - [ ] Guest list with team assignments. Needed for T7 testing by Dec 10.
 - [ ] Crawl stops, challenges, points and rules. Needed for T5 by Dec 6. T5 ships with placeholders in `content/crawl.ts`.
-- [ ] Team names and colors. T3 shipped with placeholders (Red, Gray, Gold Squad). Needed before the reveal.
+- [ ] Team names and colors. T3 shipped with placeholders (Red, Gray, Gold Team). Needed before the reveal.
 - [ ] Bingo tiles: the final 24 are in `content/bingo-tiles.ts`. Owed: booking manager checks (Malagueta peppers, Feijoada Bar, mocktail menu). Tile text may change after them.
 - [ ] Bingo prize
 - [ ] Saturday start times and pub name for the itinerary

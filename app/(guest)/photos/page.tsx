@@ -1,5 +1,7 @@
 import { Suspense } from 'react';
 import { PageShell } from '@/components/PageShell';
+import { SoonCard } from '@/components/SoonCard';
+import { teaser } from '@/content/photos';
 import { requireGuest, type Guest } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { loadItinerary } from '@/lib/itinerary-edits';
@@ -23,12 +25,23 @@ export default function PhotosPage(props: PageProps<'/photos'>) {
 
 async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photos'>['searchParams'] }) {
   const me = await requireGuest('/photos');
+  // Before Dorian opens uploads: no gallery, no tags and no counts, like Bingo and Crawl.
+  // No photo leaves the server, so a test photo left behind stays out of sight.
+  const { mode, open } = await uploadStatus();
+  if (mode === 'hidden') {
+    return (
+      <>
+        <Title eyebrow="All weekend" />
+        <SoonCard title="Photos open when the weekend starts." hint={teaser} />
+      </>
+    );
+  }
   const { cards } = await loadItinerary();
   const tags = photoTags(cards);
   const asked = (await searchParams).tag;
   // An unknown ?tag= shows every photo.
   const tag = typeof asked === 'string' && tags.includes(asked) ? asked : null;
-  const [rows, { mode, open }, blocked] = await Promise.all([listRows(me), uploadStatus(), isBlocked(me.id)]);
+  const [rows, blocked] = await Promise.all([listRows(me), isBlocked(me.id)]);
   const photos = await withUrls(me, tag ? rows.filter((r) => r.tag === tag) : rows);
   const people = new Set(rows.map((r) => r.guest_id)).size;
   const counts = new Map<string, number>();
@@ -39,18 +52,13 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
   return (
     <>
       <section className="flex flex-col gap-3">
-        <div className="flex flex-col gap-0.5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-highlight">
-            {rows.length} {rows.length === 1 ? 'photo' : 'photos'}
-            {people > 0 && ` · ${people} ${people === 1 ? 'person' : 'people'}`}
-          </p>
-          <h2 className="text-[34px] leading-[0.9] font-bold font-stretch-condensed uppercase">Photos</h2>
-        </div>
+        <Title
+          eyebrow={`${rows.length} ${rows.length === 1 ? 'photo' : 'photos'}${people > 0 ? ` · ${people} ${people === 1 ? 'person' : 'people'}` : ''}`}
+        />
         {!(open && !blocked) && (
           <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">
-            {/* A blocked guest sees what everyone sees when uploads are paused, so a block is never
-                singled out. Before Dorian opens uploads, everyone sees the same "soon". */}
-            {mode === 'hidden' ? 'Uploads open soon.' : 'Uploads are paused.'}
+            {/* A blocked guest sees what everyone sees when uploads are paused, so a block is never singled out. */}
+            Uploads are paused.
           </p>
         )}
       </section>
@@ -85,6 +93,16 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
       />
       {open && !blocked && <UploadForm tags={tags} cards={cards} />}
     </>
+  );
+}
+
+// The same title as Bingo and Crawl: a yellow line over the big name.
+function Title({ eyebrow }: { eyebrow: string }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-highlight">{eyebrow}</p>
+      <h2 className="text-[52px] leading-[0.9] font-black font-stretch-condensed uppercase">Photos</h2>
+    </div>
   );
 }
 

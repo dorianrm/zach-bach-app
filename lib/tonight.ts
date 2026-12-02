@@ -14,7 +14,7 @@ export type Tonight = { squad: SquadTile | null; bingo: BingoTile | null; photo:
 const PHOTO_SECONDS = 60 * 60;
 
 // The live tiles on Plan for one guest. Each part is null when it has nothing to show yet:
-// squads not revealed, the guest does not play bingo, or no photos.
+// teams not revealed, the guest does not play bingo, or no photos.
 export async function loadTonight(me: Guest): Promise<Tonight> {
   const [squad, bingo, photo] = await Promise.all([loadSquad(me), loadBingo(me), loadLatestPhoto()]);
   return { squad, bingo, photo };

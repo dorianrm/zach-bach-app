@@ -48,7 +48,7 @@ export const cards: Card[] = [
     end: '2026-12-19T01:00',
     endApprox: true,
     place: 'Old Town Portland',
-    description: 'Squads, points at every stop. The next stop appears on the Crawl tab.',
+    description: 'Teams, points at every stop. The next stop appears on the Crawl tab.',
     tag: 'Crawl',
   },
   {
@@ -76,7 +76,7 @@ export const cards: Card[] = [
     label: 'Final round',
     place: 'Oregon Airsoft Arena, Hillsboro',
     address: '1600 NE 25th Ave, Hillsboro, OR',
-    description: 'Squad vs squad, arena to ourselves.',
+    description: 'Team vs team, arena to ourselves.',
     arriveEarly: 'Arrive 15-30 min early.',
     tag: 'Airsoft',
   },

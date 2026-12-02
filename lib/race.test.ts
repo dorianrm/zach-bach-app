@@ -12,7 +12,7 @@ const line = (id: string, points: number, at: string, challengeId: string | null
 });
 const team = (id: string, total: number, history: HistoryLine[] = []): Standing => ({
   id,
-  name: `${id} Squad`,
+  name: `${id} Team`,
   color: '#fff',
   total,
   members: [],
@@ -58,10 +58,10 @@ describe('feed', () => {
       team('gray', 0, [line('g3', 3, '2026-12-19T05:30:00Z'), line('g1', 1, '2026-12-19T05:20:00Z')]),
     ]);
     expect(lines.map((l) => [l.id, l.team])).toEqual([
-      ['g3', 'gray Squad'],
-      ['r2', 'red Squad'],
-      ['g1', 'gray Squad'],
-      ['r1', 'red Squad'],
+      ['g3', 'gray Team'],
+      ['r2', 'red Team'],
+      ['g1', 'gray Team'],
+      ['r1', 'red Team'],
     ]);
   });
 });
@@ -74,12 +74,12 @@ describe('winners', () => {
     team('blue', 0),
   ];
 
-  it('lists every squad that got an award challenge', () => {
-    expect(winners(list, 'photo', 'award').map((w) => w.name)).toEqual(['red Squad', 'gray Squad']);
+  it('lists every team that got an award challenge', () => {
+    expect(winners(list, 'photo', 'award').map((w) => w.name)).toEqual(['red Team', 'gray Team']);
   });
 
   it('lists 1st place only for a placement', () => {
-    expect(winners(list, 'darts', 'placement').map((w) => w.name)).toEqual(['gray Squad']);
+    expect(winners(list, 'darts', 'placement').map((w) => w.name)).toEqual(['gray Team']);
   });
 
   it('is empty while a challenge is open', () => {
