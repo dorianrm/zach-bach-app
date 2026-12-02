@@ -24,7 +24,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Session token used as an event token | Rejected | Unit |
 | `/api/health` and the link-preview image | Public, no cookie needed | E2E |
 | Calendar file without the cookie | Gate, not the file | E2E |
-| Free-square photo (`/bingo-free.png`) without the cookie | Gate, not the photo. The card uses a plain `<img>`, because `/_next/image` is not gated. The file is still public in the GitHub repo. | E2E |
+| Free-square or header photo (`/bingo-free.png`, `/zach-face.png`) without the cookie | Gate, not the photo. The card and the header use a plain `<img>`, because `/_next/image` is not gated. The file is still public in the GitHub repo. | E2E |
 | Env var missing on Vercel | 503 gate page, error in the logs | Not tested |
 | Safari private tab | Cookie lasts only until the tab closes. Guest opens the link again. | Accepted |
 | Link forwarded outside the group chat | A stranger sees the plan and can claim a name with no PIN. Rotate the code to revoke. | Accepted |

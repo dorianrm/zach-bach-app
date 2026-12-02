@@ -16,11 +16,11 @@ type Props = {
   children: ReactNode;
 };
 
-// Zach's face from the bingo free square, cut out on a clear background. Plain <img>, for
-// the reason in BingoCard.tsx. Decorative, so screen readers skip it.
+// Zach's face, cut out on a clear background. Plain <img>, for the reason in BingoCard.tsx.
+// Decorative, so screen readers skip it.
 function Face({ className }: { className: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/bingo-free.png" alt="" width={256} height={256} className={`shrink-0 object-contain ${className}`} />;
+  return <img src="/zach-face.png" alt="" width={256} height={256} className={`shrink-0 object-contain ${className}`} />;
 }
 
 export function PageShell({ active, headerNote, headerAside, header = 'compact', compactWhenLive, children }: Props) {
