@@ -31,7 +31,7 @@ export function PageShell({ active, headerNote, headerAside, header = 'compact',
       {/* The face sits on the date row, so the title keeps one line on a 375-point phone. */}
       <div className="flex items-center justify-between gap-3">
         <p className="text-[15px] text-hero-muted">Dec 18-19 · Portland and Hillsboro</p>
-        <Face className="-my-2 size-14 -rotate-6" />
+        <Face className="-my-2 size-20 -rotate-6" />
       </div>
       {headerNote}
       {headerAside && <div className="flex items-center justify-between gap-3 pt-2">{headerAside}</div>}
@@ -45,7 +45,7 @@ export function PageShell({ active, headerNote, headerAside, header = 'compact',
       </div>
       {/* The face sits above the date, so it adds no width and the title keeps one line on Pixel. */}
       <div className="flex flex-col items-end gap-1">
-        <Face className="size-11 -rotate-6" />
+        <Face className="size-16 -rotate-6" />
         <p className="pb-0.5 text-[13px] text-hero-muted">Dec 18-19</p>
       </div>
     </div>
