@@ -54,12 +54,16 @@ test.describe('event code gate', () => {
     expect(body).toContain('SUMMARY:Dinner at Fogo de Chao');
   });
 
-  test('the free-square photo needs the cookie', { tag: '@one-device' }, async ({ page, request }) => {
-    const without = await request.get('/bingo-free.png');
-    expect(without.headers()['content-type']).toContain('text/html');
+  test('the free-square and header photos need the cookie', { tag: '@one-device' }, async ({ page, request }) => {
+    for (const file of ['/bingo-free.png', '/zach-face.png']) {
+      const without = await request.get(file);
+      expect(without.headers()['content-type']).toContain('text/html');
+    }
 
     await enter(page);
-    const photo = await page.request.get('/bingo-free.png');
-    expect(photo.headers()['content-type']).toBe('image/png');
+    for (const file of ['/bingo-free.png', '/zach-face.png']) {
+      const photo = await page.request.get(file);
+      expect(photo.headers()['content-type']).toBe('image/png');
+    }
   });
 });
