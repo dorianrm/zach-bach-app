@@ -28,10 +28,11 @@ export function PageShell({ active, headerNote, headerAside, header = 'compact',
     <div className="mx-auto flex max-w-xl flex-col gap-3.5 px-6 pt-9 pb-7">
       <p className="text-[13px] font-medium uppercase tracking-[0.16em] text-highlight">Zach&apos;s bachelor weekend</p>
       <h1 className="text-[48px] leading-[0.95] font-bold font-stretch-condensed uppercase tracking-[0.01em]">Zachelor Luis</h1>
-      {/* The face sits on the date row, so the title keeps one line on a 375-point phone. */}
-      <div className="flex items-center justify-between gap-3">
+      {/* The face sits on the date row, so the title keeps one line on a 375-point phone. It may
+          reach into the right padding, so the date keeps one line on a 360-point Pixel. */}
+      <div className="flex items-center justify-between gap-2">
         <p className="text-[15px] text-hero-muted">Dec 18-19 · Portland and Hillsboro</p>
-        <Face className="-my-2 size-20 -rotate-6" />
+        <Face className="-my-2 -mr-2 size-18 -rotate-6" />
       </div>
       {headerNote}
       {headerAside && <div className="flex items-center justify-between gap-3 pt-2">{headerAside}</div>}
