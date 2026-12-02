@@ -92,7 +92,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Dorian awards +2, guest phone not reloaded | New total within ~5 s, and a line in the Live feed | E2E |
 | Dorian undoes it | Guest total drops back within ~5 s. The row stays in the database with `undone_at` set. | E2E |
 | Undone award in team history | Left out of the history | Unit, E2E |
-| The race before anyone scores | Every team shares 1st, no crown, empty bars (no divide by zero) | Unit |
+| The scoreboard before anyone scores | Every team shares 1st, no crown, empty bars (no divide by zero) | Unit |
 | Two teams tied at the top | Both show 1 and a crown, "Tied for 1st" | Unit |
 | Team below the leader | "N behind" and a bar sized against the leader | Unit, E2E |
 | Negative total | Bar stays empty, never negative | Unit |
