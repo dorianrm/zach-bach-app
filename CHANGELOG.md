@@ -13,7 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Fixed
 
-- **UI:** the title on the compact header sits in the middle, next to Zach's face, not low against the date. (#TBD)
+- **UI:** the title on the compact header sits in the middle, next to Zach's face, not low against the date. (#41)
 
 ## 2026-12-01
 
