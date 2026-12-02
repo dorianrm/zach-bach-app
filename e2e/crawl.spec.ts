@@ -56,8 +56,8 @@ test('Dorian reveals the teams, a guest phone shows them within ~5 s, and hiding
   await expect(red).toBeVisible({ timeout: 8_000 });
   await expect(red.getByText('Alex Weirth, Dorian Raboy')).toBeVisible();
   await expect(guest.getByRole('listitem', { name: /Gray Team: 0 points$/ })).toBeVisible();
-  // The race: no stop yet, both stops still hollow on the route.
-  await expect(guest.getByRole('heading', { name: 'The race' })).toBeVisible();
+  // The scoreboard: no stop yet, both stops still hollow on the route.
+  await expect(guest.getByRole('heading', { name: 'Bar crawl' })).toBeVisible();
   await expect(guest.getByText('2 stops')).toBeVisible();
   await expect(guest.getByRole('list', { name: 'Route' }).getByRole('listitem', { name: /upcoming/ })).toHaveCount(2);
   await expect(guest.getByText('No points yet.')).toBeVisible();

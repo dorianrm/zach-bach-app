@@ -109,7 +109,7 @@ test('the calendar sheet: ticks and one file on Apple, one button per event on G
   await page.screenshot({ path: `test-results/screens/${test.info().project.name}-calendar-sheet-375.png` });
 });
 
-test('during the crawl, Plan shows it big with the race, what is next, and your tiles', async ({ page }) => {
+test('during the crawl, Plan shows it big with the scoreboard, what is next, and your tiles', async ({ page }) => {
   await setTeamsRevealed(true);
   await insertAward({ team_id: 'red', points: 3, source: 'bonus' });
   await signIn(page, 'Alex Weirth');
@@ -119,7 +119,7 @@ test('during the crawl, Plan shows it big with the race, what is next, and your 
 
   const now = page.getByRole('region', { name: 'Happening now' });
   await expect(now.getByRole('heading', { name: 'Bar crawl' })).toBeVisible();
-  await expect(now.getByRole('link', { name: 'Open the race' })).toHaveAttribute('href', '/crawl');
+  await expect(now.getByRole('link', { name: 'Open the crawl' })).toHaveAttribute('href', '/crawl');
   await expect(page.getByRole('region', { name: 'Up next' })).toContainText('Topgolf');
   await expect(page.getByRole('region', { name: 'Up next' })).toContainText('afternoon');
   await expect(page.getByRole('link', { name: 'Red Team: 1st with 3 points' })).toBeVisible();

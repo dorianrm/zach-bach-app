@@ -104,12 +104,13 @@ export function CrawlView({ initial, myTeamId, rules, teaser }: Props) {
 
 function Title({ progress }: { progress?: string }) {
   return (
-    <div className="flex items-end justify-between gap-3">
-      <div className="flex flex-col gap-0.5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-highlight">Bar crawl</p>
-        <h2 className="text-[52px] leading-[0.9] font-black font-stretch-condensed uppercase">The race</h2>
+    // The stop count sits on the yellow line's row, so "Bar crawl" keeps one line on a 375-point phone.
+    <div className="flex flex-col gap-0.5">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-highlight">Old Town PDX</p>
+        {progress && <p className="font-mono text-xs whitespace-nowrap text-muted">{progress}</p>}
       </div>
-      {progress && <p className="pb-1.5 font-mono text-xs text-muted">{progress}</p>}
+      <h2 className="text-[52px] leading-[0.9] font-black font-stretch-condensed uppercase">Bar crawl</h2>
     </div>
   );
 }
@@ -164,7 +165,7 @@ function Route({ revealed, total, final }: { revealed: number; total: number; fi
   );
 }
 
-// One team in the race: place, name, total, and a bar in its color against the leader.
+// One team on the scoreboard: place, name, total, and a bar in its color against the leader.
 function RaceCard({ row, mine }: { row: RaceRow; mine: boolean }) {
   let status: string | null = null;
   if (row.crown) status = row.tiedFirst ? 'Tied for 1st' : 'Leading';
