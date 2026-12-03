@@ -69,7 +69,7 @@ export const cards: Card[] = [
     end: '2026-12-19T20:00',
     place: 'Steeplejack Brewing, Hillsboro',
     address: '5834 NE Pinefarm Ct, Hillsboro, OR 97124',
-    description: 'Pizza and beer at a local brewery, close to the arena. Come hang with the group before airsoft.',
+    description: 'Optional: pizza and beer at a local brewery, close to the arena. Come hang with the group before airsoft.',
     tag: 'Pub',
   },
   {
