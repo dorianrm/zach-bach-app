@@ -5,9 +5,12 @@ import {
   resetCrawl,
   resetPhotos,
   resetPins,
+  setBingoMode,
+  setCrawlFinal,
   setItineraryEdits,
   setPlanView,
   setTeamsRevealed,
+  setUploadMode,
 } from './db';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
 
@@ -16,11 +19,19 @@ const at = (page: import('@playwright/test').Page, pacific: string) => page.cloc
 
 // Leave the switch on Auto for the suites that run after this one.
 test.afterAll(async () => {
-  await Promise.all([setPlanView('auto'), setItineraryEdits(null)]);
+  await Promise.all([setPlanView('auto'), setItineraryEdits(null), setUploadMode('open')]);
 });
 
 test.beforeEach(async ({ page }) => {
-  await Promise.all([resetCrawl(), resetPins(), resetBingo(), resetPhotos(), setPlanView('auto'), setItineraryEdits(null)]);
+  await Promise.all([
+    resetCrawl(),
+    resetPins(),
+    resetBingo(),
+    resetPhotos(),
+    setPlanView('auto'),
+    setItineraryEdits(null),
+    setUploadMode('open'),
+  ]);
   await enter(page);
 });
 
@@ -138,6 +149,45 @@ test('during the crawl, Plan shows it big with the scoreboard, what is next, and
 
   await page.getByText('See the full plan').click();
   await expect(page.getByRole('heading', { name: 'Friday, Dec 18' })).toBeVisible();
+});
+
+test('the live tiles follow the switches: a lone tile takes the row, Hidden and Locked change the text', async ({ page }, testInfo) => {
+  // Teams not revealed, Photos Hidden: Bingo is alone in its row, and Photos says it opens soon.
+  await setUploadMode('hidden');
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/bingo'); // Creates the bingo card the tile reads.
+  await at(page, '2026-12-18T22:00:00');
+  await page.goto('/');
+  const bingo = page.getByRole('link', { name: 'Bingo: best line 1 of 5' });
+  await expect(bingo).toContainText('4 to go');
+  const row = (await page.getByRole('region', { name: 'Up next' }).boundingBox())!;
+  expect((await bingo.boundingBox())!.width).toBeCloseTo(row.width, 0);
+  await expect(page.getByText('Photos open soon.')).toBeVisible();
+  await page.getByText('Photos open soon.').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-plan-live-lone-tile.png` });
+
+  // Crawl and Bingo Locked: the team tile says Final, and Bingo is over. Two tiles share the row.
+  await insertAward({ team_id: 'red', points: 3, source: 'bonus' });
+  await Promise.all([setTeamsRevealed(true), setCrawlFinal(true), setBingoMode('locked'), setUploadMode('open')]);
+  await page.reload();
+  const team = page.getByRole('link', { name: 'Red Team: finished 1st with 3 points' });
+  await expect(team).toContainText('Your team · Final');
+  await expect(bingo).toContainText('Bingo is over');
+  expect((await bingo.boundingBox())!.width).toBeLessThan(row.width / 2);
+  await expect(page.getByText('No photos yet. Add the first one.')).toBeVisible();
+});
+
+test('at dinner, the big button opens bingo only once Dorian opens it', { tag: '@one-device' }, async ({ page }) => {
+  await setBingoMode('hidden');
+  await at(page, '2026-12-18T19:30:00');
+  await page.goto('/');
+  const now = page.getByRole('region', { name: 'Happening now' });
+  await expect(now.getByRole('link', { name: 'Directions to 930 SW 6th Ave, Portland, OR' })).toHaveText('Directions');
+  await expect(now.getByRole('link', { name: 'Open bingo' })).toHaveCount(0);
+
+  await setBingoMode('open');
+  await page.reload();
+  await expect(now.getByRole('link', { name: 'Open bingo' })).toHaveAttribute('href', '/bingo');
 });
 
 test('between events, Plan shows what is next', async ({ page }) => {

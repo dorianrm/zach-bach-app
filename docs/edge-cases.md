@@ -276,7 +276,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | "Clear all bingo" after Dorian opened it to test | Bingo is Hidden again | E2E |
 | Bingo switch on a 375 to 412 point phone | Hidden, Open and Locked in one row | E2E |
 | Zach while bingo is Hidden or Locked | "Bingo opens at Friday dinner." like everyone, or the winners with "Bingo is over." | Not tested |
-| Guest who already has a card, after Dorian hides bingo | Plan's bingo ring still shows their own progress | Accepted |
+| Guest who already has a card, after Dorian hides bingo | Plan hides the bingo ring, like the Bingo tab | Not tested |
 
 ## Tab bar
 
@@ -324,8 +324,13 @@ A running list of edge cases found while building, and how each one is covered. 
 | Between events (Saturday morning) | The big card shows the next event as "Next up" | E2E |
 | After the weekend | Plan goes back to the full itinerary, with no countdown | E2E |
 | Visitor not signed in, during the weekend | One tile asks them to sign in | E2E |
-| Teams not revealed, or guest with no team | No team tile | Not tested |
+| Teams not revealed, or guest with no team | No team tile. The bingo tile takes the full row, so there is no gap | E2E (not revealed), Not tested (no team) |
 | No bingo card yet (Bingo tab never opened) | No bingo tile. Plan never creates a card | Not tested |
+| Guest who does not play bingo, teams revealed | The team tile takes the full row | Not tested |
+| Crawl Locked (final) | The team tile says "Your team · Final", and screen readers hear "finished 1st" | E2E |
+| Bingo Locked | The bingo tile says "Bingo is over" in place of "N to go". "Bingo!" stays for a guest with a line | E2E |
+| Photos Hidden | The photos tile says "Photos open soon." and shows no photo, like the closed gallery | E2E |
+| Bingo Hidden at Friday dinner | The Now card has a Directions button, not "Open bingo" (the Bingo tab only says "Soon") | E2E |
 | First load during the weekend | The page shows the itinerary for a moment, then the live view once the page script runs | Accepted |
 | Plan view set to Live | Every phone shows the live view, even before or after the weekend (Next up before it starts) | E2E |
 | Plan view set to Itinerary | Every phone shows the itinerary, even during the weekend | E2E |
