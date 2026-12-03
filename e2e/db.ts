@@ -59,6 +59,11 @@ export async function setGuestPin(name: string, pinEnc: string): Promise<{ id: s
   return { id: data!.id, isAdmin: data!.is_admin };
 }
 
+// Crawl admin's Locked switch (settings.crawl_final).
+export async function setCrawlFinal(final: boolean) {
+  check('crawl final', (await db.from('settings').upsert({ key: 'crawl_final', value: final })).error);
+}
+
 // Hides the teams and stops again, clears every award and the final, so each crawl test
 // starts before the reveal.
 export async function resetCrawl() {

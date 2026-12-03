@@ -9,6 +9,7 @@ import { PhaseSwitch } from '@/components/PhaseSwitch';
 import { TonightTiles } from '@/components/TonightTiles';
 import { cards as contentCards, type Card } from '@/content/itinerary';
 import { currentGuest } from '@/lib/auth';
+import { bingoMode } from '@/lib/bingo-card';
 import { googleCalendarUrl } from '@/lib/ics';
 import { loadItinerary } from '@/lib/itinerary-edits';
 import { loadTonight } from '@/lib/tonight';
@@ -55,7 +56,7 @@ async function PlanCalendar() {
 }
 
 async function PlanContent() {
-  const { cards, lastUpdated } = await loadItinerary();
+  const [{ cards, lastUpdated }, bingo] = await Promise.all([loadItinerary(), bingoMode()]);
   // Before (and after) the weekend: the full itinerary. During it: the live view.
   return (
     <PhaseSwitch
@@ -68,6 +69,7 @@ async function PlanContent() {
       during={
         <LiveNow
           cards={cards}
+          bingoHidden={bingo === 'hidden'}
           tiles={
             <Suspense fallback={null}>
               <Tiles />

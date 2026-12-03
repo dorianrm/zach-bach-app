@@ -8,7 +8,8 @@ import { formatClock, pacificToUtc, startsIn } from '@/lib/time';
 import { Itinerary } from './Itinerary';
 import { Tag } from './Tag';
 
-// The tab that goes with an event, for the big button on the Now card.
+// The tab that goes with an event, for the big button on the Now card. While Bingo is Hidden,
+// dinner gets Directions instead, because the Bingo tab only says "Soon".
 const ACTIONS: Record<string, { href: string; label: string }> = {
   Crawl: { href: '/crawl', label: 'Open the crawl' },
   Dinner: { href: '/bingo', label: 'Open bingo' },
@@ -23,7 +24,7 @@ const dot: Record<CardStatus, string> = {
 
 // Plan while the weekend is live: what is on now (or next), what comes after, the guest's
 // tiles, and the weekend as a short timeline. The full itinerary stays one tap away.
-export function LiveNow({ cards, tiles }: { cards: Card[]; tiles: ReactNode }) {
+export function LiveNow({ cards, tiles, bingoHidden }: { cards: Card[]; tiles: ReactNode; bingoHidden: boolean }) {
   const now = useNow();
   if (now === null) return null;
   const statuses = cardStatuses(cards, now);
@@ -34,7 +35,7 @@ export function LiveNow({ cards, tiles }: { cards: Card[]; tiles: ReactNode }) {
   const nextIndex = nowIndex >= 0 ? firstUpcoming : statuses.indexOf('upcoming', firstUpcoming + 1);
   const hero = heroIndex >= 0 ? cards[heroIndex] : null;
   const next = nextIndex >= 0 ? cards[nextIndex] : null;
-  const action = hero ? ACTIONS[hero.tag] : undefined;
+  const action = hero && !(hero.tag === 'Dinner' && bingoHidden) ? ACTIONS[hero.tag] : undefined;
 
   return (
     <div className="flex flex-col gap-3.5">
