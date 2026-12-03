@@ -13,7 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Changed
 
-- **Plan:** final times: Fogo de Chao 7:00 to 9:00 PM, the bar crawl from 9:15 PM to about 1:00 AM, and Topgolf 12:30 to 2:30 PM with a Cantina Kitchen lunch. Saturday dinner before airsoft is at Steeplejack Brewing in Hillsboro, 6:00 to 8:00 PM. "Private airsoft" is now "Airsoft", with no "Final round" badge. Topgolf and Saturday dinner are now in the calendar file. Every card has a new description. Fogo de Chao reminds guests to bring ID for the crawl, and Airsoft says all gear is provided. (#42)
+- **Plan:** final times: Fogo de Chao 7:00 to 9:00 PM, the bar crawl from 9:15 PM to about 1:00 AM, and Topgolf 12:30 to 2:30 PM with a Cantina Kitchen lunch. Saturday dinner before airsoft is at Steeplejack Brewing in Hillsboro, 6:00 to 8:00 PM. "Private airsoft" is now "Airsoft", with no "Final round" badge. Topgolf and Saturday dinner are now in the calendar file. Every card has a new description. Fogo de Chao reminds guests to bring ID for the crawl, and Airsoft says all gear is provided. The Bring line is yellow and bold, like Arrive early. Saturday dinner says it is optional. (#42)
 
 ### Fixed
 
