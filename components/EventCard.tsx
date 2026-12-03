@@ -14,6 +14,7 @@ const icon = (path: ReactNode) => (
 );
 const pin = icon(<><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>);
 const clock = icon(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>);
+const bag = icon(<><path d="M5 8h14l-1 12H6z" /><path d="M9 8a3 3 0 0 1 6 0" /></>);
 
 // The big time, with the end (or AM/PM) beside it. A card with no start shows its time hint.
 function Time({ card }: { card: Card }) {
@@ -55,9 +56,7 @@ function Place({ card }: { card: Card }) {
 // Shows only the fields that are filled in. The yellow border means one thing: go here next
 // (or now). A card with a label (the Final round) gets its badge and a violet glow.
 export function EventCard({ card, mark }: Props) {
-  const details = [card.gettingThere && `Getting there: ${card.gettingThere}`, card.bring && `Bring: ${card.bring}`].filter(
-    Boolean,
-  ) as string[];
+  const details = [card.gettingThere && `Getting there: ${card.gettingThere}`].filter(Boolean) as string[];
   const featured = Boolean(card.label);
 
   return (
@@ -89,6 +88,13 @@ export function EventCard({ card, mark }: Props) {
         <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-highlight">
           {clock}
           {card.arriveEarly}
+        </p>
+      )}
+      {/* Same yellow as arrive early: both are things to act on before you go. */}
+      {card.bring && (
+        <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-highlight">
+          {bag}
+          Bring: {card.bring}
         </p>
       )}
       {card.notes && card.notes.length > 0 && (
