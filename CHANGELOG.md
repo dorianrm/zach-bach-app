@@ -13,7 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Added
 
-- **Admin:** Bingo admin lists the cards to check in the order guests called bingo, and Dorian can give 1st to 3rd or the blackout by hand, taking it from the current holder in one step. Confirm now gives the lowest free place. Migration `0010`. (#35)
+- **Admin:** Bingo admin lists the cards to check in the order guests called bingo, and one "Change place" panel per player gives or takes back 1st to 3rd and the blackout, taking it from the current holder in one step. Confirm now gives the lowest free place. Migration `0010`. (#35)
 
 ### Changed
 
