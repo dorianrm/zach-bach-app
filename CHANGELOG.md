@@ -9,6 +9,12 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 - Format: `- **Area:** what changed, in one or two short sentences. (#PR)`. Areas: Plan, Join, Me, Crawl, Bingo, Photos, Admin, UI, Tests, Docs.
 - Say what a guest or Dorian notices, not how the code does it. Name a migration (`0009`) when there is one, because it must be pasted into both hosted projects.
 
+## 2026-12-03
+
+### Changed
+
+- **Plan:** Airsoft starts at 8:15 PM, so guests arrive before the 8:30 games, and the "Arrive 15-30 min early" line is gone. Saturday dinner is now "Pre-game at Steeplejack". (#44)
+
 ## 2026-12-02
 
 ### Changed

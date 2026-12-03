@@ -214,7 +214,7 @@ describe('itinerary edits', () => {
       cards: { Airsoft: { start: '2026-12-19T21:00', end: null, place: 'Arena', address: '1 Main St' } },
     });
     const airsoft = edited.find((c) => c.tag === 'Airsoft')!;
-    expect(airsoft).toMatchObject({ start: '2026-12-19T21:00', place: 'Arena', address: '1 Main St', arriveEarly: 'Arrive 15-30 min early.' });
+    expect(airsoft).toMatchObject({ start: '2026-12-19T21:00', place: 'Arena', address: '1 Main St', notes: ['All gear is provided.'] });
     expect(airsoft.end).toBeUndefined();
     expect(edited.filter((c) => c.tag !== 'Airsoft')).toEqual(contentCards.filter((c) => c.tag !== 'Airsoft'));
   });
