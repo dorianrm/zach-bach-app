@@ -22,7 +22,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Fixed
 
-- **Photos:** a phone downloads each photo only once. Opening the gallery again, tapping a tag or refreshing no longer downloads every thumbnail again, so a busy weekend stays inside the free Supabase data limit.
+- **Photos:** a phone downloads each photo only once. Opening the gallery again, tapping a tag or refreshing no longer downloads every thumbnail again, so a busy weekend stays inside the free Supabase data limit. (#45)
 
 ## 2026-12-02
 
