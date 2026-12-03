@@ -20,6 +20,10 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 - **Plan:** Airsoft starts at 8:15 PM, so guests arrive before the 8:30 games, and the "Arrive 15-30 min early" line is gone. Saturday dinner is now "Pre-game at Steeplejack". (#44)
 
+### Fixed
+
+- **Photos:** a phone downloads each photo only once. Opening the gallery again, tapping a tag or refreshing no longer downloads every thumbnail again, so a busy weekend stays inside the free Supabase data limit.
+
 ## 2026-12-02
 
 ### Changed
