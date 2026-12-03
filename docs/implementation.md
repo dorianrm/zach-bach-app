@@ -477,7 +477,7 @@ Dorian has only his phone on the weekend, so every bingo fix is a control here, 
 
 - Player board: lines to check first ("Check card", with the card and its marked tiles), then winners, then the rest. A count at the top says how many lines wait. It updates on reload.
 - "Confirm" (two taps) gives the next place. "Not a bingo" (two taps) clears the card, so the guest leaves the top of the list.
-- "Remove a win" (two taps): clears the place, undoes the head start (`undone_at`, never deleted), and clears that guest's marks. Without the clear, their next tap would win the place back. Other winners keep their places. The next confirm gets the lowest free place.
+- Remove a win ("None" in "Change place", see below): clears the place, undoes the head start (`undone_at`, never deleted), and clears that guest's marks. Without the clear, their next tap would win the place back. Other winners keep their places. The next confirm gets the lowest free place.
 - "Clear all bingo" (two taps): deletes every card, place and bingo award, and hides bingo again. For the reset after preview checks, before Dec 18.
 
 **Done when**
@@ -491,8 +491,9 @@ Dorian has only his phone on the weekend, so every bingo fix is a control here, 
 
 - Migration `0010`: `bingo_cards.line_at` and `full_at`. `set_bingo_mark` sets them in the same update as the tap, under a row lock. A tap that breaks the line (or the full card) clears the time, so finishing it again is a new call, at the back. The SQL line check matches `LINES` in `lib/bingo-lines.ts`.
 - `/admin/bingo` lists the cards to check by call time (the earlier of the line and the full card). Cards with no time (written straight to the database) come after, by name. "Not a bingo", "Not a blackout" and the removes clear both times.
-- "Give <name> a place by hand" (two taps, pick 1st, 2nd or 3rd): any bingo player, with or without a line or a card (a dead phone, a paper card). `assign_bingo_place(guest, place)` does it in one step: whoever holds the place loses it and its head start (undone) and keeps their marks. A guest moved from another place frees it.
-- "Give <name> the blackout by hand" (two taps): the same for the blackout, with `assign_bingo_blackout(guest)`.
+- "Change place" (two taps: open, then Save), on every player, also while a card waits for a check: a 1st, 2nd, 3rd or None picker set to the guest's place, and a Blackout switch. A line under them says what Save will do, and who loses what. Save (`changeBingoPlace`) changes only what differs from the card. It replaces the four rows "Remove win", "Remove blackout" and the two "by hand" rows.
+- A place given here works for any bingo player, with or without a line or a card (a dead phone, a paper card). `assign_bingo_place(guest, place)` does it in one step: whoever holds the place loses it and its head start (undone) and keeps their marks. A guest moved from another place frees it. The blackout switch does the same with `assign_bingo_blackout(guest)`.
+- None, or the blackout switched off, takes it back the way the old remove rows did: award undone, marks cleared.
 
 **Blackout (extra)**
 
@@ -504,7 +505,7 @@ Lines are the early icebreaker, and the 3rd line comes at about 7:31. The blacko
 - The award has its own source, not `'bingo'`. Removing 1st place undoes the live `'bingo'` row worth 3 points. With the same source, it would also take back the blackout.
 - `hasBlackout(marks)` in `lib/bingo.ts`: all 25 squares marked.
 - The guest card says "Blackout! Find Dorian to check your card." The winners banner adds "Blackout: <name>".
-- `/admin/bingo`: a full card waits at the top with "Check blackout" and 3 random marked tiles to check with their witnesses (Dorian does not check all 24). "Confirm blackout", "Not a blackout" (clears the marks, keeps any line place) and "Remove blackout" (undoes the award, clears the marks, keeps any line place). Each takes two taps.
+- `/admin/bingo`: a full card waits at the top with "Check blackout" and 3 random marked tiles to check with their witnesses (Dorian does not check all 24). "Confirm blackout", "Not a blackout" (clears the marks, keeps any line place) and the blackout switch in "Change place" (off undoes the award, clears the marks, keeps any line place). Each takes two taps.
 - "Clear all bingo" also clears the blackout. "Reset crawl" and the crawl undo leave it alone, the same as the line head starts.
 - The confirm checks the card again, in case a tile was unmarked since the page loaded. Unmarking after the confirm keeps the blackout.
 - A guest with no team gets the blackout, but no award row.

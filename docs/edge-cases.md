@@ -224,7 +224,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Wrong or troll win | Dorian removes it on `/admin/bingo`: place and points taken back, marks cleared, other places kept. The next confirm gets the lowest free place. | E2E |
 | Removed place is the last one taken | The next confirm gets it | E2E |
 | Removed place is not the last one taken | Stays empty. Dorian adds points by hand if needed. | E2E |
-| Double tap on "Remove" | Undoes one award only | Not tested |
+| Double tap on Save with None | Undoes one award only. The second save says "Nothing changed." | Not tested |
 | Admin taps a bingo control below the fold | Panel closes, and a message right under it says what changed. The list that changed may be off screen. | E2E |
 | "Clear all bingo" with nothing to clear | "Nothing to clear. No one has a card yet." | E2E |
 | Test data from preview checks | "Clear all bingo" on `/admin/bingo` deletes every card and bingo point | E2E |
@@ -253,7 +253,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Two blackout confirms at the same moment | Table lock gives it to one. Unique index on `blackout_at` is the backstop. | E2E (4 claims at once) |
 | Guest unmarks a tile after Dorian loaded the page, then he confirms the blackout | "No blackout anymore. Nothing given." | E2E |
 | Fake blackout | "Not a blackout" clears the marks. A line place stays. | E2E |
-| Wrong blackout | "Remove blackout": award undone, marks cleared, a line place stays. The next full card can win it. | E2E |
+| Wrong blackout | Blackout switched off in "Change place": award undone, marks cleared, a line place stays. The next full card can win it. | E2E |
 | Dorian removes 1st place while a blackout stands | Only the 1st-place +3 is undone. The blackout +3 stays (different source). | E2E |
 | Blackout winner with no team | Blackout, no award row | E2E |
 | "Clear all bingo" after a blackout | Blackout and its award deleted too | E2E |
@@ -270,9 +270,11 @@ A running list of edge cases found while building, and how each one is covered. 
 | 3rd given by hand while 1st and 2nd are free | The next confirm gets 1st (lowest free place) | E2E |
 | Blackout given by hand while someone holds it | The holder loses it and its +3, keeps their card | E2E |
 | Hand-given place to a guest with no team | Place, no award row (same as a confirm) | Not tested |
+| Save in "Change place" with nothing changed | "Nothing changed." No award moves | E2E |
+| One save changes the place and the blackout | Both change, and the answer names both | Not tested |
 | Spot-check tiles | 3 different random marked tiles, never the free center, in card order. Fewer when fewer are marked. | Unit, E2E |
 | Dorian reloads the admin page | New random spot-check tiles. He could reload until he gets easy ones. | Accepted |
-| Double tap on "Remove blackout" | Undoes one award only | Not tested |
+| Double tap on Save with the blackout off | Undoes one award only | Not tested |
 | Guest opens `/bingo` while bingo is Hidden | "Bingo opens at Friday dinner." and a one-line hint in one card (`teaser` in `content/bingo-tiles.ts`). No card made, no winners, no "Who is close" | E2E |
 | Guest opens `/photos` while uploads are Hidden | "Photos open when the weekend starts." and a one-line hint in one card (`content/photos.ts`). No gallery, tags or counts, and no photo leaves the server | E2E |
 | Guest reads `/api/bingo` while bingo is Hidden | `{ mode: 'hidden' }`, empty lists, no names | E2E |

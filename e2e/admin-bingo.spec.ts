@@ -80,12 +80,17 @@ test('Dorian sees every player, and removing a wrong win keeps the other places'
   await expect(players.nth(3)).toContainText('Dorian RaboyNo card yet');
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-admin-bingo.png` });
 
-  await page.getByText("Remove Benjamin Burton's win").click();
-  await submitAction(page, 'Yes, remove 2nd');
-  // The answer shows where Dorian tapped, and the panel is gone.
   const ben = players.filter({ has: page.getByText('Benjamin Burton', { exact: true }) });
-  await expect(ben.getByRole('status')).toHaveText("Removed Benjamin Burton's 2nd. Points taken back, card cleared.");
-  await expect(page.getByText("Remove Benjamin Burton's win")).toHaveCount(0);
+  await ben.getByText('Change place').click();
+  await expect(ben.getByLabel(/^2nd/)).toBeChecked();
+  await ben.locator('label', { hasText: 'None' }).click();
+  await expect(ben).toContainText("Takes back 2nd and its points, and clears Benjamin Burton's marks.");
+  await submitAction(page, 'Save');
+  // The answer shows where Dorian tapped, and the panel is closed.
+  await expect(ben.getByRole('status')).toHaveText(
+    "Removed Benjamin Burton's 2nd. Points taken back, card cleared. Everyone sees it now.",
+  );
+  await expect(page.getByRole('button', { name: 'Save' })).toBeHidden();
   await expect(ben).toContainText('0 of 24 marked');
   await expect(ben.getByText('2nd', { exact: true })).toHaveCount(0);
   expect(await bingoAwards()).toEqual([
@@ -170,7 +175,7 @@ test('cards to check are listed in the order guests called bingo', { tag: '@one-
   for (const i of [0, 1, 2]) await expect(players.nth(i)).toContainText('Check card');
 });
 
-test('Dorian gives places by hand, and a taken place moves in one step', async ({ page }) => {
+test('Dorian gives places by hand, and a taken place moves in one step', async ({ page }, testInfo) => {
   await giveFullLine('Alex Weirth');
   await claimBingoPlace('Alex Weirth');
 
@@ -180,10 +185,17 @@ test('Dorian gives places by hand, and a taken place moves in one step', async (
   const row = (name: string) => players.filter({ has: page.getByText(name, { exact: true }) });
 
   // Ben has no card and no line (a dead phone): he still gets 1st, and Alex loses it.
-  await row('Benjamin Burton').getByText('Give Benjamin Burton a place by hand').click();
-  await expect(row('Benjamin Burton').getByLabel(/1st/)).toHaveAccessibleName('1st now Alex Weirth');
-  await row('Benjamin Burton').getByLabel(/1st/).check();
-  await submitAction(page, 'Yes, give this place');
+  await row('Benjamin Burton').getByText('Change place').click();
+  await expect(row('Benjamin Burton').getByLabel('None')).toBeChecked();
+  await expect(row('Benjamin Burton').getByLabel(/^1st/)).toHaveAccessibleName('1st Alex');
+  await row('Benjamin Burton').locator('label', { hasText: /^1st/ }).click();
+  await expect(row('Benjamin Burton')).toContainText(
+    "Gives 1st and the team's head start. Alex Weirth loses it and its points, and keeps their card.",
+  );
+  // Centered, so the fixed tab bar does not cover Save in the shot.
+  await row('Benjamin Burton').getByRole('button', { name: 'Save' }).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-admin-bingo-change-place.png` });
+  await submitAction(page, 'Save');
   await expect(row('Benjamin Burton').getByRole('status').filter({ hasText: 'Benjamin' })).toHaveText(
     'Benjamin Burton is 1st. Alex Weirth lost it. Everyone sees it now.',
   );
@@ -193,9 +205,9 @@ test('Dorian gives places by hand, and a taken place moves in one step', async (
   expect(await bingoAwards()).toEqual([{ team_id: 'gray', points: 3, note: 'Bingo 1st: Benjamin Burton' }]);
 
   // 3rd by hand while 2nd is free: the next confirm still gets 2nd.
-  await row('Chris Acosta').getByText('Give Chris Acosta a place by hand').click();
-  await row('Chris Acosta').getByLabel(/3rd/).check();
-  await submitAction(page, 'Yes, give this place');
+  await row('Chris Acosta').getByText('Change place').click();
+  await row('Chris Acosta').locator('label', { hasText: /^3rd/ }).click();
+  await submitAction(page, 'Save');
   await expect(row('Chris Acosta').getByRole('status').filter({ hasText: 'Chris' })).toHaveText(
     'Chris Acosta is 3rd. Everyone sees it now.',
   );
@@ -204,10 +216,10 @@ test('Dorian gives places by hand, and a taken place moves in one step', async (
   await expect(page.getByRole('status', { name: 'Lines to check' })).toHaveText('All three places are given.');
 
   // Ben moves from 1st to 2nd: Alex loses 2nd, and 1st is free again.
-  await row('Benjamin Burton').getByText('Give Benjamin Burton a place by hand').click();
-  await expect(row('Benjamin Burton').getByRole('radio')).toHaveCount(2);
-  await row('Benjamin Burton').getByLabel(/2nd/).check();
-  await submitAction(page, 'Yes, give this place');
+  await row('Benjamin Burton').getByText('Change place').click();
+  await expect(row('Benjamin Burton').getByLabel(/^1st/)).toBeChecked();
+  await row('Benjamin Burton').locator('label', { hasText: /^2nd/ }).click();
+  await submitAction(page, 'Save');
   await expect(row('Benjamin Burton').getByRole('status').filter({ hasText: 'Benjamin' })).toHaveText(
     'Benjamin Burton is 2nd. Alex Weirth lost it. Everyone sees it now.',
   );
@@ -226,19 +238,29 @@ test('Dorian gives the blackout by hand, and the holder loses it in one step', a
   await page.goto('/admin/bingo');
   const players = page.getByRole('list', { name: 'Players' }).locator(':scope > li');
   const chris = players.filter({ has: page.getByText('Chris Acosta', { exact: true }) });
-  // The holder has no hand-give control.
-  await expect(page.getByText('Give Alex Weirth the blackout by hand')).toHaveCount(0);
+  const alex = players.filter({ has: page.getByText('Alex Weirth', { exact: true }) });
+  // The holder's switch is on.
+  await alex.getByText('Change place').click();
+  await expect(alex.getByRole('switch', { name: /Blackout/ })).toBeChecked();
+  await alex.getByText('Change place').click();
 
-  await chris.getByText('Give Chris Acosta the blackout by hand').click();
-  await expect(chris).toContainText('Alex Weirth loses it and its +3, and keeps their card.');
-  await submitAction(page, 'Yes, give the blackout');
+  await chris.getByText('Change place').click();
+  // Saving with nothing changed does nothing.
+  await submitAction(page, 'Save');
+  await expect(chris.getByRole('status')).toHaveText('Nothing changed.');
+  expect(await blackoutAwards()).toHaveLength(1);
+
+  await chris.getByText('Change place').click();
+  await chris.getByRole('switch', { name: /Blackout/ }).check();
+  await expect(chris).toContainText('Gives the blackout and +3. Alex Weirth loses it and its +3, and keeps their card.');
+  await submitAction(page, 'Save');
   await expect(chris.getByRole('status').filter({ hasText: 'Chris' })).toHaveText(
     'Chris Acosta has the blackout. Alex Weirth lost it. Everyone sees it now.',
   );
   await expect(chris.getByText('Blackout', { exact: true })).toBeVisible();
   expect(await blackoutAwards()).toEqual([{ team_id: 'gray', points: 3, note: 'Bingo blackout: Chris Acosta' }]);
   // Alex keeps the full card, but the blackout is given, so it does not wait.
-  await expect(players.filter({ has: page.getByText('Alex Weirth', { exact: true }) })).toContainText('24 of 24 marked');
+  await expect(alex).toContainText('24 of 24 marked');
   await expect(page.getByText('Check blackout')).toHaveCount(0);
 });
 
@@ -309,15 +331,18 @@ test('Dorian spot-checks a blackout and confirms it, and removing 1st keeps it',
   expect(await blackoutAwards()).toEqual([{ team_id: 'red', points: 3, note: 'Bingo blackout: Alex Weirth' }]);
 
   // Removing Alex's 1st (also +3) takes back only the line award.
-  await page.getByText("Remove Alex Weirth's win").click();
-  await submitAction(page, 'Yes, remove 1st');
+  await alex.getByText('Change place').click();
+  await alex.locator('label', { hasText: 'None' }).click();
+  await submitAction(page, 'Save');
   await expect(alex.getByRole('status').filter({ hasText: "Removed Alex Weirth's 1st. Points taken back, card cleared." })).toBeVisible();
   expect(await bingoAwards()).toEqual([]);
   expect(await blackoutAwards()).toHaveLength(1);
 
   // Removing the blackout frees it for the next full card.
-  await page.getByText("Remove Alex Weirth's blackout").click();
-  await submitAction(page, 'Yes, remove the blackout');
+  await alex.getByText('Change place').click();
+  await expect(alex.getByLabel('None')).toBeChecked();
+  await alex.getByRole('switch', { name: /Blackout/ }).uncheck();
+  await submitAction(page, 'Save');
   await expect(alex.getByRole('status').filter({ hasText: "Removed Alex Weirth's blackout. Points taken back, card cleared." })).toBeVisible();
   expect(await blackoutAwards()).toEqual([]);
   await page.reload();

@@ -81,42 +81,11 @@ export async function rejectBingoLine(_prev: AdminResult, form: FormData): Promi
     .is('place', null)
     .select('guest_id');
   if (cleared.error) throw cleared.error;
-  if (cleared.data.length === 0) return done(`${card.name} already has a place. Use remove instead.`);
+  if (cleared.data.length === 0) return done(`${card.name} already has a place. Use Change place instead.`);
   return done(`Cleared ${card.name}'s card. Not a bingo.`);
 }
 
 const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1];
-
-// Takes back a wrong win: clears the place, undoes the team's head start, and clears the
-// guest's marks (same layout). Without the clear, their next tap would win the place back.
-// Other winners keep their places.
-export async function removeBingoWinner(_prev: AdminResult, form: FormData): Promise<AdminResult> {
-  await requireAdmin();
-  const guestId = String(form.get('guestId') ?? '');
-  const card = await guestCard(guestId);
-  if (!card?.place) return done('Already removed.');
-
-  // Only if the place has not changed since the read, so a double tap undoes one award.
-  const cleared = await db()
-    .from('bingo_cards')
-    .update({ place: null, won_at: null, ...clearedMarks() })
-    .eq('guest_id', guestId)
-    .eq('place', card.place)
-    .select('guest_id');
-  if (cleared.error) throw cleared.error;
-  if (cleared.data.length === 0) return done('Already removed.');
-
-  // Each place has one live bingo row, and its points (3, 2, 1) name the place.
-  // Undone, never deleted, so the team history stays readable.
-  const undone = await db()
-    .from('awards')
-    .update({ undone_at: new Date().toISOString() })
-    .eq('source', 'bingo')
-    .eq('points', 4 - card.place)
-    .is('undone_at', null);
-  if (undone.error) throw undone.error;
-  return done(`Removed ${card.name}'s ${ordinal(card.place)}. Points taken back, card cleared.`);
-}
 
 // After Dorian spot-checked 3 tiles at the table: gives the one blackout and +3 for the
 // guest's team. A line winner can win it too. The card is checked again here, in case the
@@ -148,36 +117,8 @@ export async function rejectBlackout(_prev: AdminResult, form: FormData): Promis
     .is('blackout_at', null)
     .select('guest_id');
   if (cleared.error) throw cleared.error;
-  if (cleared.data.length === 0) return done(`${card.name} already has the blackout. Use remove instead.`);
+  if (cleared.data.length === 0) return done(`${card.name} already has the blackout. Use Change place instead.`);
   return done(`Cleared ${card.name}'s card. Not a blackout.`);
-}
-
-// Takes back a wrong blackout: clears it, undoes the +3, and clears the guest's marks, so the
-// card leaves the waiting list. A line place the guest holds stays. The next full card can win.
-export async function removeBlackout(_prev: AdminResult, form: FormData): Promise<AdminResult> {
-  await requireAdmin();
-  const guestId = String(form.get('guestId') ?? '');
-  const card = await guestCard(guestId);
-  if (!card?.blackout) return done('Already removed.');
-
-  // Only if the blackout is still there, so a double tap undoes one award.
-  const cleared = await db()
-    .from('bingo_cards')
-    .update({ blackout_at: null, ...clearedMarks() })
-    .eq('guest_id', guestId)
-    .not('blackout_at', 'is', null)
-    .select('guest_id');
-  if (cleared.error) throw cleared.error;
-  if (cleared.data.length === 0) return done('Already removed.');
-
-  // One live blackout row at most. Undone, never deleted, so the team history stays readable.
-  const undone = await db()
-    .from('awards')
-    .update({ undone_at: new Date().toISOString() })
-    .eq('source', 'blackout')
-    .is('undone_at', null);
-  if (undone.error) throw undone.error;
-  return done(`Removed ${card.name}'s blackout. Points taken back, card cleared.`);
 }
 
 // A bingo player's name, after making sure they have a card (a guest who never opened the
@@ -190,35 +131,90 @@ const bingoPlayer = async (guestId: string) => {
   return data.name as string;
 };
 
-// Dorian gives a place by hand, with or without a line on the card (a dead phone, a paper card).
-// If someone holds it, they lose it and their team's head start in the same step, and keep their
-// card. A guest moved from another place frees it.
-export async function assignBingoPlace(_prev: AdminResult, form: FormData): Promise<AdminResult> {
-  await requireAdmin();
-  const guestId = String(form.get('guestId') ?? '');
-  const place = Number(form.get('place'));
-  if (![1, 2, 3].includes(place)) return done('Pick 1st, 2nd or 3rd.');
-  const name = await bingoPlayer(guestId);
-  if (!name) return done('This guest does not play bingo.');
-  const card = await guestCard(guestId);
-  if (card?.place === place) return done(`${name} already has ${ordinal(place)}.`);
-  const { data: lost, error } = await db().rpc('assign_bingo_place', { p_guest: guestId, p_place: place });
-  if (error) throw error;
-  return done(`${name} is ${ordinal(place)}.${lost ? ` ${lost} lost it.` : ''} Everyone sees it now.`);
+// Takes back a wrong place: clears it, undoes the team's head start, and clears the guest's
+// marks (same layout). Without the clear, their card would wait for a check again at once.
+// Other winners keep their places.
+async function takePlace(guestId: string, name: string, place: number): Promise<string> {
+  // Only if the place has not changed since the read, so a double tap undoes one award.
+  const cleared = await db()
+    .from('bingo_cards')
+    .update({ place: null, won_at: null, ...clearedMarks() })
+    .eq('guest_id', guestId)
+    .eq('place', place)
+    .select('guest_id');
+  if (cleared.error) throw cleared.error;
+  if (cleared.data.length === 0) return `${name}'s place was already removed.`;
+
+  // Each place has one live bingo row, and its points (3, 2, 1) name the place.
+  // Undone, never deleted, so the team history stays readable.
+  const undone = await db()
+    .from('awards')
+    .update({ undone_at: new Date().toISOString() })
+    .eq('source', 'bingo')
+    .eq('points', 4 - place)
+    .is('undone_at', null);
+  if (undone.error) throw undone.error;
+  return `Removed ${name}'s ${ordinal(place)}. Points taken back, card cleared.`;
 }
 
-// Dorian gives the blackout by hand, with or without a full card. If someone holds it, they
-// lose it and its +3 in the same step, and keep their card.
-export async function assignBlackout(_prev: AdminResult, form: FormData): Promise<AdminResult> {
+// Takes back a wrong blackout: clears it, undoes the +3, and clears the guest's marks, so the
+// card leaves the waiting list. A line place the guest holds stays. The next full card can win.
+async function takeBlackout(guestId: string, name: string): Promise<string> {
+  // Only if the blackout is still there, so a double tap undoes one award.
+  const cleared = await db()
+    .from('bingo_cards')
+    .update({ blackout_at: null, ...clearedMarks() })
+    .eq('guest_id', guestId)
+    .not('blackout_at', 'is', null)
+    .select('guest_id');
+  if (cleared.error) throw cleared.error;
+  if (cleared.data.length === 0) return `${name}'s blackout was already removed.`;
+
+  // One live blackout row at most. Undone, never deleted, so the team history stays readable.
+  const undone = await db()
+    .from('awards')
+    .update({ undone_at: new Date().toISOString() })
+    .eq('source', 'blackout')
+    .is('undone_at', null);
+  if (undone.error) throw undone.error;
+  return `Removed ${name}'s blackout. Points taken back, card cleared.`;
+}
+
+// Dorian's one control per player: a place (1st to 3rd, or none) and the blackout (on or off),
+// with or without a line or a full card (a dead phone, a paper card, a wrong confirm). Only what
+// differs from the card changes. A taken place or blackout moves in one step: the holder loses
+// it and its points, and keeps their card. A guest moved from another place frees it.
+export async function changeBingoPlace(_prev: AdminResult, form: FormData): Promise<AdminResult> {
   await requireAdmin();
   const guestId = String(form.get('guestId') ?? '');
+  const picked = String(form.get('place') ?? '');
+  const place = picked === 'none' ? null : Number(picked);
+  if (place !== null && ![1, 2, 3].includes(place)) return done('Pick 1st, 2nd, 3rd or None.');
+  const blackout = form.get('blackout') === 'on';
   const name = await bingoPlayer(guestId);
   if (!name) return done('This guest does not play bingo.');
   const card = await guestCard(guestId);
-  if (card?.blackout) return done(`${name} already has the blackout.`);
-  const { data: lost, error } = await db().rpc('assign_bingo_blackout', { p_guest: guestId });
-  if (error) throw error;
-  return done(`${name} has the blackout.${lost ? ` ${lost} lost it.` : ''} Everyone sees it now.`);
+  if (!card) return done('No card yet.');
+
+  const said: string[] = [];
+  if (place !== card.place) {
+    if (place === null) said.push(await takePlace(guestId, name, card.place!));
+    else {
+      const { data: lost, error } = await db().rpc('assign_bingo_place', { p_guest: guestId, p_place: place });
+      if (error) throw error;
+      said.push(`${name} is ${ordinal(place)}.${lost ? ` ${lost} lost it.` : ''}`);
+    }
+  }
+  if (blackout !== card.blackout) {
+    if (!blackout) said.push(await takeBlackout(guestId, name));
+    else {
+      const { data: lost, error } = await db().rpc('assign_bingo_blackout', { p_guest: guestId });
+      if (error) throw error;
+      said.push(`${name} has the blackout.${lost ? ` ${lost} lost it.` : ''}`);
+    }
+  }
+  if (said.length === 0) return done('Nothing changed.');
+  return done(`${said.join(' ')} Everyone sees it now.`);
 }
 
 // Before the weekend: deletes every card, place, blackout and bingo award, for example after checks

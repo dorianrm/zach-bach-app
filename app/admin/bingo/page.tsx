@@ -8,18 +8,16 @@ import { bingoTiles } from '@/content/bingo-tiles';
 import { cardSquares, spotCheck, TILE_COUNT, type BingoMode } from '@/lib/bingo';
 import { bingoMode, loadBingoBoard, type BoardRow, type Card } from '@/lib/bingo-card';
 import {
-  assignBingoPlace,
-  assignBlackout,
+  changeBingoPlace,
   clearAllBingo,
   confirmBingoWinner,
   confirmBlackout,
   rejectBingoLine,
   rejectBlackout,
-  removeBingoWinner,
-  removeBlackout,
   setBingoMode,
 } from './actions';
 import { ConfirmAction } from './ConfirmAction';
+import { PlacePicker } from './PlacePicker';
 
 const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1];
 
@@ -146,17 +144,6 @@ async function BingoAdmin() {
                 Clears every mark on {p.name}&apos;s card. For one wrong tile, ask {p.name} to unmark it instead.
               </ConfirmAction>
               <ConfirmAction
-                summary={`Remove ${p.name}'s win`}
-                button={`Yes, remove ${p.place ? ordinal(p.place) : ''}`}
-                show={p.place !== null}
-                pendingLabel="Removing…"
-                action={removeBingoWinner}
-                guestId={p.guestId}
-              >
-                Takes back the place and the team&apos;s points, and clears {p.name}&apos;s marks. The other winners keep
-                their places. The next confirm gets the lowest free place.
-              </ConfirmAction>
-              <ConfirmAction
                 summary={`Confirm ${p.name}'s blackout`}
                 button={`Yes, give ${p.name} the blackout`}
                 show={waitsBlackout(p)}
@@ -179,50 +166,23 @@ async function BingoAdmin() {
                 it instead.
               </ConfirmAction>
               <ConfirmAction
-                summary={`Remove ${p.name}'s blackout`}
-                button="Yes, remove the blackout"
-                show={p.blackout}
-                pendingLabel="Removing…"
-                action={removeBlackout}
-                guestId={p.guestId}
-              >
-                Takes back the blackout and its +3, and clears {p.name}&apos;s marks. A line place stays. The next full
-                card can win the blackout.
-              </ConfirmAction>
-              <ConfirmAction
-                summary={`Give ${p.name} a place by hand`}
-                button="Yes, give this place"
-                pendingLabel="Giving…"
-                action={assignBingoPlace}
+                summary="Change place"
+                button="Save"
+                pendingLabel="Saving…"
+                action={changeBingoPlace}
                 guestId={p.guestId}
                 fields={
-                  <fieldset className="flex flex-col gap-1">
-                    <legend className="sr-only">Place for {p.name}</legend>
-                    {[1, 2, 3]
-                      .filter((n) => n !== p.place)
-                      .map((n) => (
-                        <label key={n} className="flex min-h-11 items-center gap-3 text-[15px] text-text">
-                          <input type="radio" name="place" value={n} required className="size-5 accent-link" />
-                          {ordinal(n)}
-                          <span className="text-muted">{holders.has(n) ? `now ${holders.get(n)}` : 'free'}</span>
-                        </label>
-                      ))}
-                  </fieldset>
+                  <PlacePicker
+                    key={`${p.place}-${p.blackout}`}
+                    name={p.name}
+                    place={p.place}
+                    blackout={p.blackout}
+                    holders={Object.fromEntries(holders)}
+                    blackoutHolder={blackoutHolder === p.name ? undefined : blackoutHolder}
+                  />
                 }
               >
-                For a line checked off the app, such as a dead phone or a paper card. Gives the place and the team&apos;s
-                head start. If someone holds it, they lose it and its points, and keep their card.
-              </ConfirmAction>
-              <ConfirmAction
-                summary={`Give ${p.name} the blackout by hand`}
-                button="Yes, give the blackout"
-                show={!p.blackout}
-                pendingLabel="Giving…"
-                action={assignBlackout}
-                guestId={p.guestId}
-              >
-                Gives the one blackout and +3 for the team, with or without a full card.
-                {blackoutHolder && ` ${blackoutHolder} loses it and its +3, and keeps their card.`}
+                For a check done off the app, such as a dead phone or a paper card, or to fix a mistake.
               </ConfirmAction>
             </li>
           ))}
