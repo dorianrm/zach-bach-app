@@ -6,12 +6,15 @@ import {
   cleanTakenAt,
   exifToIso,
   fitSize,
+  isPhotoId,
+  isPhotoSize,
   ownedPhotoId,
   parseBlocked,
   parseUploadMode,
   photoPaths,
   photoTags,
   photoTime,
+  photoUrl,
   suggestTag,
   withBlocked,
 } from './photos';
@@ -53,6 +56,22 @@ describe('upload block list', () => {
     expect(withBlocked([GUEST], GUEST, true)).toEqual([GUEST]);
     expect(withBlocked([GUEST, OTHER], GUEST, false)).toEqual([OTHER]);
     expect(withBlocked([OTHER], GUEST, false)).toEqual([OTHER]);
+  });
+});
+
+describe('photoUrl', () => {
+  it('is the same address on every call, so a phone keeps the file', () => {
+    expect(photoUrl(PHOTO, 'thumb')).toBe(`/photos/${PHOTO}/thumb`);
+    expect(photoUrl(PHOTO, 'full')).toBe(photoUrl(PHOTO, 'full'));
+  });
+
+  it('accepts only a photo id and a known size', () => {
+    expect(isPhotoId(PHOTO)).toBe(true);
+    expect(isPhotoId(`${PHOTO}/x`)).toBe(false);
+    expect(isPhotoId('nope')).toBe(false);
+    expect(isPhotoSize('thumb')).toBe(true);
+    expect(isPhotoSize('full')).toBe(true);
+    expect(isPhotoSize('original')).toBe(false);
   });
 });
 

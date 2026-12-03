@@ -222,7 +222,7 @@ export async function seedPhoto(
   name: string,
   jpeg: Buffer,
   fields: { caption?: string; tag?: string; hidden?: boolean; created_at?: string } = {},
-): Promise<{ path: string; thumbPath: string }> {
+): Promise<{ id: string; path: string; thumbPath: string }> {
   const guest = await guestId(name);
   const id = randomUUID();
   const path = `${guest}/${id}.jpg`;
@@ -235,7 +235,7 @@ export async function seedPhoto(
     'insert photo',
     (await db.from('photos').insert({ id, guest_id: guest, path, thumb_path: thumbPath, ...fields })).error,
   );
-  return { path, thumbPath };
+  return { id, path, thumbPath };
 }
 
 export async function fileExists(path: string): Promise<boolean> {

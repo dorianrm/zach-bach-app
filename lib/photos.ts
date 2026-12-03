@@ -57,6 +57,16 @@ export function photoPaths(guestId: string, photoId: string): { path: string; th
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const PHOTO_PATH = new RegExp(`^(${UUID})/(${UUID})\\.jpg$`);
 
+export const PHOTO_SIZES = ['thumb', 'full'] as const;
+export type PhotoSize = (typeof PHOTO_SIZES)[number];
+
+export const isPhotoId = (value: string) => new RegExp(`^${UUID}$`).test(value);
+export const isPhotoSize = (value: string): value is PhotoSize => PHOTO_SIZES.some((s) => s === value);
+
+// The app's own address for one photo file (app/(guest)/photos/[id]/[size]/route.ts). It never
+// changes, so a phone downloads each file once and keeps it.
+export const photoUrl = (photoId: string, size: PhotoSize) => `/photos/${photoId}/${size}`;
+
 // The photo id, if `path` is a full-size path in this guest's folder and `thumbPath` is its pair.
 export function ownedPhotoId(guestId: string, path: unknown, thumbPath: unknown): string | null {
   if (typeof path !== 'string' || typeof thumbPath !== 'string') return null;
