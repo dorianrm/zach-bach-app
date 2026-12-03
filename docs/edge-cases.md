@@ -209,11 +209,11 @@ A running list of edge cases found while building, and how each one is covered. 
 | Free center | Always marked, not a button. The server and the database refuse to change it. | E2E, Unit |
 | Position out of range or not a number | Refused by the server action | Unit |
 | Zach (`plays_bingo = false`) | No card, and the action refuses him. Sees the podium and "Who is close" with no "You" row. | E2E |
-| Guest finishes a line | No place yet. "Find Dorian to check your card." Shows at the top of the admin board with "Check card". | E2E |
+| Guest finishes a line | No place yet. "Find Dorian to check your card." Shows at the top of the admin board with "Check line", and the line's tiles outlined and listed. | E2E |
 | Guests try the card out and make a fake line | Dorian taps "Not a bingo": card cleared, guest leaves the list | E2E |
 | Dorian confirms three lines | 1st, 2nd, 3rd in confirm order on every phone within ~5 s, no reload | E2E |
 | Guest unmarks a tile after Dorian loaded the page, then he confirms | "No line anymore. Nothing given." | E2E |
-| 4th line | "The three places were already taken.", no points, no "Check card" | E2E |
+| 4th line | "The three places were already taken.", no points, no "Check line" | E2E |
 | Two lines finished at the same moment | Table lock gives one place each. Unique index on `place` is the backstop. | E2E (5 claims at once) |
 | Unmark after a confirmed win | Place and points stay. Honor system. | E2E |
 | Second line, or the same line again | Same place, no second award | E2E |
@@ -270,6 +270,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | 3rd given by hand while 1st and 2nd are free | The next confirm gets 1st (lowest free place) | E2E |
 | Blackout given by hand while someone holds it | The holder loses it and its +3, keeps their card | E2E |
 | Hand-given place to a guest with no team | Place, no award row (same as a confirm) | Not tested |
+| Guest has more than one finished line | Only the first one is outlined and listed to check | Not tested |
 | Save in "Change place" with nothing changed | "Nothing changed." No award moves | E2E |
 | One save changes the place and the blackout | Both change, and the answer names both | Not tested |
 | Spot-check tiles | 3 different random marked tiles, never the free center, in card order. Fewer when fewer are marked. | Unit, E2E |

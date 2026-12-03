@@ -116,16 +116,23 @@ test('Dorian checks a line on the card, then confirms it or clears it', async ({
   await expect(page.getByRole('status', { name: 'Lines to check' })).toHaveText('3 lines to check.');
   // Lines to check come first, each with its card.
   const players = page.getByRole('list', { name: 'Players' }).locator(':scope > li');
-  for (const i of [0, 1, 2]) await expect(players.nth(i)).toContainText('Check card');
+  const row = (name: string) => players.filter({ has: page.getByText(name, { exact: true }) });
+  for (const i of [0, 1, 2]) await expect(players.nth(i)).toContainText('Check line');
   await expect(players.nth(3)).toContainText('Dorian RaboyNo card yet');
   // The card as the guest sees it: the top row and the free center are marked.
-  const alexCard = page.getByRole('list', { name: "Alex Weirth's card" });
+  const alexCard = page.getByRole('list', { name: "Alex Weirth's card", exact: true });
   await expect(alexCard.getByRole('listitem')).toHaveCount(25);
   await expect(alexCard.locator('[data-marked]')).toHaveCount(6);
+  // The line to check is outlined and listed: the 5 tiles of the top row.
+  await expect(alexCard.locator('[data-check]')).toHaveCount(5);
+  await expect(page.getByRole('list', { name: "Tiles to check on Alex Weirth's card" }).getByRole('listitem')).toHaveCount(5);
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-admin-bingo-waiting.png` });
+  // Confirm and Not a bingo under the card, centered so the tab bar does not cover them.
+  await row('Alex Weirth').getByText('Not a bingo', { exact: true }).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-admin-bingo-buttons.png` });
 
   // Confirm: 1st, points, and Alex's phone shows it without a reload.
-  await page.getByText("Confirm Alex Weirth's bingo").click();
+  await row('Alex Weirth').getByText('Confirm bingo').click();
   await submitAction(page, 'Yes, give Alex Weirth 1st');
   await expect(page.getByRole('status').filter({ hasText: 'Alex' })).toHaveText('Alex Weirth is 1st. Everyone sees it now.');
   await expect(alexCard).toHaveCount(0);
@@ -135,15 +142,15 @@ test('Dorian checks a line on the card, then confirms it or clears it', async ({
   expect(await bingoAwards()).toEqual([{ team_id: 'red', points: 3, note: 'Bingo 1st: Alex Weirth' }]);
 
   // Not a bingo: Chris's marks are cleared and Chris leaves the list.
-  await page.getByText('Not a bingo for Chris Acosta').click();
+  await row('Chris Acosta').getByText('Not a bingo', { exact: true }).click();
   await submitAction(page, "Yes, clear Chris Acosta's card");
   await expect(page.getByRole('status').filter({ hasText: 'Chris' })).toHaveText("Cleared Chris Acosta's card. Not a bingo.");
-  await expect(page.getByRole('list', { name: "Chris Acosta's card" })).toHaveCount(0);
+  await expect(page.getByRole('list', { name: "Chris Acosta's card", exact: true })).toHaveCount(0);
   await expect(page.getByRole('list', { name: 'Players' }).getByRole('listitem').filter({ has: page.getByText('Chris Acosta', { exact: true }) })).toContainText('0 of 24 marked');
 
   // Ben unmarks a tile after the page loaded: the confirm gives nothing.
   await unmarkTile('Benjamin Burton', 0);
-  await page.getByText("Confirm Benjamin Burton's bingo").click();
+  await row('Benjamin Burton').getByText('Confirm bingo').click();
   await submitAction(page, 'Yes, give Benjamin Burton 2nd');
   await expect(page.getByRole('status').filter({ hasText: 'Benjamin' })).toHaveText('Benjamin Burton has no line anymore. Nothing given.');
   expect(await bingoAwards()).toHaveLength(1);
@@ -172,7 +179,7 @@ test('cards to check are listed in the order guests called bingo', { tag: '@one-
   await expect(players.nth(0)).toContainText('Alex Weirth');
   await expect(players.nth(1)).toContainText('Benjamin Burton');
   await expect(players.nth(2)).toContainText('Chris Acosta');
-  for (const i of [0, 1, 2]) await expect(players.nth(i)).toContainText('Check card');
+  for (const i of [0, 1, 2]) await expect(players.nth(i)).toContainText('Check line');
 });
 
 test('Dorian gives places by hand, and a taken place moves in one step', async ({ page }, testInfo) => {
@@ -201,7 +208,7 @@ test('Dorian gives places by hand, and a taken place moves in one step', async (
   );
   await expect(row('Benjamin Burton').getByText('1st', { exact: true })).toBeVisible();
   // Alex keeps the card, so the line waits for a check again.
-  await expect(row('Alex Weirth')).toContainText('Check card');
+  await expect(row('Alex Weirth')).toContainText('Check line');
   expect(await bingoAwards()).toEqual([{ team_id: 'gray', points: 3, note: 'Bingo 1st: Benjamin Burton' }]);
 
   // 3rd by hand while 2nd is free: the next confirm still gets 2nd.
@@ -211,7 +218,7 @@ test('Dorian gives places by hand, and a taken place moves in one step', async (
   await expect(row('Chris Acosta').getByRole('status').filter({ hasText: 'Chris' })).toHaveText(
     'Chris Acosta is 3rd. Everyone sees it now.',
   );
-  await row('Alex Weirth').getByText("Confirm Alex Weirth's bingo").click();
+  await row('Alex Weirth').getByText('Confirm bingo').click();
   await submitAction(page, 'Yes, give Alex Weirth 2nd');
   await expect(page.getByRole('status', { name: 'Lines to check' })).toHaveText('All three places are given.');
 
@@ -306,13 +313,13 @@ test('Dorian spot-checks a blackout and confirms it, and removing 1st keeps it',
   await expect(alex).toContainText('1st');
   await expect(alex).toContainText('Check blackout');
   // 3 marked tiles to check, outlined on the card and listed under it.
-  await expect(page.getByRole('list', { name: "Alex Weirth's card" }).locator('[data-check]')).toHaveCount(3);
+  await expect(page.getByRole('list', { name: "Alex Weirth's card", exact: true }).locator('[data-check]')).toHaveCount(3);
   await expect(page.getByRole('list', { name: "Tiles to check on Alex Weirth's card" }).getByRole('listitem')).toHaveCount(3);
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-admin-bingo-blackout.png` });
 
   // Chris unmarks a tile after the page loaded: the confirm gives nothing.
   await unmarkTile('Chris Acosta', 0);
-  await page.getByText("Confirm Chris Acosta's blackout").click();
+  await players.filter({ has: page.getByText('Chris Acosta', { exact: true }) }).getByText('Confirm blackout').click();
   await submitAction(page, 'Yes, give Chris Acosta the blackout');
   await expect(players.filter({ has: page.getByText('Chris Acosta', { exact: true }) }).getByRole('status')).toHaveText(
     'Chris Acosta has no blackout anymore. Nothing given.',
@@ -320,7 +327,7 @@ test('Dorian spot-checks a blackout and confirms it, and removing 1st keeps it',
   expect(await blackoutAwards()).toEqual([]);
 
   // Alex's blackout: the line place stays, the blackout is added.
-  await page.getByText("Confirm Alex Weirth's blackout").click();
+  await alex.getByText('Confirm blackout').click();
   await submitAction(page, 'Yes, give Alex Weirth the blackout');
   await expect(alex.getByRole('status')).toHaveText('Alex Weirth has the blackout. Everyone sees it now.');
   await expect(page.getByRole('status', { name: 'Blackouts to check' })).toHaveText('The blackout is given.');
@@ -356,9 +363,9 @@ test('not a blackout clears the card but keeps the line place', async ({ page })
 
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/bingo');
-  await page.getByText('Not a blackout for Alex Weirth').click();
-  await submitAction(page, "Yes, clear Alex Weirth's card");
   const alex = page.getByRole('list', { name: 'Players' }).locator(':scope > li').filter({ has: page.getByText('Alex Weirth', { exact: true }) });
+  await alex.getByText('Not a blackout', { exact: true }).click();
+  await submitAction(page, "Yes, clear Alex Weirth's card");
   await expect(alex.getByRole('status')).toHaveText("Cleared Alex Weirth's card. Not a blackout.");
   await expect(alex).toContainText('0 of 24 marked');
   await expect(alex.getByText('1st', { exact: true })).toBeVisible();

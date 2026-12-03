@@ -5,7 +5,8 @@ import { PageShell } from '@/components/PageShell';
 import { Tag } from '@/components/Tag';
 import { requireAdmin } from '@/lib/auth';
 import { bingoTiles } from '@/content/bingo-tiles';
-import { cardSquares, spotCheck, TILE_COUNT, type BingoMode } from '@/lib/bingo';
+import { cardSquares, FREE, spotCheck, TILE_COUNT, type BingoMode } from '@/lib/bingo';
+import { finishedLines } from '@/lib/bingo-lines';
 import { bingoMode, loadBingoBoard, type BoardRow, type Card } from '@/lib/bingo-card';
 import {
   changeBingoPlace,
@@ -20,6 +21,10 @@ import { ConfirmAction } from './ConfirmAction';
 import { PlacePicker } from './PlacePicker';
 
 const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1];
+
+// The tiles of the guest's first finished line, to check with their witnesses. Not the free
+// center, which every card has.
+const lineToCheck = (marks: boolean[]) => (finishedLines(marks)[0] ?? []).filter((i) => i !== FREE);
 
 // One tap each: Hidden and Open undo each other, and Locked keeps every card as it is.
 const modes: { value: BingoMode; label: string; detail: string }[] = [
@@ -107,24 +112,27 @@ async function BingoAdmin() {
                 <span className="flex items-center gap-2">
                   {p.place ? (
                     <Tag>{ordinal(p.place)}</Tag>
+                  ) : waits(p) ? (
+                    <Tag outline>Check line</Tag>
                   ) : (
-                    p.line && <span className="text-sm text-muted">{waits(p) ? 'Check card' : 'Line, no place'}</span>
+                    p.line && <span className="text-sm text-muted">Line, no place</span>
                   )}
-                  {p.blackout ? (
-                    <Tag>Blackout</Tag>
-                  ) : (
-                    waitsBlackout(p) && <span className="text-sm text-muted">Check blackout</span>
-                  )}
+                  {p.blackout ? <Tag>Blackout</Tag> : waitsBlackout(p) && <Tag outline>Check blackout</Tag>}
                 </span>
               </div>
               <p className="font-mono text-xs font-medium text-muted">
                 {p.marked === null ? 'No card yet' : `${p.marked} of ${TILE_COUNT} marked`}
               </p>
               {checking(p) && (
-                <CardView name={p.name} card={p.card!} check={waitsBlackout(p) ? spotCheck(p.card!.marks) : []} />
+                <CardView
+                  name={p.name}
+                  card={p.card!}
+                  check={waitsBlackout(p) ? spotCheck(p.card!.marks) : lineToCheck(p.card!.marks)}
+                />
               )}
               <ConfirmAction
-                summary={`Confirm ${p.name}'s bingo`}
+                summary="Confirm bingo"
+                look="primary"
                 button={`Yes, give ${p.name} ${nextPlace ? ordinal(nextPlace) : ''}`}
                 show={waits(p)}
                 pendingLabel="Confirming…"
@@ -134,7 +142,8 @@ async function BingoAdmin() {
                 Gives {nextPlace && ordinal(nextPlace)} and the team&apos;s head start. Every phone shows the winner within a few seconds.
               </ConfirmAction>
               <ConfirmAction
-                summary={`Not a bingo for ${p.name}`}
+                summary="Not a bingo"
+                look="secondary"
                 button={`Yes, clear ${p.name}'s card`}
                 show={waits(p)}
                 pendingLabel="Clearing…"
@@ -144,7 +153,8 @@ async function BingoAdmin() {
                 Clears every mark on {p.name}&apos;s card. For one wrong tile, ask {p.name} to unmark it instead.
               </ConfirmAction>
               <ConfirmAction
-                summary={`Confirm ${p.name}'s blackout`}
+                summary="Confirm blackout"
+                look="primary"
                 button={`Yes, give ${p.name} the blackout`}
                 show={waitsBlackout(p)}
                 pendingLabel="Confirming…"
@@ -155,7 +165,8 @@ async function BingoAdmin() {
                 phone shows it within a few seconds.
               </ConfirmAction>
               <ConfirmAction
-                summary={`Not a blackout for ${p.name}`}
+                summary="Not a blackout"
+                look="secondary"
                 button={`Yes, clear ${p.name}'s card`}
                 show={waitsBlackout(p)}
                 pendingLabel="Clearing…"

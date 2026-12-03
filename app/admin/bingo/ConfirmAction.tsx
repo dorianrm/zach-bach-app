@@ -13,7 +13,18 @@ type Props = {
   show?: boolean;
   // Extra inputs sent with the form, such as the place to give.
   fields?: ReactNode;
+  // The row looks like a button: 'primary' for the main step on a card (Confirm), 'secondary'
+  // for its alternative (Not a bingo). Without it, a quiet link row.
+  look?: 'primary' | 'secondary';
   children: ReactNode;
+};
+
+const summaryLook = {
+  link: 'cursor-pointer text-base font-semibold text-link',
+  primary:
+    'flex min-h-11 cursor-pointer list-none items-center justify-center rounded-full bg-primary px-[18px] text-sm font-semibold text-hero-text',
+  secondary:
+    'flex min-h-11 cursor-pointer list-none items-center justify-center rounded-full border border-line px-[18px] text-sm font-semibold text-link',
 };
 
 // Two taps, so a stray tap in a bar changes nothing. After the second tap the panel closes
@@ -29,8 +40,8 @@ export function ConfirmAction(props: Props) {
   return (
     <>
       {props.show !== false && (
-        <details ref={panel} className="rounded-xl bg-card p-[18px] [li_&]:p-0">
-          <summary className="cursor-pointer text-base font-semibold text-link">{props.summary}</summary>
+        <details ref={panel} className="rounded-xl bg-card p-[18px] [li_&]:p-0 [&_summary::-webkit-details-marker]:hidden">
+          <summary className={summaryLook[props.look ?? 'link']}>{props.summary}</summary>
           <div className="flex flex-col gap-3 pt-3">
             <p className="text-[15px] text-body">{props.children}</p>
             <form action={action} className="flex flex-col gap-3">

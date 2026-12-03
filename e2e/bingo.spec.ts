@@ -284,7 +284,8 @@ test('three wins Dorian confirms show on every phone, in confirm order, with a h
   await signIn(dorian, 'Dorian Raboy');
   await dorian.goto('/admin/bingo');
   for (const [name, place] of [['Benjamin Burton', '1st'], ['Alex Weirth', '2nd'], ['Chris Acosta', '3rd']]) {
-    await dorian.getByText(`Confirm ${name}'s bingo`).click();
+    const row = dorian.getByRole('list', { name: 'Players' }).locator(':scope > li').filter({ has: dorian.getByText(name, { exact: true }) });
+    await row.getByText('Confirm bingo').click();
     await submitAction(dorian, `Yes, give ${name} ${place}`);
     await expect(dorian.getByRole('status').filter({ hasText: name })).toHaveText(`${name} is ${place}. Everyone sees it now.`);
   }
