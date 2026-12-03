@@ -38,7 +38,8 @@ export const cards: Card[] = [
     start: '2026-12-18T19:00',
     end: '2026-12-18T21:00',
     address: '930 SW 6th Ave, Portland, OR',
-    description: 'All-you-can-eat churrasco in the main dining room. Bingo cards are on your phone.',
+    description: 'All-you-can-eat Brazilian steakhouse. The party starts here.',
+    bring: 'ID for the bar crawl after.',
     tag: 'Dinner',
   },
   {
@@ -48,7 +49,7 @@ export const cards: Card[] = [
     end: '2026-12-19T01:00',
     endApprox: true,
     place: 'Old Town Portland',
-    description: 'Teams, points at every stop. The next stop appears on the Crawl tab.',
+    description: 'Team bar crawl through Old Town, with points for challenges at every stop. Top team takes the night.',
     tag: 'Crawl',
   },
   {
@@ -58,7 +59,7 @@ export const cards: Card[] = [
     end: '2026-12-19T14:30',
     place: 'Topgolf Hillsboro',
     address: 'Topgolf Hillsboro, OR',
-    description: 'Lunch included: a Cantina Kitchen buffet (chicken tinga, fajita beef, rice, beans, chips and salsa) with fountain drinks. Bar drinks are extra.',
+    description: 'Two hours of Topgolf with a Southwest buffet lunch and fountain drinks.',
     tag: 'Topgolf',
   },
   {
@@ -68,7 +69,7 @@ export const cards: Card[] = [
     end: '2026-12-19T20:00',
     place: 'Steeplejack Brewing, Hillsboro',
     address: '5834 NE Pinefarm Ct, Hillsboro, OR 97124',
-    description: 'Keep drinks light before airsoft.',
+    description: 'Pizza and beer at a local brewery, close to the arena. Come hang with the group before airsoft.',
     tag: 'Pub',
   },
   {
@@ -78,8 +79,9 @@ export const cards: Card[] = [
     end: '2026-12-19T22:30',
     place: 'Oregon Airsoft Arena, Hillsboro',
     address: '1600 NE 25th Ave, Hillsboro, OR',
-    description: 'Team vs team, arena to ourselves.',
+    description: 'Private indoor airsoft, team vs team, with the arena to ourselves. The last event of the weekend.',
     arriveEarly: 'Arrive 15-30 min early.',
+    notes: ['All gear is provided.'],
     tag: 'Airsoft',
   },
 ];
