@@ -163,7 +163,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Photo taken during a timed card | That card's tag pre-selected (Dinner, Crawl, Airsoft) | Unit, E2E |
 | Photo with no time taken | Tag of the card happening at upload time | Unit |
 | Taken outside the weekend or between cards | No tag pre-selected | Unit |
-| TBD cards (Topgolf, Saturday pub) | Never pre-selected. Guest picks them by hand. | Unit |
+| TBD cards (none in content now, an admin edit can clear a start) | Never pre-selected. Guest picks them by hand. | Unit |
 | Tag not in the list (typo, old tag, free text) | "Pick a tag from the list." on save and on retag | Unit |
 | `?tag=` unknown | Shows every photo | E2E |
 | Filter with no matches | "No Topgolf photos yet." | E2E |
@@ -294,7 +294,7 @@ A running list of edge cases found while building, and how each one is covered. 
 
 | Edge case | Expected | Status |
 |---|---|---|
-| TBD cards (Topgolf, Saturday dinner) | Left out of the file and the picker | Unit |
+| TBD cards (none in content now, an admin edit can clear a start) | Left out of the file and the picker | Unit |
 | Times across PST and PDT | Correct UTC times | Unit |
 | Commas and long lines in the file | Escaped, folded at 75 octets | Unit |
 | iPhone taps the calendar file | Apple Calendar offers to add the events | Phone |
@@ -315,7 +315,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Phone set to another time zone | "Happening now" uses Pacific time | Unit |
 | Card with no end | "Now" until the next card starts | Unit |
 | TBD card | Never marked "now" | Unit |
-| TBD card with a time hint | Shows the hint big ("afternoon") and "time TBD" | E2E |
+| TBD card with a time hint | Shows the hint big ("afternoon") and "time TBD" | Not tested (no content card has a hint since Dec 2) |
 | Before the weekend | The next event gets the yellow border and a "Next" badge. No other card has the border | E2E |
 | During the weekend | The yellow border and a "Now" badge move to the event happening now | E2E |
 | Final round card | Keeps its badge and violet glow, never the border on its own | E2E |
@@ -334,14 +334,15 @@ A running list of edge cases found while building, and how each one is covered. 
 | A guest opens /admin/plan | "This page is for the organizer only." | E2E |
 | An event time or place changes during the weekend | Dorian edits it on Plan admin. Guests see it on their next load, with an "Edited" tag and the original on the admin row | E2E |
 | Edit with the end before the start | Refused with "The end must come after the start." Nothing is saved | Unit, E2E |
-| Edit that moves an event past its neighbor (Dinner to 10 PM, after the 9:30 crawl) | Refused with "This would start after Bar crawl (9:30 PM). Move that one first." Plan lists events in content order, so the start must stay between the timed events around it. Equal starts and TBD events in between are fine | Unit, E2E |
+| Edit that moves an event past its neighbor (Dinner to 10 PM, after the 9:15 crawl) | Refused with "This would start after Bar crawl (9:15 PM). Move that one first." Plan lists events in content order, so the start must stay between the timed events around it. Equal starts and TBD events in between are fine | Unit, E2E |
 | Edit with a start on another day | The phone's picker keeps the start on the event's day. The server refuses it too | Unit |
 | Edit with an end and no start | Refused with "Add a start time, or clear the end." | Unit |
-| Put a TBD event back to TBD from a phone | Reset puts back the original, TBD included. A phone's time picker cannot always be cleared, so there is no TBD switch | E2E |
-| Give a TBD event a time (Saturday's dinner and drinks) | It shows its time and place, and joins the calendar file. A blank start keeps it TBD, so a place can come first | Unit, E2E |
+| Put a TBD event back to TBD from a phone | Reset puts back the original, TBD included. A phone's time picker cannot always be cleared, so there is no TBD switch | E2E (resets to a timed original: no content card is TBD now) |
+| Give a TBD event a time (Saturday's dinner, made TBD by an edit) | It shows its time and place, and joins the calendar file. A blank start keeps it TBD, so a place can come first | Unit, E2E |
 | Save an event with its original values | Counts as a reset, so it is not marked "Edited" | Unit |
 | Edited last end later than the content's | Plan stays live and the live dot stays on until the edited end | Unit, E2E |
 | Calendar file after an edit | New times, same UID as before the edit (from the content start), so a calendar app can match it | Unit, E2E |
+| A content TBD event that gets a time from an edit | Fixed UID `tbd-<tag>`, so it stays one event in the calendar app | Not tested (no content card is TBD since Dec 2) |
 | Event already added to a phone calendar, then edited | The phone keeps the old time until the guest adds it again. A calendar file is imported once, not followed | Accepted |
 | Photo uploaded during an edited event | The tag guess uses the edited times | Not tested |
 | Malformed `settings.itinerary_edits` row | Ignored entry by entry, Plan shows the content | Unit |

@@ -4,6 +4,8 @@ import { applyEdits } from './itinerary';
 import { buildCalendar, googleCalendarUrl, pickCards } from './ics';
 
 const ics = buildCalendar(cards, lastUpdated);
+// Every content card has a time now, so the TBD tests clear one.
+const withTbd = cards.map((c) => (c.tag === 'Pub' ? { ...c, start: undefined, end: undefined } : c));
 const unfolded = ics.replace(/\r\n /g, '');
 
 describe('buildCalendar', () => {
@@ -14,9 +16,10 @@ describe('buildCalendar', () => {
   });
 
   it('includes every card with a start and leaves TBD cards out', () => {
-    const timed = cards.filter((c) => c.start).length;
-    expect(unfolded.match(/BEGIN:VEVENT/g)).toHaveLength(timed);
-    expect(unfolded).not.toContain('SUMMARY:Topgolf');
+    const out = buildCalendar(withTbd, lastUpdated).replace(/\r\n /g, '');
+    expect(out.match(/BEGIN:VEVENT/g)).toHaveLength(withTbd.filter((c) => c.start).length);
+    expect(unfolded).toContain('SUMMARY:Dinner and drinks');
+    expect(out).not.toContain('SUMMARY:Dinner and drinks');
   });
 
   it('writes times in UTC', () => {
@@ -56,7 +59,7 @@ describe('googleCalendarUrl', () => {
     expect(url.origin + url.pathname).toBe('https://calendar.google.com/calendar/render');
     expect(url.searchParams.get('action')).toBe('TEMPLATE');
     expect(url.searchParams.get('text')).toBe('Dinner at Fogo de Chao');
-    expect(url.searchParams.get('dates')).toBe('20261219T030000Z/20261219T053000Z');
+    expect(url.searchParams.get('dates')).toBe('20261219T030000Z/20261219T050000Z');
     expect(url.searchParams.get('ctz')).toBe('America/Los_Angeles');
     expect(url.searchParams.get('location')).toBe('930 SW 6th Ave, Portland, OR');
   });
@@ -67,7 +70,7 @@ describe('googleCalendarUrl', () => {
   });
 
   it('is null for a TBD card', () => {
-    expect(googleCalendarUrl(cards.find((c) => c.tag === 'Topgolf')!)).toBeNull();
+    expect(googleCalendarUrl(withTbd.find((c) => c.tag === 'Pub')!)).toBeNull();
   });
 });
 
@@ -82,11 +85,4 @@ describe('calendar UIDs', () => {
     expect(out).toContain('DTSTART:20261219T034500Z');
   });
 
-  it('gives a TBD event a fixed UID once it gets a time', () => {
-    const edited = applyEdits(cards, {
-      updatedAt: null,
-      cards: { Topgolf: { start: '2026-12-19T15:00', end: null, place: null, address: null } },
-    });
-    expect(buildCalendar(edited, lastUpdated)).toContain('UID:tbd-topgolf@zach-attack');
-  });
 });

@@ -128,21 +128,24 @@ describe('tags', () => {
 
   it('pre-selects the card that matches the time taken', () => {
     expect(suggestTag(cards, iso('2026-12-18T19:00'), NOW)).toBe('Dinner');
-    expect(suggestTag(cards, iso('2026-12-18T21:29'), NOW)).toBe('Dinner');
-    expect(suggestTag(cards, iso('2026-12-18T21:30'), NOW)).toBe('Crawl');
+    expect(suggestTag(cards, iso('2026-12-18T20:59'), NOW)).toBe('Dinner');
+    expect(suggestTag(cards, iso('2026-12-18T21:15'), NOW)).toBe('Crawl');
     expect(suggestTag(cards, iso('2026-12-19T00:45'), NOW)).toBe('Crawl');
+    expect(suggestTag(cards, iso('2026-12-19T13:00'), NOW)).toBe('Topgolf');
+    expect(suggestTag(cards, iso('2026-12-19T19:00'), NOW)).toBe('Pub');
     expect(suggestTag(cards, iso('2026-12-19T21:00'), NOW)).toBe('Airsoft');
   });
 
   it('with no time taken, uses the card happening at upload time', () => {
     expect(suggestTag(cards, null, pacificToUtc('2026-12-18T22:00'))).toBe('Crawl');
-    expect(suggestTag(cards, null, pacificToUtc('2026-12-19T14:00'))).toBeNull();
+    expect(suggestTag(cards, null, pacificToUtc('2026-12-19T15:00'))).toBeNull();
   });
 
   it('gives no tag outside the weekend or between cards', () => {
     expect(suggestTag(cards, iso('2026-12-10T19:30'), NOW)).toBeNull();
     expect(suggestTag(cards, iso('2026-12-18T18:30'), NOW)).toBeNull();
-    expect(suggestTag(cards, iso('2026-12-19T13:00'), NOW)).toBeNull();
+    expect(suggestTag(cards, iso('2026-12-18T21:10'), NOW)).toBeNull();
+    expect(suggestTag(cards, iso('2026-12-19T10:00'), NOW)).toBeNull();
     expect(suggestTag(cards, iso('2026-12-20T09:00'), NOW)).toBeNull();
   });
 

@@ -50,7 +50,7 @@ test.describe('event code gate', () => {
     const ics = await page.request.get('/api/calendar.ics');
     expect(ics.headers()['content-type']).toBe('text/calendar; charset=utf-8');
     const body = await ics.text();
-    expect(body.match(/BEGIN:VEVENT/g)).toHaveLength(3);
+    expect(body.match(/BEGIN:VEVENT/g)).toHaveLength(5);
     expect(body).toContain('SUMMARY:Dinner at Fogo de Chao');
   });
 
