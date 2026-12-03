@@ -316,6 +316,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Card with no end | "Now" until the next card starts | Unit |
 | TBD card | Never marked "now" | Unit |
 | TBD card with a time hint | Shows the hint big ("afternoon") and "time TBD" | Not tested (no content card has a hint since Dec 2) |
+| Card with an arrive-early note | A yellow line with a clock icon, on the card and the Now card | Not tested (no content card has one since Dec 3) |
 | Before the weekend | The next event gets the yellow border and a "Next" badge. No other card has the border | E2E |
 | During the weekend | The yellow border and a "Now" badge move to the event happening now | E2E |
 | Final round card | Keeps its badge and violet glow, never the border on its own | E2E |
