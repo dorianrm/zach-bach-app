@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bingoTiles } from '@/content/bingo-tiles';
 import { bestLine, finishedLines, finishingSquares } from './bingo-lines';
-import { cardSquares, emptyMarks, parseBingoMode, FREE, hasBlackout, hasLine, isMarkable, LINES, shuffleTiles, SIZE, spotCheck, TILE_COUNT } from './bingo';
+import { cardSquares, emptyMarks, parseBingoMode, FREE, hasBlackout, hasLine, isMarkable, LINES, shuffleTiles, SIZE, TILE_COUNT } from './bingo';
 
 describe('bingo tiles', () => {
   it('has exactly 24 tiles, all different', () => {
@@ -190,43 +190,6 @@ describe('hasBlackout', () => {
     const marks = marked(...all.filter((p) => p !== 0));
     expect(hasLine(marks)).toBe(true);
     expect(hasBlackout(marks)).toBe(false);
-  });
-});
-
-describe('spotCheck', () => {
-  const full = marked(...Array.from({ length: SIZE }, (_, i) => i));
-
-  it('picks 3 different marked tiles, never the free center', () => {
-    for (let run = 0; run < 200; run++) {
-      const picks = spotCheck(full);
-      expect(picks).toHaveLength(3);
-      expect(new Set(picks).size).toBe(3);
-      for (const p of picks) {
-        expect(p).not.toBe(FREE);
-        expect(full[p]).toBe(true);
-      }
-    }
-  });
-
-  it('can pick any of the 24 tiles', () => {
-    const seen = new Set<number>();
-    for (let run = 0; run < 500; run++) for (const p of spotCheck(full)) seen.add(p);
-    expect(seen.size).toBe(TILE_COUNT);
-  });
-
-  it('picks only marked tiles on a card that is not full', () => {
-    const marks = marked(0, 1, 2, 3);
-    for (let run = 0; run < 50; run++) for (const p of spotCheck(marks)) expect(marks[p]).toBe(true);
-  });
-
-  it('returns fewer than 3 when fewer are marked', () => {
-    expect(spotCheck(marked(5))).toEqual([5]);
-    expect(spotCheck(emptyMarks())).toEqual([]);
-  });
-
-  it('returns positions in card order, so the admin page lists them top to bottom', () => {
-    const picks = spotCheck(full, (n) => n - 1);
-    expect(picks).toEqual([...picks].sort((a, b) => a - b));
   });
 });
 

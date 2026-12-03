@@ -475,7 +475,7 @@ If missed: printed bingo cards, scored on paper at dessert.
 
 Dorian has only his phone on the weekend, so every bingo fix is a control here, not SQL.
 
-- Player board: lines to check first (an outlined "Check line" tag, with the card, its marked tiles, and the 5 tiles of the line outlined and listed to check with their witnesses), then winners, then the rest. A count at the top says how many lines wait. It updates on reload.
+- Player board: lines to check first (an outlined "Check line" tag, with the card, its marked tiles, and the 5 squares of the line outlined), then winners, then the rest. A count at the top says how many lines wait. It updates on reload.
 - "Confirm bingo" (a filled button, two taps) gives the next place. "Not a bingo" (an outlined button, two taps) clears the card, so the guest leaves the top of the list.
 - Remove a win ("None" in "Change place", see below): clears the place, undoes the head start (`undone_at`, never deleted), and clears that guest's marks. Without the clear, their next tap would win the place back. Other winners keep their places. The next confirm gets the lowest free place.
 - "Clear all bingo" (two taps): deletes every card, place and bingo award, and hides bingo again. For the reset after preview checks, before Dec 18.
@@ -505,7 +505,7 @@ Lines are the early icebreaker, and the 3rd line comes at about 7:31. The blacko
 - The award has its own source, not `'bingo'`. Removing 1st place undoes the live `'bingo'` row worth 3 points. With the same source, it would also take back the blackout.
 - `hasBlackout(marks)` in `lib/bingo.ts`: all 25 squares marked.
 - The guest card says "Blackout! Find Dorian to check your card." The winners banner adds "Blackout: <name>".
-- `/admin/bingo`: a full card waits at the top with "Check blackout" and 3 random marked tiles to check with their witnesses (Dorian does not check all 24). "Confirm blackout" (a filled button), "Not a blackout" (an outlined button, clears the marks, keeps any line place) and the blackout switch in "Change place" (off undoes the award, clears the marks, keeps any line place). Each takes two taps.
+- `/admin/bingo`: a full card waits at the top with "Check blackout" and the full card. Dorian checks the board itself: every guest has the same 24 tiles, so a witness spot-check adds nothing. "Confirm blackout" (a filled button), "Not a blackout" (an outlined button, clears the marks, keeps any line place) and the blackout switch in "Change place" (off undoes the award, clears the marks, keeps any line place). Each takes two taps.
 - "Clear all bingo" also clears the blackout. "Reset crawl" and the crawl undo leave it alone, the same as the line head starts.
 - The confirm checks the card again, in case a tile was unmarked since the page loaded. Unmarking after the confirm keeps the blackout.
 - A guest with no team gets the blackout, but no award row.

@@ -123,9 +123,8 @@ test('Dorian checks a line on the card, then confirms it or clears it', async ({
   const alexCard = page.getByRole('list', { name: "Alex Weirth's card", exact: true });
   await expect(alexCard.getByRole('listitem')).toHaveCount(25);
   await expect(alexCard.locator('[data-marked]')).toHaveCount(6);
-  // The line to check is outlined and listed: the 5 tiles of the top row.
-  await expect(alexCard.locator('[data-check]')).toHaveCount(5);
-  await expect(page.getByRole('list', { name: "Tiles to check on Alex Weirth's card" }).getByRole('listitem')).toHaveCount(5);
+  // The line to check is outlined: the 5 tiles of the top row.
+  await expect(alexCard.locator('[data-line]')).toHaveCount(5);
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-admin-bingo-waiting.png` });
   // Confirm and Not a bingo under the card, centered so the tab bar does not cover them.
   await row('Alex Weirth').getByText('Not a bingo', { exact: true }).evaluate((el) => el.scrollIntoView({ block: 'center' }));
@@ -298,7 +297,7 @@ test('clear all bingo deletes every card, blackout and bingo point', async ({ pa
   await expect(page.getByRole('status').filter({ hasText: 'Nothing' })).toHaveText('Nothing to clear. No one has a card yet. Bingo is hidden.');
 });
 
-test('Dorian spot-checks a blackout and confirms it, and removing 1st keeps it', async ({ page }, testInfo) => {
+test('Dorian checks a blackout and confirms it, and removing 1st keeps it', async ({ page }, testInfo) => {
   // Alex won 1st with a line and kept going. Ben and Chris also filled their cards.
   await giveFullCard('Alex Weirth');
   await claimBingoPlace('Alex Weirth');
@@ -312,9 +311,10 @@ test('Dorian spot-checks a blackout and confirms it, and removing 1st keeps it',
   const alex = players.filter({ has: page.getByText('Alex Weirth', { exact: true }) });
   await expect(alex).toContainText('1st');
   await expect(alex).toContainText('Check blackout');
-  // 3 marked tiles to check, outlined on the card and listed under it.
-  await expect(page.getByRole('list', { name: "Alex Weirth's card", exact: true }).locator('[data-check]')).toHaveCount(3);
-  await expect(page.getByRole('list', { name: "Tiles to check on Alex Weirth's card" }).getByRole('listitem')).toHaveCount(3);
+  // The full card shows, every tile marked, with no line outlined: Dorian checks the whole board.
+  const alexCard = page.getByRole('list', { name: "Alex Weirth's card", exact: true });
+  await expect(alexCard.locator('[data-marked]')).toHaveCount(25);
+  await expect(alexCard.locator('[data-line]')).toHaveCount(0);
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-admin-bingo-blackout.png` });
 
   // Chris unmarks a tile after the page loaded: the confirm gives nothing.

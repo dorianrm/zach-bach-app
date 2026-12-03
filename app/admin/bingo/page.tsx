@@ -5,7 +5,7 @@ import { PageShell } from '@/components/PageShell';
 import { Tag } from '@/components/Tag';
 import { requireAdmin } from '@/lib/auth';
 import { bingoTiles } from '@/content/bingo-tiles';
-import { cardSquares, FREE, spotCheck, TILE_COUNT, type BingoMode } from '@/lib/bingo';
+import { cardSquares, TILE_COUNT, type BingoMode } from '@/lib/bingo';
 import { finishedLines } from '@/lib/bingo-lines';
 import { bingoMode, loadBingoBoard, type BoardRow, type Card } from '@/lib/bingo-card';
 import {
@@ -22,9 +22,8 @@ import { PlacePicker } from './PlacePicker';
 
 const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1];
 
-// The tiles of the guest's first finished line, to check with their witnesses. Not the free
-// center, which every card has.
-const lineToCheck = (marks: boolean[]) => (finishedLines(marks)[0] ?? []).filter((i) => i !== FREE);
+// The guest's first finished line, outlined on the card so Dorian finds it at a glance.
+const lineToCheck = (marks: boolean[]) => finishedLines(marks)[0] ?? [];
 
 // One tap each: Hidden and Open undo each other, and Locked keeps every card as it is.
 const modes: { value: BingoMode; label: string; detail: string }[] = [
@@ -124,11 +123,7 @@ async function BingoAdmin() {
                 {p.marked === null ? 'No card yet' : `${p.marked} of ${TILE_COUNT} marked`}
               </p>
               {checking(p) && (
-                <CardView
-                  name={p.name}
-                  card={p.card!}
-                  check={waitsBlackout(p) ? spotCheck(p.card!.marks) : lineToCheck(p.card!.marks)}
-                />
+                <CardView name={p.name} card={p.card!} line={waits(p) ? lineToCheck(p.card!.marks) : []} />
               )}
               <ConfirmAction
                 summary="Confirm bingo"
@@ -161,8 +156,8 @@ async function BingoAdmin() {
                 action={confirmBlackout}
                 guestId={p.guestId}
               >
-                Check the 3 outlined tiles with their witnesses first. Gives the one blackout and +3 for the team. Every
-                phone shows it within a few seconds.
+                Check the full card first. Gives the one blackout and +3 for the team. Every phone shows it within a few
+                seconds.
               </ConfirmAction>
               <ConfirmAction
                 summary="Not a blackout"
@@ -215,43 +210,31 @@ async function BingoAdmin() {
   );
 }
 
-// The guest's card as Dorian sees it at the table, marked tiles filled in. For a blackout,
-// `check` holds the 3 tiles to check with their witnesses: outlined, and listed below the card.
-function CardView({ name, card, check }: { name: string; card: Card; check: number[] }) {
+// The guest's card as Dorian sees it at the table, marked tiles filled in, and the line to
+// check outlined.
+function CardView({ name, card, line }: { name: string; card: Card; line: number[] }) {
   const squares = cardSquares(card.tileOrder, bingoTiles);
   return (
-    <>
-      <ol aria-label={`${name}'s card`} className="-mx-3 grid grid-cols-5 gap-1">
-        {squares.map((text, i) => (
-          <li
-            key={i}
-            data-marked={card.marks[i] || undefined}
-            data-check={check.includes(i) || undefined}
-            className={`relative flex aspect-square items-center justify-center rounded-lg p-1 text-center text-[11px] leading-[1.15] font-semibold hyphens-auto [overflow-wrap:break-word] ${card.marks[i] ? 'bg-highlight text-on-highlight' : 'bg-bg text-body'} ${check.includes(i) ? 'outline-3 outline-offset-1 outline-link' : ''}`}
-          >
-            {text ?? (
-              <>
-                {/* The same face as the guest card. Plain <img>, for the reason in BingoCard.tsx. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/bingo-free.png" alt="" className="absolute inset-0 size-full object-contain p-1" />
-                <span className="absolute bottom-0.5 rounded-full bg-on-highlight px-1 text-[9px] font-bold uppercase text-highlight">
-                  Free
-                </span>
-              </>
-            )}
-          </li>
-        ))}
-      </ol>
-      {check.length > 0 && (
-        <div className="flex flex-col gap-1">
-          <p className="text-sm font-semibold text-text">Check these with their witnesses:</p>
-          <ol aria-label={`Tiles to check on ${name}'s card`} className="list-decimal pl-5 text-sm text-body">
-            {check.map((i) => (
-              <li key={i}>{squares[i]}</li>
-            ))}
-          </ol>
-        </div>
-      )}
-    </>
+    <ol aria-label={`${name}'s card`} className="-mx-3 grid grid-cols-5 gap-1">
+      {squares.map((text, i) => (
+        <li
+          key={i}
+          data-marked={card.marks[i] || undefined}
+          data-line={line.includes(i) || undefined}
+          className={`relative flex aspect-square items-center justify-center rounded-lg p-1 text-center text-[11px] leading-[1.15] font-semibold hyphens-auto [overflow-wrap:break-word] ${card.marks[i] ? 'bg-highlight text-on-highlight' : 'bg-bg text-body'} ${line.includes(i) ? 'outline-3 outline-offset-1 outline-link' : ''}`}
+        >
+          {text ?? (
+            <>
+              {/* The same face as the guest card. Plain <img>, for the reason in BingoCard.tsx. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/bingo-free.png" alt="" className="absolute inset-0 size-full object-contain p-1" />
+              <span className="absolute bottom-0.5 rounded-full bg-on-highlight px-1 text-[9px] font-bold uppercase text-highlight">
+                Free
+              </span>
+            </>
+          )}
+        </li>
+      ))}
+    </ol>
   );
 }
