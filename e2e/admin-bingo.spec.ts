@@ -61,7 +61,7 @@ test('Dorian opens, locks and hides bingo from the phone', async ({ page, browse
   await guest.context().close();
 });
 
-test('Dorian sees every player, and removing a wrong win keeps the other places', async ({ page }, testInfo) => {
+test('Dorian sees every player, and removing a wrong win moves the places below up', async ({ page }, testInfo) => {
   for (const name of ['Alex Weirth', 'Benjamin Burton', 'Chris Acosta']) {
     await giveFullLine(name);
     await claimBingoPlace(name);
@@ -84,22 +84,27 @@ test('Dorian sees every player, and removing a wrong win keeps the other places'
   await ben.getByText('Change place').click();
   await expect(ben.getByLabel(/^2nd/)).toBeChecked();
   await ben.locator('label', { hasText: 'None' }).click();
-  await expect(ben).toContainText("Takes back 2nd and its points, and clears Benjamin Burton's marks.");
+  await expect(ben).toContainText(
+    "Takes back 2nd and its points, and clears Benjamin Burton's marks. Chris Acosta moves up to 2nd.",
+  );
   await submitAction(page, 'Save');
   // The answer shows where Dorian tapped, and the panel is closed.
   await expect(ben.getByRole('status')).toHaveText(
-    "Removed Benjamin Burton's 2nd. Points taken back, card cleared. Everyone sees it now.",
+    "Removed Benjamin Burton's 2nd. Points taken back, card cleared. Chris Acosta is 2nd. Everyone sees it now.",
   );
   await expect(page.getByRole('button', { name: 'Save' })).toBeHidden();
   await expect(ben).toContainText('0 of 24 marked');
   await expect(ben.getByText('2nd', { exact: true })).toHaveCount(0);
+  // Chris moves up from 3rd to 2nd, and his team's points move with him. Alex keeps 1st.
+  const chris = players.filter({ has: page.getByText('Chris Acosta', { exact: true }) });
+  await expect(chris.getByText('2nd', { exact: true })).toBeVisible();
   expect(await bingoAwards()).toEqual([
     { team_id: 'red', points: 3, note: 'Bingo 1st: Alex Weirth' },
-    { team_id: 'gray', points: 1, note: 'Bingo 3rd: Chris Acosta' },
+    { team_id: 'gray', points: 2, note: 'Bingo 2nd: Chris Acosta' },
   ]);
-  // The next confirm gets the lowest free place: the freed 2nd.
+  // 3rd is free now, so the next confirm gets it.
   await giveFullLine('Dorian Raboy');
-  expect(await claimBingoPlace('Dorian Raboy')).toBe(2);
+  expect(await claimBingoPlace('Dorian Raboy')).toBe(3);
 });
 
 test('Dorian checks a line on the card, then confirms it or clears it', async ({ page, browser }, testInfo) => {

@@ -131,30 +131,21 @@ const bingoPlayer = async (guestId: string) => {
   return data.name as string;
 };
 
-// Takes back a wrong place: clears it, undoes the team's head start, and clears the guest's
-// marks (same layout). Without the clear, their card would wait for a check again at once.
-// Other winners keep their places.
-async function takePlace(guestId: string, name: string, place: number): Promise<string> {
-  // Only if the place has not changed since the read, so a double tap undoes one award.
-  const cleared = await db()
-    .from('bingo_cards')
-    .update({ place: null, won_at: null, ...clearedMarks() })
-    .eq('guest_id', guestId)
-    .eq('place', place)
-    .select('guest_id');
-  if (cleared.error) throw cleared.error;
-  if (cleared.data.length === 0) return `${name}'s place was already removed.`;
+// Takes back a wrong place and its head start (undone, never deleted, so the team history stays
+// readable). Every holder below moves up one place with their points, in the same step (0011).
+// Then clears the guest's marks (same layout): without the clear, their card would wait for a
+// check again at once.
+async function takePlace(guestId: string, name: string): Promise<string> {
+  const { data, error } = await db().rpc('remove_bingo_place', { p_guest: guestId });
+  if (error) throw error;
+  // Null when the guest holds no place anymore, for example after a double tap.
+  if (!data) return `${name}'s place was already removed.`;
+  const { place, moved } = data as { place: number; moved: { name: string; place: number }[] };
 
-  // Each place has one live bingo row, and its points (3, 2, 1) name the place.
-  // Undone, never deleted, so the team history stays readable.
-  const undone = await db()
-    .from('awards')
-    .update({ undone_at: new Date().toISOString() })
-    .eq('source', 'bingo')
-    .eq('points', 4 - place)
-    .is('undone_at', null);
-  if (undone.error) throw undone.error;
-  return `Removed ${name}'s ${ordinal(place)}. Points taken back, card cleared.`;
+  const cleared = await db().from('bingo_cards').update(clearedMarks()).eq('guest_id', guestId).is('place', null);
+  if (cleared.error) throw cleared.error;
+  const up = moved.map((m) => `${m.name} is ${ordinal(m.place)}.`).join(' ');
+  return `Removed ${name}'s ${ordinal(place)}. Points taken back, card cleared.${up ? ` ${up}` : ''}`;
 }
 
 // Takes back a wrong blackout: clears it, undoes the +3, and clears the guest's marks, so the
@@ -198,7 +189,7 @@ export async function changeBingoPlace(_prev: AdminResult, form: FormData): Prom
 
   const said: string[] = [];
   if (place !== card.place) {
-    if (place === null) said.push(await takePlace(guestId, name, card.place!));
+    if (place === null) said.push(await takePlace(guestId, name));
     else {
       const { data: lost, error } = await db().rpc('assign_bingo_place', { p_guest: guestId, p_place: place });
       if (error) throw error;

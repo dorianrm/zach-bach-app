@@ -24,8 +24,11 @@ export function PlacePicker({ name, place, blackout, holders, blackoutHolder }: 
 
   const effects: string[] = [];
   if (pick !== place) {
-    if (pick === null) effects.push(`Takes back ${ordinal(place!)} and its points, and clears ${name}'s marks.`);
-    else {
+    if (pick === null) {
+      // Every holder below moves up one place, with their points (0011).
+      const up = [2, 3].filter((n) => n > place! && holders[n]).map((n) => `${holders[n]} moves up to ${ordinal(n - 1)}.`);
+      effects.push(`Takes back ${ordinal(place!)} and its points, and clears ${name}'s marks.${up.length ? ` ${up.join(' ')}` : ''}`);
+    } else {
       const holder = holders[pick];
       effects.push(
         `Gives ${ordinal(pick)} and the team's head start.${holder ? ` ${holder} loses it and its points, and keeps their card.` : ''}`,
