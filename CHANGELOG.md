@@ -13,7 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Changed
 
-- **Plan:** Airsoft starts at 8:15 PM, so guests arrive before the 8:30 games, and the "Arrive 15-30 min early" line is gone. Saturday dinner is now "Pre-game at Steeplejack".
+- **Plan:** Airsoft starts at 8:15 PM, so guests arrive before the 8:30 games, and the "Arrive 15-30 min early" line is gone. Saturday dinner is now "Pre-game at Steeplejack". (#44)
 
 ## 2026-12-02
 
