@@ -160,6 +160,10 @@ A running list of edge cases found while building, and how each one is covered. 
 | iPhone HEIC photo | Safari opens it and the canvas converts it to JPEG | Phone pending |
 | HEIC on Android Chrome | Chrome cannot open HEIC: "This photo could not be opened on this phone." | Accepted |
 | Tapped photo | Full size over the tab bar, with name, caption and Close | E2E |
+| Guest opens the gallery again (or taps a tag chip, or refreshes) | Same photo URLs (`/photos/<id>/thumb`), so the phone uses the files it already has. Signed Storage URLs changed on every load and downloaded every thumbnail again, which could use up the 5 GB Supabase egress quota | E2E (same URL after reload, cache header) |
+| Photo file URL without joining, with an unknown id or size, or while Photos is Hidden | 401 or 404, never kept by the phone | E2E |
+| Photo file URL for a hidden photo | 404 for guests, the photo for Dorian | E2E |
+| Photo hidden or deleted after a phone loaded it | That phone keeps its copy (kept for a year), but the gallery no longer lists it, so it is not shown. New phones get 404 | Accepted |
 | Photo taken during a timed card | That card's tag pre-selected (Dinner, Crawl, Airsoft) | Unit, E2E |
 | Photo with no time taken | Tag of the card happening at upload time | Unit |
 | Taken outside the weekend or between cards | No tag pre-selected | Unit |
