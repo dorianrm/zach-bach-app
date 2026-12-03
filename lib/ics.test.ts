@@ -18,8 +18,8 @@ describe('buildCalendar', () => {
   it('includes every card with a start and leaves TBD cards out', () => {
     const out = buildCalendar(withTbd, lastUpdated).replace(/\r\n /g, '');
     expect(out.match(/BEGIN:VEVENT/g)).toHaveLength(withTbd.filter((c) => c.start).length);
-    expect(unfolded).toContain('SUMMARY:Dinner and drinks');
-    expect(out).not.toContain('SUMMARY:Dinner and drinks');
+    expect(unfolded).toContain('SUMMARY:Pre-game at Steeplejack');
+    expect(out).not.toContain('SUMMARY:Pre-game at Steeplejack');
   });
 
   it('writes times in UTC', () => {

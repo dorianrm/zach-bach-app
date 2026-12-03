@@ -24,7 +24,7 @@ export type Card = {
   tag: string; // Gallery tag (T9).
 };
 
-export const lastUpdated = '2026-12-02T12:00';
+export const lastUpdated = '2026-12-03T12:00';
 
 export const days: Record<Day, string> = {
   fri: 'Friday, Dec 18',
@@ -64,7 +64,7 @@ export const cards: Card[] = [
   },
   {
     day: 'sat',
-    title: 'Dinner and drinks',
+    title: 'Pre-game at Steeplejack',
     start: '2026-12-19T18:00',
     end: '2026-12-19T20:00',
     place: 'Steeplejack Brewing, Hillsboro',
@@ -75,12 +75,11 @@ export const cards: Card[] = [
   {
     day: 'sat',
     title: 'Airsoft',
-    start: '2026-12-19T20:30',
+    start: '2026-12-19T20:15',
     end: '2026-12-19T22:30',
     place: 'Oregon Airsoft Arena, Hillsboro',
     address: '1600 NE 25th Ave, Hillsboro, OR',
     description: 'Private indoor airsoft, team vs team, with the arena to ourselves. The last event of the weekend.',
-    arriveEarly: 'Arrive 15-30 min early.',
     notes: ['All gear is provided.'],
     tag: 'Airsoft',
   },

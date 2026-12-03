@@ -47,12 +47,12 @@ test('before the weekend, the yellow border marks the next event only', async ({
   await expect(page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Airsoft', exact: true }) })).not.toHaveClass(/border-highlight/);
 });
 
-test('the itinerary keeps every detail: addresses and arrive early', async ({ page }) => {
+test('the itinerary keeps every detail: addresses and notes', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Saturday, Dec 19' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Steeplejack Brewing, Hillsboro' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Oregon Airsoft Arena, Hillsboro' })).toBeVisible();
-  await expect(page.getByText('Arrive 15-30 min early.')).toBeVisible();
+  await expect(page.getByText('All gear is provided.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add to calendar' })).toBeVisible();
   await expect(page.getByText('Pay Dorian')).toHaveCount(0);
 });
@@ -82,7 +82,7 @@ test('the calendar sheet: ticks and one file on Apple, one button per event on G
   await sheet.getByLabel('Bar crawl').uncheck();
   await expect(apple).toHaveText('Apple Calendar (4)');
   await sheet.getByLabel('Topgolf').uncheck();
-  await sheet.getByLabel('Dinner and drinks').uncheck();
+  await sheet.getByLabel('Pre-game at Steeplejack').uncheck();
   await sheet.getByLabel('Dinner at Fogo de Chao').uncheck();
   await sheet.getByLabel(/Airsoft$/).uncheck();
   await expect(sheet.getByText('Pick at least one event.')).toBeVisible();
@@ -96,8 +96,8 @@ test('the calendar sheet: ticks and one file on Apple, one button per event on G
     'Fri 7:00 PMDinner at Fogo de Chao ↗',
     'Fri 9:15 PMBar crawl ↗',
     'Sat 12:30 PMTopgolf ↗',
-    'Sat 6:00 PMDinner and drinks ↗',
-    'Sat 8:30 PMAirsoft ↗',
+    'Sat 6:00 PMPre-game at Steeplejack ↗',
+    'Sat 8:15 PMAirsoft ↗',
   ]);
   await expect(google.last()).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: `test-results/screens/${test.info().project.name}-calendar-sheet-google.png` });
@@ -112,7 +112,7 @@ test('the calendar sheet: ticks and one file on Apple, one button per event on G
   const popup = page.waitForEvent('popup');
   await dinner.click();
   await (await popup).close();
-  await expect(google).toHaveText(['OpenedDinner at Fogo de Chao', 'Fri 9:15 PMBar crawl ↗', 'Sat 12:30 PMTopgolf ↗', 'Sat 6:00 PMDinner and drinks ↗', 'Sat 8:30 PMAirsoft ↗']);
+  await expect(google).toHaveText(['OpenedDinner at Fogo de Chao', 'Fri 9:15 PMBar crawl ↗', 'Sat 12:30 PMTopgolf ↗', 'Sat 6:00 PMPre-game at Steeplejack ↗', 'Sat 8:15 PMAirsoft ↗']);
 
   // Reopening the sheet keeps Google picked, and clears "Opened".
   await sheet.getByRole('button', { name: 'Close' }).click();
@@ -197,7 +197,7 @@ test('between events, Plan shows what is next', async ({ page }) => {
   const next = page.getByRole('region', { name: 'Next up' });
   await expect(next.getByRole('heading', { name: 'Topgolf' })).toBeVisible();
   await expect(next.getByRole('link', { name: 'Directions to Topgolf Hillsboro' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Up next' })).toContainText('Dinner and drinks');
+  await expect(page.getByRole('region', { name: 'Up next' })).toContainText('Pre-game at Steeplejack');
 });
 
 test('a visitor who has not signed in gets a sign-in tile during the weekend', async ({ page }) => {
@@ -294,7 +294,7 @@ test('Dorian moves an event from Plan admin, guests see it, and Reset puts it ba
   row = await saveEvent(page, 'Airsoft', { start: '2026-12-19T21:00', end: '2026-12-19T23:30', place: 'Back field' });
   await expect(row.getByText('Saved. Phones get it on their next load.')).toBeVisible();
   await expect(row.getByText('Edited', { exact: true })).toBeVisible();
-  await expect(row.getByText('Original: 8:30 PM to 10:30 · Oregon Airsoft Arena, Hillsboro')).toBeVisible();
+  await expect(row.getByText('Original: 8:15 PM to 10:30 · Oregon Airsoft Arena, Hillsboro')).toBeVisible();
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-plan-admin-edit.png` });
 
   await guest.goto('/');
@@ -308,7 +308,7 @@ test('Dorian moves an event from Plan admin, guests see it, and Reset puts it ba
   await expect(row.getByText('Back to the original times and place.')).toBeVisible();
   await expect(row.getByText('Edited', { exact: true })).toHaveCount(0);
   await guest.reload();
-  await expect(guest.getByRole('article').filter({ has: guest.getByRole('heading', { name: 'Airsoft', exact: true }) })).toContainText(/8:30\s*PM to 10:30/);
+  await expect(guest.getByRole('article').filter({ has: guest.getByRole('heading', { name: 'Airsoft', exact: true }) })).toContainText(/8:15\s*PM to 10:30/);
   await guest.context().close();
 });
 
@@ -320,18 +320,18 @@ test('a TBD event gets a time and a place, and Reset puts back the original', as
   });
   await signIn(page, 'Dorian Raboy');
   await page.goto('/');
-  const card = page.getByRole('article').filter({ hasText: 'Dinner and drinks' });
+  const card = page.getByRole('article').filter({ hasText: 'Pre-game at Steeplejack' });
   await expect(card).toContainText('TBD');
 
   await page.goto('/admin/plan');
-  const row = await saveEvent(page, 'Dinner and drinks', { start: '2026-12-19T18:30', place: 'Test Tavern' });
+  const row = await saveEvent(page, 'Pre-game at Steeplejack', { start: '2026-12-19T18:30', place: 'Test Tavern' });
   await expect(row.getByText('Saved. Phones get it on their next load.')).toBeVisible();
   await page.goto('/');
   await expect(card).toContainText(/6:30\s*PM/);
   await expect(card).toContainText('Test Tavern');
 
   await page.goto('/admin/plan');
-  const again = page.locator('details').filter({ hasText: 'Dinner and drinks' });
+  const again = page.locator('details').filter({ hasText: 'Pre-game at Steeplejack' });
   await again.locator('summary').click();
   const done = page.waitForResponse((r) => r.request().method() === 'POST');
   await again.getByRole('button', { name: 'Reset' }).click();
@@ -357,7 +357,7 @@ test('an edited end keeps Plan live and moves the calendar file', { tag: '@one-d
 
   // Same UID as before the edit, so a calendar app can match the event.
   const ics = (await (await page.request.get('/api/calendar.ics')).text()).replace(/\r\n /g, '');
-  expect(ics).toContain('UID:2026-12-19T20:30-airsoft@zach-attack');
+  expect(ics).toContain('UID:2026-12-19T20:15-airsoft@zach-attack');
   expect(ics).toContain('DTSTART:20261220T050000Z');
   expect(ics).toContain('DTEND:20261220T073000Z');
 });
