@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { teaser } from '../content/bingo-tiles';
-import { bingoAwards, blackoutAwards, claimBingoBlackout, claimBingoPlace, giveFullCard, giveFullLine, resetBingo, resetCrawl, resetPins, setBingoMode, setTeamsRevealed, setUploadMode, unmarkTile } from './db';
+import { assignBingoPlace, bingoAwards, blackoutAwards, claimBingoBlackout, claimBingoPlace, giveEmptyCard, giveFullCard, giveFullLine, resetBingo, resetCrawl, resetPins, setBingoMode, setTeamsRevealed, setUploadMode, unmarkTile } from './db';
 import { enter, join, secondPhone, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -21,6 +21,17 @@ async function tileTexts(page: Page) {
 
 // Other files visit /bingo without a reset, so a test that hides or locks bingo opens it again.
 test.afterEach(() => setBingoMode('open'));
+
+test('a line still asks for Dorian while a lower place is free, even with 3rd given', async ({ page }) => {
+  // 3rd given by hand early, 1st and 2nd free: Alex's line can still win.
+  await giveEmptyCard('Benjamin Burton');
+  await assignBingoPlace('Benjamin Burton', 3);
+  await giveFullLine('Alex Weirth');
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/bingo');
+  await expect(page.getByText('Bingo! Find Dorian to check your card.')).toBeVisible();
+  await expect(page.getByText('Bingo! The three places were already taken.')).toHaveCount(0);
+});
 
 test('before Dorian opens bingo, the tab shows no card, winners or players, and the API sends none', { tag: '@one-device' }, async ({ page }) => {
   await giveFullLine('Benjamin Burton');

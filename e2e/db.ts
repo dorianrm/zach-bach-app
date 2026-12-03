@@ -187,6 +187,11 @@ export async function claimBingoPlace(name: string): Promise<number | null> {
   return data;
 }
 
+// Dorian's hand-given place, as "Change place" gives it. The guest needs a card first.
+export async function assignBingoPlace(name: string, place: number) {
+  check('assign bingo place', (await db.rpc('assign_bingo_place', { p_guest: await guestId(name), p_place: place })).error);
+}
+
 export async function claimBingoBlackout(name: string): Promise<boolean> {
   const { data, error } = await db.rpc('claim_bingo_blackout', { p_guest: await guestId(name) });
   check('claim bingo blackout', error);

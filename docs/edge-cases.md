@@ -224,6 +224,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Wrong or troll win | Dorian removes it on `/admin/bingo`: place and points taken back, marks cleared, other places kept. The next confirm gets the lowest free place. | E2E |
 | Removed place is the last one taken | The next confirm gets it | E2E |
 | Removed place is not the last one taken | Stays empty. Dorian adds points by hand if needed. | E2E |
+| Guest with a line while 3rd is held and a lower place is free | "Find Dorian to check your card.", not "places taken". The card counts held places, not the highest one. | E2E |
 | Double tap on Save with None | Undoes one award only. The second save says "Nothing changed." | Not tested |
 | Admin taps a bingo control below the fold | Panel closes, and a message right under it says what changed. The list that changed may be off screen. | E2E |
 | "Clear all bingo" with nothing to clear | "Nothing to clear. No one has a card yet." | E2E |
