@@ -24,7 +24,7 @@ export type Card = {
   tag: string; // Gallery tag (T9).
 };
 
-export const lastUpdated = '2026-11-25T21:00';
+export const lastUpdated = '2026-12-02T12:00';
 
 export const days: Record<Day, string> = {
   fri: 'Friday, Dec 18',
@@ -36,7 +36,7 @@ export const cards: Card[] = [
     day: 'fri',
     title: 'Dinner at Fogo de Chao',
     start: '2026-12-18T19:00',
-    end: '2026-12-18T21:30',
+    end: '2026-12-18T21:00',
     address: '930 SW 6th Ave, Portland, OR',
     description: 'All-you-can-eat churrasco in the main dining room. Bingo cards are on your phone.',
     tag: 'Dinner',
@@ -44,7 +44,7 @@ export const cards: Card[] = [
   {
     day: 'fri',
     title: 'Bar crawl',
-    start: '2026-12-18T21:30',
+    start: '2026-12-18T21:15',
     end: '2026-12-19T01:00',
     endApprox: true,
     place: 'Old Town Portland',
@@ -54,26 +54,28 @@ export const cards: Card[] = [
   {
     day: 'sat',
     title: 'Topgolf',
-    timeHint: 'afternoon',
+    start: '2026-12-19T12:30',
+    end: '2026-12-19T14:30',
     place: 'Topgolf Hillsboro',
     address: 'Topgolf Hillsboro, OR',
-    description: 'Food included.',
+    description: 'Lunch included: a Cantina Kitchen buffet (chicken tinga, fajita beef, rice, beans, chips and salsa) with fountain drinks. Bar drinks are extra.',
     tag: 'Topgolf',
   },
   {
     day: 'sat',
     title: 'Dinner and drinks',
-    timeHint: 'evening',
-    place: 'Pub near the arena, TBD',
+    start: '2026-12-19T18:00',
+    end: '2026-12-19T20:00',
+    place: 'Steeplejack Brewing, Hillsboro',
+    address: '5834 NE Pinefarm Ct, Hillsboro, OR 97124',
     description: 'Keep drinks light before airsoft.',
     tag: 'Pub',
   },
   {
     day: 'sat',
-    title: 'Private airsoft',
+    title: 'Airsoft',
     start: '2026-12-19T20:30',
     end: '2026-12-19T22:30',
-    label: 'Final round',
     place: 'Oregon Airsoft Arena, Hillsboro',
     address: '1600 NE 25th Ave, Hillsboro, OR',
     description: 'Team vs team, arena to ourselves.',
