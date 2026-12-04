@@ -36,6 +36,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Two PINs typed differently on setup | "The two PINs do not match." | E2E |
 | Same PIN on a second phone | Signs in as the same guest | E2E, Phone pending |
 | 5 wrong PINs | Name locked 10 minutes, even for the right PIN | E2E |
+| A name gets locked or a wrong PIN, then Back and another name | The new name shows no message. The message belongs to the name it was for | E2E |
 | A burst of parallel PIN tries for one name (scripted POSTs) | Only 5 get a PIN check (10 for Dorian at `/join` and at the re-prompt). The lock is checked and the try counted in one update before the compare (`claim_pin_try`, migration 0014) | E2E (database) |
 | Supabase clock a few seconds ahead | Lock message never says "11 minutes" | E2E |
 | Two people set up the same new name at once | Only the first gets it. The second sees "This name just got a PIN." | Not tested |

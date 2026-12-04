@@ -45,6 +45,20 @@ test('5 wrong PINs lock the name, even for the right PIN', async ({ browser }, t
   await phone2.context().close();
 });
 
+// The message belongs to the name it was for. Back, then another name, starts clean.
+test('a lock message does not follow to the next name', async ({ page }) => {
+  await setPin('Benjamin Burton', '2468');
+  await setPin('Chris Acosta', '1357');
+  await setFailedAttempts('Benjamin Burton', 4);
+  await join(page, 'Benjamin Burton', '0000');
+  await expect(page.getByText(/Too many wrong tries/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Chris Acosta', exact: true }).click();
+  await expect(page.getByLabel('Your PIN')).toBeVisible();
+  await expect(page.getByText(/Too many wrong tries/)).toHaveCount(0);
+});
+
 // The lock is checked and the try counted in one update, before the PIN is compared. A burst
 // of parallel tries cannot all pass the check before the first wrong one counts.
 test('parallel PIN tries cannot get past the lock', { tag: '@one-device' }, async () => {
