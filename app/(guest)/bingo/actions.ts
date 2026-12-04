@@ -1,9 +1,11 @@
 'use server';
 
+import { updateTag } from 'next/cache';
 import { requireGuest } from '@/lib/auth';
 import { hasLine, isMarkable } from '@/lib/bingo';
 import { bingoMode } from '@/lib/bingo-card';
 import { db } from '@/lib/db';
+import { BINGO_TAG } from '@/lib/poll-cache';
 
 export type MarkResult = { marks: boolean[]; line: boolean };
 
@@ -18,5 +20,7 @@ export async function setMark(position: number, marked: boolean): Promise<MarkRe
   const { data: marks, error } = await db().rpc('set_bingo_mark', { p_guest: me.id, p_position: position, p_marked: marked });
   if (error) throw error;
   if (!marks) throw new Error('No card yet. Reload the page.');
+  // "Who is close" counts this card's marks.
+  updateTag(BINGO_TAG);
   return { marks, line: hasLine(marks) };
 }

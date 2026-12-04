@@ -1,11 +1,13 @@
 import { currentGuest } from '@/lib/auth';
-import { loadBingoWinners } from '@/lib/bingo-card';
-import { crawlState } from '@/lib/crawl';
+import { sharedBingoWinners, sharedCrawlState } from '@/lib/poll-cache';
+import { withTiming } from '@/lib/timing';
 
 // Polled every 5 s by guest phones while the tab is visible. Joined guests only.
 // Reading the session cookie makes this run per request, never at build time.
-export async function GET() {
-  if (!(await currentGuest())) return Response.json({ error: 'Join first.' }, { status: 401 });
-  const [crawl, bingoWinners] = await Promise.all([crawlState(), loadBingoWinners()]);
-  return Response.json({ ...crawl, bingoWinners }, { headers: { 'Cache-Control': 'no-store' } });
+export function GET() {
+  return withTiming(async () => {
+    if (!(await currentGuest())) return Response.json({ error: 'Join first.' }, { status: 401 });
+    const [crawl, bingoWinners] = await Promise.all([sharedCrawlState(), sharedBingoWinners()]);
+    return Response.json({ ...crawl, bingoWinners }, { headers: { 'Cache-Control': 'no-store' } });
+  });
 }

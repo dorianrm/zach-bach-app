@@ -1,0 +1,56 @@
+# Performance log
+
+One row per speed change, measured before and after it lands.
+
+## How to measure
+
+Two measures. Record both for each change.
+
+### 1. Supabase requests (local, exact)
+
+`npm run measure:local` (`scripts/count-queries.sh`) builds the app, starts it on port 3040 against local stack 1 with test-only env, and counts the Supabase requests Postgres sees (`pg_stat_statements`: PostgREST runs one `set_config()` per request). It holds the e2e lock. It needs the stacks running and their fixtures loaded (`npm run e2e` once).
+
+- **Per request:** each guest page and poll, one at a time, as a signed-in guest, in the busiest state (teams revealed, bingo and uploads open). A poll here always misses the poll cache.
+- **Per poll under load:** 20 guests polling `/api/state` and `/api/bingo` every 5 s for 15 s.
+
+`POLL_CACHE=off npm run measure:local` measures without the poll cache. To measure code from before a change, run the two `scripts/count-queries.*` files in a worktree of the old commit.
+
+The counts do not depend on the network, so they are the numbers to compare. On Vercel each request is a trip from `iad1` to Supabase in `us-east-1`.
+
+### 2. Server time on the live site (network, noisy)
+
+`npm run measure` (`scripts/measure-latency.sh`) times public URLs, 20 requests each, after one warm-up:
+
+- `/`: the gate page. Vercel serves it from its edge cache near the phone (`x-vercel-cache: HIT`, region `pdx1` only). No function, no database.
+- `/api/health`: a function in `iad1` that runs one Supabase query.
+- `/api/health db`: the `db` part of its `Server-Timing` header (`lib/timing.ts`), the time in Supabase alone.
+
+Server time is time to first byte minus the TLS handshake, so the distance from the phone to the Vercel edge drops out. Run it twice and keep the second run if the first looks noisy.
+
+`/api/state` and `/api/bingo` send `Server-Timing` too. To read it on the live site, open the site on a laptop with the group link, sign in, and look at the request in the browser's network panel (Timing tab). Its call count leaves out reads inside the poll cache, even on a miss: a slow `total` is the sign of a miss.
+
+## Where the app runs
+
+- Vercel functions: `iad1` (Washington DC), the Vercel default.
+- Supabase (real project): `us-east-1` (N. Virginia), confirmed by Dorian on 2026-12-04.
+
+They sit in the same area, so a database call from a function is short. Moving the functions west (`pdx1`) would put every database call on a cross-country trip. Pages chain 3 to 5 calls, so it would be slower, not faster. Moving Supabase west would mean a new project and a data move: not worth it before the weekend.
+
+## Results
+
+### Supabase requests (`npm run measure:local`)
+
+| Date | Change | `/` | `/bingo` | `/crawl` | `/photos` | `/more` | `/api/state` | `/api/bingo` | Per poll, 20 guests |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-04 | Baseline (`595f647`) | 13 | 11 | 11 | 7 | 4 | 9 | 6 | 7.50 |
+| 2026-12-04 | 2. Shared poll cache (2 s) | 13 | 11 | 11 | 7 | 4 | 9 | 6 | 2.48 (-67%) |
+
+Step 2 does not change a single request: a poll that misses the cache makes the same calls as before. It changes what many guests cost together. Of the 2.48, 1 is each guest's own sign-in check, which is never shared. The rest is about one refresh of each copy per second, whatever the number of guests, so the share drops further with all 37 guests.
+
+### Live server time (`npm run measure`)
+
+| Date | Change | Regions | `/` median | `/api/health` median | `/api/health` p90 | Outcome |
+|---|---|---|---|---|---|---|
+| 2026-12-04 | Baseline | pdx1::iad1 | 78 ms | 160 ms | 187 ms | |
+| 2026-12-04 | 1. Match function region to Supabase | pdx1::iad1 | | | | Dropped: already matched (both in N. Virginia) |
+| | 2. Shared poll cache | | | | | To measure after deploy: `/api/state` `total` on a laptop |

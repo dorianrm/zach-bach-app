@@ -403,3 +403,8 @@ A running list of edge cases found while building, and how each one is covered. 
 | Local stack 2 not running | Suite refuses to run and names the stack | Not tested (guard in `e2e/env.ts`) |
 | Migration forgets a grant | Local suite fails with "permission denied", like hosted | Checked by hand in the spike |
 | Traffic flood | Vercel blocks basic floods. Hobby pauses, never bills. | Accepted |
+| Many guests poll at once | One shared copy of the crawl and bingo poll data per Vercel instance, at most 2 s old (`lib/poll-cache.ts`). Supabase requests per poll stay about flat as guests join | Checked by hand (`npm run measure:local`: 7.5 to 2.5 requests per poll with 20 guests) |
+| Dorian awards points or changes bingo, and the poll lands on another Vercel instance | That instance still has the old copy: the change shows up to 2 s later than on the instance that ran the action | Accepted |
+| A guest's first visit to Bingo makes their card | "Who is close" on other phones shows them up to 2 s later. The page itself is not cached, so their own tab shows it at once | Accepted |
+| A copy older than 2 s | Never sent. The poll waits for a fresh read | Checked by hand (direct database write seen on the next poll, 0.9 s later) |
+| E2E tests write to the database and read right after | `E2E_NO_POLL_CACHE=1` turns the poll cache off for the test server only | E2E (full suite) |

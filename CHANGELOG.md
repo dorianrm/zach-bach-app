@@ -11,8 +11,13 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ## 2026-12-04
 
+### Internal
+
+- **Tests:** the API routes report their database calls and time in a `Server-Timing` header, `npm run measure` times the live site, and `docs/performance.md` logs each speed change before and after. (#PR)
+
 ### Changed
 
+- **Crawl:** guest phones share one copy of the crawl and bingo poll data, at most 2 s old, so the weekend's polls use about a third of the Supabase requests. A change from Dorian can reach some phones up to 2 s later. (#PR)
 - **Join:** the name list shows 3 names per row, so every guest fits on one phone screen. Signed out, the Me tab asks "Who are you?". (#47)
 
 ## 2026-12-03

@@ -1,17 +1,25 @@
 'use server';
 
-import { refresh } from 'next/cache';
+import { refresh, updateTag } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
 import { BINGO_MODES, emptyMarks, hasBlackout, hasLine, type BingoMode } from '@/lib/bingo';
 import { getOrCreateCard } from '@/lib/bingo-card';
 import { db } from '@/lib/db';
+import { BINGO_TAG, CRAWL_TAG } from '@/lib/poll-cache';
 
 // What the admin page says after a tap, so Dorian sees the result without scrolling.
 // `at` makes two identical answers in a row still count as new.
 export type AdminResult = { message?: string; at?: number };
 
-const done = (message: string): AdminResult => {
+// Places and the blackout write team points too, so the crawl poll drops its copy as well.
+function refreshPolls() {
   refresh();
+  updateTag(BINGO_TAG);
+  updateTag(CRAWL_TAG);
+}
+
+const done = (message: string): AdminResult => {
+  refreshPolls();
   return { message, at: Date.now() };
 };
 
@@ -27,7 +35,7 @@ export async function setBingoMode(form: FormData): Promise<void> {
   const mode = BINGO_MODES.find((m) => m === form.get('mode'));
   if (!mode) return;
   await saveBingoMode(mode);
-  refresh();
+  refreshPolls();
 }
 
 // A cleared card also ends the guest's call, so it leaves the waiting list. 0010 keeps

@@ -157,6 +157,9 @@ export function serverEnv(slot = SLOT): Record<string, string> {
     PIN_ENCRYPTION_KEY,
     ADMIN_PIN_HASH,
     E2E_INSECURE_COOKIES: '1',
+    // Tests write to the database and read the result right away, which the 2 s poll cache
+    // (lib/poll-cache.ts) would hide.
+    E2E_NO_POLL_CACHE: '1',
     // Guest phones poll every 0.5 s instead of 5 s, so live-update tests wait less.
     NEXT_PUBLIC_POLL_MS: '500',
   };
