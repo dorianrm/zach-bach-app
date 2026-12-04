@@ -393,7 +393,7 @@ test('the roll: newest photo as a big card, tag counts, a wall, and the add butt
   await expect(page.getByRole('region', { name: 'Newest photo' })).toHaveCount(0);
 });
 
-test('an older photo is still the big card, with its exact upload time', async ({ page }) => {
+test('an older photo is still the big card, with its exact upload time', { tag: '@one-device' }, async ({ page }) => {
   const dataUrl = await page.evaluate(() => {
     const canvas = Object.assign(document.createElement('canvas'), { width: 40, height: 30 });
     canvas.getContext('2d')!.fillRect(0, 0, 40, 30);

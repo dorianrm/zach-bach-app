@@ -28,17 +28,6 @@ test('first visit sets a PIN, and a mismatch is caught', async ({ page }) => {
   await expectSignedInAs(page, 'Alex Weirth');
 });
 
-test('a second phone signs in with the same PIN', async ({ page, browser }, testInfo) => {
-  await signIn(page, 'Alex Weirth');
-  await expectSignedInAs(page, 'Alex Weirth');
-
-  const phone2 = await secondPhone(browser, testInfo);
-  await expectSignedInAs(phone2, null);
-  await join(phone2, 'Alex Weirth', '1234');
-  await expectSignedInAs(phone2, 'Alex Weirth');
-  await phone2.context().close();
-});
-
 test('5 wrong PINs lock the name, even for the right PIN', async ({ browser }, testInfo) => {
   await setPin('Benjamin Burton', '2468');
   // Starts at 3 wrong tries. The 4th must not lock, the 5th must.
@@ -73,18 +62,16 @@ test('a visitor sent to join by a tab can then open that tab', async ({ page }) 
   await setPin('Chris Acosta', '1111');
   const tab = (name: RegExp) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name });
   await page.goto('/');
-  await page.waitForTimeout(1500); // A person reads first, so the page finishes loading.
+  // The tab bar's prefetches must land first: they hold the redirect to /join. Plan does not poll.
+  await page.waitForLoadState('networkidle');
   await tab(/^Bingo/).click();
   await expect(page).toHaveURL('/join?next=%2Fbingo');
-  await page.waitForTimeout(1500); // A person reads first, so the page finishes loading.
   await tab(/^Crawl/).click();
   await expect(page).toHaveURL('/join?next=%2Fcrawl');
-  await page.waitForTimeout(1500); // A person reads first, so the page finishes loading.
   await page.getByRole('button', { name: 'Chris Acosta', exact: true }).click();
   await page.getByLabel('Your PIN').fill('1111');
   await submitAction(page, 'Join');
   await expect(page).toHaveURL('/crawl');
-  await page.waitForTimeout(1500); // A person reads first, so the page finishes loading.
 
   await tab(/^Bingo/).click();
   await expect(page.getByRole('list', { name: 'Your bingo card' })).toBeVisible();
@@ -143,8 +130,11 @@ test('sign out on Me clears the session and shows the name grid', async ({ page 
 });
 
 test('change PIN checks the current PIN and signs out other phones', async ({ page, browser }, testInfo) => {
+  // A second phone starts signed out and signs in with the same PIN.
   await signIn(page, 'Alex Weirth');
+  await expectSignedInAs(page, 'Alex Weirth');
   const phone2 = await secondPhone(browser, testInfo);
+  await expectSignedInAs(phone2, null);
   await join(phone2, 'Alex Weirth', '1234');
   await expectSignedInAs(phone2, 'Alex Weirth');
 

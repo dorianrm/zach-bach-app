@@ -21,6 +21,14 @@ export async function join(page: Page, name: string, pin: string, opts: { setup?
     await page.getByLabel('Your PIN').fill(pin);
   }
   await submitAction(page, opts.setup ? 'Set PIN' : 'Join');
+  // A right PIN ends with a full page load away from /join (JoinForm.tsx), a wrong one with a
+  // message. Wait for either, or the test's next goto races that page load and loses.
+  await expect(async () => {
+    const left = !new URL(page.url()).pathname.startsWith('/join');
+    const said = await page.locator('form p[aria-live]').innerText({ timeout: 100 }).catch(() => '');
+    expect(left || said.trim() !== '').toBe(true);
+  }).toPass();
+  await page.waitForLoadState();
 }
 
 // Signs a guest in without the /join form: stores their PIN and sets a signed session cookie.

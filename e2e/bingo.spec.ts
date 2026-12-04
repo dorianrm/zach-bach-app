@@ -28,7 +28,7 @@ const spills = (page: Page) =>
 // Other files visit /bingo without a reset, so a test that hides or locks bingo opens it again.
 test.afterEach(() => setBingoMode('open'));
 
-test('a line still asks for Dorian while a lower place is free, even with 3rd given', async ({ page }) => {
+test('a line still asks for Dorian while a lower place is free, even with 3rd given', { tag: '@one-device' }, async ({ page }) => {
   // 3rd given by hand early, 1st and 2nd free: Alex's line can still win.
   await giveEmptyCard('Benjamin Burton');
   await assignBingoPlace('Benjamin Burton', 3);
@@ -433,7 +433,7 @@ test("Zach's line and blackout points go to his own team", { tag: '@one-device' 
   expect(await blackoutAwards()).toEqual([{ team_id: 'gray', points: 3, note: 'Bingo blackout: Zach Luis' }]);
 });
 
-test('4 blackout claims at the same moment give exactly one blackout', async () => {
+test('4 blackout claims at the same moment give exactly one blackout', { tag: '@one-device' }, async () => {
   const names = ['Dorian Raboy', 'Alex Weirth', 'Benjamin Burton', 'Chris Acosta'];
   for (const name of names) await giveFullCard(name);
   const won = await Promise.all(names.map((name) => claimBingoBlackout(name)));
@@ -446,7 +446,7 @@ test('4 blackout claims at the same moment give exactly one blackout', async () 
   expect(await blackoutAwards()).toHaveLength(1);
 });
 
-test('a line winner can also win the blackout, and a guest with no team gets no blackout award', async () => {
+test('a line winner can also win the blackout, and a guest with no team gets no blackout award', { tag: '@one-device' }, async () => {
   await giveFullCard('Alex Weirth');
   expect(await claimBingoPlace('Alex Weirth')).toBe(1);
   expect(await claimBingoBlackout('Alex Weirth')).toBe(true);
