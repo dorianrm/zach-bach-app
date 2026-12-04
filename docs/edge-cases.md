@@ -381,6 +381,10 @@ A running list of edge cases found while building, and how each one is covered. 
 |---|---|---|
 | Phone has Reduce Motion on | No fades, flips, glow pulse, confetti or photo morph. Everything still works | E2E (the suite runs with Reduce Motion on) |
 | Browser without view transitions (iOS before 18.2) | Hard cut between tabs, photo opens without the morph | Accepted |
+| Tab tap with motion on | Client navigation (`next/link`): the pill slides to the new tab (`<ViewTransition name="tab-pill" default="none">`) | Checked by hand (probe: the pill animation runs on a tab switch) |
+| Bingo tap, poll or other in-page update with motion on | No page-wide view transition. Only the tab pill has a name, and `default="none"` keeps it still unless it moves to another page | E2E (confetti test, 18 runs), Checked by hand (probe: 0 view transitions from 3 taps, was 3) |
+| A page's streamed content appears after the fallback | One soft cross-fade, once per page | Accepted |
+| Each full page load | Prefetches the other tabs' shells (8 requests, no Supabase call), each one through `proxy.ts` | Checked by hand (`npm run measure:local`) |
 | Countdown before the page's script runs | The tiles show dashes at the same size, so the header does not jump | Not tested |
 | Countdown once the first card starts | Line is gone | E2E |
 | Bingo tap that finishes a new line | Line glows, one confetti burst, then it clears | E2E |

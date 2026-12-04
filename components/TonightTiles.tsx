@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Tonight } from '@/lib/tonight';
 
 const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
@@ -13,10 +14,10 @@ const label = 'text-[11px] font-semibold uppercase tracking-[0.14em] text-muted'
 export function TonightTiles({ tonight }: { tonight: Tonight | null }) {
   if (!tonight) {
     return (
-      <a href="/join?next=%2F" className={`${tile} items-start`}>
+      <Link href="/join?next=%2F" className={`${tile} items-start`}>
         <span className={label}>Your weekend</span>
         <span className="text-[15px] font-semibold">Sign in to see your team, your bingo card and the latest photos.</span>
-      </a>
+      </Link>
     );
   }
   const { squad, bingo, photo, photosOpen } = tonight;
@@ -27,7 +28,7 @@ export function TonightTiles({ tonight }: { tonight: Tonight | null }) {
   return (
     <div className="grid grid-cols-2 gap-3">
       {squad && (
-        <a
+        <Link
           href="/crawl"
           aria-label={`${squad.name}: ${squad.final ? 'finished ' : ''}${ordinal(squad.place)} with ${squad.total} points`}
           className={`${tile} ${half}`}
@@ -45,10 +46,10 @@ export function TonightTiles({ tonight }: { tonight: Tonight | null }) {
               <span key={i} className="h-1.5 rounded-full" style={{ width: `${Math.max(4, b.pct)}%`, background: b.color }} />
             ))}
           </span>
-        </a>
+        </Link>
       )}
       {bingo && (
-        <a
+        <Link
           href="/bingo"
           aria-label={`Bingo: best line ${bingo.best} of 5`}
           className={
@@ -85,10 +86,10 @@ export function TonightTiles({ tonight }: { tonight: Tonight | null }) {
                   ? '1 away from bingo'
                   : `${5 - bingo.best} to go`}
           </span>
-        </a>
+        </Link>
       )}
       {photo ? (
-        <a
+        <Link
           href="/photos"
           className="relative col-span-2 flex min-h-[170px] items-end overflow-hidden rounded-xl bg-card text-hero-text no-underline"
         >
@@ -103,12 +104,12 @@ export function TonightTiles({ tonight }: { tonight: Tonight | null }) {
               {photo.count} {photo.count === 1 ? 'photo' : 'photos'}
             </span>
           </span>
-        </a>
+        </Link>
       ) : (
-        <a href="/photos" className={`${tile} col-span-2`}>
+        <Link href="/photos" className={`${tile} col-span-2`}>
           <span className={label}>Photos</span>
           <span className="text-[15px] font-semibold">{photosOpen ? 'No photos yet. Add the first one.' : 'Photos open soon.'}</span>
-        </a>
+        </Link>
       )}
     </div>
   );

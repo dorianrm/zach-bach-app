@@ -122,15 +122,16 @@ body {
   color: var(--color-text);
 }
 
-/* Tabs are plain links, so each tap loads a new page. This cross-fades the pages instead of a
-   hard cut. Browsers without support keep the hard cut. */
+/* Cross-fades pages instead of a hard cut. Tabs are Links (client navigation), which React runs
+   as a view transition. The rule below covers the links that still load a new page. Browsers
+   without support keep the hard cut. */
 @view-transition {
   navigation: auto;
 }
 ::view-transition-group(root) {
   animation-duration: 200ms;
 }
-/* The active-tab pill slides from the old tab to the new one. */
+/* The active-tab pill slides from the old tab to the new one (<ViewTransition name="tab-pill">). */
 ::view-transition-group(tab-pill) {
   animation-duration: 280ms;
   animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);

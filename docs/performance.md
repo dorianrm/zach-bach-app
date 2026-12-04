@@ -12,6 +12,7 @@ Two measures. Record both for each change.
 
 - **Per request:** each guest page and poll, one at a time, as a signed-in guest, in the busiest state (teams revealed, bingo and uploads open). A poll here always misses the poll cache.
 - **Time with 50 ms per call:** the same requests through `scripts/slow-proxy.mjs`, which adds 50 ms to every Supabase call. Calls in a row add up and calls in parallel do not, so the time shows how many calls a request waits for one after another. Local calls take about 1 ms, which hides that. `TRACE=1` prints when each call starts, and `PATHS=/,/bingo` measures only those pages.
+- **Tab switch:** iPhone 16 (WebKit) and Pixel 9 (Chromium), through the 50 ms proxy, tapping round every tab. Two times from the tap. **Shell**: the new page is on screen with its tab marked current. **Content**: no "Loading…" left. React keeps a fallback on screen for about 300 ms before it shows the content, so content has a floor near 350 ms however fast the data is. It also counts what one view of Me sends to the app (prefetches included) and to Supabase. `NAV=0` skips this part.
 - **Per poll under load:** 20 guests polling `/api/state` and `/api/bingo` every 5 s for 15 s.
 
 `POLL_CACHE=off npm run measure:local` measures without the poll cache. To measure code from before a change, run the two `scripts/count-queries.*` files in a worktree of the old commit.
@@ -71,6 +72,17 @@ Step 4 starts reads as soon as nothing they need is missing:
 Step 2 does not change a single request: a poll that misses the cache makes the same calls as before. It changes what many guests cost together. Of the 2.48, 1 is each guest's own sign-in check, which is never shared. The rest is about one refresh of each copy per second, whatever the number of guests, so the share drops further with all 37 guests.
 
 Step 3 reads every row of `settings` once per page render (`lib/settings.ts`), instead of one read per key. Before it, `/` read `settings` 7 times: the tab bar, the Plan view switch, the itinerary edits, bingo, and the live tiles' crawl, bingo and uploads switches. On Vercel each saved read is one trip from `iad1` to Supabase. Most of them ran in parallel, so the page gets faster by less than the count drops, but the Supabase load drops by the full count.
+
+### Tab switch (`npm run measure:local`, 50 ms per Supabase call)
+
+| Date | Change | iPhone shell | iPhone content | Pixel shell | Pixel content | One view of Me |
+|---|---|---|---|---|---|---|
+| 2026-12-04 | After step 4 (plain `<a>`) | 160 to 171 ms | 368 to 380 ms | 149 to 151 ms | 355 to 359 ms | 12 requests to the app, 2 Supabase |
+| 2026-12-04 | 5. Tabs as `next/link` | 50 to 55 ms (-67%) | 367 to 375 ms | 62 to 65 ms (-58%) | 380 to 383 ms | 25 requests to the app (8 prefetch), 2 Supabase |
+
+Step 5 turns a tab tap into a client navigation: the new page's shell shows at once from the prefetch, and only its data comes from the server. A plain link loaded a whole new document first. On this Mac that costs about 100 ms. On a phone over cell data it costs more, a network trip for the HTML and a fresh start of the page's script, so the real gain is larger. The content time does not move, because of React's 300 ms floor.
+
+The cost: each full page load now prefetches the other tabs' shells, 8 requests. They are prerendered, so they never reach Supabase, but each one passes `proxy.ts`, which Vercel counts as an invocation. Full page loads are now rare (opening the app), and tab switches send one request instead of a document and its files. Check the Functions invocations in the Vercel usage page after the deploy.
 
 ### Live server time (`npm run measure`)
 

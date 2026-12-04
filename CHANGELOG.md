@@ -20,6 +20,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 - **Crawl:** guest phones share one copy of the crawl and bingo poll data, at most 2 s old, so the weekend's polls use about a third of the Supabase requests. A change from Dorian can reach some phones up to 2 s later. (#PR)
 - **UI:** every page reads Dorian's switches in one database call instead of one per switch, so Plan makes 7 database calls instead of 13. (#PR)
 - **UI:** Plan and Bingo load in about half the time, and the live polls answer sooner: database reads that waited for each other now run together. A return visit to Bingo no longer writes to the database. (#PR)
+- **UI:** tapping a tab swaps the page in place instead of loading a new one, so the next tab shows in about a third of the time. The pill still slides to the new tab. (#PR)
 - **Join:** the name list shows 3 names per row, so every guest fits on one phone screen. Signed out, the Me tab asks "Who are you?". (#47)
 
 ## 2026-12-03
