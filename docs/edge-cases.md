@@ -208,7 +208,6 @@ A running list of edge cases found while building, and how each one is covered. 
 | Save fails (no signal) | The tap is undone on screen, "Not saved. Check your signal and tap again." | Not tested |
 | Free center | Always marked, not a button. The server and the database refuse to change it. | E2E, Unit |
 | Position out of range or not a number | Refused by the server action | Unit |
-| Guest who does not play (`plays_bingo = false`) | No card, and the action refuses the guest. Sees the podium and "Who is close" with no "You" row. No real guest is set up like this since Dec 3: the e2e fixture Pat Quinn covers it. | E2E |
 | Zach plays (`is_groom`) | Same as any guest, on his own team. His card shows `zachTiles`: his own text for the 8 Zach tiles, at the same indexes. Dorian's card check shows the same text. | E2E |
 | Zach's line or blackout | Points go to his own team, like any guest | E2E |
 | Zach's tiles at phone size | No tile text spills out of its square, "Deep bow to thank someone for coming" (36 characters) included | E2E |
@@ -295,7 +294,6 @@ A running list of edge cases found while building, and how each one is covered. 
 | Dorian hides bingo while a guest has the card open | Tap is refused and not saved. Page goes back to "opens soon" on the next poll | E2E |
 | "Clear all bingo" after Dorian opened it to test | Bingo is Hidden again | E2E |
 | Bingo switch on a 375 to 412 point phone | Hidden, Open and Locked in one row | E2E |
-| Guest who does not play, while bingo is Hidden or Locked | "Bingo opens at Friday dinner." like everyone, or the winners with "Bingo is over." | Not tested |
 | Guest who already has a card, after Dorian hides bingo | Plan hides the bingo ring, like the Bingo tab | Not tested |
 
 ## Tab bar
@@ -347,7 +345,6 @@ A running list of edge cases found while building, and how each one is covered. 
 | Visitor not signed in, during the weekend | One tile asks them to sign in | E2E |
 | Teams not revealed, or guest with no team | No team tile. The bingo tile takes the full row, so there is no gap | E2E (not revealed), Not tested (no team) |
 | No bingo card yet (Bingo tab never opened) | No bingo tile. Plan never creates a card | Not tested |
-| Guest who does not play bingo, teams revealed | The team tile takes the full row | Not tested |
 | Crawl Locked (final) | The team tile says "Your team · Final", and screen readers hear "finished 1st" | E2E |
 | Bingo Locked | The bingo tile says "Bingo is over" in place of "N to go". "Bingo!" stays for a guest with a line | E2E |
 | Photos Hidden | The photos tile says "Photos open soon." and shows no photo, like the closed gallery | E2E |

@@ -435,7 +435,7 @@ If missed: printed bingo cards, scored on paper at dessert.
 
 - First visit: the server shuffles the 24 tile indexes and saves `tile_order`.
 - Position 12 (the center) is the free square, always marked.
-- Guests with `plays_bingo = false` (Zach) see the winners banner only (T7).
+- Every guest plays, Zach included (`is_groom`, `0012`: his card shows `zachTiles`). `plays_bingo` was dropped in `0013`.
 - `tile_order` stores indexes. After cards exist, edit tile text only, never the order or count.
 - Long tile text: small font, up to 4 lines per tile. Tune while building.
 - Every card uses the same 24 tiles. A larger pool (24 of N per card) was simulated and did not change the pace or pileups, and it would leave the best tiles off some cards.
