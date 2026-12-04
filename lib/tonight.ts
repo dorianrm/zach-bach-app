@@ -26,9 +26,13 @@ export type Tonight = { squad: SquadTile | null; bingo: BingoTile | null; photo:
 // teams not revealed, bingo Hidden, or no photos. Each tile
 // follows its admin switch, like the tab bar's "Soon" badges.
 export async function loadTonight(me: Guest): Promise<Tonight> {
-  const [squad, bingo, photos] = await Promise.all([loadSquad(me), loadBingo(me), uploadMode()]);
-  const photosOpen = photos !== 'hidden';
-  return { squad, bingo, photo: photosOpen ? await loadLatestPhoto() : null, photosOpen };
+  // The photo waits only for its switch, not for the squad and bingo reads.
+  const photos = uploadMode().then(async (mode) => {
+    const open = mode !== 'hidden';
+    return { open, latest: open ? await loadLatestPhoto() : null };
+  });
+  const [squad, bingo, { open, latest }] = await Promise.all([loadSquad(me), loadBingo(me), photos]);
+  return { squad, bingo, photo: latest, photosOpen: open };
 }
 
 async function loadSquad(me: Guest): Promise<SquadTile | null> {

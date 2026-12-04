@@ -21,10 +21,9 @@ export default function PhotosPage(props: PageProps<'/photos'>) {
 }
 
 async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photos'>['searchParams'] }) {
-  const me = await requireGuest('/photos');
+  const [me, { mode, open }] = await Promise.all([requireGuest('/photos'), uploadStatus()]);
   // Before Dorian opens uploads: no gallery, no tags and no counts, like Bingo and Crawl.
   // No photo leaves the server, so a test photo left behind stays out of sight.
-  const { mode, open } = await uploadStatus();
   if (mode === 'hidden') {
     return (
       <>

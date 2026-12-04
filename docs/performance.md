@@ -11,6 +11,7 @@ Two measures. Record both for each change.
 `npm run measure:local` (`scripts/count-queries.sh`) builds the app, starts it on port 3040 against local stack 1 with test-only env, and counts the Supabase requests Postgres sees (`pg_stat_statements`: PostgREST runs one `set_config()` per request). It holds the e2e lock. It needs the stacks running and their fixtures loaded (`npm run e2e` once).
 
 - **Per request:** each guest page and poll, one at a time, as a signed-in guest, in the busiest state (teams revealed, bingo and uploads open). A poll here always misses the poll cache.
+- **Time with 50 ms per call:** the same requests through `scripts/slow-proxy.mjs`, which adds 50 ms to every Supabase call. Calls in a row add up and calls in parallel do not, so the time shows how many calls a request waits for one after another. Local calls take about 1 ms, which hides that. `TRACE=1` prints when each call starts, and `PATHS=/,/bingo` measures only those pages.
 - **Per poll under load:** 20 guests polling `/api/state` and `/api/bingo` every 5 s for 15 s.
 
 `POLL_CACHE=off npm run measure:local` measures without the poll cache. To measure code from before a change, run the two `scripts/count-queries.*` files in a worktree of the old commit.
@@ -45,6 +46,25 @@ They sit in the same area, so a database call from a function is short. Moving t
 | 2026-12-04 | Baseline (`595f647`) | 13 | 11 | 11 | 7 | 4 | 9 | 6 | 7.50 |
 | 2026-12-04 | 2. Shared poll cache (2 s) | 13 | 11 | 11 | 7 | 4 | 9 | 6 | 2.48 (-67%) |
 | 2026-12-04 | 3. One settings read per request | 7 (-46%) | 8 (-27%) | 7 (-36%) | 3 (-57%) | 2 (-50%) | 8 | 6 | 2.30 |
+| 2026-12-04 | 4. Fewer waits | 7 | 7 | 7 | 3 | 2 | 8 | 6 | 2.40 |
+
+The per-poll number moves by about 0.1 between runs, so 2.30 and 2.40 are the same.
+
+### Time with 50 ms per Supabase call (`npm run measure:local`)
+
+| Date | Change | `/` | `/bingo` | `/crawl` | `/photos` | `/more` | `/api/state` | `/api/bingo` |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-04 | After step 3 | 280 ms | 281 ms | 155 ms | 148 ms | 85 ms | 205 ms | 200 ms |
+| 2026-12-04 | 4. Fewer waits | 156 ms (-44%) | 154 ms (-45%) | 156 ms | 150 ms | 83 ms | 147 ms (-28%) | 129 ms (-36%) |
+
+About 50 ms of each time is the app itself, so 150 ms is about 2 calls in a row.
+
+Step 4 starts reads as soon as nothing they need is missing:
+
+- **Plan:** the live tiles sit in a Suspense boundary inside the Plan content, so their guest read started only after the settings read. `preloadGuest()` starts it with the page. The latest photo waited for the squad and bingo reads, and now waits only for the uploads switch.
+- **Bingo:** a visit was guest, mode, insert, read, then winners, in a row. Now the guest and the mode go together, then the card, winners, "Who is close" and the blackout. Only a first visit inserts the card and reads "Who is close" again. A returning visit no longer writes, so it makes one request fewer.
+- **Polls:** the guest check runs alongside the data instead of before it. Nothing is sent without a guest.
+- **Crawl and Photos** stay at 2 calls in a row: their data waits for the switch that hides it (teams revealed, uploads open). The guest check already ran alongside that.
 
 `VERBOSE=1 npm run measure:local` lists the queries behind each count.
 

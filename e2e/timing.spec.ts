@@ -24,8 +24,10 @@ test('the polled API routes report their database calls', { tag: '@one-device' }
   expect(dbCalls(await request.get('/api/health'), '/api/health')).toBe(1);
 
   await enter(page);
-  // A refused poll still reports. With no session cookie, the guest check needs no call.
-  expect(dbCalls(await page.request.get('/api/state'), '/api/state, signed out')).toBe(0);
+  // A refused poll still reports. Its data read starts alongside the guest check, and is dropped.
+  const refused = await page.request.get('/api/state');
+  expect(refused.status()).toBe(401);
+  dbCalls(refused, '/api/state, signed out');
 
   await signIn(page, 'Alex Weirth');
   await setBingoMode('hidden');

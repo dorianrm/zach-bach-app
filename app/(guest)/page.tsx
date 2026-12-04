@@ -8,7 +8,7 @@ import { PageShell } from '@/components/PageShell';
 import { PhaseSwitch } from '@/components/PhaseSwitch';
 import { TonightTiles } from '@/components/TonightTiles';
 import { cards as contentCards, type Card } from '@/content/itinerary';
-import { currentGuest } from '@/lib/auth';
+import { currentGuest, preloadGuest } from '@/lib/auth';
 import { bingoMode } from '@/lib/bingo-card';
 import { googleCalendarUrl } from '@/lib/ics';
 import { loadItinerary } from '@/lib/itinerary-edits';
@@ -56,6 +56,8 @@ async function PlanCalendar() {
 }
 
 async function PlanContent() {
+  // The live tiles below need the guest, and render only after this part. Start it now.
+  preloadGuest();
   const [{ cards, lastUpdated }, bingo] = await Promise.all([loadItinerary(), bingoMode()]);
   // Before (and after) the weekend: the full itinerary. During it: the live view.
   return (
