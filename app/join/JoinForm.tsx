@@ -14,13 +14,14 @@ export function JoinForm({ guests, next }: { guests: Option[]; next: string }) {
 
   if (!picked) {
     return (
-      <ul className="grid grid-cols-2 gap-3">
+      // Three columns, so all 15 names fit on one phone screen without scrolling.
+      <ul className="grid grid-cols-3 gap-3">
         {guests.map((g) => (
           <li key={g.id}>
             <button
               type="button"
               onClick={() => setPicked(g)}
-              className="min-h-14 w-full rounded-xl bg-card px-4 text-left text-base font-semibold text-text focus-visible:outline-2 focus-visible:outline-link"
+              className="min-h-14 w-full rounded-xl bg-card px-2 text-center text-base font-semibold text-text focus-visible:outline-2 focus-visible:outline-link"
             >
               {g.name}
             </button>

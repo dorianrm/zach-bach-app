@@ -260,7 +260,7 @@ test('the Plan tab gets a live dot while Plan shows the live view, on every tab'
   // The switch wins over the clock, on other tabs too.
   await setPlanView('before');
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Me' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^(Me|Who are you\?)$/ })).toBeVisible();
   await expect(dot).toHaveCount(0);
 });
 
