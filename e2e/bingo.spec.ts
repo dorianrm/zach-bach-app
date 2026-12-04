@@ -19,6 +19,12 @@ async function tileTexts(page: Page) {
   return tiles(page).allTextContents();
 }
 
+// Tile texts that spill out of their square. Empty when every tile fits.
+const spills = (page: Page) =>
+  tiles(page).evaluateAll((els) =>
+    els.filter((el) => el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth).map((el) => el.textContent),
+  );
+
 // Other files visit /bingo without a reset, so a test that hides or locks bingo opens it again.
 test.afterEach(() => setBingoMode('open'));
 
@@ -114,6 +120,8 @@ test('a card has 24 tiles and a marked free center', async ({ page }) => {
   await expect(tiles(page)).toHaveCount(24);
   await expect(card(page).getByText('Free', { exact: true })).toBeVisible();
   await expect(card(page).getByRole('button', { pressed: true })).toHaveCount(0);
+  // Every tile's text fits its square, the longest ones included.
+  expect(await spills(page)).toEqual([]);
 });
 
 test('two guests get different layouts, and a reload keeps the same one', async ({ page, browser }, testInfo) => {
@@ -188,10 +196,7 @@ test("Zach's card has his own text for the Zach tiles, and every tile fits its s
   expect(texts).toContain('Hug someone from every team');
   expect(texts).not.toContain('Give Zach a hug');
   // No tile text spills out of its square, the longest Zach tile included.
-  const spills = await tiles(page).evaluateAll((els) =>
-    els.filter((el) => el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth).map((el) => el.textContent),
-  );
-  expect(spills).toEqual([]);
+  expect(await spills(page)).toEqual([]);
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-bingo-zach.png` });
 });
 
