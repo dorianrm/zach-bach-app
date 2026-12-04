@@ -13,6 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Fixed
 
+- **Join:** a burst of parallel PIN tries can no longer get past the 5-try lock, and a crafted `/join?next=` link can no longer send a guest to another site after sign-in. Also fixed: a guest's open Bingo card now drops its marks when Dorian clears it, bingo confirms no longer change points once the crawl is Locked, and a `;` in a Plan place no longer breaks the calendar file. Migration `0014`. (#TBD)
 - **Join:** after joining from a tab such as Crawl, tapping a tab seen while signed out, such as Bingo, opens it on the first tap instead of going back to sign-in. (#48)
 
 ### Internal
