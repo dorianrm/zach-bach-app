@@ -194,6 +194,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Admin window ended, Dorian taps Hide | PIN prompt, then back to `/photos` | Not tested |
 | Tag select on iPhone | 44 points tall (WebKit ignores `min-height` on `<select>`) | E2E (screenshot) |
 | Test photos left from phone checks | "Delete all photos" on Photos admin, two taps, also removes stray files | E2E |
+| "Delete all photos" with more than 1000 files in one guest folder (500+ photos) | Storage lists 1000 names per call, so the folder is read and emptied 1000 at a time until nothing is left | E2E (1003 files) |
 | Dorian blocks a guest from uploading | Guest sees "Uploads are paused." (the same as Locked, so they are not singled out), no picker. While Hidden they see "Photos open when the weekend starts." like everyone. Their photos stay up. Others still upload | E2E |
 | Dorian unblocks the guest | Picker back on their next load | E2E |
 | Guest blocked mid-upload | `savePhoto` refuses, the photo is not added (files stay as strays, cleared by "Delete all photos") | Not tested |

@@ -41,16 +41,27 @@ export async function deleteAllPhotos(): Promise<void> {
   if (rows.error) throw rows.error;
 
   const bucket = db().storage.from(BUCKET);
-  const folders = await bucket.list('', { limit: 1000 });
-  if (folders.error) throw folders.error;
-  for (const folder of folders.data) {
-    const files = await bucket.list(folder.name, { limit: 1000 });
-    if (files.error) throw files.error;
-    const paths = files.data.map((f) => `${folder.name}/${f.name}`);
-    if (paths.length > 0) {
-      const removed = await bucket.remove(paths);
+  for (const folder of await listAll(bucket, '')) {
+    const paths = (await listAll(bucket, folder)).map((name) => `${folder}/${name}`);
+    // Storage removes up to 1000 files per call.
+    for (let i = 0; i < paths.length; i += LIST_PAGE) {
+      const removed = await bucket.remove(paths.slice(i, i + LIST_PAGE));
       if (removed.error) throw removed.error;
     }
   }
   refresh();
+}
+
+// Storage lists at most 1000 names per call, and a guest folder holds 2 files per photo.
+const LIST_PAGE = 1000;
+
+// Every name in a folder ('' for the guest folders at the top), one page at a time.
+async function listAll(bucket: ReturnType<ReturnType<typeof db>['storage']['from']>, folder: string): Promise<string[]> {
+  const names: string[] = [];
+  for (;;) {
+    const page = await bucket.list(folder, { limit: LIST_PAGE, offset: names.length });
+    if (page.error) throw page.error;
+    names.push(...page.data.map((f) => f.name));
+    if (page.data.length < LIST_PAGE) return names;
+  }
 }

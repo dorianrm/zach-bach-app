@@ -95,15 +95,24 @@ export async function resetCrawl() {
 export async function resetPhotos() {
   check('delete photos', (await db.from('photos').delete().not('id', 'is', null)).error);
   const bucket = db.storage.from('photos');
-  const folders = await bucket.list('', { limit: 1000 });
-  check('list folders', folders.error);
-  // Lists every folder at the same time, then removes all files in one call.
-  const lists = await Promise.all((folders.data ?? []).map((folder) => bucket.list(folder.name, { limit: 1000 })));
-  const paths = lists.flatMap((files, i) => {
-    check('list files', files.error);
-    return (files.data ?? []).map((f) => `${folders.data![i].name}/${f.name}`);
-  });
-  if (paths.length > 0) check('remove files', (await bucket.remove(paths)).error);
+  // Lists every folder at the same time, then removes the files 1000 at a time (the Storage limit).
+  const folders = await listAll('');
+  const lists = await Promise.all(folders.map((folder) => listAll(folder)));
+  const paths = lists.flatMap((names, i) => names.map((name) => `${folders[i]}/${name}`));
+  for (let i = 0; i < paths.length; i += 1000) {
+    check('remove files', (await bucket.remove(paths.slice(i, i + 1000))).error);
+  }
+}
+
+// Every name in a folder of the test bucket. Storage lists at most 1000 per call.
+async function listAll(folder: string): Promise<string[]> {
+  const names: string[] = [];
+  for (;;) {
+    const page = await db.storage.from('photos').list(folder, { limit: 1000, offset: names.length });
+    check('list files', page.error);
+    names.push(...page.data!.map((f) => f.name));
+    if (page.data!.length < 1000) return names;
+  }
 }
 
 // The organizer's Plan view switch (settings.plan_view).
@@ -275,9 +284,20 @@ export async function seedPhotoRows(name: string, count: number) {
 
 // Every file in a guest's folder in the test bucket.
 export async function filesOf(name: string): Promise<string[]> {
-  const { data, error } = await db.storage.from('photos').list(await guestId(name), { limit: 1000 });
-  check('list files', error);
-  return data!.map((f) => f.name);
+  return listAll(await guestId(name));
+}
+
+// Bare files in a guest's folder with no gallery row, as a stuck or cut-off upload leaves them.
+export async function seedFiles(name: string, count: number) {
+  const guest = await guestId(name);
+  const bucket = db.storage.from('photos');
+  for (let i = 0; i < count; i += 50) {
+    await Promise.all(
+      Array.from({ length: Math.min(50, count - i) }, async () =>
+        check('upload', (await bucket.upload(`${guest}/${randomUUID()}.jpg`, Buffer.from('x'), { contentType: 'image/jpeg' })).error),
+      ),
+    );
+  }
 }
 
 export async function fileExists(path: string): Promise<boolean> {

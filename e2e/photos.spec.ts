@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { teaser } from '../content/photos';
-import { fileExists, fileSize, filesOf, photosOf, resetPhotos, resetPins, seedPhoto, seedPhotoRows, setUploadBlocked, setUploadMode } from './db';
+import { fileExists, fileSize, filesOf, photosOf, resetPhotos, resetPins, seedFiles, seedPhoto, seedPhotoRows, setUploadBlocked, setUploadMode } from './db';
 import { testDb } from './env';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
 
@@ -389,6 +389,8 @@ test('Dorian clears every test photo from Photos admin', async ({ page }) => {
   const jpeg = (await cameraPhoto(page, 'x.jpg', '#2d4f9e', '2026:12:18 19:05:31')).buffer;
   const a = await seedPhoto('Alex Weirth', jpeg, { caption: 'Test 1' });
   await seedPhoto('Benjamin Burton', jpeg, { caption: 'Test 2', hidden: true });
+  // Past the 1000 names Storage lists per call: the rest must go too.
+  await seedFiles('Alex Weirth', 1001);
 
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/photos');
@@ -397,6 +399,7 @@ test('Dorian clears every test photo from Photos admin', async ({ page }) => {
   await submitAction(page, 'Yes, delete all 2');
   await expect(page.getByText('0 photos in the gallery.')).toBeVisible();
   expect(await fileExists(a.path)).toBe(false);
+  expect(await filesOf('Alex Weirth')).toEqual([]);
   await page.goto('/photos');
   await expect(page.getByText('No photos yet.')).toBeVisible();
 });
