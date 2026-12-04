@@ -32,3 +32,19 @@ export const bingoTiles: string[] = [
   'Learn how a guest met Zach',
   'Pick a cut for a guest',
 ];
+
+// Zach's card: the same 24 tiles, but the 8 that are about Zach get his own text, at the same
+// index. Keys are indexes into bingoTiles (0-based, so tile 1 in docs/bingo-tiles.md is 0).
+// Same rule as above: once cards exist, edit the text only.
+const zachSwaps: Record<number, string> = {
+  0: 'Hug someone from every team', // Give Zach a hug
+  1: 'Deep bow to thank someone for coming', // Toast Zach with a memory
+  2: 'Take a selfie with the entire table', // Take a Zach selfie, post to Photos
+  3: 'Post an old photo of you and a guest', // Post an old Zach photo to Photos
+  4: 'A guest picks your next cut', // Zach picks your next cut of meat
+  5: 'Get a stranger to guess the groom', // Get a stranger to toast Zach
+  21: 'Order a drink someone suggests', // Order a drink Zach suggests
+  22: 'Ask a guest for marriage advice', // Learn how a guest met Zach
+};
+
+export const zachTiles: string[] = bingoTiles.map((tile, i) => zachSwaps[i] ?? tile);
