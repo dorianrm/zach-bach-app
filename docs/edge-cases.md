@@ -277,6 +277,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Line winner blacks out | Keeps the line place and also gets the blackout | E2E |
 | Second full card after a confirmed blackout | No "Check blackout", no points | E2E |
 | Two blackout confirms at the same moment | Table lock gives it to one. Unique index on `blackout_at` is the backstop. | E2E (4 claims at once) |
+| Dorian takes back a blackout while another full card is confirmed at the same moment | The take-back clears the blackout and undoes its +3 in one locked step (`remove_bingo_blackout`, migration `0016`). The live +3 always belongs to whoever holds the blackout, never to the guest who lost it | E2E (10 rounds) |
 | Guest unmarks a tile after Dorian loaded the page, then he confirms the blackout | "No blackout anymore. Nothing given." | E2E |
 | Fake blackout | "Not a blackout" clears the marks. A line place stays. | E2E |
 | Wrong blackout | Blackout switched off in "Change place": award undone, marks cleared, a line place stays. The next full card can win it. | E2E |

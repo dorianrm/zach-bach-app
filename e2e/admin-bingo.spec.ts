@@ -3,12 +3,14 @@ import {
   bingoAwards,
   bingoCardCount,
   blackoutAwards,
+  blackoutHolder,
   claimBingoBlackout,
   claimBingoPlace,
   giveFullCard,
   giveEmptyCard,
   giveFullLine,
   markTiles,
+  removeBingoBlackout,
   resetBingo,
   resetCrawl,
   resetPins,
@@ -108,6 +110,21 @@ test('Dorian sees every player, and removing a wrong win moves the places below 
   // 3rd is free now, so the next confirm gets it.
   await giveFullLine('Dorian Raboy');
   expect(await claimBingoPlace('Dorian Raboy')).toBe(3);
+});
+
+// Taking back one blackout while another guest's is confirmed at the same moment. Whatever
+// order they land in, the live +3 belongs to whoever holds the blackout, and to no one else.
+test('a blackout taken back at the same moment as a confirm keeps one +3, for the holder', { tag: '@one-device' }, async () => {
+  for (let round = 0; round < 10; round++) {
+    await resetBingo();
+    await Promise.all([giveFullCard('Alex Weirth'), giveFullCard('Chris Acosta')]);
+    expect(await claimBingoBlackout('Alex Weirth')).toBe(true);
+    await Promise.all([removeBingoBlackout('Alex Weirth'), claimBingoBlackout('Chris Acosta')]);
+    const holder = await blackoutHolder();
+    const awards = await blackoutAwards();
+    expect(awards.map((a) => a.note)).toEqual(holder ? [`Bingo blackout: ${holder}`] : []);
+    expect(holder).not.toBe('Alex Weirth');
+  }
 });
 
 // Bingo places and the blackout are crawl points. Once the crawl is Locked, the winner on the

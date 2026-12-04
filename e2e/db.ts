@@ -207,6 +207,20 @@ export async function claimBingoBlackout(name: string): Promise<boolean> {
   return data;
 }
 
+export async function removeBingoBlackout(name: string): Promise<boolean> {
+  const { data, error } = await db.rpc('remove_bingo_blackout', { p_guest: await guestId(name) });
+  check('remove bingo blackout', error);
+  return data;
+}
+
+// The guest holding the blackout, or null.
+export async function blackoutHolder(): Promise<string | null> {
+  const { data, error } = await db.from('bingo_cards').select('guests!inner(name)').not('blackout_at', 'is', null);
+  check('blackout holder', error);
+  const row = data?.[0] as unknown as { guests: { name: string } } | undefined;
+  return row?.guests.name ?? null;
+}
+
 // Live blackout rows only: a removed blackout is undone, not deleted.
 export async function blackoutAwards(): Promise<{ team_id: string; points: number; note: string }[]> {
   const { data, error } = await db.from('awards').select('team_id, points, note').eq('source', 'blackout').is('undone_at', null);

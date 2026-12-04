@@ -161,26 +161,17 @@ async function takePlace(guestId: string, name: string): Promise<string> {
   return `Removed ${name}'s ${ordinal(place)}. Points taken back, card cleared.${up ? ` ${up}` : ''}`;
 }
 
-// Takes back a wrong blackout: clears it, undoes the +3, and clears the guest's marks, so the
-// card leaves the waiting list. A line place the guest holds stays. The next full card can win.
+// Takes back a wrong blackout: clears it and undoes the +3 in one step under the table lock
+// (remove_bingo_blackout, migration 0016), then clears the guest's marks, so the card leaves the
+// waiting list. A line place the guest holds stays. The next full card can win.
+// The +3 is undone, never deleted, so the team history stays readable.
 async function takeBlackout(guestId: string, name: string): Promise<string> {
-  // Only if the blackout is still there, so a double tap undoes one award.
-  const cleared = await db()
-    .from('bingo_cards')
-    .update({ blackout_at: null, ...clearedMarks() })
-    .eq('guest_id', guestId)
-    .not('blackout_at', 'is', null)
-    .select('guest_id');
+  const { data: removed, error } = await db().rpc('remove_bingo_blackout', { p_guest: guestId });
+  if (error) throw error;
+  // False on a double tap: the first one already removed it.
+  if (!removed) return `${name}'s blackout was already removed.`;
+  const cleared = await db().from('bingo_cards').update(clearedMarks()).eq('guest_id', guestId);
   if (cleared.error) throw cleared.error;
-  if (cleared.data.length === 0) return `${name}'s blackout was already removed.`;
-
-  // One live blackout row at most. Undone, never deleted, so the team history stays readable.
-  const undone = await db()
-    .from('awards')
-    .update({ undone_at: new Date().toISOString() })
-    .eq('source', 'blackout')
-    .is('undone_at', null);
-  if (undone.error) throw undone.error;
   return `Removed ${name}'s blackout. Points taken back, card cleared.`;
 }
 
