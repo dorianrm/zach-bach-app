@@ -8,7 +8,7 @@ This file holds the tile brainstorm for T6. The final 24 are in `content/bingo-t
 - Exactly 24 tiles plus the free center square. Every card uses the same 24 tiles in a different shuffled order.
 - After guests have cards, edit tile text only. Never reorder, add or remove tiles: each card stores indexes into the list. Run "Clear all bingo" after preview checks, before Dec 18.
 - Tile text fits a square on a 375-point phone: up to 4 lines, about 35 characters at most.
-- About 17 players, Zach included. Zach's card swaps the 8 Zach tiles for his own text (see "Zach's card"). Dinner is Fri Dec 18, 7:00 to 9:30 PM, at Fogo de Chao, 930 SW 6th Ave, Portland.
+- About 15 players, Zach included. Zach's card swaps the 8 Zach tiles for his own text (see "Zach's card"). Dinner is Fri Dec 18, 7:00 to 9:30 PM, at Fogo de Chao, 930 SW 6th Ave, Portland.
 - Winning is unchanged: the first 3 lines Dorian confirms win a prize and give the team +3, +2 and +1.
 - Tile text changes need a code push. On the night Dorian has only his phone, so every tile must work with no edits.
 
