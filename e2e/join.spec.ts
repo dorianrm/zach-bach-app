@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { resetPins, setBingoMode, setFailedAttempts } from './db';
+import { claimTriesAtOnce, resetPins, setBingoMode, setFailedAttempts } from './db';
 import { enter, expectSignedInAs, join, secondPhone, setPin, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -45,6 +45,30 @@ test('5 wrong PINs lock the name, even for the right PIN', async ({ browser }, t
   await phone2.context().close();
 });
 
+// The message belongs to the name it was for. Back, then another name, starts clean.
+test('a lock message does not follow to the next name', async ({ page }) => {
+  await setPin('Benjamin Burton', '2468');
+  await setPin('Chris Acosta', '1357');
+  await setFailedAttempts('Benjamin Burton', 4);
+  await join(page, 'Benjamin Burton', '0000');
+  await expect(page.getByText(/Too many wrong tries/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Chris Acosta', exact: true }).click();
+  await expect(page.getByLabel('Your PIN')).toBeVisible();
+  await expect(page.getByText(/Too many wrong tries/)).toHaveCount(0);
+});
+
+// The lock is checked and the try counted in one update, before the PIN is compared. A burst
+// of parallel tries cannot all pass the check before the first wrong one counts.
+test('parallel PIN tries cannot get past the lock', { tag: '@one-device' }, async () => {
+  expect(await claimTriesAtOnce('claim_pin_try', 'Benjamin Burton', 20)).toBe(5);
+  expect(await claimTriesAtOnce('claim_pin_try', 'Dorian Raboy', 30)).toBe(10);
+  expect(await claimTriesAtOnce('claim_admin_try', 'Dorian Raboy', 30)).toBe(10);
+  // Not the organizer: the admin re-prompt never counts a try.
+  expect(await claimTriesAtOnce('claim_admin_try', 'Benjamin Burton', 3)).toBe(0);
+});
+
 test('/join?next= returns to the page that asked', async ({ page }) => {
   await page.goto('/join?next=/more');
   await page.getByRole('button', { name: 'Chris Acosta', exact: true }).click();
@@ -88,14 +112,17 @@ test('a signed-out guest joins straight from the Me tab', async ({ page }) => {
   await expect(page.getByText('Signed in as Chris Acosta.')).toBeVisible();
 });
 
-test('next= cannot send a guest to another site', async ({ page }) => {
-  await page.goto('/join?next=//evil.example');
-  await page.getByRole('button', { name: 'Chris Acosta', exact: true }).click();
-  await page.getByLabel('New 4-digit PIN').fill('1111');
-  await page.getByLabel('Type it again').fill('1111');
-  await submitAction(page, 'Set PIN');
-  await expect(page).toHaveURL('/');
-});
+// A browser drops a tab (%09) from a URL, so `/%09/evil.example` would be `//evil.example`.
+for (const next of ['//evil.example', '/%09/evil.example']) {
+  test(`next=${next} cannot send a guest to another site`, async ({ page }) => {
+    await page.goto(`/join?next=${next}`);
+    await page.getByRole('button', { name: 'Chris Acosta', exact: true }).click();
+    await page.getByLabel('New 4-digit PIN').fill('1111');
+    await page.getByLabel('Type it again').fill('1111');
+    await submitAction(page, 'Set PIN');
+    await expect(page).toHaveURL('/');
+  });
+}
 
 test('a signed-in phone can switch only to names that have a PIN', async ({ page }) => {
   await setPin('Chris Acosta', '1111');

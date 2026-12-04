@@ -10,11 +10,6 @@ export const pinInput =
 
 export function JoinForm({ guests, next }: { guests: Option[]; next: string }) {
   const [picked, setPicked] = useState<Option | null>(null);
-  const [state, action, pending] = useActionState<JoinState, FormData>(joinAsGuest, {});
-  // Signed in: a full page load, never a client navigation (see signIn in actions.ts).
-  useEffect(() => {
-    if (state.done) window.location.replace(state.done);
-  }, [state.done]);
 
   if (!picked) {
     return (
@@ -34,6 +29,18 @@ export function JoinForm({ guests, next }: { guests: Option[]; next: string }) {
       </ul>
     );
   }
+
+  return <PinEntry picked={picked} next={next} onBack={() => setPicked(null)} />;
+}
+
+// Its own component, so the answer (a wrong PIN, a lock) belongs to one name. Back unmounts
+// it, and the next name starts with no message.
+function PinEntry({ picked, next, onBack }: { picked: Option; next: string; onBack: () => void }) {
+  const [state, action, pending] = useActionState<JoinState, FormData>(joinAsGuest, {});
+  // Signed in: a full page load, never a client navigation (see signIn in actions.ts).
+  useEffect(() => {
+    if (state.done) window.location.replace(state.done);
+  }, [state.done]);
 
   const settingUp = !picked.hasPin;
   return (
@@ -87,7 +94,7 @@ export function JoinForm({ guests, next }: { guests: Option[]; next: string }) {
       </p>
 
       <div className="flex gap-3">
-        <Button variant="secondary" onClick={() => setPicked(null)} className="flex-1">
+        <Button variant="secondary" onClick={onBack} className="flex-1">
           Back
         </Button>
         <Button type="submit" disabled={pending || !!state.done} className="flex-1">

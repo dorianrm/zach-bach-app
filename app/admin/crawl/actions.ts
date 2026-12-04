@@ -3,7 +3,7 @@
 import { refresh, updateTag } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
 import { awardLabel, awardText, parseBonus, parsePlacement, topTie } from '@/lib/awards';
-import { CRAWL_MODES, crawlFinal, lastUndoable, loadStandings, teamsRevealed } from '@/lib/crawl';
+import { CRAWL_MODES, crawlFinal, FINAL_ERROR, lastUndoable, loadStandings, teamsRevealed } from '@/lib/crawl';
 import { PLACEMENT_POINTS } from '@/lib/crawl-rows';
 import { db } from '@/lib/db';
 import { CRAWL_TAG } from '@/lib/poll-cache';
@@ -19,7 +19,6 @@ async function teamName(teamId: string): Promise<string | null> {
 }
 
 const fail = (error: string): AwardResult => ({ error, at: Date.now() });
-const FINAL_ERROR = 'The crawl is final. Points are locked.';
 
 // "+N for team". The note is optional and shows in the team's history.
 export async function bonus(_prev: AwardResult, form: FormData): Promise<AwardResult> {

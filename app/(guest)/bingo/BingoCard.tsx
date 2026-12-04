@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Confetti, confettiPieces, type ConfettiPiece } from '@/components/Confetti';
 import { bestLine, finishedLines, finishingSquares, hasBlackout } from '@/lib/bingo-lines';
 import { setMark } from './actions';
@@ -22,6 +23,13 @@ const lean = (position: number) => ((position * 37) % 30) - 15;
 export function BingoCard({ name, squares, initialMarks, initialLine, initial }: Props) {
   const [marks, setMarks] = useState(initialMarks);
   const [line, setLine] = useState(initialLine);
+  // A reload from the server (router.refresh() below) brings new marks: they replace the card.
+  const [shown, setShown] = useState(initialMarks);
+  if (initialMarks !== shown) {
+    setShown(initialMarks);
+    setMarks(initialMarks);
+    setLine(initialLine);
+  }
   const [failed, setFailed] = useState(false);
   // Tiles tapped on this visit turn over. Tiles marked before stay still on load.
   const [tapped, setTapped] = useState<ReadonlySet<number>>(new Set());
@@ -41,6 +49,17 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
   // Taps that the server has not answered yet. Server actions run one at a time, so an
   // early answer does not know about later taps. Only the last answer replaces the card.
   const pending = useRef(0);
+
+  // Dorian can clear this card ("Not a bingo", "Not a blackout", a removed place). The poll
+  // holds no marks, only each player's best line. A best line below this card's means the card
+  // on the server has fewer marks: load the page again to get them. Not while a tap is saving.
+  // A poll copy a moment older than the last tap can also trigger it, which only reloads the
+  // same marks.
+  const router = useRouter();
+  const checkCleared = useEffectEvent((serverBest: number | undefined) => {
+    if (serverBest !== undefined && pending.current === 0 && serverBest < bestLine(marks)) router.refresh();
+  });
+  useEffect(() => checkCleared(progress.find((p) => p.name === name)?.best), [progress, name]);
 
   async function tap(position: number) {
     if (locked) return;

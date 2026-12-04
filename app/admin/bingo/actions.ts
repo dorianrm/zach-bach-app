@@ -4,6 +4,7 @@ import { refresh, updateTag } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
 import { BINGO_MODES, emptyMarks, hasBlackout, hasLine, type BingoMode } from '@/lib/bingo';
 import { getOrCreateCard } from '@/lib/bingo-card';
+import { crawlFinal, FINAL_ERROR } from '@/lib/crawl';
 import { db } from '@/lib/db';
 import { BINGO_TAG, CRAWL_TAG } from '@/lib/poll-cache';
 
@@ -12,6 +13,8 @@ import { BINGO_TAG, CRAWL_TAG } from '@/lib/poll-cache';
 export type AdminResult = { message?: string; at?: number };
 
 // Places and the blackout write team points too, so the crawl poll drops its copy as well.
+// Once the crawl is final (Locked), the actions that give or take those points are refused,
+// like the crawl's own awards, so the winner on the Crawl tab cannot change.
 function refreshPolls() {
   refresh();
   updateTag(BINGO_TAG);
@@ -64,6 +67,7 @@ const guestCard = async (guestId: string) => {
 // The line is checked again here, in case the guest unmarked a tile since the page loaded.
 export async function confirmBingoWinner(_prev: AdminResult, form: FormData): Promise<AdminResult> {
   await requireAdmin();
+  if (await crawlFinal()) return done(FINAL_ERROR);
   const guestId = String(form.get('guestId') ?? '');
   const card = await guestCard(guestId);
   if (!card) return done('No card yet.');
@@ -100,6 +104,7 @@ const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1];
 // guest unmarked a tile since the page loaded.
 export async function confirmBlackout(_prev: AdminResult, form: FormData): Promise<AdminResult> {
   await requireAdmin();
+  if (await crawlFinal()) return done(FINAL_ERROR);
   const guestId = String(form.get('guestId') ?? '');
   const card = await guestCard(guestId);
   if (!card) return done('No card yet.');
@@ -185,6 +190,7 @@ async function takeBlackout(guestId: string, name: string): Promise<string> {
 // it and its points, and keeps their card. A guest moved from another place frees it.
 export async function changeBingoPlace(_prev: AdminResult, form: FormData): Promise<AdminResult> {
   await requireAdmin();
+  if (await crawlFinal()) return done(FINAL_ERROR);
   const guestId = String(form.get('guestId') ?? '');
   const picked = String(form.get('place') ?? '');
   const place = picked === 'none' ? null : Number(picked);
@@ -220,6 +226,8 @@ export async function changeBingoPlace(_prev: AdminResult, form: FormData): Prom
 // on a Vercel preview (which uses the real database). Cards are shuffled again on the next visit.
 // Hides bingo too, so a test that opened it does not give guests an early start.
 export async function clearAllBingo(): Promise<AdminResult> {
+  await requireAdmin();
+  if (await crawlFinal()) return done(FINAL_ERROR);
   await saveBingoMode('hidden');
   const cards = await db().from('bingo_cards').delete({ count: 'exact' }).not('guest_id', 'is', null);
   if (cards.error) throw cards.error;

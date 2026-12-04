@@ -36,6 +36,8 @@ A running list of edge cases found while building, and how each one is covered. 
 | Two PINs typed differently on setup | "The two PINs do not match." | E2E |
 | Same PIN on a second phone | Signs in as the same guest | E2E, Phone pending |
 | 5 wrong PINs | Name locked 10 minutes, even for the right PIN | E2E |
+| A name gets locked or a wrong PIN, then Back and another name | The new name shows no message. The message belongs to the name it was for | E2E |
+| A burst of parallel PIN tries for one name (scripted POSTs) | Only 5 get a PIN check (10 for Dorian at `/join` and at the re-prompt). The lock is checked and the try counted in one update before the compare (`claim_pin_try`, migration 0014) | E2E (database) |
 | Supabase clock a few seconds ahead | Lock message never says "11 minutes" | E2E |
 | Two people set up the same new name at once | Only the first gets it. The second sees "This name just got a PIN." | Not tested |
 | Admin resets a PIN | Guest is signed out on every phone | E2E |
@@ -44,6 +46,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Private tab to claim another name | Works. Reset fixes a taken name. | Accepted |
 | Set PIN button on a small iPhone | Above the tab bar, no scroll | E2E |
 | `/join?next=//evil.example` | Goes to `/`, never off site | E2E |
+| `/join?next=/%09/evil.example` (a browser drops the tab and reads `//evil.example`) | Goes to `/`, never off site | E2E |
 | `/join?next=/more` | Returns to `/more` | E2E |
 | Signed-out guest opens the Me tab | Name grid shows there. After joining, stays on Me. | E2E |
 | Tab tapped while signed out (sent to join), then tapped again after joining | Opens the tab. Joining ends with a full page load, so the hidden copy of the signed-out tab (its redirect to join) is gone. | E2E |
@@ -126,6 +129,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Locked with the top two tied (Crawl) | Refused with a toast naming the tied teams. The switch stays on Open. | Unit, E2E |
 | After the final | Every phone shows the winner. Award, bonus and undo are gone and the server refuses them. | E2E |
 | Challenge nobody took, after the final | Says "Closed" instead of "Open", because points are locked | E2E |
+| Bingo confirm, Change place or Clear all bingo after the crawl is Locked | Refused: "The crawl is final. Points are locked." Bingo places and the blackout are crawl points, so the winner cannot change | E2E (confirms) |
 | Final tapped by mistake | Live on the Crawl switch clears the final. Award controls come back, points stay. | E2E |
 | Test run before the crawl | "Reset crawl" (two taps, last on the page) hides teams and stops, clears the final, takes back every award | E2E |
 | Reset crawl after bingo head starts (T7) | Bingo rows stay. Other awards are marked undone, not deleted, so SQL can bring them back. | E2E |
@@ -220,6 +224,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | `is_groom` set after Zach already has a card | The card stores indexes, and the text is picked when the page renders, so his card switches to his tiles with the same layout and marks | Not tested |
 | Guest finishes a line | No place yet. "Find Dorian to check your card." Shows at the top of the admin board with "Check line", and the line's squares outlined. | E2E |
 | Guests try the card out and make a fake line | Dorian taps "Not a bingo": card cleared, guest leaves the list | E2E |
+| Guest's Bingo tab is open when Dorian clears the card ("Not a bingo", "Not a blackout", a removed place) | The phone drops the marks and "Find Dorian" on its next poll, without a reload. The poll's best line for the guest drops below the card's, so the page loads again. Tested for "Not a bingo" | E2E |
 | Dorian confirms three lines | 1st, 2nd, 3rd in confirm order on every phone within ~5 s, no reload | E2E |
 | Guest unmarks a tile after Dorian loaded the page, then he confirms | "No line anymore. Nothing given." | E2E |
 | 4th line | "The three places were already taken.", no points, no "Check line" | E2E |
@@ -320,6 +325,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | TBD cards (none in content now, an admin edit can clear a start) | Left out of the file and the picker | Unit |
 | Times across PST and PDT | Correct UTC times | Unit |
 | Commas and long lines in the file | Escaped, folded at 75 octets | Unit |
+| A semicolon in a place or title (typed on /admin/plan) | Escaped as `\;`, so strict calendar apps keep the whole value | Unit |
 | iPhone taps the calendar file | Apple Calendar offers to add the events | Phone |
 | Only some events ticked | File holds only those | Unit, Manual |
 | Unknown tag in `?events=` | Ignored | Unit |

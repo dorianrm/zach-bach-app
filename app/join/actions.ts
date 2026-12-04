@@ -1,7 +1,7 @@
 'use server';
 
 import { cookies } from 'next/headers';
-import { adminPinHash, currentGuest, hasEventCookie, lockedMessage, pinKey, recordPinFailure, safeNext, sessionSecret } from '@/lib/auth';
+import { adminPinHash, claimPinTry, currentGuest, hasEventCookie, lockedMessage, pinKey, safeNext, sessionSecret } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { adminPinMatches, encryptPin, guestPinMatches, isAdminPin, isGuestPin, pinFingerprint } from '@/lib/pin';
 import { ADMIN_TTL, cookieOptions, SESSION_COOKIE, SESSION_TTL, signSession } from '@/lib/session';
@@ -24,7 +24,7 @@ export async function joinAsGuest(_prev: JoinState, form: FormData): Promise<Joi
 
   const { data: guest, error } = await db()
     .from('guests')
-    .select('id, pin_enc, failed_attempts, locked_until, is_admin')
+    .select('id, pin_enc, locked_until, is_admin')
     .eq('id', guestId)
     .maybeSingle();
   if (error) throw error;
@@ -36,9 +36,11 @@ export async function joinAsGuest(_prev: JoinState, form: FormData): Promise<Joi
   if (locked) return { error: locked };
 
   if (guest.is_admin) {
+    const tried = await claimPinTry('claim_pin_try', guestId);
+    if (tried.refused) return { error: tried.refused };
     const hash = adminPinHash();
-    if (!isAdminPin(pin) || !(await adminPinMatches(hash, pin))) return wrongPin(guestId);
-    if (guest.failed_attempts > 0) await db().from('guests').update({ failed_attempts: 0 }).eq('id', guestId);
+    if (!isAdminPin(pin) || !(await adminPinMatches(hash, pin))) return { error: tried.lock ?? 'Wrong PIN.' };
+    await clearTries(guestId);
     const adminUntil = Math.floor(Date.now() / 1000) + ADMIN_TTL;
     return signIn(guestId, pinFingerprint(hash), adminUntil, next);
   }
@@ -60,17 +62,20 @@ export async function joinAsGuest(_prev: JoinState, form: FormData): Promise<Joi
       .select('id');
     if (setError) throw setError;
     if (!claimed?.length) return { error: 'This name just got a PIN. Go back and enter it.' };
-  } else if (!isGuestPin(pin) || !guestPinMatches(guest.pin_enc, pin, pinKey())) {
-    return wrongPin(guestId);
-  } else if (guest.failed_attempts > 0) {
-    await db().from('guests').update({ failed_attempts: 0 }).eq('id', guestId);
+  } else {
+    const tried = await claimPinTry('claim_pin_try', guestId);
+    if (tried.refused) return { error: tried.refused };
+    if (!isGuestPin(pin) || !guestPinMatches(guest.pin_enc, pin, pinKey())) return { error: tried.lock ?? 'Wrong PIN.' };
+    await clearTries(guestId);
   }
 
   return signIn(guestId, pinFingerprint(stored), null, next);
 }
 
-async function wrongPin(guestId: string): Promise<JoinState> {
-  return { error: (await recordPinFailure(guestId)) ?? 'Wrong PIN.' };
+// A right PIN: the tries counted so far, this one included, and any lock they set are cleared.
+async function clearTries(guestId: string): Promise<void> {
+  const { error } = await db().from('guests').update({ failed_attempts: 0, locked_until: null }).eq('id', guestId);
+  if (error) throw error;
 }
 
 // No redirect(): a client navigation keeps the pages seen while signed out, hidden but alive

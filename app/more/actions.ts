@@ -2,7 +2,7 @@
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { lockedMessage, pinKey, recordPinFailure, requireGuest, sessionSecret } from '@/lib/auth';
+import { claimPinTry, lockedMessage, pinKey, requireGuest, sessionSecret } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { encryptPin, guestPinMatches, isGuestPin, pinFingerprint } from '@/lib/pin';
 import { cookieOptions, SESSION_COOKIE, SESSION_TTL, signSession } from '@/lib/session';
@@ -30,14 +30,16 @@ export async function changePin(_prev: ChangePinState, form: FormData): Promise<
 
   const { data: row, error } = await db()
     .from('guests')
-    .select('pin_enc, failed_attempts, locked_until')
+    .select('pin_enc, locked_until')
     .eq('id', guest.id)
     .single();
   if (error) throw error;
   const locked = lockedMessage(row.locked_until);
   if (locked) return { error: locked };
+  const tried = await claimPinTry('claim_pin_try', guest.id);
+  if (tried.refused) return { error: tried.refused };
   if (!isGuestPin(current) || !guestPinMatches(row.pin_enc, current, pinKey())) {
-    return { error: (await recordPinFailure(guest.id)) ?? 'Wrong current PIN.' };
+    return { error: tried.lock ?? 'Wrong current PIN.' };
   }
 
   // Only if the PIN is still the one just checked, so a reset at the same moment wins.

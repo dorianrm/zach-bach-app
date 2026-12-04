@@ -3,7 +3,7 @@
 import { refresh } from 'next/cache';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { adminPinHash, lockedMessage, requireAdmin, requireGuest, safeNext, sessionSecret } from '@/lib/auth';
+import { adminPinHash, claimPinTry, requireAdmin, requireGuest, safeNext, sessionSecret } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { adminPinMatches, isAdminPin, pinFingerprint } from '@/lib/pin';
 import { ADMIN_TTL, cookieOptions, SESSION_COOKIE, SESSION_TTL, signSession } from '@/lib/session';
@@ -19,18 +19,12 @@ export async function adminLogin(_prev: AdminLoginState, form: FormData): Promis
   const pin = String(form.get('pin') ?? '');
   if (!isAdminPin(pin)) return { error: 'The admin PIN is 6 digits.' };
 
-  const { data: row, error } = await db().from('guests').select('admin_failed_attempts, admin_locked_until').eq('id', guest.id).single();
-  if (error) throw error;
-  const locked = lockedMessage(row.admin_locked_until);
-  if (locked) return { error: locked };
-
+  const tried = await claimPinTry('claim_admin_try', guest.id);
+  if (tried.refused) return { error: tried.refused };
   const hash = adminPinHash();
-  if (!(await adminPinMatches(hash, pin))) {
-    const { data: lockedUntil, error: rpcError } = await db().rpc('record_admin_failure', { p_guest: guest.id });
-    if (rpcError) throw rpcError;
-    return { error: lockedMessage(lockedUntil) ?? 'Wrong admin PIN.' };
-  }
-  if (row.admin_failed_attempts > 0) await db().from('guests').update({ admin_failed_attempts: 0 }).eq('id', guest.id);
+  if (!(await adminPinMatches(hash, pin))) return { error: tried.lock ?? 'Wrong admin PIN.' };
+  const { error } = await db().from('guests').update({ admin_failed_attempts: 0, admin_locked_until: null }).eq('id', guest.id);
+  if (error) throw error;
 
   const adminUntil = Math.floor(Date.now() / 1000) + ADMIN_TTL;
   const token = await signSession({ guestId: guest.id, pinVersion: pinFingerprint(hash), adminUntil }, sessionSecret());
