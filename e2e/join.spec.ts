@@ -88,14 +88,17 @@ test('a signed-out guest joins straight from the Me tab', async ({ page }) => {
   await expect(page.getByText('Signed in as Chris Acosta.')).toBeVisible();
 });
 
-test('next= cannot send a guest to another site', async ({ page }) => {
-  await page.goto('/join?next=//evil.example');
-  await page.getByRole('button', { name: 'Chris Acosta', exact: true }).click();
-  await page.getByLabel('New 4-digit PIN').fill('1111');
-  await page.getByLabel('Type it again').fill('1111');
-  await submitAction(page, 'Set PIN');
-  await expect(page).toHaveURL('/');
-});
+// A browser drops a tab (%09) from a URL, so `/%09/evil.example` would be `//evil.example`.
+for (const next of ['//evil.example', '/%09/evil.example']) {
+  test(`next=${next} cannot send a guest to another site`, async ({ page }) => {
+    await page.goto(`/join?next=${next}`);
+    await page.getByRole('button', { name: 'Chris Acosta', exact: true }).click();
+    await page.getByLabel('New 4-digit PIN').fill('1111');
+    await page.getByLabel('Type it again').fill('1111');
+    await submitAction(page, 'Set PIN');
+    await expect(page).toHaveURL('/');
+  });
+}
 
 test('a signed-in phone can switch only to names that have a PIN', async ({ page }) => {
   await setPin('Chris Acosta', '1111');

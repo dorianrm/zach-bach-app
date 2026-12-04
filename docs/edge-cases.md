@@ -44,6 +44,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Private tab to claim another name | Works. Reset fixes a taken name. | Accepted |
 | Set PIN button on a small iPhone | Above the tab bar, no scroll | E2E |
 | `/join?next=//evil.example` | Goes to `/`, never off site | E2E |
+| `/join?next=/%09/evil.example` (a browser drops the tab and reads `//evil.example`) | Goes to `/`, never off site | E2E |
 | `/join?next=/more` | Returns to `/more` | E2E |
 | Signed-out guest opens the Me tab | Name grid shows there. After joining, stays on Me. | E2E |
 | Tab tapped while signed out (sent to join), then tapped again after joining | Opens the tab. Joining ends with a full page load, so the hidden copy of the signed-out tab (its redirect to join) is gone. | E2E |
