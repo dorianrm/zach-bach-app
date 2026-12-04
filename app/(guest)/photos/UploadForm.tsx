@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/Button';
 import type { Card } from '@/content/itinerary';
 import { CAPTION_MAX, MAX_PER_UPLOAD, suggestTag } from '@/lib/photos';
-import { createUploadUrls, savePhoto } from './actions';
+import { createUploadUrls, savePhoto, type UploadTicket } from './actions';
 import { preparePhoto, putFile, type Prepared } from './prepare';
 
 type Item = {
@@ -15,6 +15,8 @@ type Item = {
   preview?: string;
   prepared?: Prepared;
   failed?: boolean;
+  // Its upload URLs, kept until the photo is saved, so a retry writes the same two files.
+  ticket?: UploadTicket;
 };
 
 const noSubscribe = () => () => {};
@@ -31,11 +33,13 @@ export function UploadForm({ tags, cards }: { tags: string[]; cards: Card[] }) {
   const [items, setItems] = useState<Item[]>([]);
   const [preparing, setPreparing] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
+  // From the tap on Upload to the end, so a second tap cannot start a second upload.
+  const [sending, setSending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const ready = items.filter((i) => i.prepared);
-  const busy = preparing || progress !== null;
+  const busy = preparing || sending || progress !== null;
   // The server-rendered picker is visible before the script loads on slow data. A photo
   // picked then would be dropped, so the picker stays off until the form is live.
   // False in the server HTML, true once hydrated.
@@ -89,19 +93,32 @@ export function UploadForm({ tags, cards }: { tags: string[]; cards: Card[] }) {
   async function upload() {
     setMessage(null);
     setError(null);
-    const batch = ready;
-    const result = await createUploadUrls(batch.length);
-    if ('error' in result) {
-      setError(result.error);
-      return;
-    }
-
-    const total = batch.reduce((sum, i) => sum + i.prepared!.full.size + i.prepared!.thumb.size, 0);
-    let sent = 0;
+    setSending(true);
+    // The URLs from an earlier try are kept, so only photos without them get new ones.
+    const batch = [...ready];
+    let current: string | undefined;
+    // Inside the try: a dropped request (no signal) must show the message too.
     try {
+      const fresh = batch.filter((i) => !i.ticket);
+      if (fresh.length > 0) {
+        const result = await createUploadUrls(fresh.length);
+        if ('error' in result) {
+          setError(result.error);
+          return;
+        }
+        fresh.forEach((item, n) => {
+          const ticket = result.tickets[n];
+          batch[batch.indexOf(item)] = { ...item, ticket };
+          update(item.key, { ticket });
+        });
+      }
+
+      const total = batch.reduce((sum, i) => sum + i.prepared!.full.size + i.prepared!.thumb.size, 0);
+      let sent = 0;
       for (const [index, item] of batch.entries()) {
+        current = item.key;
         const { full, thumb, takenAt } = item.prepared!;
-        const ticket = result.tickets[index];
+        const ticket = item.ticket!;
         const show = (loaded: number) => setProgress({ index, count: batch.length, loaded: sent + loaded, total });
         show(0);
         await putFile(ticket.url, full, show);
@@ -114,11 +131,15 @@ export function UploadForm({ tags, cards }: { tags: string[]; cards: Card[] }) {
       }
       setMessage(batch.length === 1 ? 'Photo added.' : `${batch.length} photos added.`);
       sheet.current?.close();
-    } catch {
+    } catch (e) {
       // Photos already saved are gone from the list. The rest stay, so a tap tries again.
+      // A URL the bucket refused (4xx, for example after 2 hours) is dropped, so the next try
+      // gets a new one.
+      if (current && e instanceof Error && /^Upload 4\d\d$/.test(e.message)) update(current, { ticket: undefined });
       setError('Upload stopped. Check your signal and tap Upload again.');
     } finally {
       setProgress(null);
+      setSending(false);
     }
   }
 

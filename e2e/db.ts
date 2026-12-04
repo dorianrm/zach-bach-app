@@ -247,6 +247,13 @@ export async function seedPhoto(
   return { id, path, thumbPath };
 }
 
+// Every file in a guest's folder in the test bucket.
+export async function filesOf(name: string): Promise<string[]> {
+  const { data, error } = await db.storage.from('photos').list(await guestId(name), { limit: 1000 });
+  check('list files', error);
+  return data!.map((f) => f.name);
+}
+
 export async function fileExists(path: string): Promise<boolean> {
   const { data, error } = await db.storage.from('photos').exists(path);
   if (error && !data) return false;

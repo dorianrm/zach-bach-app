@@ -16,6 +16,8 @@ export type TicketsResult = { tickets: UploadTicket[] } | { error: string };
 
 // Two signed upload URLs per photo (full size and thumbnail). Each URL writes one file at a
 // path the server picked, inside the guest's own folder, and stops working after 2 hours.
+// Upsert, so a retry after a dropped upload writes the same file again instead of a new one:
+// the phone keeps the URLs until the photo is saved (UploadForm).
 export async function createUploadUrls(count: number): Promise<TicketsResult> {
   const me = await requireGuest('/photos');
   if (!(await uploadStatus()).open) return { error: 'Uploads are paused.' };
@@ -28,7 +30,7 @@ export async function createUploadUrls(count: number): Promise<TicketsResult> {
   const tickets = await Promise.all(
     Array.from({ length: count }, async () => {
       const { path, thumbPath } = photoPaths(me.id, randomUUID());
-      const [full, thumb] = await Promise.all([bucket.createSignedUploadUrl(path), bucket.createSignedUploadUrl(thumbPath)]);
+      const [full, thumb] = await Promise.all([bucket.createSignedUploadUrl(path, { upsert: true }), bucket.createSignedUploadUrl(thumbPath, { upsert: true })]);
       if (full.error) throw full.error;
       if (thumb.error) throw thumb.error;
       return { path, thumbPath, url: full.data.signedUrl, thumbUrl: thumb.data.signedUrl };
@@ -107,3 +109,4 @@ export async function setTag(id: string, value: string | null): Promise<{ error?
   refresh();
   return {};
 }
+

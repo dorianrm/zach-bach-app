@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { teaser } from '../content/photos';
-import { fileExists, fileSize, photosOf, resetPhotos, resetPins, seedPhoto, setUploadBlocked, setUploadMode } from './db';
+import { fileExists, fileSize, filesOf, photosOf, resetPhotos, resetPins, seedPhoto, setUploadBlocked, setUploadMode } from './db';
 import { testDb } from './env';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
 
@@ -61,6 +61,55 @@ function withExifDate(jpeg: Buffer, taken: string): Buffer {
   header.writeUInt16BE(2 + 6 + tiff.length, 2);
   return Buffer.concat([jpeg.subarray(0, 2), header, Buffer.from('Exif\0\0', 'ascii'), tiff, jpeg.subarray(2)]);
 }
+
+// A bar with no signal: the request for upload URLs never reaches the server. The guest must
+// see why, and the next tap must work.
+test('a dropped request for upload URLs says so, and Upload again works', async ({ page }) => {
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/photos');
+  await pick(page, [await cameraPhoto(page, 'IMG_0001.JPG', '#2d4f9e', '2026:12:18 19:05:31')]);
+  await expect(page.getByRole('button', { name: 'Upload photo' })).toBeEnabled();
+
+  // Server actions POST to the page itself. Only the first one is dropped.
+  let dropped = false;
+  await page.route('**/photos', async (route) => {
+    if (!dropped && route.request().method() === 'POST') {
+      dropped = true;
+      return route.abort('internetdisconnected');
+    }
+    return route.fallback();
+  });
+  await page.getByRole('button', { name: 'Upload photo' }).click();
+  await expect(page.getByText('Upload stopped. Check your signal and tap Upload again.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Upload photo' }).click();
+  await expect(page.getByText('Photo added.')).toBeVisible({ timeout: 15_000 });
+  expect(await photosOf('Alex Weirth')).toHaveLength(1);
+});
+
+// The full-size file went up, then the signal dropped before the thumbnail. Upload again uses
+// the same two files, so the bucket never keeps a file without a photo.
+test('a retry after a dropped thumbnail reuses the same files', async ({ page }) => {
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/photos');
+  await pick(page, [await cameraPhoto(page, 'IMG_0001.JPG', '#2d4f9e', '2026:12:18 19:05:31')]);
+  await expect(page.getByRole('button', { name: 'Upload photo' })).toBeEnabled();
+
+  let dropped = false;
+  await page.route(/\/upload\/sign\/.*-thumb\.jpg/, async (route) => {
+    if (dropped) return route.fallback();
+    dropped = true;
+    return route.abort('internetdisconnected');
+  });
+  await page.getByRole('button', { name: 'Upload photo' }).click();
+  await expect(page.getByText('Upload stopped. Check your signal and tap Upload again.')).toBeVisible();
+  expect(await filesOf('Alex Weirth')).toHaveLength(1);
+
+  await page.getByRole('button', { name: 'Upload photo' }).click();
+  await expect(page.getByText('Photo added.')).toBeVisible({ timeout: 15_000 });
+  const [photo] = await photosOf('Alex Weirth');
+  expect((await filesOf('Alex Weirth')).sort()).toEqual([photo.path, photo.thumb_path].map((p) => p.split('/')[1]).sort());
+});
 
 test('a guest uploads two tagged photos, and another guest sees them with name and caption', async ({ page, browser }, testInfo) => {
   await signIn(page, 'Alex Weirth');

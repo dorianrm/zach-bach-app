@@ -159,7 +159,10 @@ A running list of edge cases found while building, and how each one is covered. 
 | `savePhoto` before both files are in the bucket | "The upload did not finish. Try again." | Not tested |
 | Same photo saved twice (retry after a dropped answer) | One row | Not tested |
 | More than 20 photos picked | First 20 kept, "Up to 20 photos at a time." | Not tested |
-| Signal drops mid-upload | Saved photos leave the list, the rest stay, "Upload stopped." Tap Upload again. | Not tested |
+| Signal drops mid-upload | Saved photos leave the list, the rest stay, "Upload stopped." Tap Upload again. Each photo keeps its upload URLs until it is saved, and they overwrite (upsert), so the retry writes the same two files and the bucket keeps no file without a photo | E2E (thumbnail dropped) |
+| Retry more than 2 hours later | The bucket refuses the old URL, so the phone drops it and the next tap gets a new one. A file from the first try can stay behind | Accepted |
+| Second tap on Upload while it starts | The button is off from the first tap to the end, so one upload runs | Not tested |
+| Signal drops before the upload starts (the request for upload URLs) | "Upload stopped." The photos stay, and Upload again works | E2E |
 | File URL without a signature | Refused, the bucket is private | E2E |
 | Gallery left open over 1 hour | Signed URLs expire. Pull to refresh. | Accepted |
 | iPhone HEIC photo | Safari opens it and the canvas converts it to JPEG | Phone pending |
