@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { PageShell } from '@/components/PageShell';
 import { ToastProvider } from '@/components/Toast';
-import { bingoTiles } from '@/content/bingo-tiles';
+import { bingoTiles, zachTiles } from '@/content/bingo-tiles';
 import { requireGuest } from '@/lib/auth';
 import { cardSquares, hasLine } from '@/lib/bingo';
 import { bingoMode, getOrCreateCard, loadBingoBlackout, loadBingoProgress, loadBingoWinners } from '@/lib/bingo-card';
@@ -35,7 +35,7 @@ async function BingoContent() {
   // Before Dorian opens bingo: no card is made, so no one sees their tiles early.
   const mode = await bingoMode();
   if (mode === 'hidden') return <BingoClosed />;
-  // Zach does not play. He sees the winners and who is close only.
+  // A guest who does not play sees the winners and who is close only.
   if (!me.playsBingo) {
     const [winners, progress, blackout] = await Promise.all([loadBingoWinners(), loadBingoProgress(), loadBingoBlackout()]);
     return <BingoWatch initial={{ mode, winners, progress, blackout }} />;
@@ -46,7 +46,7 @@ async function BingoContent() {
   return (
     <BingoCard
       name={me.name}
-      squares={cardSquares(card.tileOrder, bingoTiles)}
+      squares={cardSquares(card.tileOrder, me.isGroom ? zachTiles : bingoTiles)}
       initialMarks={card.marks}
       initialLine={hasLine(card.marks)}
       initial={{ mode, winners, progress, blackout }}

@@ -52,7 +52,7 @@ const initials = (name: string) =>
     .slice(0, 2);
 
 // Each player's best line, the signed-in player first as "You", then closest to done.
-// `me` is null for Zach, who does not play.
+// `me` is null for a guest who does not play.
 export function WhoIsClose({ progress, me }: { progress: BingoProgress[]; me: BingoProgress | null }) {
   const others = progress
     .filter((p) => p.name !== me?.name)
@@ -136,7 +136,7 @@ export function Podium({ winners, blackout }: { winners: BingoWinner[]; blackout
 
 // A toast on this phone when Dorian confirms a new win, so guests hear about it without
 // scrolling down to the podium. Wins already there when the page loads do not toast. If one
-// poll brings several wins, the toast names the last one. `me` is null for Zach.
+// poll brings several wins, the toast names the last one. `me` is null for a guest who does not play.
 export function useWinToasts(winners: BingoWinner[], blackout: string | null, me: string | null) {
   const toast = useToast();
   const seen = useRef<{ places: Set<string>; blackout: string | null } | null>(null);
@@ -154,7 +154,7 @@ export function useWinToasts(winners: BingoWinner[], blackout: string | null, me
   }, [winners, blackout, me, toast]);
 }
 
-// Zach's view: no card, only the winners and who is close, live within ~5 s.
+// The view of a guest who does not play: no card, only the winners and who is close, live within ~5 s.
 export function BingoWatch({ initial }: { initial: BingoLive }) {
   const { mode, winners, progress, blackout } = useBingoLive(initial);
   useWinToasts(winners, blackout, null);

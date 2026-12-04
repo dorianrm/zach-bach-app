@@ -4,7 +4,7 @@ import { ModeSwitch } from '@/components/ModeSwitch';
 import { PageShell } from '@/components/PageShell';
 import { Tag } from '@/components/Tag';
 import { requireAdmin } from '@/lib/auth';
-import { bingoTiles } from '@/content/bingo-tiles';
+import { bingoTiles, zachTiles } from '@/content/bingo-tiles';
 import { cardSquares, TILE_COUNT, type BingoMode } from '@/lib/bingo';
 import { finishedLines } from '@/lib/bingo-lines';
 import { bingoMode, loadBingoBoard, type BoardRow, type Card } from '@/lib/bingo-card';
@@ -123,7 +123,7 @@ async function BingoAdmin() {
                 {p.marked === null ? 'No card yet' : `${p.marked} of ${TILE_COUNT} marked`}
               </p>
               {checking(p) && (
-                <CardView name={p.name} card={p.card!} line={waits(p) ? lineToCheck(p.card!.marks) : []} />
+                <CardView name={p.name} isGroom={p.isGroom} card={p.card!} line={waits(p) ? lineToCheck(p.card!.marks) : []} />
               )}
               <ConfirmAction
                 summary="Confirm bingo"
@@ -212,8 +212,8 @@ async function BingoAdmin() {
 
 // The guest's card as Dorian sees it at the table, marked tiles filled in, and the line to
 // check outlined.
-function CardView({ name, card, line }: { name: string; card: Card; line: number[] }) {
-  const squares = cardSquares(card.tileOrder, bingoTiles);
+function CardView({ name, isGroom, card, line }: { name: string; isGroom: boolean; card: Card; line: number[] }) {
+  const squares = cardSquares(card.tileOrder, isGroom ? zachTiles : bingoTiles);
   return (
     <ol aria-label={`${name}'s card`} className="-mx-3 grid grid-cols-5 gap-1">
       {squares.map((text, i) => (
