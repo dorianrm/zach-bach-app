@@ -13,6 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Fixed
 
+- **Photos:** the gallery shows the newest 60 photos in a 3-column grid of square tiles, with "Show older photos" for the next 60, so it no longer stops at 1000 photos and opens faster. The header and tag counts still count every photo. An upload that loses signal before it starts now says so instead of doing nothing, and Upload again reuses the same files instead of leaving extra ones in Storage. "Delete all photos" now removes every file, also past 1000 in one guest's folder. Also fixed: taking back a blackout at the same moment as another guest's blackout confirm can no longer undo the new winner's +3. Migrations `0015` and `0016`. (#51)
 - **Join:** a burst of parallel PIN tries can no longer get past the 5-try lock, and a crafted `/join?next=` link can no longer send a guest to another site after sign-in. Also fixed: a wrong-PIN or lock message no longer shows under the next name picked after Back, a guest's open Bingo card now drops its marks when Dorian clears it, bingo confirms no longer change points once the crawl is Locked, and a `;` in a Plan place no longer breaks the calendar file. Migration `0014`. (#50)
 - **Join:** after joining from a tab such as Crawl, tapping a tab seen while signed out, such as Bingo, opens it on the first tap instead of going back to sign-in. (#48)
 
