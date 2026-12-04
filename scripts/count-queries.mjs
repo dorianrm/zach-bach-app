@@ -8,6 +8,7 @@
 
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
+import { devices, chromium, webkit } from '@playwright/test';
 import { SignJWT } from 'jose';
 
 const BASE = 'http://localhost:3040';
@@ -86,7 +87,93 @@ for (const path of PATHS) {
   console.log(`  ${path.padEnd(12)} ${String(Math.round(median)).padStart(4)} ms  (about ${Math.round(median / 50)} calls in a row)`);
 }
 
-// 3. Many guests polling at once: what the two polls cost Supabase per poll.
+// 3. Switching tabs in a real browser, with 50 ms per Supabase call. Two times from the tap:
+// - shell: the new page is on screen, its tab marked current (a full page load has to fetch
+//   and start a new document first).
+// - content: no "Loading…" left. React holds a fallback on screen for about 300 ms before it
+//   shows the content, so this has a floor near 350 ms however fast the data is.
+// Median of 5 rounds through every tab. NAV=0 skips this part.
+if (process.env.NAV !== '0') {
+  console.log('\nTab switch from the tap, shell / content, with 50 ms per Supabase call (median of 5 rounds):');
+  const TABS = [
+    ['Bingo', '/bingo'],
+    ['Crawl', '/crawl'],
+    ['Photos', '/photos'],
+    ['Me', '/more'],
+    ['Plan', '/'],
+  ];
+  for (const [label, browserType, device] of [
+    ['iPhone (WebKit)', webkit, devices['iPhone 16']],
+    ['Pixel (Chromium)', chromium, devices['Pixel 9']],
+  ]) {
+    const browser = await browserType.launch();
+    const context = await browser.newContext({ ...device, reducedMotion: 'reduce' });
+    await context.addCookies([
+      { name: 'event', value: event, url: SLOW },
+      { name: 'session', value: session, url: SLOW },
+    ]);
+    const page = await context.newPage();
+    await page.goto(SLOW + '/');
+    // What one page view costs the server beyond the page: Link prefetches of the other tabs.
+    // Counted on the direct server (3040), on Me, which does not poll.
+    {
+      const counter = await browser.newContext({ ...device, reducedMotion: 'reduce' });
+      await counter.addCookies([
+        { name: 'event', value: event, url: BASE },
+        { name: 'session', value: session, url: BASE },
+      ]);
+      const probe = await counter.newPage();
+      const requests = [];
+      probe.on('request', (r) => {
+        if (r.url().startsWith(BASE)) requests.push(r);
+      });
+      await probe.goto(BASE + '/more');
+      await sleep(500);
+      requests.length = 0;
+      resetCount();
+      await probe.reload();
+      await sleep(4000);
+      const prefetches = requests.filter((r) => r.headers()['next-router-prefetch'] || r.url().includes('_rsc=')).length;
+      const assets = requests.filter((r) => r.url().includes('/_next/static/')).length;
+      console.log(
+        `  ${label.padEnd(17)} one view of Me: ${requests.length} requests to the app ` +
+          `(${prefetches} prefetch, ${assets} static assets), ${requestCount()} Supabase requests`,
+      );
+      await counter.close();
+    }
+    const shell = Object.fromEntries(TABS.map(([name]) => [name, []]));
+    const content = Object.fromEntries(TABS.map(([name]) => [name, []]));
+    for (let round = 0; round < 6; round++) {
+      for (const [name, path] of TABS) {
+        await page.waitForTimeout(2500); // Past the poll cache, and time for prefetches.
+        const start = Date.now();
+        // noWaitAfter: the clock runs in this script, not in Playwright's wait for the load event.
+        await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name, exact: true }).click({ noWaitAfter: true });
+        await page.waitForFunction(
+          ([name, path]) =>
+            location.pathname === path &&
+            document.querySelector('nav[aria-label="Main"] [aria-current="page"]')?.textContent?.includes(name),
+          [name, path],
+          { polling: 'raf' },
+        );
+        const shellAt = Date.now() - start;
+        await page.waitForFunction(() => ![...document.querySelectorAll('main p')].some((p) => p.textContent === 'Loading…'), null, {
+          polling: 'raf',
+        });
+        if (round > 0) {
+          // Round 0 is the warm-up.
+          shell[name].push(shellAt);
+          content[name].push(Date.now() - start);
+        }
+      }
+    }
+    const median = (list) => list.sort((a, b) => a - b)[Math.floor(list.length / 2)];
+    console.log(`  ${label.padEnd(17)} ${TABS.map(([name]) => `${name} ${median(shell[name])} / ${median(content[name])}`).join(', ')} ms`);
+    await browser.close();
+  }
+}
+
+// 4. Many guests polling at once: what the two polls cost Supabase per poll.
 const GUESTS = 20;
 const SECONDS = 15;
 const INTERVAL = 5_000; // lib/poll.ts
