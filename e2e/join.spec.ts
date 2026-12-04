@@ -73,18 +73,16 @@ test('a visitor sent to join by a tab can then open that tab', async ({ page }) 
   await setPin('Chris Acosta', '1111');
   const tab = (name: RegExp) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name });
   await page.goto('/');
-  await page.waitForTimeout(1500); // A person reads first, so the page finishes loading.
+  // The tab bar's prefetches must land first: they hold the redirect to /join. Plan does not poll.
+  await page.waitForLoadState('networkidle');
   await tab(/^Bingo/).click();
   await expect(page).toHaveURL('/join?next=%2Fbingo');
-  await page.waitForTimeout(1500); // A person reads first, so the page finishes loading.
   await tab(/^Crawl/).click();
   await expect(page).toHaveURL('/join?next=%2Fcrawl');
-  await page.waitForTimeout(1500); // A person reads first, so the page finishes loading.
   await page.getByRole('button', { name: 'Chris Acosta', exact: true }).click();
   await page.getByLabel('Your PIN').fill('1111');
   await submitAction(page, 'Join');
   await expect(page).toHaveURL('/crawl');
-  await page.waitForTimeout(1500); // A person reads first, so the page finishes loading.
 
   await tab(/^Bingo/).click();
   await expect(page.getByRole('list', { name: 'Your bingo card' })).toBeVisible();
