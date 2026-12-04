@@ -413,6 +413,6 @@ A running list of edge cases found while building, and how each one is covered. 
 | A guest's first visit to Bingo makes their card | "Who is close" on other phones shows them up to 2 s later. The page itself is not cached, so their own tab shows it at once | Accepted |
 | A copy older than 2 s | Never sent. The poll waits for a fresh read | Checked by hand (direct database write seen on the next poll, 0.9 s later) |
 | Dorian flips a switch and the admin page reloads after the action | The page shows the new value: the settings read is shared within one page render only (`lib/settings.ts`), and actions read fresh | E2E (admin crawl, bingo, photos and Plan view tests) |
-| A signed-out phone polls `/api/state` or `/api/bingo` | 401, nothing sent. The data read starts alongside the guest check and is dropped | E2E (`/api/state needs a joined guest`) |
+| A signed-out phone polls `/api/state` or `/api/bingo` | 401, nothing sent. The data read starts alongside the guest check and is dropped | E2E (`the polled API routes report their database calls`) |
 | Two phones open Bingo for the first time at once | One card: the card is read first, and only a missing one is inserted, with the second insert ignored | Not tested (race) |
 | E2E tests write to the database and read right after | `E2E_NO_POLL_CACHE=1` turns the poll cache off for the test server only | E2E (full suite) |

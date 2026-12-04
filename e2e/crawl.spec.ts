@@ -21,11 +21,6 @@ test('before the reveal, guests see no rosters, even in /api/state', { tag: '@on
   expect(await state.json()).toEqual({ teamsRevealed: false, bingoWinners: expect.any(Array) });
 });
 
-test('/api/state needs a joined guest', { tag: '@one-device' }, async ({ page }) => {
-  const res = await page.request.get('/api/state');
-  expect(res.status()).toBe(401);
-});
-
 test('Dorian reveals the teams, a guest phone shows them within ~5 s, and hiding takes them back', async ({ page, browser }, testInfo) => {
   // The guest phone stays on /crawl and is never reloaded.
   const guest = await secondPhone(browser, testInfo);

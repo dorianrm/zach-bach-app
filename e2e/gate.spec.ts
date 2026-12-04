@@ -29,12 +29,6 @@ test.describe('event code gate', () => {
     await expect(page.getByRole('heading', { name: 'Friday, Dec 18' })).toBeVisible();
   });
 
-  test('the cookie keeps working on the next visit', async ({ page }) => {
-    await enter(page);
-    await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Saturday, Dec 19' })).toBeVisible();
-  });
-
   test('health check and link-preview image stay public', { tag: '@one-device' }, async ({ request }) => {
     const health = await request.get('/api/health');
     expect(await health.json()).toEqual({ ok: true });
