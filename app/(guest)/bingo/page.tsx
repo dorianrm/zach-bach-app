@@ -6,7 +6,7 @@ import { requireGuest } from '@/lib/auth';
 import { cardSquares, hasLine } from '@/lib/bingo';
 import { bingoMode, getOrCreateCard, loadBingoBlackout, loadBingoProgress, loadBingoWinners } from '@/lib/bingo-card';
 import { BingoCard } from './BingoCard';
-import { BingoClosed, BingoTitle, BingoWatch } from './WinnersBanner';
+import { BingoClosed, BingoTitle } from './WinnersBanner';
 
 export default function BingoPage() {
   return (
@@ -35,11 +35,6 @@ async function BingoContent() {
   // Before Dorian opens bingo: no card is made, so no one sees their tiles early.
   const mode = await bingoMode();
   if (mode === 'hidden') return <BingoClosed />;
-  // A guest who does not play sees the winners and who is close only.
-  if (!me.playsBingo) {
-    const [winners, progress, blackout] = await Promise.all([loadBingoWinners(), loadBingoProgress(), loadBingoBlackout()]);
-    return <BingoWatch initial={{ mode, winners, progress, blackout }} />;
-  }
   // The card first, so a first visit counts in "Who is close" right away.
   const card = await getOrCreateCard(me.id);
   const [winners, progress, blackout] = await Promise.all([loadBingoWinners(), loadBingoProgress(), loadBingoBlackout()]);

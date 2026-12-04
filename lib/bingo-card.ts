@@ -70,7 +70,7 @@ export type BoardRow = {
 // Players with a place come first, in place order, then by name.
 export async function loadBingoBoard(): Promise<BoardRow[]> {
   const [guests, cards] = await Promise.all([
-    db().from('guests').select('id, name, is_groom').eq('plays_bingo', true).order('name'),
+    db().from('guests').select('id, name, is_groom').order('name'),
     db().from('bingo_cards').select('guest_id, tile_order, marks, place, blackout_at, line_at, full_at'),
   ]);
   for (const r of [guests, cards]) if (r.error) throw r.error;

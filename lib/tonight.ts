@@ -25,7 +25,7 @@ export type Tonight = { squad: SquadTile | null; bingo: BingoTile | null; photo:
 const PHOTO_SECONDS = 60 * 60;
 
 // The live tiles on Plan for one guest. Each part is null when it has nothing to show yet:
-// teams not revealed, bingo Hidden, the guest does not play bingo, or no photos. Each tile
+// teams not revealed, bingo Hidden, or no photos. Each tile
 // follows its admin switch, like the tab bar's "Soon" badges.
 export async function loadTonight(me: Guest): Promise<Tonight> {
   const [squad, bingo, photos] = await Promise.all([loadSquad(me), loadBingo(me), uploadMode()]);
@@ -52,7 +52,6 @@ async function loadSquad(me: Guest): Promise<SquadTile | null> {
 
 // Reads the card only. Plan never creates one: the Bingo tab does that on first visit.
 async function loadBingo(me: Guest): Promise<BingoTile | null> {
-  if (!me.playsBingo) return null;
   const mode = await bingoMode();
   if (mode === 'hidden') return null;
   const { data, error } = await db().from('bingo_cards').select('marks').eq('guest_id', me.id).maybeSingle();

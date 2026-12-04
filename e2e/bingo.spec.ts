@@ -180,13 +180,6 @@ test('quick taps in a row all save', async ({ page }) => {
   await expect(card(page).getByRole('button', { pressed: true })).toHaveCount(5);
 });
 
-test('a guest who does not play gets no card', { tag: '@one-device' }, async ({ page }) => {
-  await signIn(page, 'Pat Quinn');
-  await page.goto('/bingo');
-  await expect(page.getByText('Winners show here.')).toBeVisible();
-  await expect(card(page)).toHaveCount(0);
-});
-
 test("Zach's card has his own text for the Zach tiles, and every tile fits its square", async ({ page }, testInfo) => {
   await signIn(page, 'Zach Luis');
   await page.goto('/bingo');
@@ -276,19 +269,12 @@ test('who is close: you first, then every player with a card, live on other phon
   await expect(close(page).first()).toHaveText(/You: 4\/5$/);
   await expect(close(page).nth(1)).toHaveText(/Benjamin Burton: 1\/5$/);
   await expect(close(ben).nth(1)).toHaveText(/Alex Weirth: 4\/5$/, { timeout: 8_000 });
-
-  // A guest who does not play sees every player, with no "You" row.
-  const pat = await secondPhone(browser, testInfo);
-  await signIn(pat, 'Pat Quinn');
-  await pat.goto('/bingo');
-  await expect(close(pat)).toHaveText([/Alex Weirth: 4\/5$/, /Benjamin Burton: 1\/5$/]);
-  await expect(podium(pat)).toHaveText(NO_WINNERS);
-  for (const phone of [ben, pat]) await phone.context().close();
+  await ben.context().close();
 });
 
 test('three wins Dorian confirms show on every phone, in confirm order, with a head start', async ({ page, browser }, testInfo) => {
   test.setTimeout(90_000);
-  // Pat does not play, and watches. No card, only the banner.
+  // Pat watches from an untouched card.
   const pat = page;
   await signIn(pat, 'Pat Quinn');
   await pat.goto('/bingo');
@@ -469,7 +455,7 @@ test('a line winner can also win the blackout, and a guest with no team gets no 
 });
 
 test('the last tap of a full card asks for Dorian, and the confirmed blackout shows on every phone', async ({ page, browser }, testInfo) => {
-  // Pat does not play, and watches the banner.
+  // Pat watches from an untouched card.
   const pat = page;
   await signIn(pat, 'Pat Quinn');
   await pat.goto('/bingo');

@@ -8,7 +8,6 @@ export type Guest = {
   name: string;
   team?: string; // Team id. Omit for no team.
   isAdmin?: boolean;
-  playsBingo?: boolean; // Defaults to true.
   isGroom?: boolean; // Zach only. His bingo card shows zachTiles. Everything else is the same as any guest.
 };
 

@@ -37,7 +37,6 @@ check(
       name: g.name,
       team_id: g.team ?? null,
       is_admin: g.isAdmin ?? false,
-      plays_bingo: g.playsBingo ?? true,
       is_groom: g.isGroom ?? false,
     })),
     { onConflict: 'name' },
