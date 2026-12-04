@@ -1,14 +1,14 @@
 # Bingo tiles: brainstorm and decisions
 
 Last updated: Mon Nov 30, 2026. Owner: Dorian.
-This file holds the tile brainstorm for T6. The final 24 are in `content/bingo-tiles.ts`. Edit tile text in both places. Rules for the game itself live in `docs/implementation.md` (T6 and T7).
+This file holds the tile brainstorm for T6. The final 24 are in `content/bingo-tiles.ts`, with Zach's versions in `zachTiles` (see "Zach's card"). Edit tile text in both places. Rules for the game itself live in `docs/implementation.md` (T6 and T7).
 
 ## Fixed constraints
 
 - Exactly 24 tiles plus the free center square. Every card uses the same 24 tiles in a different shuffled order.
 - After guests have cards, edit tile text only. Never reorder, add or remove tiles: each card stores indexes into the list. Run "Clear all bingo" after preview checks, before Dec 18.
 - Tile text fits a square on a 375-point phone: up to 4 lines, about 35 characters at most.
-- About 16 players (everyone except Zach). Dinner is Fri Dec 18, 7:00 to 9:30 PM, at Fogo de Chao, 930 SW 6th Ave, Portland.
+- About 15 players, Zach included. Zach's card swaps the 8 Zach tiles for his own text (see "Zach's card"). Dinner is Fri Dec 18, 7:00 to 9:30 PM, at Fogo de Chao, 930 SW 6th Ave, Portland.
 - Winning is unchanged: the first 3 lines Dorian confirms win a prize and give the team +3, +2 and +1.
 - Tile text changes need a code push. On the night Dorian has only his phone, so every tile must work with no edits.
 
@@ -112,7 +112,7 @@ Gate: **Instant** (anyone can do it at 7:05), **Service** (waits on drinks, side
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Give Zach a hug. | Wholesome | Instant | E | Zach |  |
 | 2 | Toast Zach with a memory. | Wholesome | Instant | E | Table | Toasts go one at a time, so they spread out. |
-| 3 | Take a Zach selfie, post to Photos. | Involves Zach | Instant | E | Photos tab | Uploads open Dec 18 at 6 PM. |
+| 3 | Take a selfie with Zach, post to Photos. | Involves Zach | Instant | E | Photos tab | Uploads open Dec 18 at 6 PM. |
 | 4 | Post an old Zach photo to Photos. | Involves Zach | Instant | E | Photos tab | Taken outside the weekend, so it uploads with no tag. A Throwback tag is a possible later add. Part of Zach's keepsake. |
 | 5 | Zach picks your next cut of meat. | Involves Zach | Service | M | Zach | You eat it, not Zach. 15 guests cost Zach 15 answers, not 15 bites. |
 | 6 | Get a stranger to toast Zach. | Involves Zach | Slow | H | Zach |  |
@@ -136,6 +136,23 @@ Gate: **Instant** (anyone can do it at 7:05), **Service** (waits on drinks, side
 | 24 | Pick a cut for a guest. | Mixing | Service | M | That guest |  |
 
 Counts: 2 wholesome, 4 involves Zach, 12 eating, 4 drinking, 2 mixing. 8 instant, 14 service, 2 slow. 14 easy, 8 medium, 2 hard.
+
+## Zach's card
+
+Decided Dec 3: Zach plays. 8 tiles are about Zach, so his card has his own text for them, at the same index. The other 16 are the same as everyone's. Each Zach tile happens only once (only Zach has it), so the "up to 15 times" rule does not apply to them.
+
+| # | Everyone's tile | Zach's tile | Gate | Diff | Witness | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Give Zach a hug. | Hug someone from every team. | Instant | E | Those guests |  |
+| 2 | Toast Zach with a memory. | Deep bow to thank someone for coming. | Instant | E | That guest | 36 characters. Check the fit at phone size. |
+| 3 | Take a selfie with Zach, post to Photos. | Take a selfie with the entire table. | Instant | M | Table | About 15 people stop for one photo, so medium. Not a table moment: only Zach has it. |
+| 4 | Post an old Zach photo to Photos. | Post an old pic with a guest to Photos. | Instant | E | Photos tab | Part of Zach's keepsake. |
+| 5 | Zach picks your next cut of meat. | A guest picks your next cut. | Service | M | That guest |  |
+| 6 | Get a stranger to toast Zach. | Get a stranger to guess the groom. | Slow | H | Tablemate | Zach must not say he is the groom. |
+| 22 | Order a drink Zach suggests. | Order a drink someone suggests. | Service | M | That guest | A mocktail counts. |
+| 23 | Learn how a guest met Zach. | Ask a guest for marriage advice. | Instant | E | That guest |  |
+
+Zach's counts: 8 instant, 14 service, 2 slow (same as everyone's). 13 easy, 9 medium, 2 hard (tile 3 moves from easy to medium).
 
 ## Open items
 

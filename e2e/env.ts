@@ -32,11 +32,14 @@ export const TEAMS = [
   { id: 'gray', name: 'Gray Team', color: '#c3cad6', sort: 1 },
 ];
 export const GUESTS = [
-  { name: 'Dorian Raboy', team_id: 'red', is_admin: true, plays_bingo: true },
-  { name: 'Alex Weirth', team_id: 'red', is_admin: false, plays_bingo: true },
-  { name: 'Benjamin Burton', team_id: 'gray', is_admin: false, plays_bingo: true },
-  { name: 'Chris Acosta', team_id: 'gray', is_admin: false, plays_bingo: true },
-  { name: 'Zach Luis', team_id: null, is_admin: false, plays_bingo: false },
+  { name: 'Dorian Raboy', team_id: 'red', is_admin: true, is_groom: false },
+  { name: 'Alex Weirth', team_id: 'red', is_admin: false, is_groom: false },
+  { name: 'Benjamin Burton', team_id: 'gray', is_admin: false, is_groom: false },
+  { name: 'Chris Acosta', team_id: 'gray', is_admin: false, is_groom: false },
+  // Zach plays on a team like everyone. Only his tile text differs (zachTiles).
+  { name: 'Zach Luis', team_id: 'gray', is_admin: false, is_groom: true },
+  // A guest with no team, like every guest before the teams are picked.
+  { name: 'Pat Quinn', team_id: null, is_admin: false, is_groom: false },
 ];
 
 // Fixture route, loaded like content/crawl.ts.

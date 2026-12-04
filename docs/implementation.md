@@ -48,7 +48,7 @@ After T3, the remaining threads form three tracks that can be built at the same 
 | Track | Threads, in order | Needs | Migrations |
 | --- | --- | --- | --- |
 | Crawl | T4, then T5 | T3 | T5: `0005` |
-| Bingo | T6, then T7 | T2. T7 also writes `awards` (T3). | T6: `0006`, T7: `0008`, blackout: `0009`, call order: `0010`, place shift: `0011` |
+| Bingo | T6, then T7 | T2. T7 also writes `awards` (T3). | T6: `0006`, T7: `0008`, blackout: `0009`, call order: `0010`, place shift: `0011`, Zach plays: `0012`, drop plays_bingo: `0013` |
 | Gallery | T8, then T9 | T2 | T8: `0007` |
 
 T10 runs last, after all three tracks merge.
@@ -285,7 +285,7 @@ If missed: paper passports for the route and challenges, and Zach's tally sheet 
 
 **Adds**
 
-- Migration `0002`: `teams` (`id`, `name`, `color`, `sort`) and `guests` (`id`, `name` unique, `team_id`, `pin_enc`, `failed_attempts`, `locked_until`, `is_admin`, `plays_bingo`)
+- Migration `0002`: `teams` (`id`, `name`, `color`, `sort`) and `guests` (`id`, `name` unique, `team_id`, `pin_enc`, `failed_attempts`, `locked_until`, `is_admin`, `plays_bingo`, dropped in `0013`)
 - `content/guests.ts` and `supabase/seed.ts` for guests and teams. Placeholder names until the real list arrives.
 - Migration `0003`: `admin_failed_attempts` and `admin_locked_until` on `guests`, for the organizer's admin re-prompt
 - `lib/session.ts`, `lib/pin.ts`
@@ -435,7 +435,7 @@ If missed: printed bingo cards, scored on paper at dessert.
 
 - First visit: the server shuffles the 24 tile indexes and saves `tile_order`.
 - Position 12 (the center) is the free square, always marked.
-- Guests with `plays_bingo = false` (Zach) see the winners banner only (T7).
+- Every guest plays, Zach included (`is_groom`, `0012`: his card shows `zachTiles`). `plays_bingo` was dropped in `0013`.
 - `tile_order` stores indexes. After cards exist, edit tile text only, never the order or count.
 - Long tile text: small font, up to 4 lines per tile. Tune while building.
 - Every card uses the same 24 tiles. A larger pool (24 of N per card) was simulated and did not change the pace or pileups, and it would leave the best tiles off some cards.

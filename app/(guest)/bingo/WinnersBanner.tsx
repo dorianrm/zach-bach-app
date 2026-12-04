@@ -52,13 +52,11 @@ const initials = (name: string) =>
     .slice(0, 2);
 
 // Each player's best line, the signed-in player first as "You", then closest to done.
-// `me` is null for Zach, who does not play.
-export function WhoIsClose({ progress, me }: { progress: BingoProgress[]; me: BingoProgress | null }) {
+export function WhoIsClose({ progress, me }: { progress: BingoProgress[]; me: BingoProgress }) {
   const others = progress
-    .filter((p) => p.name !== me?.name)
+    .filter((p) => p.name !== me.name)
     .sort((a, b) => b.best - a.best || a.name.localeCompare(b.name));
-  const rows = me ? [{ ...me, you: true }, ...others] : others;
-  if (rows.length === 0) return null;
+  const rows = [{ ...me, you: true }, ...others];
   return (
     <section className="mx-1.5 flex flex-col rounded-xl bg-card px-4 py-3.5">
       <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Who is close</h3>
@@ -136,8 +134,8 @@ export function Podium({ winners, blackout }: { winners: BingoWinner[]; blackout
 
 // A toast on this phone when Dorian confirms a new win, so guests hear about it without
 // scrolling down to the podium. Wins already there when the page loads do not toast. If one
-// poll brings several wins, the toast names the last one. `me` is null for Zach.
-export function useWinToasts(winners: BingoWinner[], blackout: string | null, me: string | null) {
+// poll brings several wins, the toast names the last one.
+export function useWinToasts(winners: BingoWinner[], blackout: string | null, me: string) {
   const toast = useToast();
   const seen = useRef<{ places: Set<string>; blackout: string | null } | null>(null);
   useEffect(() => {
@@ -152,22 +150,6 @@ export function useWinToasts(winners: BingoWinner[], blackout: string | null, me
     }
     seen.current = { places, blackout };
   }, [winners, blackout, me, toast]);
-}
-
-// Zach's view: no card, only the winners and who is close, live within ~5 s.
-export function BingoWatch({ initial }: { initial: BingoLive }) {
-  const { mode, winners, progress, blackout } = useBingoLive(initial);
-  useWinToasts(winners, blackout, null);
-  return (
-    <>
-      <BingoTitle />
-      <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">
-        {mode === 'locked' ? 'Bingo is over. Here are the winners.' : 'You are the main event, not a player. Winners show here.'}
-      </p>
-      <Podium winners={winners} blackout={blackout} />
-      <WhoIsClose progress={progress} me={null} />
-    </>
-  );
 }
 
 // Before Dorian opens bingo: no card, no winners, no "Who is close", so nobody starts early.

@@ -50,6 +50,8 @@ export async function loadBingoBlackout(): Promise<string | null> {
 export type BoardRow = {
   guestId: string;
   name: string;
+  // Zach: his card shows zachTiles.
+  isGroom: boolean;
   card: Card | null;
   marked: number | null;
   line: boolean;
@@ -68,7 +70,7 @@ export type BoardRow = {
 // Players with a place come first, in place order, then by name.
 export async function loadBingoBoard(): Promise<BoardRow[]> {
   const [guests, cards] = await Promise.all([
-    db().from('guests').select('id, name').eq('plays_bingo', true).order('name'),
+    db().from('guests').select('id, name, is_groom').order('name'),
     db().from('bingo_cards').select('guest_id, tile_order, marks, place, blackout_at, line_at, full_at'),
   ]);
   for (const r of [guests, cards]) if (r.error) throw r.error;
@@ -79,6 +81,7 @@ export async function loadBingoBoard(): Promise<BoardRow[]> {
       return {
         guestId: g.id,
         name: g.name,
+        isGroom: g.is_groom,
         card: card ? { tileOrder: card.tile_order, marks: card.marks } : null,
         // The free center does not count.
         marked: card ? card.marks.filter(Boolean).length - 1 : null,

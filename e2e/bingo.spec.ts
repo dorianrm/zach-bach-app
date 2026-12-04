@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { teaser } from '../content/bingo-tiles';
+import { teaser, zachTiles } from '../content/bingo-tiles';
 import { assignBingoPlace, bingoAwards, blackoutAwards, claimBingoBlackout, claimBingoPlace, giveEmptyCard, giveFullCard, giveFullLine, resetBingo, resetCrawl, resetPins, setBingoMode, setTeamsRevealed, setUploadMode, unmarkTile } from './db';
 import { enter, join, secondPhone, signIn, submitAction } from './helpers';
 
@@ -18,6 +18,12 @@ async function tileTexts(page: Page) {
   await expect(tiles(page)).toHaveCount(24);
   return tiles(page).allTextContents();
 }
+
+// Tile texts that spill out of their square. Empty when every tile fits.
+const spills = (page: Page) =>
+  tiles(page).evaluateAll((els) =>
+    els.filter((el) => el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth).map((el) => el.textContent),
+  );
 
 // Other files visit /bingo without a reset, so a test that hides or locks bingo opens it again.
 test.afterEach(() => setBingoMode('open'));
@@ -114,6 +120,8 @@ test('a card has 24 tiles and a marked free center', async ({ page }) => {
   await expect(tiles(page)).toHaveCount(24);
   await expect(card(page).getByText('Free', { exact: true })).toBeVisible();
   await expect(card(page).getByRole('button', { pressed: true })).toHaveCount(0);
+  // Every tile's text fits its square, the longest ones included.
+  expect(await spills(page)).toEqual([]);
 });
 
 test('two guests get different layouts, and a reload keeps the same one', async ({ page, browser }, testInfo) => {
@@ -180,11 +188,16 @@ test('quick taps in a row all save', async ({ page }) => {
   await expect(card(page).getByRole('button', { pressed: true })).toHaveCount(5);
 });
 
-test('Zach gets no card', { tag: '@one-device' }, async ({ page }) => {
+test("Zach's card has his own text for the Zach tiles, and every tile fits its square", async ({ page }, testInfo) => {
   await signIn(page, 'Zach Luis');
   await page.goto('/bingo');
-  await expect(page.getByText('Winners show here.')).toBeVisible();
-  await expect(card(page)).toHaveCount(0);
+  const texts = await tileTexts(page);
+  expect([...texts].sort()).toEqual([...zachTiles].sort());
+  expect(texts).toContain('Hug someone from every team');
+  expect(texts).not.toContain('Give Zach a hug');
+  // No tile text spills out of its square, the longest Zach tile included.
+  expect(await spills(page)).toEqual([]);
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-bingo-zach.png` });
 });
 
 test('the tab bar never hides the last row of tiles', async ({ page }, testInfo) => {
@@ -261,23 +274,16 @@ test('who is close: you first, then every player with a card, live on other phon
   await expect(close(page).first()).toHaveText(/You: 4\/5$/);
   await expect(close(page).nth(1)).toHaveText(/Benjamin Burton: 1\/5$/);
   await expect(close(ben).nth(1)).toHaveText(/Alex Weirth: 4\/5$/, { timeout: 8_000 });
-
-  // Zach sees every player, with no "You" row.
-  const zach = await secondPhone(browser, testInfo);
-  await signIn(zach, 'Zach Luis');
-  await zach.goto('/bingo');
-  await expect(close(zach)).toHaveText([/Alex Weirth: 4\/5$/, /Benjamin Burton: 1\/5$/]);
-  await expect(podium(zach)).toHaveText(NO_WINNERS);
-  for (const phone of [ben, zach]) await phone.context().close();
+  await ben.context().close();
 });
 
 test('three wins Dorian confirms show on every phone, in confirm order, with a head start', async ({ page, browser }, testInfo) => {
   test.setTimeout(90_000);
-  // Zach watches. He has no card, only the banner.
-  const zach = page;
-  await signIn(zach, 'Zach Luis');
-  await zach.goto('/bingo');
-  await expect(podium(zach)).toHaveText(NO_WINNERS);
+  // Pat watches from an untouched card.
+  const pat = page;
+  await signIn(pat, 'Pat Quinn');
+  await pat.goto('/bingo');
+  await expect(podium(pat)).toHaveText(NO_WINNERS);
 
   const players: Page[] = [];
   for (const name of ['Alex Weirth', 'Benjamin Burton', 'Chris Acosta']) {
@@ -303,7 +309,7 @@ test('three wins Dorian confirms show on every phone, in confirm order, with a h
   await expect(dorian.getByText('All three places are given.')).toBeVisible();
 
   // Every phone, none reloaded, shows all three within ~5 s, and each winner sees their place.
-  for (const phone of [zach, alex, ben, chris]) {
+  for (const phone of [pat, alex, ben, chris]) {
     await expect(podium(phone)).toHaveText(
       ['1st: Benjamin Burton', '2nd: Alex Weirth', '3rd: Chris Acosta'],
       { timeout: 8_000 },
@@ -402,8 +408,8 @@ test('5 claims at the same moment give exactly 1st, 2nd and 3rd', { tag: '@one-d
   const places = await Promise.all(names.map((name) => claimBingoPlace(name)));
   expect(places.filter((p) => p !== null).sort()).toEqual([1, 2, 3]);
   expect(places.filter((p) => p === null)).toHaveLength(2);
-  // One row per winner with a team, with that winner's points. Zach has no team.
-  const teams: Record<string, string | null> = { 'Dorian Raboy': 'red', 'Alex Weirth': 'red', 'Benjamin Burton': 'gray', 'Chris Acosta': 'gray', 'Zach Luis': null };
+  // One row per winner, with that winner's points for their team. Zach plays for his team too.
+  const teams: Record<string, string | null> = { 'Dorian Raboy': 'red', 'Alex Weirth': 'red', 'Benjamin Burton': 'gray', 'Chris Acosta': 'gray', 'Zach Luis': 'gray' };
   const expected = names.flatMap((name, i) => {
     const place = places[i];
     const team_id = teams[name];
@@ -414,9 +420,17 @@ test('5 claims at the same moment give exactly 1st, 2nd and 3rd', { tag: '@one-d
 });
 
 test('a guest with no team gets a place but no award row', { tag: '@one-device' }, async () => {
-  await giveFullLine('Zach Luis');
-  expect(await claimBingoPlace('Zach Luis')).toBe(1);
+  await giveFullLine('Pat Quinn');
+  expect(await claimBingoPlace('Pat Quinn')).toBe(1);
   expect(await bingoAwards()).toEqual([]);
+});
+
+test("Zach's line and blackout points go to his own team", { tag: '@one-device' }, async () => {
+  await giveFullCard('Zach Luis');
+  expect(await claimBingoPlace('Zach Luis')).toBe(1);
+  expect(await claimBingoBlackout('Zach Luis')).toBe(true);
+  expect(await bingoAwards()).toEqual([{ team_id: 'gray', points: 3, note: 'Bingo 1st: Zach Luis' }]);
+  expect(await blackoutAwards()).toEqual([{ team_id: 'gray', points: 3, note: 'Bingo blackout: Zach Luis' }]);
 });
 
 test('4 blackout claims at the same moment give exactly one blackout', async () => {
@@ -440,16 +454,16 @@ test('a line winner can also win the blackout, and a guest with no team gets no 
   expect(await blackoutAwards()).toEqual([{ team_id: 'red', points: 3, note: 'Bingo blackout: Alex Weirth' }]);
 
   await resetBingo();
-  await giveFullCard('Zach Luis');
-  expect(await claimBingoBlackout('Zach Luis')).toBe(true);
+  await giveFullCard('Pat Quinn');
+  expect(await claimBingoBlackout('Pat Quinn')).toBe(true);
   expect(await blackoutAwards()).toEqual([]);
 });
 
 test('the last tap of a full card asks for Dorian, and the confirmed blackout shows on every phone', async ({ page, browser }, testInfo) => {
-  // Zach watches the banner.
-  const zach = page;
-  await signIn(zach, 'Zach Luis');
-  await zach.goto('/bingo');
+  // Pat watches from an untouched card.
+  const pat = page;
+  await signIn(pat, 'Pat Quinn');
+  await pat.goto('/bingo');
 
   // Alex fills the card by tapping: 23 tiles written straight to the database, the 24th tapped.
   const alex = await secondPhone(browser, testInfo);
@@ -474,7 +488,7 @@ test('the last tap of a full card asks for Dorian, and the confirmed blackout sh
 
   // Dorian confirms Alex's. No phone reloads.
   expect(await claimBingoBlackout('Alex Weirth')).toBe(true);
-  for (const phone of [zach, alex, chris]) {
+  for (const phone of [pat, alex, chris]) {
     await expect(podium(phone)).toHaveText([...NO_WINNERS, 'Blackout: Alex Weirth'], { timeout: 8_000 });
   }
   await expect(alex.getByText('Blackout! You got the blackout.')).toBeVisible();

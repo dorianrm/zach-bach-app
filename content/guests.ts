@@ -8,7 +8,7 @@ export type Guest = {
   name: string;
   team?: string; // Team id. Omit for no team.
   isAdmin?: boolean;
-  playsBingo?: boolean; // Defaults to true. Zachelor (Zach) does not play.
+  isGroom?: boolean; // Zach only. His bingo card shows zachTiles. Everything else is the same as any guest.
 };
 
 // Order here is the display order. Colors are data, not tokens.
@@ -19,15 +19,13 @@ export const teams: Team[] = [
 ];
 
 export const guests: Guest[] = [
-  { name: 'Zachelor', playsBingo: false },
+  { name: 'Zachelor', isGroom: true },
   { name: 'Dorian', isAdmin: true },
   { name: 'Benjamin' },
   { name: 'Justus' },
-  { name: 'Drew' },
   { name: 'John C.' },
   { name: 'Miguel' },
   { name: 'Scott' },
-  { name: 'John G.' },
   { name: 'Chiron' },
   { name: 'Patrick' },
   { name: 'Nic' },

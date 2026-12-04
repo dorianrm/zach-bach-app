@@ -12,7 +12,6 @@ export type MarkResult = { marks: boolean[]; line: boolean };
 // the place on /admin/bingo, so guests can try the card out without taking a place.
 export async function setMark(position: number, marked: boolean): Promise<MarkResult> {
   const me = await requireGuest('/bingo');
-  if (!me.playsBingo) throw new Error('This guest does not play bingo.');
   if (!isMarkable(position) || typeof marked !== 'boolean') throw new Error('Not a tile on the card.');
   // Only while bingo is open. A card left open from before Dorian hid or locked it cannot keep marking.
   if ((await bingoMode()) !== 'open') throw new Error('Bingo is not open.');

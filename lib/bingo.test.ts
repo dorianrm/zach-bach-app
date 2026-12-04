@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bingoTiles } from '@/content/bingo-tiles';
+import { bingoTiles, zachTiles } from '@/content/bingo-tiles';
 import { bestLine, finishedLines, finishingSquares } from './bingo-lines';
 import { cardSquares, emptyMarks, parseBingoMode, FREE, hasBlackout, hasLine, isMarkable, LINES, shuffleTiles, SIZE, TILE_COUNT } from './bingo';
 
@@ -7,6 +7,13 @@ describe('bingo tiles', () => {
   it('has exactly 24 tiles, all different', () => {
     expect(bingoTiles).toHaveLength(TILE_COUNT);
     expect(new Set(bingoTiles).size).toBe(TILE_COUNT);
+  });
+
+  it("gives Zach 24 different tiles, with his own text on the 8 Zach tiles only", () => {
+    expect(zachTiles).toHaveLength(TILE_COUNT);
+    expect(new Set(zachTiles).size).toBe(TILE_COUNT);
+    const swapped = zachTiles.flatMap((tile, i) => (tile === bingoTiles[i] ? [] : [i]));
+    expect(swapped).toEqual([0, 1, 2, 3, 4, 5, 21, 22]);
   });
 });
 

@@ -122,11 +122,11 @@ export async function rejectBlackout(_prev: AdminResult, form: FormData): Promis
 }
 
 // A bingo player's name, after making sure they have a card (a guest who never opened the
-// Bingo tab can still get a place by hand). Null for an unknown guest or one who does not play.
+// Bingo tab can still get a place by hand). Null for an unknown guest.
 const bingoPlayer = async (guestId: string) => {
-  const { data, error } = await db().from('guests').select('name, plays_bingo').eq('id', guestId).maybeSingle();
+  const { data, error } = await db().from('guests').select('name').eq('id', guestId).maybeSingle();
   if (error) throw error;
-  if (!data?.plays_bingo) return null;
+  if (!data) return null;
   await getOrCreateCard(guestId);
   return data.name as string;
 };
@@ -183,7 +183,7 @@ export async function changeBingoPlace(_prev: AdminResult, form: FormData): Prom
   if (place !== null && ![1, 2, 3].includes(place)) return done('Pick 1st, 2nd, 3rd or None.');
   const blackout = form.get('blackout') === 'on';
   const name = await bingoPlayer(guestId);
-  if (!name) return done('This guest does not play bingo.');
+  if (!name) return done('No such guest.');
   const card = await guestCard(guestId);
   if (!card) return done('No card yet.');
 

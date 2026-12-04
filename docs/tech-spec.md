@@ -77,7 +77,7 @@ One shared album, for photos taken during the weekend only. Photos only, no vide
 - Honor system for every tile. A line does not win on its own: guests may try the card out, so Dorian checks the card with the guest and confirms it on the bingo admin page.
 - The first three lines Dorian confirms win a prize, in the order he confirms them. Their teams also get a crawl head start: 3, 2, and 1 points.
 - Each guest's team comes from the guest list, so guests do not need to know their team at dinner.
-- Zach does not play.
+- Every guest plays, Zach included. His card has his own text for the tiles about Zach.
 - A switch on the admin page: Hidden, Open, Locked. Hidden until Dorian opens it, so no one gets a head start: guests see no card, no winners and no "Who is close". Locked is for when bingo is done: cards and winners stay up, but no mark changes.
 - Tiles are finalized during implementation. Draft tiles live in the project's weekend plan.
 

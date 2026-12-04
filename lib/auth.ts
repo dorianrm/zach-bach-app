@@ -28,7 +28,7 @@ export async function getSession(): Promise<Session | null> {
   return verifySession((await cookies()).get(SESSION_COOKIE)?.value, sessionSecret());
 }
 
-export type Guest = { id: string; name: string; teamId: string | null; isAdmin: boolean; playsBingo: boolean };
+export type Guest = { id: string; name: string; teamId: string | null; isAdmin: boolean; isGroom: boolean };
 
 // The signed-in guest, or null. The session must match the database: the guest still exists
 // and still has the PIN they signed in with. An admin reset (or a new PIN) signs them out.
@@ -38,13 +38,13 @@ export async function currentGuest(): Promise<Guest | null> {
   if (!session) return null;
   const { data } = await db()
     .from('guests')
-    .select('id, name, team_id, is_admin, plays_bingo, pin_enc')
+    .select('id, name, team_id, is_admin, is_groom, pin_enc')
     .eq('id', session.guestId)
     .maybeSingle();
   if (!data) return null;
   const pin = data.is_admin ? adminPinHash() : data.pin_enc;
   if (!pin || pinFingerprint(pin) !== session.pinVersion) return null;
-  return { id: data.id, name: data.name, teamId: data.team_id, isAdmin: data.is_admin, playsBingo: data.plays_bingo };
+  return { id: data.id, name: data.name, teamId: data.team_id, isAdmin: data.is_admin, isGroom: data.is_groom };
 }
 
 // For server actions and pages that need a guest. Sends anyone else to /join.
