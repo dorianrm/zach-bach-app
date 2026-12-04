@@ -11,6 +11,10 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ## 2026-12-03
 
+### Added
+
+- **Admin:** Bingo admin lists the cards to check in the order guests called bingo, outlines the line to check, and has one "Change place" panel per player to give or take back 1st to 3rd and the blackout. Confirm now gives the lowest free place, and the 3-tile witness spot-check is gone. Taking back a place moves the winners below up one place. Migrations `0010` and `0011`. (#35)
+
 ### Changed
 
 - **Plan:** Airsoft starts at 8:15 PM, so guests arrive before the 8:30 games, and the "Arrive 15-30 min early" line is gone. Saturday dinner is now "Pre-game at Steeplejack". (#44)

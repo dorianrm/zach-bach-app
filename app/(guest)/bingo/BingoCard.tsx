@@ -35,7 +35,9 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
   const locked = mode === 'locked';
   useWinToasts(winners, blackout, name);
   const place = winners.find((w) => w.name === name)?.place;
-  const placesTaken = Math.max(0, ...winners.map((w) => w.place)) >= 3;
+  // All three held, not just 3rd: Dorian can give 3rd by hand, or take back 1st, while a
+  // lower place is still free.
+  const placesTaken = winners.length >= 3;
   // Taps that the server has not answered yet. Server actions run one at a time, so an
   // early answer does not know about later taps. Only the last answer replaces the card.
   const pending = useRef(0);

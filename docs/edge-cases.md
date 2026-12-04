@@ -209,11 +209,11 @@ A running list of edge cases found while building, and how each one is covered. 
 | Free center | Always marked, not a button. The server and the database refuse to change it. | E2E, Unit |
 | Position out of range or not a number | Refused by the server action | Unit |
 | Zach (`plays_bingo = false`) | No card, and the action refuses him. Sees the podium and "Who is close" with no "You" row. | E2E |
-| Guest finishes a line | No place yet. "Find Dorian to check your card." Shows at the top of the admin board with "Check card". | E2E |
+| Guest finishes a line | No place yet. "Find Dorian to check your card." Shows at the top of the admin board with "Check line", and the line's squares outlined. | E2E |
 | Guests try the card out and make a fake line | Dorian taps "Not a bingo": card cleared, guest leaves the list | E2E |
 | Dorian confirms three lines | 1st, 2nd, 3rd in confirm order on every phone within ~5 s, no reload | E2E |
 | Guest unmarks a tile after Dorian loaded the page, then he confirms | "No line anymore. Nothing given." | E2E |
-| 4th line | "The three places were already taken.", no points, no "Check card" | E2E |
+| 4th line | "The three places were already taken.", no points, no "Check line" | E2E |
 | Two lines finished at the same moment | Table lock gives one place each. Unique index on `place` is the backstop. | E2E (5 claims at once) |
 | Unmark after a confirmed win | Place and points stay. Honor system. | E2E |
 | Second line, or the same line again | Same place, no second award | E2E |
@@ -221,10 +221,13 @@ A running list of edge cases found while building, and how each one is covered. 
 | Bingo win before the team reveal | Award row saved. Names show on the podium, scores stay hidden until the reveal. | E2E |
 | Head start after the reveal | Team totals include 3, 2, 1 | E2E |
 | Line patterns | 12 lines, free center counts, no wrap across rows, near misses | Unit |
-| Wrong or troll win | Dorian removes it on `/admin/bingo`: place and points taken back, marks cleared, other places kept | E2E |
+| Wrong or troll win | Dorian removes it on `/admin/bingo`: place and points taken back, marks cleared, other places kept. The next confirm gets the lowest free place. | E2E |
 | Removed place is the last one taken | The next confirm gets it | E2E |
-| Removed place is not the last one taken | Stays empty. Dorian adds points by hand if needed. | E2E |
-| Double tap on "Remove" | Undoes one award only | Not tested |
+| Removed place is not the last one taken | Every winner below moves up one place, with their points. The last place opens for the next confirm. | E2E |
+| Place taken back while a gap made by hand is above a winner (1st and 3rd held, 1st removed) | 3rd moves up to 2nd only. 1st stays free for the next confirm. | Not tested |
+| Guest moved up by a removal, with a phone open | Toast "<name> got 2nd!" and the podium updates on the next poll | Not tested |
+| Guest with a line while 3rd is held and a lower place is free | "Find Dorian to check your card.", not "places taken". The card counts held places, not the highest one. | E2E |
+| Double tap on Save with None | Undoes one award only. The second save says "Nothing changed." | Not tested |
 | Admin taps a bingo control below the fold | Panel closes, and a message right under it says what changed. The list that changed may be off screen. | E2E |
 | "Clear all bingo" with nothing to clear | "Nothing to clear. No one has a card yet." | E2E |
 | Test data from preview checks | "Clear all bingo" on `/admin/bingo` deletes every card and bingo point | E2E |
@@ -244,7 +247,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Several wins in one 5 s poll | One toast, naming the last of them. The podium shows all. | Not tested |
 | Guest on another tab when a win is confirmed | No toast there (only the Bingo tab polls). The podium shows it on the next visit. | Accepted |
 | Tile text edited after cards exist | Cards show the new text. Reordering or adding tiles would scramble cards. | Accepted |
-| Guest marks all 24 tiles | No blackout yet. "Blackout! Find Dorian to check your card." Shows at the top of the admin board with "Check blackout" and 3 random marked tiles to check. | E2E |
+| Guest marks all 24 tiles | No blackout yet. "Blackout! Find Dorian to check your card." Shows at the top of the admin board with "Check blackout" and the full card. | E2E |
 | Dorian confirms a blackout | "Blackout: <name>" in a full-width row under the podium on every phone within ~5 s. +3 for the team, source `blackout`. | E2E |
 | Full card after someone else got the blackout | "Blackout! Someone already got the blackout." | E2E |
 | Blackout winner whose line is not confirmed yet | Sees both "Bingo! Find Dorian to check your card." and "Blackout! You got the blackout." Both are true. | Accepted |
@@ -253,15 +256,27 @@ A running list of edge cases found while building, and how each one is covered. 
 | Two blackout confirms at the same moment | Table lock gives it to one. Unique index on `blackout_at` is the backstop. | E2E (4 claims at once) |
 | Guest unmarks a tile after Dorian loaded the page, then he confirms the blackout | "No blackout anymore. Nothing given." | E2E |
 | Fake blackout | "Not a blackout" clears the marks. A line place stays. | E2E |
-| Wrong blackout | "Remove blackout": award undone, marks cleared, a line place stays. The next full card can win it. | E2E |
+| Wrong blackout | Blackout switched off in "Change place": award undone, marks cleared, a line place stays. The next full card can win it. | E2E |
 | Dorian removes 1st place while a blackout stands | Only the 1st-place +3 is undone. The blackout +3 stays (different source). | E2E |
 | Blackout winner with no team | Blackout, no award row | E2E |
 | "Clear all bingo" after a blackout | Blackout and its award deleted too | E2E |
 | "Reset crawl" or the crawl undo after a blackout | The blackout award stays, the same as the line head starts | E2E |
 | Blackout pattern | All 25 squares, the free center counts, 24 of 24 needed | Unit |
-| Spot-check tiles | 3 different random marked tiles, never the free center, in card order. Fewer when fewer are marked. | Unit, E2E |
-| Dorian reloads the admin page | New random spot-check tiles. He could reload until he gets easy ones. | Accepted |
-| Double tap on "Remove blackout" | Undoes one award only | Not tested |
+| Several lines waiting on `/admin/bingo` | Listed in the order guests finished them (`line_at`, `full_at`), not by name | E2E |
+| Guest breaks a waiting line, then finishes it again | Loses the spot: a new call, at the back of the list | E2E |
+| Quick taps on one card at the same moment | `set_bingo_mark` locks the row, so the call times always match the saved marks | Not tested |
+| "Not a bingo", "Not a blackout" or a remove | Also clears the call times, so the card leaves the list until the guest finishes a line again | Not tested |
+| Card written straight to the database (fixtures, cards from before 0010) | No call time: waits after the timed cards, then by name | Accepted |
+| Dorian gives a place by hand to a guest with no card or no line | Card made, place and head start given | E2E |
+| Hand-given place someone holds | The holder loses it and its points in the same step, keeps their marks, and waits for a check again if the line is still there | E2E |
+| Guest moved from one place to another by hand | The old place is freed and its head start undone | E2E |
+| 3rd given by hand while 1st and 2nd are free | The next confirm gets 1st (lowest free place) | E2E |
+| Blackout given by hand while someone holds it | The holder loses it and its +3, keeps their card | E2E |
+| Hand-given place to a guest with no team | Place, no award row (same as a confirm) | Not tested |
+| Guest has more than one finished line | Only the first one is outlined | Not tested |
+| Save in "Change place" with nothing changed | "Nothing changed." No award moves | E2E |
+| One save changes the place and the blackout | Both change, and the answer names both | Not tested |
+| Double tap on Save with the blackout off | Undoes one award only | Not tested |
 | Guest opens `/bingo` while bingo is Hidden | "Bingo opens at Friday dinner." and a one-line hint in one card (`teaser` in `content/bingo-tiles.ts`). No card made, no winners, no "Who is close" | E2E |
 | Guest opens `/photos` while uploads are Hidden | "Photos open when the weekend starts." and a one-line hint in one card (`content/photos.ts`). No gallery, tags or counts, and no photo leaves the server | E2E |
 | Guest reads `/api/bingo` while bingo is Hidden | `{ mode: 'hidden' }`, empty lists, no names | E2E |

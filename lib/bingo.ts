@@ -50,13 +50,3 @@ export function isMarkable(position: unknown): position is number {
 export function hasLine(marks: boolean[]): boolean {
   return LINES.some((line) => line.every((p) => marks[p]));
 }
-
-// Up to 3 random marked tiles, in card order, for Dorian to check with their witnesses
-// before he confirms a blackout. Random, so he cannot pick only the easy ones.
-// `pick(n)` returns 0 to n - 1.
-export function spotCheck(marks: boolean[], pick: (n: number) => number = randomInt): number[] {
-  const pool = marks.flatMap((on, p) => (on && p !== FREE ? [p] : []));
-  const picks: number[] = [];
-  while (picks.length < 3 && pool.length > 0) picks.push(pool.splice(pick(pool.length), 1)[0]);
-  return picks.sort((a, b) => a - b);
-}

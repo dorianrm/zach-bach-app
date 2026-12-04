@@ -163,6 +163,19 @@ export async function giveFullCard(name: string) {
   check('insert card', (await db.from('bingo_cards').insert({ guest_id: await guestId(name), tile_order, marks })).error);
 }
 
+// A card with only the free center marked, for tests that mark tiles the way a guest does.
+export async function giveEmptyCard(name: string) {
+  const marks = Array.from({ length: 25 }, (_, i) => i === 12);
+  const tile_order = Array.from({ length: 24 }, (_, i) => i);
+  check('insert card', (await db.from('bingo_cards').insert({ guest_id: await guestId(name), tile_order, marks })).error);
+}
+
+// Same as a guest's taps, one after another, so the call times (0010) follow this order.
+export async function markTiles(name: string, positions: number[]) {
+  const id = await guestId(name);
+  for (const p of positions) check('mark tile', (await db.rpc('set_bingo_mark', { p_guest: id, p_position: p, p_marked: true })).error);
+}
+
 // Same as a guest's tap, for a line that breaks after Dorian loaded the admin page.
 export async function unmarkTile(name: string, position: number) {
   check('unmark tile', (await db.rpc('set_bingo_mark', { p_guest: await guestId(name), p_position: position, p_marked: false })).error);
@@ -172,6 +185,11 @@ export async function claimBingoPlace(name: string): Promise<number | null> {
   const { data, error } = await db.rpc('claim_bingo_place', { p_guest: await guestId(name) });
   check('claim bingo place', error);
   return data;
+}
+
+// Dorian's hand-given place, as "Change place" gives it. The guest needs a card first.
+export async function assignBingoPlace(name: string, place: number) {
+  check('assign bingo place', (await db.rpc('assign_bingo_place', { p_guest: await guestId(name), p_place: place })).error);
 }
 
 export async function claimBingoBlackout(name: string): Promise<boolean> {

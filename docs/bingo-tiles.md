@@ -141,7 +141,7 @@ Counts: 2 wholesome, 4 involves Zach, 12 eating, 4 drinking, 2 mixing. 8 instant
 
 - [x] Blackout rules: +3 for the team, and a line winner can also win it. See Decisions.
 - [x] Blackout code: detection in `lib/bingo.ts`, a separate confirm with undo on `/admin/bingo`, and points on the scoreboard. Shipped in PR 31 (T7).
-- [x] Blackout confirm: spot-check 3 tiles with their witnesses, not all 24. Shipped in PR 31.
+- [x] Blackout confirm: spot-check 3 tiles with their witnesses, not all 24. Shipped in PR 31, removed in PR 35: every guest has the same tiles, so Dorian checks the board itself.
 - [ ] Booking manager: Malagueta peppers on the Portland Market Table (whole or sliced)? Feijoada Bar with rice and farofa? Are drinks and dessert in the package? Fish or cauliflower option needed? Cheese bread basket size? Is there a mocktail menu?
 - [x] Non-drinkers: a mocktail counts on tiles 20, 21 and 22. See Decisions.
 - [x] Fit at phone size (e2e screenshots, Nov 30). Tile 21 is now "Shot / mocktail with 3+ guests" ("(1)" removed Dec 1): it was 36 characters, and "Shot/mocktail" broke mid-word on Pixel 9. Tiles 6 and 10 were shortened, because they took 5 lines.

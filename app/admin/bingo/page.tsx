@@ -5,21 +5,25 @@ import { PageShell } from '@/components/PageShell';
 import { Tag } from '@/components/Tag';
 import { requireAdmin } from '@/lib/auth';
 import { bingoTiles } from '@/content/bingo-tiles';
-import { cardSquares, spotCheck, TILE_COUNT, type BingoMode } from '@/lib/bingo';
+import { cardSquares, TILE_COUNT, type BingoMode } from '@/lib/bingo';
+import { finishedLines } from '@/lib/bingo-lines';
 import { bingoMode, loadBingoBoard, type BoardRow, type Card } from '@/lib/bingo-card';
 import {
+  changeBingoPlace,
   clearAllBingo,
   confirmBingoWinner,
   confirmBlackout,
   rejectBingoLine,
   rejectBlackout,
-  removeBingoWinner,
-  removeBlackout,
   setBingoMode,
 } from './actions';
 import { ConfirmAction } from './ConfirmAction';
+import { PlacePicker } from './PlacePicker';
 
 const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1];
+
+// The guest's first finished line, outlined on the card so Dorian finds it at a glance.
+const lineToCheck = (marks: boolean[]) => finishedLines(marks)[0] ?? [];
 
 // One tap each: Hidden and Open undo each other, and Locked keeps every card as it is.
 const modes: { value: BingoMode; label: string; detail: string }[] = [
@@ -49,15 +53,32 @@ export default function AdminBingoPage() {
 async function BingoAdmin() {
   await requireAdmin('/admin/bingo');
   const [board, mode] = await Promise.all([loadBingoBoard(), bingoMode()]);
-  const nextPlace = Math.max(0, ...board.map((p) => p.place ?? 0)) + 1;
+  // Who holds each place. Confirm gives the lowest free one (places can be given by hand).
+  const holders = new Map(board.flatMap((p) => (p.place ? [[p.place, p.name] as const] : [])));
+  const nextPlace = [1, 2, 3].find((n) => !holders.has(n));
   // A line is only a claim. Dorian checks the card with the guest, then confirms or clears it.
-  const waits = (p: BoardRow) => nextPlace <= 3 && p.line && !p.place;
+  const waits = (p: BoardRow) => nextPlace !== undefined && p.line && !p.place;
   // One blackout only. A full card waits until someone holds it. A line winner can win it too.
-  const blackoutGiven = board.some((p) => p.blackout);
+  const blackoutHolder = board.find((p) => p.blackout)?.name;
+  const blackoutGiven = blackoutHolder !== undefined;
   const waitsBlackout = (p: BoardRow) => !blackoutGiven && p.full;
   const checking = (p: BoardRow) => waits(p) || waitsBlackout(p);
-  // Cards to check first, then the winners. One list, so a row keeps its message after it moves.
-  const rows = [...board].sort((a, b) => Number(checking(b)) - Number(checking(a)));
+  // When the guest called the check that waits: the earlier of the line and the full card.
+  // A card with no time (written straight to the database) goes after the timed ones.
+  const calledAt = (p: BoardRow) =>
+    Math.min(
+      waits(p) && p.lineAt ? Date.parse(p.lineAt) : Infinity,
+      waitsBlackout(p) && p.fullAt ? Date.parse(p.fullAt) : Infinity,
+    );
+  const byCall = (a: BoardRow, b: BoardRow) => {
+    const [x, y] = [calledAt(a), calledAt(b)];
+    return x === y ? 0 : x < y ? -1 : 1;
+  };
+  // Cards to check first, in the order guests called bingo, then the winners. One list, so a
+  // row keeps its message after it moves.
+  const rows = [...board].sort(
+    (a, b) => Number(checking(b)) - Number(checking(a)) || (checking(a) ? byCall(a, b) : 0),
+  );
   const toCheck = rows.filter(waits).length;
   const blackoutsToCheck = rows.filter(waitsBlackout).length;
 
@@ -69,7 +90,7 @@ async function BingoAdmin() {
 
       <AdminGroup title="Check cards">
         <p role="status" aria-label="Lines to check" className="text-[15px] text-body">
-          {nextPlace > 3
+          {nextPlace === undefined
             ? 'All three places are given.'
             : toCheck === 0
               ? 'No lines to check. Reload when someone calls bingo.'
@@ -90,34 +111,34 @@ async function BingoAdmin() {
                 <span className="flex items-center gap-2">
                   {p.place ? (
                     <Tag>{ordinal(p.place)}</Tag>
+                  ) : waits(p) ? (
+                    <Tag outline>Check line</Tag>
                   ) : (
-                    p.line && <span className="text-sm text-muted">{waits(p) ? 'Check card' : 'Line, no place'}</span>
+                    p.line && <span className="text-sm text-muted">Line, no place</span>
                   )}
-                  {p.blackout ? (
-                    <Tag>Blackout</Tag>
-                  ) : (
-                    waitsBlackout(p) && <span className="text-sm text-muted">Check blackout</span>
-                  )}
+                  {p.blackout ? <Tag>Blackout</Tag> : waitsBlackout(p) && <Tag outline>Check blackout</Tag>}
                 </span>
               </div>
               <p className="font-mono text-xs font-medium text-muted">
                 {p.marked === null ? 'No card yet' : `${p.marked} of ${TILE_COUNT} marked`}
               </p>
               {checking(p) && (
-                <CardView name={p.name} card={p.card!} check={waitsBlackout(p) ? spotCheck(p.card!.marks) : []} />
+                <CardView name={p.name} card={p.card!} line={waits(p) ? lineToCheck(p.card!.marks) : []} />
               )}
               <ConfirmAction
-                summary={`Confirm ${p.name}'s bingo`}
-                button={`Yes, give ${p.name} ${ordinal(nextPlace)}`}
+                summary="Confirm bingo"
+                look="primary"
+                button={`Yes, give ${p.name} ${nextPlace ? ordinal(nextPlace) : ''}`}
                 show={waits(p)}
                 pendingLabel="Confirming…"
                 action={confirmBingoWinner}
                 guestId={p.guestId}
               >
-                Gives {ordinal(nextPlace)} and the team&apos;s head start. Every phone shows the winner within a few seconds.
+                Gives {nextPlace && ordinal(nextPlace)} and the team&apos;s head start. Every phone shows the winner within a few seconds.
               </ConfirmAction>
               <ConfirmAction
-                summary={`Not a bingo for ${p.name}`}
+                summary="Not a bingo"
+                look="secondary"
                 button={`Yes, clear ${p.name}'s card`}
                 show={waits(p)}
                 pendingLabel="Clearing…"
@@ -127,29 +148,20 @@ async function BingoAdmin() {
                 Clears every mark on {p.name}&apos;s card. For one wrong tile, ask {p.name} to unmark it instead.
               </ConfirmAction>
               <ConfirmAction
-                summary={`Remove ${p.name}'s win`}
-                button={`Yes, remove ${p.place ? ordinal(p.place) : ''}`}
-                show={p.place !== null}
-                pendingLabel="Removing…"
-                action={removeBingoWinner}
-                guestId={p.guestId}
-              >
-                Takes back the place and the team&apos;s points, and clears {p.name}&apos;s marks. The other winners keep
-                their places. If no one holds a later place, the next confirm gets this one.
-              </ConfirmAction>
-              <ConfirmAction
-                summary={`Confirm ${p.name}'s blackout`}
+                summary="Confirm blackout"
+                look="primary"
                 button={`Yes, give ${p.name} the blackout`}
                 show={waitsBlackout(p)}
                 pendingLabel="Confirming…"
                 action={confirmBlackout}
                 guestId={p.guestId}
               >
-                Check the 3 outlined tiles with their witnesses first. Gives the one blackout and +3 for the team. Every
-                phone shows it within a few seconds.
+                Check the full card first. Gives the one blackout and +3 for the team. Every phone shows it within a few
+                seconds.
               </ConfirmAction>
               <ConfirmAction
-                summary={`Not a blackout for ${p.name}`}
+                summary="Not a blackout"
+                look="secondary"
                 button={`Yes, clear ${p.name}'s card`}
                 show={waitsBlackout(p)}
                 pendingLabel="Clearing…"
@@ -160,15 +172,23 @@ async function BingoAdmin() {
                 it instead.
               </ConfirmAction>
               <ConfirmAction
-                summary={`Remove ${p.name}'s blackout`}
-                button="Yes, remove the blackout"
-                show={p.blackout}
-                pendingLabel="Removing…"
-                action={removeBlackout}
+                summary="Change place"
+                button="Save"
+                pendingLabel="Saving…"
+                action={changeBingoPlace}
                 guestId={p.guestId}
+                fields={
+                  <PlacePicker
+                    key={`${p.place}-${p.blackout}`}
+                    name={p.name}
+                    place={p.place}
+                    blackout={p.blackout}
+                    holders={Object.fromEntries(holders)}
+                    blackoutHolder={blackoutHolder === p.name ? undefined : blackoutHolder}
+                  />
+                }
               >
-                Takes back the blackout and its +3, and clears {p.name}&apos;s marks. A line place stays. The next full
-                card can win the blackout.
+                For a check done off the app, such as a dead phone or a paper card, or to fix a mistake.
               </ConfirmAction>
             </li>
           ))}
@@ -190,43 +210,31 @@ async function BingoAdmin() {
   );
 }
 
-// The guest's card as Dorian sees it at the table, marked tiles filled in. For a blackout,
-// `check` holds the 3 tiles to check with their witnesses: outlined, and listed below the card.
-function CardView({ name, card, check }: { name: string; card: Card; check: number[] }) {
+// The guest's card as Dorian sees it at the table, marked tiles filled in, and the line to
+// check outlined.
+function CardView({ name, card, line }: { name: string; card: Card; line: number[] }) {
   const squares = cardSquares(card.tileOrder, bingoTiles);
   return (
-    <>
-      <ol aria-label={`${name}'s card`} className="-mx-3 grid grid-cols-5 gap-1">
-        {squares.map((text, i) => (
-          <li
-            key={i}
-            data-marked={card.marks[i] || undefined}
-            data-check={check.includes(i) || undefined}
-            className={`relative flex aspect-square items-center justify-center rounded-lg p-1 text-center text-[11px] leading-[1.15] font-semibold hyphens-auto [overflow-wrap:break-word] ${card.marks[i] ? 'bg-highlight text-on-highlight' : 'bg-bg text-body'} ${check.includes(i) ? 'outline-3 outline-offset-1 outline-link' : ''}`}
-          >
-            {text ?? (
-              <>
-                {/* The same face as the guest card. Plain <img>, for the reason in BingoCard.tsx. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/bingo-free.png" alt="" className="absolute inset-0 size-full object-contain p-1" />
-                <span className="absolute bottom-0.5 rounded-full bg-on-highlight px-1 text-[9px] font-bold uppercase text-highlight">
-                  Free
-                </span>
-              </>
-            )}
-          </li>
-        ))}
-      </ol>
-      {check.length > 0 && (
-        <div className="flex flex-col gap-1">
-          <p className="text-sm font-semibold text-text">Check these with their witnesses:</p>
-          <ol aria-label={`Tiles to check on ${name}'s card`} className="list-decimal pl-5 text-sm text-body">
-            {check.map((i) => (
-              <li key={i}>{squares[i]}</li>
-            ))}
-          </ol>
-        </div>
-      )}
-    </>
+    <ol aria-label={`${name}'s card`} className="-mx-3 grid grid-cols-5 gap-1">
+      {squares.map((text, i) => (
+        <li
+          key={i}
+          data-marked={card.marks[i] || undefined}
+          data-line={line.includes(i) || undefined}
+          className={`relative flex aspect-square items-center justify-center rounded-lg p-1 text-center text-[11px] leading-[1.15] font-semibold hyphens-auto [overflow-wrap:break-word] ${card.marks[i] ? 'bg-highlight text-on-highlight' : 'bg-bg text-body'} ${line.includes(i) ? 'outline-3 outline-offset-1 outline-link' : ''}`}
+        >
+          {text ?? (
+            <>
+              {/* The same face as the guest card. Plain <img>, for the reason in BingoCard.tsx. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/bingo-free.png" alt="" className="absolute inset-0 size-full object-contain p-1" />
+              <span className="absolute bottom-0.5 rounded-full bg-on-highlight px-1 text-[9px] font-bold uppercase text-highlight">
+                Free
+              </span>
+            </>
+          )}
+        </li>
+      ))}
+    </ol>
   );
 }
