@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { resetPins, setBingoMode, setFailedAttempts } from './db';
+import { claimTriesAtOnce, resetPins, setBingoMode, setFailedAttempts } from './db';
 import { enter, expectSignedInAs, join, secondPhone, setPin, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -43,6 +43,16 @@ test('5 wrong PINs lock the name, even for the right PIN', async ({ browser }, t
   await expect(phone2.getByText(/Too many wrong tries/)).toBeVisible();
   await expectSignedInAs(phone2, null);
   await phone2.context().close();
+});
+
+// The lock is checked and the try counted in one update, before the PIN is compared. A burst
+// of parallel tries cannot all pass the check before the first wrong one counts.
+test('parallel PIN tries cannot get past the lock', { tag: '@one-device' }, async () => {
+  expect(await claimTriesAtOnce('claim_pin_try', 'Benjamin Burton', 20)).toBe(5);
+  expect(await claimTriesAtOnce('claim_pin_try', 'Dorian Raboy', 30)).toBe(10);
+  expect(await claimTriesAtOnce('claim_admin_try', 'Dorian Raboy', 30)).toBe(10);
+  // Not the organizer: the admin re-prompt never counts a try.
+  expect(await claimTriesAtOnce('claim_admin_try', 'Benjamin Burton', 3)).toBe(0);
 });
 
 test('/join?next= returns to the page that asked', async ({ page }) => {

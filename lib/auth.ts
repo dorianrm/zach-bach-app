@@ -83,15 +83,23 @@ export async function requireAdmin(next?: string): Promise<Guest> {
   redirect(next ? `/admin?next=${encodeURIComponent(next)}` : '/admin');
 }
 
-// Counts a wrong guest PIN. The 5th (10th for the organizer) locks the name for 10 minutes.
-// Returns the lock message once locked, else null.
-export async function recordPinFailure(guestId: string): Promise<string | null> {
-  const { data: lockedUntil, error } = await db().rpc('record_pin_failure', { p_guest: guestId });
+// One PIN try, counted before the PIN is checked, so parallel tries cannot skip the lock
+// (migration 0014). claim_pin_try: guest PINs, 5 tries (10 for the organizer at /join).
+// claim_admin_try: the /admin re-prompt, 10 tries. The try that reaches the limit locks the
+// name for 10 minutes and still goes ahead.
+// - refused: the name is locked. Show this message and do not check the PIN.
+// - lock: show this message if the PIN is wrong (this try locked the name), else null.
+// A right PIN must then clear the count and the lock.
+export type PinTry = { refused: string | null; lock: string | null };
+
+export async function claimPinTry(fn: 'claim_pin_try' | 'claim_admin_try', guestId: string): Promise<PinTry> {
+  const { data, error } = await db().rpc(fn, { p_guest: guestId }).single<{ allowed: boolean; lock_until: string | null }>();
   if (error) throw error;
-  return lockedMessage(lockedUntil);
+  const lock = lockedMessage(data.lock_until);
+  return data.allowed ? { refused: null, lock } : { refused: lock ?? 'Too many wrong tries. Ask Dorian.', lock };
 }
 
-// Must match the interval in record_pin_failure() and record_admin_failure() (migration 0003).
+// Must match the interval in claim_pin_try() and claim_admin_try() (migration 0014).
 const LOCK_MINUTES = 10;
 
 // Shared by guest and admin PIN checks. Null once the lock has passed.

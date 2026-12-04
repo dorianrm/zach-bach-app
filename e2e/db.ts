@@ -48,9 +48,18 @@ export async function guestId(name: string): Promise<string> {
 
 // Stores a guest PIN the way /join does. Returns the guest id and the stored value.
 // Sets a guest's wrong-PIN count, so a lockout test starts near the limit.
-// The last tries still go through /join and record_pin_failure().
+// The last tries still go through /join and claim_pin_try().
 export async function setFailedAttempts(name: string, count: number) {
   check('set failed attempts', (await db.from('guests').update({ failed_attempts: count }).eq('name', name)).error);
+}
+
+// Sends `count` PIN tries for a guest at the same moment, the way a burst of parallel sign-in
+// POSTs reaches the database. Returns how many the lock let through.
+export async function claimTriesAtOnce(fn: 'claim_pin_try' | 'claim_admin_try', name: string, count: number): Promise<number> {
+  const id = await guestId(name);
+  const results = await Promise.all(Array.from({ length: count }, () => db.rpc(fn, { p_guest: id }).single<{ allowed: boolean }>()));
+  for (const r of results) check(fn, r.error);
+  return results.filter((r) => r.data!.allowed).length;
 }
 
 export async function setGuestPin(name: string, pinEnc: string): Promise<{ id: string; isAdmin: boolean }> {
