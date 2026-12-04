@@ -44,8 +44,13 @@ They sit in the same area, so a database call from a function is short. Moving t
 |---|---|---|---|---|---|---|---|---|---|
 | 2026-12-04 | Baseline (`595f647`) | 13 | 11 | 11 | 7 | 4 | 9 | 6 | 7.50 |
 | 2026-12-04 | 2. Shared poll cache (2 s) | 13 | 11 | 11 | 7 | 4 | 9 | 6 | 2.48 (-67%) |
+| 2026-12-04 | 3. One settings read per request | 7 (-46%) | 8 (-27%) | 7 (-36%) | 3 (-57%) | 2 (-50%) | 8 | 6 | 2.30 |
+
+`VERBOSE=1 npm run measure:local` lists the queries behind each count.
 
 Step 2 does not change a single request: a poll that misses the cache makes the same calls as before. It changes what many guests cost together. Of the 2.48, 1 is each guest's own sign-in check, which is never shared. The rest is about one refresh of each copy per second, whatever the number of guests, so the share drops further with all 37 guests.
+
+Step 3 reads every row of `settings` once per page render (`lib/settings.ts`), instead of one read per key. Before it, `/` read `settings` 7 times: the tab bar, the Plan view switch, the itinerary edits, bingo, and the live tiles' crawl, bingo and uploads switches. On Vercel each saved read is one trip from `iad1` to Supabase. Most of them ran in parallel, so the page gets faster by less than the count drops, but the Supabase load drops by the full count.
 
 ### Live server time (`npm run measure`)
 

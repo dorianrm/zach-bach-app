@@ -407,4 +407,5 @@ A running list of edge cases found while building, and how each one is covered. 
 | Dorian awards points or changes bingo, and the poll lands on another Vercel instance | That instance still has the old copy: the change shows up to 2 s later than on the instance that ran the action | Accepted |
 | A guest's first visit to Bingo makes their card | "Who is close" on other phones shows them up to 2 s later. The page itself is not cached, so their own tab shows it at once | Accepted |
 | A copy older than 2 s | Never sent. The poll waits for a fresh read | Checked by hand (direct database write seen on the next poll, 0.9 s later) |
+| Dorian flips a switch and the admin page reloads after the action | The page shows the new value: the settings read is shared within one page render only (`lib/settings.ts`), and actions read fresh | E2E (admin crawl, bingo, photos and Plan view tests) |
 | E2E tests write to the database and read right after | `E2E_NO_POLL_CACHE=1` turns the poll cache off for the test server only | E2E (full suite) |

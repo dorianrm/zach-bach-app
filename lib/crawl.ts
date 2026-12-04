@@ -1,6 +1,7 @@
 import 'server-only';
 import { awardLabel, awardText } from './awards';
 import { db } from './db';
+import { setting as read } from './settings';
 import { standings, type Standing } from './scores';
 
 export type ChallengeView = { id: string; title: string; points: number; kind: 'award' | 'placement' };
@@ -22,9 +23,7 @@ export type CrawlState =
     };
 
 async function setting(key: string): Promise<boolean> {
-  const { data, error } = await db().from('settings').select('value').eq('key', key).maybeSingle();
-  if (error) throw error;
-  return data?.value === true;
+  return (await read(key)) === true;
 }
 
 export const teamsRevealed = () => setting('teams_revealed');

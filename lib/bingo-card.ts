@@ -1,5 +1,6 @@
 import 'server-only';
 import { db } from './db';
+import { setting } from './settings';
 import { emptyMarks, hasBlackout, hasLine, parseBingoMode, shuffleTiles, type BingoMode } from './bingo';
 import { bestLine } from './bingo-lines';
 
@@ -8,9 +9,7 @@ export type Card = { tileOrder: number[]; marks: boolean[] };
 // Dorian's bingo switch (settings.bingo_mode). No row means 'hidden': guests get no card,
 // no winners and no "Who is close", so nobody starts early.
 export async function bingoMode(): Promise<BingoMode> {
-  const { data, error } = await db().from('settings').select('value').eq('key', 'bingo_mode').maybeSingle();
-  if (error) throw error;
-  return parseBingoMode(data?.value);
+  return parseBingoMode(await setting('bingo_mode'));
 }
 
 // The guest's card. The first visit shuffles one and saves it. If two first visits race
