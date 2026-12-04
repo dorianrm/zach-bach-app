@@ -137,6 +137,47 @@ test('the bucket is private: a file cannot be read without a signed URL', async 
   expect(res.ok()).toBe(false);
 });
 
+test('photo files come from one fixed URL that the phone keeps, with the gallery rules', { tag: '@one-device' }, async ({ page, browser }, testInfo) => {
+  const jpeg = (await cameraPhoto(page, 'x.jpg', '#2d4f9e', '2026:12:18 19:05:31')).buffer;
+  const shown = await seedPhoto('Alex Weirth', jpeg, { caption: 'Shown' });
+  const hidden = await seedPhoto('Alex Weirth', jpeg, { caption: 'Hidden one', hidden: true });
+
+  // Not joined yet: refused, and the refusal is never kept.
+  const anon = await page.request.get(`/photos/${shown.id}/thumb`);
+  expect(anon.status()).toBe(401);
+  expect(anon.headers()['cache-control']).toBe('no-store');
+
+  await signIn(page, 'Benjamin Burton', '5678');
+  await page.goto('/photos');
+  const img = wall(page).getByRole('button', { name: 'Photo by Alex Weirth: Shown' }).locator('img');
+  await expect(img).toHaveAttribute('src', `/photos/${shown.id}/thumb`);
+  // Another load gives the same address, so the phone does not download it again.
+  await page.reload();
+  await expect(img).toHaveAttribute('src', `/photos/${shown.id}/thumb`);
+
+  const res = await page.request.get(`/photos/${shown.id}/thumb`);
+  expect(res.status()).toBe(200);
+  expect(res.headers()['content-type']).toBe('image/jpeg');
+  expect(res.headers()['cache-control']).toBe('private, max-age=31536000, immutable');
+  expect((await res.body()).equals(jpeg)).toBe(true);
+  expect((await page.request.get(`/photos/${shown.id}/full`)).status()).toBe(200);
+
+  // A hidden photo, an unknown photo or size, and any photo while Photos is Hidden: not found.
+  expect((await page.request.get(`/photos/${hidden.id}/thumb`)).status()).toBe(404);
+  expect((await page.request.get(`/photos/${shown.id}/original`)).status()).toBe(404);
+  expect((await page.request.get('/photos/00000000-0000-4000-8000-000000000000/thumb')).status()).toBe(404);
+  expect((await page.request.get('/photos/nope/thumb')).status()).toBe(404);
+
+  // Dorian still sees the hidden one, to unhide it.
+  const dorian = await secondPhone(browser, testInfo);
+  await signIn(dorian, 'Dorian Raboy');
+  expect((await dorian.request.get(`/photos/${hidden.id}/thumb`)).status()).toBe(200);
+  await dorian.context().close();
+
+  await setUploadMode('hidden');
+  expect((await page.request.get(`/photos/${shown.id}/thumb`)).status()).toBe(404);
+});
+
 test('Dorian hides, opens and locks uploads from the phone', async ({ page, browser }, testInfo) => {
   const guest = await secondPhone(browser, testInfo);
   await signIn(guest, 'Alex Weirth');

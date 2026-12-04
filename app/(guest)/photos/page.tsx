@@ -5,13 +5,10 @@ import { teaser } from '@/content/photos';
 import { requireGuest, type Guest } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { loadItinerary } from '@/lib/itinerary-edits';
-import { BUCKET, photoTags, photoTime } from '@/lib/photos';
+import { photoTags, photoTime, photoUrl } from '@/lib/photos';
 import { isBlocked, uploadStatus } from '@/lib/uploads';
 import { Gallery, type GalleryPhoto } from './Gallery';
 import { UploadForm } from './UploadForm';
-
-// Signed view URLs last 1 hour. A page left open longer needs a pull to refresh.
-const VIEW_SECONDS = 60 * 60;
 
 export default function PhotosPage(props: PageProps<'/photos'>) {
   return (
@@ -42,7 +39,7 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
   // An unknown ?tag= shows every photo.
   const tag = typeof asked === 'string' && tags.includes(asked) ? asked : null;
   const [rows, blocked] = await Promise.all([listRows(me), isBlocked(me.id)]);
-  const photos = await withUrls(me, tag ? rows.filter((r) => r.tag === tag) : rows);
+  const photos = withUrls(me, tag ? rows.filter((r) => r.tag === tag) : rows);
   const people = new Set(rows.map((r) => r.guest_id)).size;
   const counts = new Map<string, number>();
   for (const r of rows) if (r.tag) counts.set(r.tag, (counts.get(r.tag) ?? 0) + 1);
@@ -106,14 +103,14 @@ function Title({ eyebrow }: { eyebrow: string }) {
   );
 }
 
-type Row = { id: string; guest_id: string; path: string; thumb_path: string; caption: string | null; tag: string | null; hidden: boolean; created_at: string; by: string };
+type Row = { id: string; guest_id: string; caption: string | null; tag: string | null; hidden: boolean; created_at: string; by: string };
 
 // Newest first. Guests never get hidden photos. The organizer sees them, marked, to unhide.
 // Every row comes back, so the header and the chips can count them all.
 async function listRows(me: Guest): Promise<Row[]> {
   let query = db()
     .from('photos')
-    .select('id, guest_id, path, thumb_path, caption, tag, hidden, created_at, guests(name)')
+    .select('id, guest_id, caption, tag, hidden, created_at, guests(name)')
     .order('created_at', { ascending: false });
   if (!me.isAdmin) query = query.eq('hidden', false);
   const { data, error } = await query;
@@ -125,19 +122,13 @@ async function listRows(me: Guest): Promise<Row[]> {
   });
 }
 
-// Signed URLs for both sizes in one Storage call, only for the photos on screen.
+// The app's own photo URLs, the same on every load, so phones keep the files (see photoUrl).
 // The full-size file is only downloaded when a guest taps the photo.
-async function withUrls(me: Guest, rows: Row[]): Promise<GalleryPhoto[]> {
-  if (rows.length === 0) return [];
-  const paths = rows.flatMap((p) => [p.thumb_path, p.path]);
-  const signed = await db().storage.from(BUCKET).createSignedUrls(paths, VIEW_SECONDS);
-  if (signed.error) throw signed.error;
-  const urls = new Map(signed.data.map((s) => [s.path, s.signedUrl]));
-
+function withUrls(me: Guest, rows: Row[]): GalleryPhoto[] {
   return rows.map((p) => ({
     id: p.id,
-    thumbUrl: urls.get(p.thumb_path) ?? '',
-    fullUrl: urls.get(p.path) ?? '',
+    thumbUrl: photoUrl(p.id, 'thumb'),
+    fullUrl: photoUrl(p.id, 'full'),
     caption: p.caption,
     by: p.by,
     tag: p.tag,
