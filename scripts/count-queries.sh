@@ -27,11 +27,18 @@ export E2E_INSECURE_COOKIES=1
 export E2E_NO_POLL_CACHE="$([ "$POLL_CACHE" = off ] && echo 1 || echo 0)"
 
 npm run -s build > /dev/null
+
+# Two servers on the same build: 3040 talks to Supabase directly (counts), 3042 through a proxy
+# on 3041 that adds 50 ms to every call (timing).
+node scripts/slow-proxy.mjs 3041 "$API_URL" &
+PROXY=$!
 npx next start -p 3040 > /dev/null 2>&1 &
 SERVER=$!
+SUPABASE_URL=http://127.0.0.1:3041 npx next start -p 3042 > /dev/null 2>&1 &
+SLOW=$!
 # Replaces the lock's own EXIT trap (scripts/e2e-lock.sh), so it removes the lock too.
-trap 'kill $SERVER 2>/dev/null; rm -rf "$E2E_LOCK_DIR"' EXIT
+trap 'kill $SERVER $SLOW $PROXY 2>/dev/null; rm -rf "$E2E_LOCK_DIR"' EXIT
 
-until curl -s -o /dev/null http://localhost:3040/api/health; do sleep 0.5; done
+until curl -s -o /dev/null http://localhost:3040/api/health && curl -s -o /dev/null http://localhost:3042/api/health; do sleep 0.5; done
 echo "poll cache: ${POLL_CACHE:-on}"
 node scripts/count-queries.mjs

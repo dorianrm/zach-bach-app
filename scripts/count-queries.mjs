@@ -11,6 +11,7 @@ import { execSync } from 'node:child_process';
 import { SignJWT } from 'jose';
 
 const BASE = 'http://localhost:3040';
+const SLOW = 'http://localhost:3042'; // The same app, with 50 ms added to every Supabase call.
 const SECRET = new Uint8Array(Buffer.alloc(32, 1)); // SESSION_SECRET in e2e/env.ts
 const GUEST = 'Alex Weirth';
 const PIN = 'count-queries'; // Any stored value works: the session only carries its fingerprint.
@@ -48,15 +49,17 @@ const event = await sign({ typ: 'event', code: digest('e2e-event-code') });
 const session = await sign({ typ: 'session', pv: digest(PIN).slice(0, 16), adm: null }, id);
 const headers = { Cookie: `event=${event}; session=${session}` };
 
-async function get(path) {
-  const res = await fetch(BASE + path, { headers });
+async function get(path, base = BASE) {
+  const res = await fetch(base + path, { headers });
   await res.text(); // A page streams its Suspense parts: wait for all of them.
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
 }
 
 // 1. One request at a time, each after a quiet second, so each count is that request alone.
 console.log('Supabase requests per request (one at a time):');
-for (const path of ['/', '/bingo', '/crawl', '/photos', '/more', '/api/state', '/api/bingo']) {
+// PATHS=/,/bingo measures only those.
+const PATHS = process.env.PATHS?.split(',') ?? ['/', '/bingo', '/crawl', '/photos', '/more', '/api/state', '/api/bingo'];
+for (const path of PATHS) {
   await get(path); // Warm-up: a first render compiles and fills caches.
   await sleep(2500); // Past the poll cache's 2 s, so the next poll is a miss.
   resetCount();
@@ -66,7 +69,24 @@ for (const path of ['/', '/bingo', '/crawl', '/photos', '/more', '/api/state', '
   if (process.env.VERBOSE === '1') console.log(breakdown());
 }
 
-// 2. Many guests polling at once: what the two polls cost Supabase per poll.
+// 2. Time per request with 50 ms added to every Supabase call. Calls in a row add up, calls in
+// parallel do not, so this shows how many calls a request waits for one after another.
+// Median of 5, each a poll cache miss.
+console.log('\nTime per request with 50 ms per Supabase call (median of 5):');
+for (const path of PATHS) {
+  await get(path, SLOW); // Warm-up.
+  const times = [];
+  for (let i = 0; i < 5; i++) {
+    await sleep(2500); // Past the poll cache's 2 s.
+    const start = performance.now();
+    await get(path, SLOW);
+    times.push(performance.now() - start);
+  }
+  const median = times.sort((a, b) => a - b)[2];
+  console.log(`  ${path.padEnd(12)} ${String(Math.round(median)).padStart(4)} ms  (about ${Math.round(median / 50)} calls in a row)`);
+}
+
+// 3. Many guests polling at once: what the two polls cost Supabase per poll.
 const GUESTS = 20;
 const SECONDS = 15;
 const INTERVAL = 5_000; // lib/poll.ts
