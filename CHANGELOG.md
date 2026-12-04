@@ -9,6 +9,12 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 - Format: `- **Area:** what changed, in one or two short sentences. (#PR)`. Areas: Plan, Join, Me, Crawl, Bingo, Photos, Admin, UI, Tests, Docs.
 - Say what a guest or Dorian notices, not how the code does it. Name a migration (`0009`) when there is one, because it must be pasted into both hosted projects.
 
+## 2026-12-04
+
+### Changed
+
+- **Join:** the name list shows 3 names per row, so every guest fits on one phone screen. Signed out, the Me tab asks "Who are you?". (#47)
+
 ## 2026-12-03
 
 ### Added
