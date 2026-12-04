@@ -17,7 +17,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Internal
 
-- **Tests:** fixed a flaky sign-in step, removed or merged 3 tests that repeated others, and run 4 server-only tests on iPhone only. (#49)
+- **Tests:** `npm run e2e` no longer fails now and then on a sign-in step, a side effect of the sign-in fix in #48. It runs 164 tests instead of 173 and takes 2.8 min instead of 3.1: 3 tests that repeated others are removed or merged, 4 server-only tests run on iPhone only, and the join tab test waits for its prefetches instead of pausing (3 s instead of 7.5 s). (#49)
 - **Tests:** the API routes report their database calls and time in a `Server-Timing` header, `npm run measure` times the live site, and `docs/performance.md` logs each speed change before and after. (#48)
 
 ### Changed
