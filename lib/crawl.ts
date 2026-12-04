@@ -28,6 +28,8 @@ async function setting(key: string): Promise<boolean> {
 
 export const teamsRevealed = () => setting('teams_revealed');
 export const crawlFinal = () => setting('crawl_final');
+// What every action that would change points says once the crawl is final.
+export const FINAL_ERROR = 'The crawl is final. Points are locked.';
 
 // The Crawl admin switch, read from the two settings above: Hidden, Open (revealed) or Locked
 // (final). Hidden wins when teams are not revealed, so guests never see a final before the reveal.

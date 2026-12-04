@@ -128,6 +128,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Locked with the top two tied (Crawl) | Refused with a toast naming the tied teams. The switch stays on Open. | Unit, E2E |
 | After the final | Every phone shows the winner. Award, bonus and undo are gone and the server refuses them. | E2E |
 | Challenge nobody took, after the final | Says "Closed" instead of "Open", because points are locked | E2E |
+| Bingo confirm, Change place or Clear all bingo after the crawl is Locked | Refused: "The crawl is final. Points are locked." Bingo places and the blackout are crawl points, so the winner cannot change | E2E (confirms) |
 | Final tapped by mistake | Live on the Crawl switch clears the final. Award controls come back, points stay. | E2E |
 | Test run before the crawl | "Reset crawl" (two taps, last on the page) hides teams and stops, clears the final, takes back every award | E2E |
 | Reset crawl after bingo head starts (T7) | Bingo rows stay. Other awards are marked undone, not deleted, so SQL can bring them back. | E2E |

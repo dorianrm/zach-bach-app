@@ -13,6 +13,7 @@ import {
   resetCrawl,
   resetPins,
   setBingoMode,
+  setCrawlFinal,
   unmarkTile,
 } from './db';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
@@ -107,6 +108,30 @@ test('Dorian sees every player, and removing a wrong win moves the places below 
   // 3rd is free now, so the next confirm gets it.
   await giveFullLine('Dorian Raboy');
   expect(await claimBingoPlace('Dorian Raboy')).toBe(3);
+});
+
+// Bingo places and the blackout are crawl points. Once the crawl is Locked, the winner on the
+// Crawl tab must not change, so no bingo action gives or takes points.
+test('bingo cannot change points after the crawl is Locked', async ({ page }) => {
+  await giveFullLine('Alex Weirth');
+  await giveFullCard('Chris Acosta');
+  await setCrawlFinal(true);
+
+  await signIn(page, 'Dorian Raboy');
+  await page.goto('/admin/bingo');
+  const players = page.getByRole('list', { name: 'Players' }).locator(':scope > li');
+  const row = (name: string) => players.filter({ has: page.getByText(name, { exact: true }) });
+  const locked = 'The crawl is final. Points are locked.';
+
+  await row('Alex Weirth').getByText('Confirm bingo').click();
+  await submitAction(page, 'Yes, give Alex Weirth 1st');
+  await expect(page.getByRole('status').filter({ hasText: locked })).toHaveCount(1);
+  await row('Chris Acosta').getByText('Confirm blackout').click();
+  await submitAction(page, 'Yes, give Chris Acosta the blackout');
+  // Its own message under the blackout confirm, so there are two now.
+  await expect(page.getByRole('status').filter({ hasText: locked })).toHaveCount(2);
+  expect(await bingoAwards()).toEqual([]);
+  expect(await blackoutAwards()).toEqual([]);
 });
 
 test('Dorian checks a line on the card, then confirms it or clears it', async ({ page, browser }, testInfo) => {
