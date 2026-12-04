@@ -46,6 +46,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | `/join?next=//evil.example` | Goes to `/`, never off site | E2E |
 | `/join?next=/more` | Returns to `/more` | E2E |
 | Signed-out guest opens the Me tab | Name grid shows there. After joining, stays on Me. | E2E |
+| Tab tapped while signed out (sent to join), then tapped again after joining | Opens the tab. Joining ends with a full page load, so the hidden copy of the signed-out tab (its redirect to join) is gone. | E2E |
 | Sign out on Me | Session cleared, event cookie kept, name grid shows | E2E |
 | Change PIN with a wrong current PIN | "Wrong current PIN." Counts toward the 5-try lock | E2E |
 | Change PIN, new PINs differ | "The two new PINs do not match." | E2E |

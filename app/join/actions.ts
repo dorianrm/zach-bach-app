@@ -1,13 +1,13 @@
 'use server';
 
 import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
 import { adminPinHash, currentGuest, hasEventCookie, lockedMessage, pinKey, recordPinFailure, safeNext, sessionSecret } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { adminPinMatches, encryptPin, guestPinMatches, isAdminPin, isGuestPin, pinFingerprint } from '@/lib/pin';
 import { ADMIN_TTL, cookieOptions, SESSION_COOKIE, SESSION_TTL, signSession } from '@/lib/session';
 
-export type JoinState = { error?: string };
+// done: the page to open next. The form opens it with a full page load (JoinForm.tsx).
+export type JoinState = { error?: string; done?: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -73,8 +73,11 @@ async function wrongPin(guestId: string): Promise<JoinState> {
   return { error: (await recordPinFailure(guestId)) ?? 'Wrong PIN.' };
 }
 
-async function signIn(guestId: string, pinVersion: string, adminUntil: number | null, next: string): Promise<never> {
+// No redirect(): a client navigation keeps the pages seen while signed out, hidden but alive
+// (React Activity). A tab tapped then holds the redirect to /join, and replays it on the next
+// tap after sign-in. A full page load starts the app fresh as the new guest.
+async function signIn(guestId: string, pinVersion: string, adminUntil: number | null, next: string): Promise<JoinState> {
   const token = await signSession({ guestId, pinVersion, adminUntil }, sessionSecret());
   (await cookies()).set(SESSION_COOKIE, token, cookieOptions(SESSION_TTL));
-  redirect(next);
+  return { done: next };
 }

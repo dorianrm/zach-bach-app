@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { resetPins, setFailedAttempts } from './db';
+import { resetPins, setBingoMode, setFailedAttempts } from './db';
 import { enter, expectSignedInAs, join, secondPhone, setPin, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -63,6 +63,32 @@ test('/join?next= returns to the page that asked', async ({ page }) => {
   await page.getByLabel('Type it again').fill('1111');
   await submitAction(page, 'Set PIN');
   await expect(page).toHaveURL('/more');
+});
+
+// Tabs are client navigations (next/link), and Next.js keeps pages already seen alive but hidden.
+// A tab tapped while signed out holds its redirect to /join. Once the guest joins, tapping it
+// again must open the page, not replay that redirect.
+test('a visitor sent to join by a tab can then open that tab', async ({ page }) => {
+  await setBingoMode('open');
+  await setPin('Chris Acosta', '1111');
+  const tab = (name: RegExp) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name });
+  await page.goto('/');
+  await page.waitForTimeout(1500); // A person reads first, so the page finishes loading.
+  await tab(/^Bingo/).click();
+  await expect(page).toHaveURL('/join?next=%2Fbingo');
+  await page.waitForTimeout(1500); // A person reads first, so the page finishes loading.
+  await tab(/^Crawl/).click();
+  await expect(page).toHaveURL('/join?next=%2Fcrawl');
+  await page.waitForTimeout(1500); // A person reads first, so the page finishes loading.
+  await page.getByRole('button', { name: 'Chris Acosta', exact: true }).click();
+  await page.getByLabel('Your PIN').fill('1111');
+  await submitAction(page, 'Join');
+  await expect(page).toHaveURL('/crawl');
+  await page.waitForTimeout(1500); // A person reads first, so the page finishes loading.
+
+  await tab(/^Bingo/).click();
+  await expect(page.getByRole('list', { name: 'Your bingo card' })).toBeVisible();
+  await expect(page).toHaveURL('/bingo');
 });
 
 test('a signed-out guest joins straight from the Me tab', async ({ page }) => {

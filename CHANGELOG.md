@@ -11,6 +11,10 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ## 2026-12-04
 
+### Fixed
+
+- **Join:** after joining from a tab such as Crawl, tapping a tab seen while signed out, such as Bingo, opens it on the first tap instead of going back to sign-in. (#48)
+
 ### Internal
 
 - **Tests:** the API routes report their database calls and time in a `Server-Timing` header, `npm run measure` times the live site, and `docs/performance.md` logs each speed change before and after. (#48)

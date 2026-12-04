@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { Button } from '@/components/Button';
 import { joinAsGuest, type JoinState } from './actions';
 import type { JoinOption as Option } from './options';
@@ -11,6 +11,10 @@ export const pinInput =
 export function JoinForm({ guests, next }: { guests: Option[]; next: string }) {
   const [picked, setPicked] = useState<Option | null>(null);
   const [state, action, pending] = useActionState<JoinState, FormData>(joinAsGuest, {});
+  // Signed in: a full page load, never a client navigation (see signIn in actions.ts).
+  useEffect(() => {
+    if (state.done) window.location.replace(state.done);
+  }, [state.done]);
 
   if (!picked) {
     return (
@@ -86,8 +90,8 @@ export function JoinForm({ guests, next }: { guests: Option[]; next: string }) {
         <Button variant="secondary" onClick={() => setPicked(null)} className="flex-1">
           Back
         </Button>
-        <Button type="submit" disabled={pending} className="flex-1">
-          {pending ? 'Checking…' : settingUp ? 'Set PIN' : 'Join'}
+        <Button type="submit" disabled={pending || !!state.done} className="flex-1">
+          {pending || state.done ? 'Checking…' : settingUp ? 'Set PIN' : 'Join'}
         </Button>
       </div>
     </form>
