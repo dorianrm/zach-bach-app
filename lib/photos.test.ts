@@ -8,6 +8,9 @@ import {
   fitSize,
   isPhotoId,
   isPhotoSize,
+  mergeGallery,
+  newerFirst,
+  parsePhotoKey,
   ownedPhotoId,
   parseBlocked,
   parseUploadMode,
@@ -191,5 +194,40 @@ describe('photoTime', () => {
   it('shows the Pacific day and clock time', () => {
     expect(photoTime('2026-12-19T05:42:00Z')).toBe('Fri 9:42 PM');
     expect(photoTime('2026-12-19T20:05:00Z')).toBe('Sat 12:05 PM');
+  });
+});
+
+describe('gallery pages', () => {
+  const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  // Photo n: a higher n is newer. 3 and 4 share one instant, so the id orders them.
+  const at = (n: number) => (n === 4 ? '2026-12-19T03:00:03.000001+00:00' : `2026-12-19T03:00:${String(n).padStart(2, '0')}.000001+00:00`);
+  const photo = (n: number) => ({ id: id(n), createdAt: at(n) });
+  const list = (...ns: number[]) => ns.map(photo);
+
+  it('orders newest first, then by id for the same instant', () => {
+    expect(list(1, 3, 6, 4, 2).sort(newerFirst)).toEqual(list(6, 4, 3, 2, 1));
+  });
+
+  it('keeps older pages after a new first page, without repeats', () => {
+    // On screen: first page 9 8 7, older 6 5. A new photo 10 pushes 7 out of the first page.
+    expect(mergeGallery(list(10, 9, 8), true, list(9, 8, 7, 6, 5))).toEqual(list(10, 9, 8, 7, 6, 5));
+  });
+
+  it('drops a photo the new first page covers but left out', () => {
+    // 8 was deleted, so 6 moved into the first page.
+    expect(mergeGallery(list(9, 7, 6), true, list(9, 8, 7, 6, 5))).toEqual(list(9, 7, 6, 5));
+  });
+
+  it('is the first page alone when nothing comes after it', () => {
+    expect(mergeGallery(list(9, 8), false, list(9, 8, 7, 6))).toEqual(list(9, 8));
+    expect(mergeGallery([], false, list(9))).toEqual([]);
+  });
+
+  it('accepts only a timestamp and a photo id as a page key', () => {
+    expect(parsePhotoKey(photo(1))).toEqual(photo(1));
+    expect(parsePhotoKey({ createdAt: '2026-12-19T03:00:01Z', id: id(1) })).not.toBeNull();
+    for (const bad of [null, 'x', { createdAt: at(1) }, { createdAt: 'now', id: id(1) }, { createdAt: `${at(1)}",id.gt.0`, id: id(1) }, { createdAt: at(1), id: 'x)' }]) {
+      expect(parsePhotoKey(bad)).toBeNull();
+    }
   });
 });

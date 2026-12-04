@@ -163,6 +163,12 @@ A running list of edge cases found while building, and how each one is covered. 
 | Retry more than 2 hours later | The bucket refuses the old URL, so the phone drops it and the next tap gets a new one. A file from the first try can stay behind | Accepted |
 | Second tap on Upload while it starts | The button is off from the first tap to the end, so one upload runs | Not tested |
 | Signal drops before the upload starts (the request for upload URLs) | "Upload stopped." The photos stay, and Upload again works | E2E |
+| More than 60 photos | The newest 60 show. "Show older photos" adds 60 more per tap, and goes away at the end. The header and chip counts cover every photo (`photo_counts`, migration 0015) | E2E |
+| Photos saved in the same instant, across a page break | The next page starts by id, so none is skipped or shown twice | E2E, Unit |
+| A tag chip on, with more than 60 photos of that tag | The filter runs in the database, so older photos of that tag are found too, and "Show older" keeps the tag | Not tested |
+| A new upload while older pages are open | The first page loads again, the older pages stay, and nothing shows twice | Unit |
+| Delete, hide or re-tag a photo from an older page | It changes on screen at once, and the counts follow | E2E (delete) |
+| "Show older photos" with no signal | "Not loaded. Check your signal and tap again." The photos shown stay | Not tested |
 | File URL without a signature | Refused, the bucket is private | E2E |
 | Gallery left open over 1 hour | Signed URLs expire. Pull to refresh. | Accepted |
 | iPhone HEIC photo | Safari opens it and the canvas converts it to JPEG | Phone pending |

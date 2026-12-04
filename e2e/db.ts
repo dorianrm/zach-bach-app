@@ -247,6 +247,18 @@ export async function seedPhoto(
   return { id, path, thumbPath };
 }
 
+// Gallery rows only, no files, for counts past the database's 1000-row page. All saved in the
+// same instant, so a paged read must use the id to know where the next page starts.
+export async function seedPhotoRows(name: string, count: number) {
+  const guest = await guestId(name);
+  const created_at = new Date(Date.now() - 60_000).toISOString();
+  const rows = Array.from({ length: count }, () => {
+    const id = randomUUID();
+    return { id, guest_id: guest, path: `${guest}/${id}.jpg`, thumb_path: `${guest}/${id}-thumb.jpg`, created_at };
+  });
+  check('insert photo rows', (await db.from('photos').insert(rows)).error);
+}
+
 // Every file in a guest's folder in the test bucket.
 export async function filesOf(name: string): Promise<string[]> {
   const { data, error } = await db.storage.from('photos').list(await guestId(name), { limit: 1000 });

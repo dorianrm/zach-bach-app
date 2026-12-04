@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { teaser } from '../content/photos';
-import { fileExists, fileSize, filesOf, photosOf, resetPhotos, resetPins, seedPhoto, setUploadBlocked, setUploadMode } from './db';
+import { fileExists, fileSize, filesOf, photosOf, resetPhotos, resetPins, seedPhoto, seedPhotoRows, setUploadBlocked, setUploadMode } from './db';
 import { testDb } from './env';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
 
@@ -61,6 +61,33 @@ function withExifDate(jpeg: Buffer, taken: string): Buffer {
   header.writeUInt16BE(2 + 6 + tiff.length, 2);
   return Buffer.concat([jpeg.subarray(0, 2), header, Buffer.from('Exif\0\0', 'ascii'), tiff, jpeg.subarray(2)]);
 }
+
+// The gallery shows 60 photos. "Show older photos" adds 60 more each tap. All seeded in the same
+// instant, so the next page must start by id. A photo deleted from an older page leaves too.
+test('Show older photos pages through the gallery 60 at a time', async ({ page }) => {
+  await seedPhotoRows('Alex Weirth', 130);
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/photos');
+  const tiles = wall(page).getByRole('button', { name: /^Photo by Alex Weirth/ });
+  const older = page.getByRole('button', { name: 'Show older photos' });
+  // The counts cover every photo, not only the ones shown.
+  await expect(page.getByText('130 photos · 1 person')).toBeVisible();
+  await expect(tiles).toHaveCount(60);
+  await older.click();
+  await expect(tiles).toHaveCount(120);
+  await older.click();
+  await expect(tiles).toHaveCount(130);
+  await expect(older).toHaveCount(0);
+
+  await tiles.last().click();
+  const dialog = page.getByRole('dialog', { name: 'Photo by Alex Weirth' });
+  await dialog.getByRole('button', { name: 'Delete' }).click();
+  await submitAction(page, 'Yes, delete');
+  await expect(dialog).toBeHidden();
+  await expect(tiles).toHaveCount(129);
+  await expect(page.getByText('129 photos · 1 person')).toBeVisible();
+  expect(await photosOf('Alex Weirth')).toHaveLength(129);
+});
 
 // A bar with no signal: the request for upload URLs never reaches the server. The guest must
 // see why, and the next tap must work.
@@ -344,7 +371,11 @@ test('Dorian hides a photo and changes its tag, and guests stop seeing it', asyn
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-photo-admin-controls.png` });
   await dialog.getByRole('button', { name: 'Close' }).click();
   // Dorian still sees it, marked, so he can unhide it.
-  await expect(wall(page).getByRole('button', { name: 'Photo by Alex Weirth: Blurry, hidden' })).toBeVisible();
+  const hiddenTile = wall(page).getByRole('button', { name: 'Photo by Alex Weirth: Blurry, hidden' });
+  await expect(hiddenTile).toBeVisible();
+  // The "Hidden" badge fits on a small square tile.
+  await hiddenTile.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-photos-hidden-tile.png` });
   expect((await photosOf('Alex Weirth'))[0]).toMatchObject({ tag: 'Pub', hidden: true });
 
   const guest = await secondPhone(browser, testInfo);

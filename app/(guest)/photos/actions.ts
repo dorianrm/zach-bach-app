@@ -5,8 +5,10 @@ import { refresh } from 'next/cache';
 import { cards } from '@/content/itinerary';
 import { requireAdmin, requireGuest } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { BUCKET, cleanCaption, cleanTag, cleanTakenAt, MAX_PER_UPLOAD, ownedPhotoId, photoPaths } from '@/lib/photos';
+import { loadItinerary } from '@/lib/itinerary-edits';
+import { BUCKET, cleanCaption, cleanTag, cleanTakenAt, MAX_PER_UPLOAD, ownedPhotoId, parsePhotoKey, photoPaths, photoTags } from '@/lib/photos';
 import { isBlocked, uploadStatus } from '@/lib/uploads';
+import { loadGalleryPage, type GalleryPage } from './gallery-page';
 
 // Same words as a paused upload, so a blocked guest is not singled out.
 const BLOCKED = 'Uploads are paused.';
@@ -110,3 +112,12 @@ export async function setTag(id: string, value: string | null): Promise<{ error?
   return {};
 }
 
+// "Show older photos": the next page after the last photo the phone shows, with the same tag
+// chip. Nothing while Photos is Hidden, like the page itself.
+export async function loadOlderPhotos(tag: string | null, after: unknown): Promise<GalleryPage> {
+  const me = await requireGuest('/photos');
+  const key = parsePhotoKey(after);
+  if (!key || (await uploadStatus()).mode === 'hidden') return { photos: [], more: false };
+  const known = photoTags((await loadItinerary()).cards);
+  return loadGalleryPage(me, typeof tag === 'string' && known.includes(tag) ? tag : null, key);
+}
