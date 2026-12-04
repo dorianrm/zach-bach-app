@@ -6,21 +6,21 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 - Every PR adds one bullet in the same PR, under the date it merges (Pacific). Add the date heading if it is missing.
 - Pick one section: **Added** (new feature or control), **Changed** (existing behavior or look), **Fixed** (bug), **Internal** (tests, docs, tooling, nothing a guest or Dorian sees).
-- Format: `- **Area:** what changed, in one or two short sentences. (#PR)`. Areas: Plan, Join, Me, Crawl, Bingo, Photos, Admin, UI, Tests, Docs.
+- Format: `- **Area:** what changed, in one or two short sentences. (#48)`. Areas: Plan, Join, Me, Crawl, Bingo, Photos, Admin, UI, Tests, Docs.
 - Say what a guest or Dorian notices, not how the code does it. Name a migration (`0009`) when there is one, because it must be pasted into both hosted projects.
 
 ## 2026-12-04
 
 ### Internal
 
-- **Tests:** the API routes report their database calls and time in a `Server-Timing` header, `npm run measure` times the live site, and `docs/performance.md` logs each speed change before and after. (#PR)
+- **Tests:** the API routes report their database calls and time in a `Server-Timing` header, `npm run measure` times the live site, and `docs/performance.md` logs each speed change before and after. (#48)
 
 ### Changed
 
-- **Crawl:** guest phones share one copy of the crawl and bingo poll data, at most 2 s old, so the weekend's polls use about a third of the Supabase requests. A change from Dorian can reach some phones up to 2 s later. (#PR)
-- **UI:** every page reads Dorian's switches in one database call instead of one per switch, so Plan makes 7 database calls instead of 13. (#PR)
-- **UI:** Plan and Bingo load in about half the time, and the live polls answer sooner: database reads that waited for each other now run together. A return visit to Bingo no longer writes to the database. (#PR)
-- **UI:** tapping a tab swaps the page in place instead of loading a new one, so the next tab shows in about a third of the time. The pill still slides to the new tab. (#PR)
+- **Crawl:** guest phones share one copy of the crawl and bingo poll data, at most 2 s old, so the weekend's polls use about a third of the Supabase requests. A change from Dorian can reach some phones up to 2 s later. (#48)
+- **UI:** every page reads Dorian's switches in one database call instead of one per switch, so Plan makes 7 database calls instead of 13. (#48)
+- **UI:** Plan and Bingo load in about half the time, and the live polls answer sooner: database reads that waited for each other now run together. A return visit to Bingo no longer writes to the database. (#48)
+- **UI:** tapping a tab swaps the page in place instead of loading a new one, so the next tab shows in about a third of the time. The pill still slides to the new tab. (#48)
 - **Join:** the name list shows 3 names per row, so every guest fits on one phone screen. Signed out, the Me tab asks "Who are you?". (#47)
 
 ## 2026-12-03
