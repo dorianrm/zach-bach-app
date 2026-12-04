@@ -112,7 +112,7 @@ Gate: **Instant** (anyone can do it at 7:05), **Service** (waits on drinks, side
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Give Zach a hug. | Wholesome | Instant | E | Zach |  |
 | 2 | Toast Zach with a memory. | Wholesome | Instant | E | Table | Toasts go one at a time, so they spread out. |
-| 3 | Take a Zach selfie, post to Photos. | Involves Zach | Instant | E | Photos tab | Uploads open Dec 18 at 6 PM. |
+| 3 | Take a selfie with Zach, post to Photos. | Involves Zach | Instant | E | Photos tab | Uploads open Dec 18 at 6 PM. |
 | 4 | Post an old Zach photo to Photos. | Involves Zach | Instant | E | Photos tab | Taken outside the weekend, so it uploads with no tag. A Throwback tag is a possible later add. Part of Zach's keepsake. |
 | 5 | Zach picks your next cut of meat. | Involves Zach | Service | M | Zach | You eat it, not Zach. 15 guests cost Zach 15 answers, not 15 bites. |
 | 6 | Get a stranger to toast Zach. | Involves Zach | Slow | H | Zach |  |
@@ -145,8 +145,8 @@ Decided Dec 3: Zach plays. 8 tiles are about Zach, so his card has his own text 
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Give Zach a hug. | Hug someone from every team. | Instant | E | Those guests |  |
 | 2 | Toast Zach with a memory. | Deep bow to thank someone for coming. | Instant | E | That guest | 36 characters. Check the fit at phone size. |
-| 3 | Take a Zach selfie, post to Photos. | Take a selfie with the entire table. | Instant | M | Table | About 17 people stop for one photo, so medium. Not a table moment: only Zach has it. |
-| 4 | Post an old Zach photo to Photos. | Post an old photo of you and a guest. | Instant | E | Photos tab | Part of Zach's keepsake. |
+| 3 | Take a selfie with Zach, post to Photos. | Take a selfie with the entire table. | Instant | M | Table | About 15 people stop for one photo, so medium. Not a table moment: only Zach has it. |
+| 4 | Post an old Zach photo to Photos. | Post an old pic with a guest to Photos. | Instant | E | Photos tab | Part of Zach's keepsake. |
 | 5 | Zach picks your next cut of meat. | A guest picks your next cut. | Service | M | That guest |  |
 | 6 | Get a stranger to toast Zach. | Get a stranger to guess the groom. | Slow | H | Tablemate | Zach must not say he is the groom. |
 | 22 | Order a drink Zach suggests. | Order a drink someone suggests. | Service | M | That guest | A mocktail counts. |
