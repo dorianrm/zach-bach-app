@@ -107,7 +107,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Award times | History shows Pacific time, whatever the phone's time zone | Unit |
 | After "Give points" | Team and points stay picked, the note clears. React's form reset is not used: it could land after the next pick and switch it back. | E2E |
 | Two teams tied | Content order (`teams.sort`) | Unit |
-| Guest with no team (Zach) | Not on any roster, no "Your team" | Unit |
+| Guest with no team | Not on any roster, no "Your team" | Unit |
 | Guest reads `/api/state` after a stop reveal | Only revealed stops. Upcoming stops never leave the server. | E2E |
 | Route strip | Done stops filled with a check, the current one glowing ("Here"), the rest hollow with "?" and the last one "Final". Only the stop count reaches the phone, never upcoming names. | E2E |
 | Route after the final | No stop glows. The title says "Final". | Not tested |
@@ -208,7 +208,12 @@ A running list of edge cases found while building, and how each one is covered. 
 | Save fails (no signal) | The tap is undone on screen, "Not saved. Check your signal and tap again." | Not tested |
 | Free center | Always marked, not a button. The server and the database refuse to change it. | E2E, Unit |
 | Position out of range or not a number | Refused by the server action | Unit |
-| Zach (`plays_bingo = false`) | No card, and the action refuses him. Sees the podium and "Who is close" with no "You" row. | E2E |
+| Guest who does not play (`plays_bingo = false`) | No card, and the action refuses the guest. Sees the podium and "Who is close" with no "You" row. No real guest is set up like this since Dec 3: the e2e fixture Pat Quinn covers it. | E2E |
+| Zach plays (`is_groom`) | Same as any guest, on his own team. His card shows `zachTiles`: his own text for the 8 Zach tiles, at the same indexes. Dorian's card check shows the same text. | E2E |
+| Zach's line or blackout | Points go to his own team, like any guest | E2E |
+| Zach's tiles at phone size | No tile text spills out of its square, "Deep bow to thank someone for coming" (36 characters) included | E2E |
+| A second guest marked `is_groom` | The database refuses it (unique index `guests_one_groom`), so the seed fails | Manual (local SQL) |
+| `is_groom` set after Zach already has a card | The card stores indexes, and the text is picked when the page renders, so his card switches to his tiles with the same layout and marks | Not tested |
 | Guest finishes a line | No place yet. "Find Dorian to check your card." Shows at the top of the admin board with "Check line", and the line's squares outlined. | E2E |
 | Guests try the card out and make a fake line | Dorian taps "Not a bingo": card cleared, guest leaves the list | E2E |
 | Dorian confirms three lines | 1st, 2nd, 3rd in confirm order on every phone within ~5 s, no reload | E2E |
@@ -290,7 +295,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Dorian hides bingo while a guest has the card open | Tap is refused and not saved. Page goes back to "opens soon" on the next poll | E2E |
 | "Clear all bingo" after Dorian opened it to test | Bingo is Hidden again | E2E |
 | Bingo switch on a 375 to 412 point phone | Hidden, Open and Locked in one row | E2E |
-| Zach while bingo is Hidden or Locked | "Bingo opens at Friday dinner." like everyone, or the winners with "Bingo is over." | Not tested |
+| Guest who does not play, while bingo is Hidden or Locked | "Bingo opens at Friday dinner." like everyone, or the winners with "Bingo is over." | Not tested |
 | Guest who already has a card, after Dorian hides bingo | Plan hides the bingo ring, like the Bingo tab | Not tested |
 
 ## Tab bar
