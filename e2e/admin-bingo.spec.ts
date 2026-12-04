@@ -71,13 +71,14 @@ test('Dorian sees every player, and removing a wrong win moves the places below 
   await page.goto('/more');
   await page.getByRole('link', { name: 'Bingo admin' }).click();
   const players = page.getByRole('list', { name: 'Players' }).getByRole('listitem');
-  // Winners first, then the rest. Zach does not play, so he is not listed.
-  await expect(players).toHaveCount(4);
+  // Winners first, then the rest. Pat does not play, so Pat is not listed.
+  await expect(players).toHaveCount(5);
   await expect(players.nth(0)).toContainText('Alex Weirth1st');
   await expect(players.nth(1)).toContainText('Benjamin Burton2nd');
   await expect(players.nth(2)).toContainText('Chris Acosta3rd');
   await expect(players.nth(0)).toContainText('5 of 24 marked');
   await expect(players.nth(3)).toContainText('Dorian RaboyNo card yet');
+  await expect(players.nth(4)).toContainText('Zach LuisNo card yet');
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-admin-bingo.png` });
 
   const ben = players.filter({ has: page.getByText('Benjamin Burton', { exact: true }) });
@@ -159,6 +160,16 @@ test('Dorian checks a line on the card, then confirms it or clears it', async ({
   await expect(page.getByRole('status').filter({ hasText: 'Benjamin' })).toHaveText('Benjamin Burton has no line anymore. Nothing given.');
   expect(await bingoAwards()).toHaveLength(1);
   await alex.context().close();
+});
+
+test("Zach's card shows his own tiles when Dorian checks it", { tag: '@one-device' }, async ({ page }) => {
+  await giveFullLine('Zach Luis');
+  await signIn(page, 'Dorian Raboy');
+  await page.goto('/admin/bingo');
+  const zachCard = page.getByRole('list', { name: "Zach Luis's card", exact: true });
+  await expect(zachCard.getByRole('listitem')).toHaveCount(25);
+  await expect(zachCard).toContainText('Hug someone from every team');
+  await expect(zachCard).not.toContainText('Give Zach a hug');
 });
 
 test('cards to check are listed in the order guests called bingo', { tag: '@one-device' }, async ({ page }) => {
@@ -289,7 +300,7 @@ test('clear all bingo deletes every card, blackout and bingo point', async ({ pa
   await expect(page.getByRole('status').filter({ hasText: 'Cleared' })).toHaveText('Cleared 2 cards and 2 bingo awards. Bingo is hidden.');
   await expect(page.getByRole('status').filter({ hasText: 'Cleared' })).toBeInViewport();
   await expect(page.getByRole('button', { name: 'Yes, clear every card' })).toBeHidden();
-  await expect(page.getByRole('list', { name: 'Players' }).getByText('No card yet')).toHaveCount(4);
+  await expect(page.getByRole('list', { name: 'Players' }).getByText('No card yet')).toHaveCount(5);
   expect(await bingoCardCount()).toBe(0);
   expect(await bingoAwards()).toEqual([]);
   expect(await blackoutAwards()).toEqual([]);
