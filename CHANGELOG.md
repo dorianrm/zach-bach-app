@@ -13,7 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Changed
 
-- **Join:** the name list shows 3 names per row, so every guest fits on one phone screen. Signed out, the Me tab asks "Who are you?".
+- **Join:** the name list shows 3 names per row, so every guest fits on one phone screen. Signed out, the Me tab asks "Who are you?". (#47)
 
 ## 2026-12-03
 
