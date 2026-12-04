@@ -1,11 +1,12 @@
 'use server';
 
-import { refresh } from 'next/cache';
+import { refresh, updateTag } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
 import { awardLabel, awardText, parseBonus, parsePlacement, topTie } from '@/lib/awards';
 import { CRAWL_MODES, crawlFinal, lastUndoable, loadStandings, teamsRevealed } from '@/lib/crawl';
 import { PLACEMENT_POINTS } from '@/lib/crawl-rows';
 import { db } from '@/lib/db';
+import { CRAWL_TAG } from '@/lib/poll-cache';
 
 // What the toast on /admin/crawl shows after an award or an undo. `at` makes each answer
 // new, so the same text twice in a row still shows the toast again.
@@ -34,6 +35,7 @@ export async function bonus(_prev: AwardResult, form: FormData): Promise<AwardRe
     .insert({ team_id: input.teamId, points: input.points, source: 'bonus', note: input.note });
   if (error) throw error;
   refresh();
+  updateTag(CRAWL_TAG);
   return { message: awardText(input.points, name, awardLabel({ source: 'bonus', note: input.note })), at: Date.now() };
 }
 
@@ -56,6 +58,7 @@ export async function undoLast(): Promise<AwardResult> {
   if (error) throw error;
   if (!data?.length) return fail('Already undone. Check the scores.');
   refresh();
+  updateTag(CRAWL_TAG);
   return { message: `Undid ${last.text}`, at: Date.now() };
 }
 
@@ -84,6 +87,7 @@ export async function award(_prev: AwardResult, form: FormData): Promise<AwardRe
     .insert({ team_id: teamId, challenge_id: c.id, points: c.points, source: 'challenge', note: c.title });
   if (error) throw error;
   refresh();
+  updateTag(CRAWL_TAG);
   return { message: awardText(c.points, name, c.title), at: Date.now() };
 }
 
@@ -115,6 +119,7 @@ export async function placement(_prev: AwardResult, form: FormData): Promise<Awa
     );
   if (error) throw error;
   refresh();
+  updateTag(CRAWL_TAG);
   return { message: `${c.title}: ${names.map((n, i) => `${PLACES[i]} ${n}`).join(', ')}`, at: Date.now() };
 }
 
@@ -139,6 +144,7 @@ export async function revealNextStop(): Promise<void> {
     if (error) throw error;
   }
   refresh();
+  updateTag(CRAWL_TAG);
 }
 
 // Hides the newest revealed stop again, for a reveal tapped too early.
@@ -150,6 +156,7 @@ export async function hideLastStop(): Promise<void> {
     if (error) throw error;
   }
   refresh();
+  updateTag(CRAWL_TAG);
 }
 
 // The Crawl switch: Hidden, Open or Locked in one tap, the same three words as Bingo and Photos.
@@ -176,6 +183,7 @@ export async function setCrawlMode(_prev: AwardResult, form: FormData): Promise<
   ]);
   if (error) throw error;
   refresh();
+  updateTag(CRAWL_TAG);
   const message = { hidden: 'Teams hidden.', open: wasFinal ? 'Crawl reopened.' : 'Teams revealed.', locked: 'Crawl locked. The winner shows.' }[mode];
   return { message, at: Date.now() };
 }
@@ -199,4 +207,5 @@ export async function resetCrawl(): Promise<void> {
     .not('source', 'in', '(bingo,blackout)');
   if (awards.error) throw awards.error;
   refresh();
+  updateTag(CRAWL_TAG);
 }

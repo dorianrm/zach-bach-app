@@ -4,7 +4,7 @@ import { ToastProvider } from '@/components/Toast';
 import { bingoTiles, zachTiles } from '@/content/bingo-tiles';
 import { requireGuest } from '@/lib/auth';
 import { cardSquares, hasLine } from '@/lib/bingo';
-import { bingoMode, getOrCreateCard, loadBingoBlackout, loadBingoProgress, loadBingoWinners } from '@/lib/bingo-card';
+import { bingoMode, cardFor, loadBingoBlackout, loadBingoProgress, loadBingoWinners } from '@/lib/bingo-card';
 import { BingoCard } from './BingoCard';
 import { BingoClosed, BingoTitle } from './WinnersBanner';
 
@@ -31,13 +31,18 @@ export default function BingoPage() {
 }
 
 async function BingoContent() {
-  const me = await requireGuest('/bingo');
+  const [me, mode] = await Promise.all([requireGuest('/bingo'), bingoMode()]);
   // Before Dorian opens bingo: no card is made, so no one sees their tiles early.
-  const mode = await bingoMode();
   if (mode === 'hidden') return <BingoClosed />;
-  // The card first, so a first visit counts in "Who is close" right away.
-  const card = await getOrCreateCard(me.id);
-  const [winners, progress, blackout] = await Promise.all([loadBingoWinners(), loadBingoProgress(), loadBingoBlackout()]);
+  // All at once. On a first visit the card is new, so "Who is close" is read again after it,
+  // and the new player counts right away.
+  const [{ card, created }, winners, firstProgress, blackout] = await Promise.all([
+    cardFor(me.id),
+    loadBingoWinners(),
+    loadBingoProgress(),
+    loadBingoBlackout(),
+  ]);
+  const progress = created ? await loadBingoProgress() : firstProgress;
   return (
     <BingoCard
       name={me.name}

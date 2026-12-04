@@ -12,7 +12,9 @@
     "hash-admin-pin": "node scripts/hash-admin-pin.ts",
     "e2e": "sh scripts/e2e.sh",
     "e2e:hosted": "E2E_DB=hosted sh scripts/e2e.sh",
-    "db:start": "sh scripts/db-start.sh"
+    "db:start": "sh scripts/db-start.sh",
+    "measure": "sh scripts/measure-latency.sh",
+    "measure:local": "sh scripts/count-queries.sh"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

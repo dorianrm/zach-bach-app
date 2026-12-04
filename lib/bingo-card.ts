@@ -1,5 +1,6 @@
 import 'server-only';
 import { db } from './db';
+import { setting } from './settings';
 import { emptyMarks, hasBlackout, hasLine, parseBingoMode, shuffleTiles, type BingoMode } from './bingo';
 import { bestLine } from './bingo-lines';
 
@@ -8,21 +9,29 @@ export type Card = { tileOrder: number[]; marks: boolean[] };
 // Dorian's bingo switch (settings.bingo_mode). No row means 'hidden': guests get no card,
 // no winners and no "Who is close", so nobody starts early.
 export async function bingoMode(): Promise<BingoMode> {
-  const { data, error } = await db().from('settings').select('value').eq('key', 'bingo_mode').maybeSingle();
-  if (error) throw error;
-  return parseBingoMode(data?.value);
+  return parseBingoMode(await setting('bingo_mode'));
 }
 
-// The guest's card. The first visit shuffles one and saves it. If two first visits race
-// (two phones at once), the second insert is ignored and both read the same saved card.
-export async function getOrCreateCard(guestId: string): Promise<Card> {
+// The guest's card. Every visit after the first is one read. The first visit shuffles one and
+// saves it: `created` says so. If two first visits race (two phones at once), the second insert
+// is ignored and both read the same saved card.
+export async function cardFor(guestId: string): Promise<{ card: Card; created: boolean }> {
+  const read = () => db().from('bingo_cards').select('tile_order, marks').eq('guest_id', guestId);
+  const saved = await read().maybeSingle();
+  if (saved.error) throw saved.error;
+  if (saved.data) return { card: { tileOrder: saved.data.tile_order, marks: saved.data.marks }, created: false };
+
   const insert = await db()
     .from('bingo_cards')
     .upsert({ guest_id: guestId, tile_order: shuffleTiles(), marks: emptyMarks() }, { onConflict: 'guest_id', ignoreDuplicates: true });
   if (insert.error) throw insert.error;
-  const { data, error } = await db().from('bingo_cards').select('tile_order, marks').eq('guest_id', guestId).single();
+  const { data, error } = await read().single();
   if (error) throw error;
-  return { tileOrder: data.tile_order, marks: data.marks };
+  return { card: { tileOrder: data.tile_order, marks: data.marks }, created: true };
+}
+
+export async function getOrCreateCard(guestId: string): Promise<Card> {
+  return (await cardFor(guestId)).card;
 }
 
 export type BingoWinner = { place: number; name: string };

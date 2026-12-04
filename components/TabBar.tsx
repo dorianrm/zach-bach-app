@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import Link from 'next/link';
+import { ViewTransition, type ReactNode } from 'react';
 import { LiveDot } from './LiveDot';
 
 export type Tab = 'plan' | 'crawl' | 'bingo' | 'photos' | 'more';
@@ -67,17 +68,23 @@ export function TabBar({ active, soon = [] }: { active: Tab; soon?: Tab[] }) {
               </span>
             );
           }
+          // A Link, so a tap swaps the page in place: the app shell shows at once and the data
+          // streams in, instead of loading a whole new document.
           return (
-            <a
+            <Link
               key={tab.id}
               href={tab.href}
               aria-current={tab.id === active ? 'page' : undefined}
               aria-label={soon.includes(tab.id) ? `${tab.label}, opens soon` : undefined}
               className={className}
             >
-              {/* One pill per page with the same transition name, so it slides to the new tab. */}
+              {/* One pill per page with the same transition name, so it slides to the new tab.
+                  default="none": only that slide. Without it, every transition on the page (a
+                  bingo tap, a poll) would run a page-wide view transition. */}
               {tab.id === active && (
-                <span aria-hidden="true" className="absolute inset-x-2 inset-y-2 -z-10 rounded-2xl bg-link/15 [view-transition-name:tab-pill]" />
+                <ViewTransition name="tab-pill" share="auto" default="none">
+                  <span aria-hidden="true" className="absolute inset-x-2 inset-y-2 -z-10 rounded-2xl bg-link/15" />
+                </ViewTransition>
               )}
               <span className="relative">
                 {tab.icon}
@@ -93,7 +100,7 @@ export function TabBar({ active, soon = [] }: { active: Tab; soon?: Tab[] }) {
                 )}
               </span>
               {tab.label}
-            </a>
+            </Link>
           );
         })}
       </div>

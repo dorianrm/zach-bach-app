@@ -1,6 +1,7 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { cache } from 'react';
 import { db } from './db';
 import { parseKey, pinFingerprint } from './pin';
 import { EVENT_COOKIE, isAdmin, parseSecret, SESSION_COOKIE, verifyEvent, verifySession, type Session } from './session';
@@ -33,7 +34,9 @@ export type Guest = { id: string; name: string; teamId: string | null; isAdmin: 
 // The signed-in guest, or null. The session must match the database: the guest still exists
 // and still has the PIN they signed in with. An admin reset (or a new PIN) signs them out.
 // The organizer signs in with the admin PIN, so a new ADMIN_PIN_HASH signs them out everywhere.
-export async function currentGuest(): Promise<Guest | null> {
+// React cache shares one read per page render. Actions and routes run outside a render: each
+// call there reads fresh.
+export const currentGuest = cache(async (): Promise<Guest | null> => {
   const session = await getSession();
   if (!session) return null;
   const { data } = await db()
@@ -45,6 +48,12 @@ export async function currentGuest(): Promise<Guest | null> {
   const pin = data.is_admin ? adminPinHash() : data.pin_enc;
   if (!pin || pinFingerprint(pin) !== session.pinVersion) return null;
   return { id: data.id, name: data.name, teamId: data.team_id, isAdmin: data.is_admin, isGroom: data.is_groom };
+});
+
+// Starts the guest read now, for a part of the page that renders later (a nested Suspense
+// boundary) and would otherwise start it only then. Its own call gets the same read.
+export function preloadGuest(): void {
+  currentGuest().catch(() => {}); // The later call gets the same error and handles it.
 }
 
 // For server actions and pages that need a guest. Sends anyone else to /join.

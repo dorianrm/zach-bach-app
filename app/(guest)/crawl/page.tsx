@@ -16,6 +16,7 @@ export default function CrawlPage() {
 }
 
 async function CrawlContent() {
-  const me = await requireGuest('/crawl');
-  return <CrawlView initial={await crawlState()} myTeamId={me.teamId} rules={rules} teaser={teaser} />;
+  // Both at once. The state never leaves the server if there is no guest: requireGuest redirects.
+  const [me, initial] = await Promise.all([requireGuest('/crawl'), crawlState()]);
+  return <CrawlView initial={initial} myTeamId={me.teamId} rules={rules} teaser={teaser} />;
 }
