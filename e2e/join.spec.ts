@@ -28,17 +28,6 @@ test('first visit sets a PIN, and a mismatch is caught', async ({ page }) => {
   await expectSignedInAs(page, 'Alex Weirth');
 });
 
-test('a second phone signs in with the same PIN', async ({ page, browser }, testInfo) => {
-  await signIn(page, 'Alex Weirth');
-  await expectSignedInAs(page, 'Alex Weirth');
-
-  const phone2 = await secondPhone(browser, testInfo);
-  await expectSignedInAs(phone2, null);
-  await join(phone2, 'Alex Weirth', '1234');
-  await expectSignedInAs(phone2, 'Alex Weirth');
-  await phone2.context().close();
-});
-
 test('5 wrong PINs lock the name, even for the right PIN', async ({ browser }, testInfo) => {
   await setPin('Benjamin Burton', '2468');
   // Starts at 3 wrong tries. The 4th must not lock, the 5th must.
@@ -141,8 +130,11 @@ test('sign out on Me clears the session and shows the name grid', async ({ page 
 });
 
 test('change PIN checks the current PIN and signs out other phones', async ({ page, browser }, testInfo) => {
+  // A second phone starts signed out and signs in with the same PIN.
   await signIn(page, 'Alex Weirth');
+  await expectSignedInAs(page, 'Alex Weirth');
   const phone2 = await secondPhone(browser, testInfo);
+  await expectSignedInAs(phone2, null);
   await join(phone2, 'Alex Weirth', '1234');
   await expectSignedInAs(phone2, 'Alex Weirth');
 
