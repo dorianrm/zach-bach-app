@@ -3,7 +3,7 @@ import { pacificToUtc, TIME_ZONE } from './time';
 
 // RFC 5545 text escaping.
 function escapeText(value: string): string {
-  return value.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  return value.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 }
 
 // RFC 5545 folding: lines over 75 octets continue on the next line after a space.

@@ -320,6 +320,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | TBD cards (none in content now, an admin edit can clear a start) | Left out of the file and the picker | Unit |
 | Times across PST and PDT | Correct UTC times | Unit |
 | Commas and long lines in the file | Escaped, folded at 75 octets | Unit |
+| A semicolon in a place or title (typed on /admin/plan) | Escaped as `\;`, so strict calendar apps keep the whole value | Unit |
 | iPhone taps the calendar file | Apple Calendar offers to add the events | Phone |
 | Only some events ticked | File holds only those | Unit, Manual |
 | Unknown tag in `?events=` | Ignored | Unit |

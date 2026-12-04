@@ -30,6 +30,11 @@ describe('buildCalendar', () => {
     expect(unfolded).toContain('LOCATION:930 SW 6th Ave\\, Portland\\, OR');
   });
 
+  it('escapes semicolons in text', () => {
+    const edited = cards.map((c, i) => (i === 0 ? { ...c, place: 'Bar X; back room' } : c));
+    expect(buildCalendar(edited, lastUpdated).replace(/\r\n /g, '')).toContain('Bar X\\; back room');
+  });
+
   it('folds lines at 75 octets', () => {
     for (const line of ics.split('\r\n')) {
       expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
