@@ -17,6 +17,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Internal
 
+- **Tests:** fixed a flaky sign-in step, removed or merged 3 tests that repeated others, and run 4 server-only tests on iPhone only. (#49)
 - **Tests:** the API routes report their database calls and time in a `Server-Timing` header, `npm run measure` times the live site, and `docs/performance.md` logs each speed change before and after. (#48)
 
 ### Changed
