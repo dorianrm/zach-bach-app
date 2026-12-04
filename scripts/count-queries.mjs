@@ -23,6 +23,14 @@ const digest = (text) => createHash('sha256').update(text).digest('base64url');
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 const resetCount = () => sql('select pg_stat_statements_reset();');
+// VERBOSE=1 lists the queries behind each count: table and filter, by how often they ran.
+const breakdown = () =>
+  sql(`select calls || 'x ' || regexp_replace(regexp_replace(query, '\\s+', ' ', 'g'), '^WITH pgrst_source AS \\( (.{0,140}).*$', '\\1')
+       from pg_stat_statements where query like '%pgrst%' or query like '%rpc%' order by calls desc, query;`)
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => `      ${line}`)
+    .join('\n');
 const requestCount = () =>
   Number(sql("select coalesce(sum(calls), 0) from pg_stat_statements where query like 'select set_config(''search_path''%';"));
 
@@ -55,6 +63,7 @@ for (const path of ['/', '/bingo', '/crawl', '/photos', '/more', '/api/state', '
   await get(path);
   await sleep(300); // Background refreshes finish.
   console.log(`  ${path.padEnd(12)} ${requestCount()}`);
+  if (process.env.VERBOSE === '1') console.log(breakdown());
 }
 
 // 2. Many guests polling at once: what the two polls cost Supabase per poll.
