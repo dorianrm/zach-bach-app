@@ -222,6 +222,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | `is_groom` set after Zach already has a card | The card stores indexes, and the text is picked when the page renders, so his card switches to his tiles with the same layout and marks | Not tested |
 | Guest finishes a line | No place yet. "Find Dorian to check your card." Shows at the top of the admin board with "Check line", and the line's squares outlined. | E2E |
 | Guests try the card out and make a fake line | Dorian taps "Not a bingo": card cleared, guest leaves the list | E2E |
+| Guest's Bingo tab is open when Dorian clears the card ("Not a bingo", "Not a blackout", a removed place) | The phone drops the marks and "Find Dorian" on its next poll, without a reload. The poll's best line for the guest drops below the card's, so the page loads again. Tested for "Not a bingo" | E2E |
 | Dorian confirms three lines | 1st, 2nd, 3rd in confirm order on every phone within ~5 s, no reload | E2E |
 | Guest unmarks a tile after Dorian loaded the page, then he confirms | "No line anymore. Nothing given." | E2E |
 | 4th line | "The three places were already taken.", no points, no "Check line" | E2E |

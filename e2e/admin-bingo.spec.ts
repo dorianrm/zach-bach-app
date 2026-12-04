@@ -117,6 +117,10 @@ test('Dorian checks a line on the card, then confirms it or clears it', async ({
   await signIn(alex, 'Alex Weirth');
   await alex.goto('/bingo');
   await expect(alex.getByText('Bingo! Find Dorian to check your card.')).toBeVisible();
+  const chris = await secondPhone(browser, testInfo);
+  await signIn(chris, 'Chris Acosta');
+  await chris.goto('/bingo');
+  await expect(chris.getByText('Bingo! Find Dorian to check your card.')).toBeVisible();
 
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/bingo');
@@ -153,6 +157,9 @@ test('Dorian checks a line on the card, then confirms it or clears it', async ({
   await expect(page.getByRole('status').filter({ hasText: 'Chris' })).toHaveText("Cleared Chris Acosta's card. Not a bingo.");
   await expect(page.getByRole('list', { name: "Chris Acosta's card", exact: true })).toHaveCount(0);
   await expect(page.getByRole('list', { name: 'Players' }).getByRole('listitem').filter({ has: page.getByText('Chris Acosta', { exact: true }) })).toContainText('0 of 24 marked');
+  // Chris's open phone drops the marks and the "Find Dorian" line on its next poll, without a reload.
+  await expect(chris.getByText('Bingo! Find Dorian to check your card.')).toHaveCount(0, { timeout: 8_000 });
+  await expect(chris.getByRole('list', { name: 'Your bingo card' }).getByRole('button', { pressed: true })).toHaveCount(0);
 
   // Ben unmarks a tile after the page loaded: the confirm gives nothing.
   await unmarkTile('Benjamin Burton', 0);
@@ -161,6 +168,7 @@ test('Dorian checks a line on the card, then confirms it or clears it', async ({
   await expect(page.getByRole('status').filter({ hasText: 'Benjamin' })).toHaveText('Benjamin Burton has no line anymore. Nothing given.');
   expect(await bingoAwards()).toHaveLength(1);
   await alex.context().close();
+  await chris.context().close();
 });
 
 test("Zach's card shows his own tiles when Dorian checks it", { tag: '@one-device' }, async ({ page }) => {
