@@ -66,6 +66,9 @@ function withExifDate(jpeg: Buffer, taken: string): Buffer {
 // instant, so the next page must start by id. A photo deleted from an older page leaves too.
 test('Show older photos pages through the gallery 60 at a time', async ({ page }) => {
   await seedPhotoRows('Alex Weirth', 130);
+  // The rows have no files. Answer their thumbnails at once, so 60 slow 500s on hosted do not
+  // hold up the "Show older photos" request behind them (a browser opens ~6 connections to a host).
+  await page.route('**/photos/*/thumb', (route) => route.fulfill({ status: 404 }));
   await signIn(page, 'Alex Weirth');
   await page.goto('/photos');
   const tiles = wall(page).getByRole('button', { name: /^Photo by Alex Weirth/ });
@@ -391,8 +394,6 @@ test('Dorian clears every test photo from Photos admin', async ({ page }) => {
   const jpeg = (await cameraPhoto(page, 'x.jpg', '#2d4f9e', '2026:12:18 19:05:31')).buffer;
   const a = await seedPhoto('Alex Weirth', jpeg, { caption: 'Test 1' });
   await seedPhoto('Benjamin Burton', jpeg, { caption: 'Test 2', hidden: true });
-  // Past the 1000 names Storage lists per call: the rest must go too.
-  await seedFiles('Alex Weirth', 1001);
 
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/photos');
@@ -401,9 +402,23 @@ test('Dorian clears every test photo from Photos admin', async ({ page }) => {
   await submitAction(page, 'Yes, delete all 2');
   await expect(page.getByText('0 photos in the gallery.')).toBeVisible();
   expect(await fileExists(a.path)).toBe(false);
-  expect(await filesOf('Alex Weirth')).toEqual([]);
   await page.goto('/photos');
   await expect(page.getByText('No photos yet.')).toBeVisible();
+});
+
+// Storage lists 1000 names per call, and a guest folder holds 2 files per photo. The rest must
+// go too. iPhone only: 1001 uploads to hosted Storage take about 30 s, and the taps are covered above.
+test('Delete all photos empties a folder past 1000 files', { tag: '@one-device' }, async ({ page }) => {
+  test.setTimeout(120_000);
+  await seedFiles('Alex Weirth', 1001);
+  await seedPhoto('Alex Weirth', (await cameraPhoto(page, 'x.jpg', '#2d4f9e', '2026:12:18 19:05:31')).buffer);
+
+  await signIn(page, 'Dorian Raboy');
+  await page.goto('/admin/photos');
+  await page.getByText('Delete all photos').click();
+  await submitAction(page, 'Yes, delete all 1');
+  await expect(page.getByText('0 photos in the gallery.')).toBeVisible();
+  expect(await filesOf('Alex Weirth')).toEqual([]);
 });
 
 test('the roll: newest photo as a big card, tag counts, a wall, and the add button above the tab bar', async ({ page }, testInfo) => {
