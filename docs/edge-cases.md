@@ -159,7 +159,16 @@ A running list of edge cases found while building, and how each one is covered. 
 | `savePhoto` before both files are in the bucket | "The upload did not finish. Try again." | Not tested |
 | Same photo saved twice (retry after a dropped answer) | One row | Not tested |
 | More than 20 photos picked | First 20 kept, "Up to 20 photos at a time." | Not tested |
-| Signal drops mid-upload | Saved photos leave the list, the rest stay, "Upload stopped." Tap Upload again. | Not tested |
+| Signal drops mid-upload | Saved photos leave the list, the rest stay, "Upload stopped." Tap Upload again. Each photo keeps its upload URLs until it is saved, and they overwrite (upsert), so the retry writes the same two files and the bucket keeps no file without a photo | E2E (thumbnail dropped) |
+| Retry more than 2 hours later | The bucket refuses the old URL, so the phone drops it and the next tap gets a new one. A file from the first try can stay behind | Accepted |
+| Second tap on Upload while it starts | The button is off from the first tap to the end, so one upload runs | Not tested |
+| Signal drops before the upload starts (the request for upload URLs) | "Upload stopped." The photos stay, and Upload again works | E2E |
+| More than 60 photos | The newest 60 show. "Show older photos" adds 60 more per tap, and goes away at the end. The header and chip counts cover every photo (`photo_counts`, migration 0015) | E2E |
+| Photos saved in the same instant, across a page break | The next page starts by id, so none is skipped or shown twice | E2E, Unit |
+| A tag chip on, with more than 60 photos of that tag | The filter runs in the database, so older photos of that tag are found too, and "Show older" keeps the tag | Not tested |
+| A new upload while older pages are open | The first page loads again, the older pages stay, and nothing shows twice | Unit |
+| Delete, hide or re-tag a photo from an older page | It changes on screen at once, and the counts follow | E2E (delete) |
+| "Show older photos" with no signal | "Not loaded. Check your signal and tap again." The photos shown stay | Not tested |
 | File URL without a signature | Refused, the bucket is private | E2E |
 | Gallery left open over 1 hour | Signed URLs expire. Pull to refresh. | Accepted |
 | iPhone HEIC photo | Safari opens it and the canvas converts it to JPEG | Phone pending |
@@ -185,6 +194,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Admin window ended, Dorian taps Hide | PIN prompt, then back to `/photos` | Not tested |
 | Tag select on iPhone | 44 points tall (WebKit ignores `min-height` on `<select>`) | E2E (screenshot) |
 | Test photos left from phone checks | "Delete all photos" on Photos admin, two taps, also removes stray files | E2E |
+| "Delete all photos" with more than 1000 files in one guest folder (500+ photos) | Storage lists 1000 names per call, so the folder is read and emptied 1000 at a time until nothing is left | E2E (1003 files) |
 | Dorian blocks a guest from uploading | Guest sees "Uploads are paused." (the same as Locked, so they are not singled out), no picker. While Hidden they see "Photos open when the weekend starts." like everyone. Their photos stay up. Others still upload | E2E |
 | Dorian unblocks the guest | Picker back on their next load | E2E |
 | Guest blocked mid-upload | `savePhoto` refuses, the photo is not added (files stay as strays, cleared by "Delete all photos") | Not tested |
@@ -268,6 +278,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Line winner blacks out | Keeps the line place and also gets the blackout | E2E |
 | Second full card after a confirmed blackout | No "Check blackout", no points | E2E |
 | Two blackout confirms at the same moment | Table lock gives it to one. Unique index on `blackout_at` is the backstop. | E2E (4 claims at once) |
+| Dorian takes back a blackout while another full card is confirmed at the same moment | The take-back clears the blackout and undoes its +3 in one locked step (`remove_bingo_blackout`, migration `0016`). The live +3 always belongs to whoever holds the blackout, never to the guest who lost it | E2E (10 rounds) |
 | Guest unmarks a tile after Dorian loaded the page, then he confirms the blackout | "No blackout anymore. Nothing given." | E2E |
 | Fake blackout | "Not a blackout" clears the marks. A line place stays. | E2E |
 | Wrong blackout | Blackout switched off in "Change place": award undone, marks cleared, a line place stays. The next full card can win it. | E2E |

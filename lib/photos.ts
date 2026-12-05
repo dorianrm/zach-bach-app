@@ -143,3 +143,38 @@ const timeFormat = new Intl.DateTimeFormat('en-US', {
 export function photoTime(iso: string): string {
   return timeFormat.format(new Date(iso));
 }
+
+// The gallery shows this many photos, then "Show older photos" adds this many more. 20 rows of
+// 3, about 4 phone screens.
+export const GALLERY_PAGE = 60;
+
+// A photo's place in the gallery: newest first, by time, then by id, so two photos saved in the
+// same instant still have a fixed order. The last one shown is where the next page starts.
+export type PhotoKey = { createdAt: string; id: string };
+
+// For sort(): negative when `a` comes first (is newer).
+export function newerFirst(a: PhotoKey, b: PhotoKey): number {
+  const byTime = Date.parse(b.createdAt) - Date.parse(a.createdAt);
+  if (byTime !== 0) return byTime;
+  return a.id < b.id ? 1 : a.id > b.id ? -1 : 0;
+}
+
+// The page key a phone sends back, checked, because it goes into a database filter.
+const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/;
+export function parsePhotoKey(value: unknown): PhotoKey | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { createdAt, id } = value as Record<string, unknown>;
+  if (typeof createdAt !== 'string' || !TIMESTAMP.test(createdAt) || Number.isNaN(Date.parse(createdAt))) return null;
+  if (typeof id !== 'string' || !isPhotoId(id)) return null;
+  return { createdAt, id };
+}
+
+// The gallery after the server sends its first page again (after an upload, a delete, a hide):
+// the new first page, then the older photos already on screen that come after its last one.
+// A photo the new first page covers but left out was deleted, hidden or re-tagged, so it goes.
+// When nothing comes after the first page, the first page is the whole gallery.
+export function mergeGallery<P extends PhotoKey>(first: P[], firstMore: boolean, shown: P[]): P[] {
+  const last = first.at(-1);
+  if (!firstMore || !last) return first;
+  return [...first, ...shown.filter((p) => newerFirst(p, last) > 0)];
+}

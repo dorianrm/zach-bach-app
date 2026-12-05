@@ -95,15 +95,24 @@ export async function resetCrawl() {
 export async function resetPhotos() {
   check('delete photos', (await db.from('photos').delete().not('id', 'is', null)).error);
   const bucket = db.storage.from('photos');
-  const folders = await bucket.list('', { limit: 1000 });
-  check('list folders', folders.error);
-  // Lists every folder at the same time, then removes all files in one call.
-  const lists = await Promise.all((folders.data ?? []).map((folder) => bucket.list(folder.name, { limit: 1000 })));
-  const paths = lists.flatMap((files, i) => {
-    check('list files', files.error);
-    return (files.data ?? []).map((f) => `${folders.data![i].name}/${f.name}`);
-  });
-  if (paths.length > 0) check('remove files', (await bucket.remove(paths)).error);
+  // Lists every folder at the same time, then removes the files 1000 at a time (the Storage limit).
+  const folders = await listAll('');
+  const lists = await Promise.all(folders.map((folder) => listAll(folder)));
+  const paths = lists.flatMap((names, i) => names.map((name) => `${folders[i]}/${name}`));
+  for (let i = 0; i < paths.length; i += 1000) {
+    check('remove files', (await bucket.remove(paths.slice(i, i + 1000))).error);
+  }
+}
+
+// Every name in a folder of the test bucket. Storage lists at most 1000 per call.
+async function listAll(folder: string): Promise<string[]> {
+  const names: string[] = [];
+  for (;;) {
+    const page = await db.storage.from('photos').list(folder, { limit: 1000, offset: names.length });
+    check('list files', page.error);
+    names.push(...page.data!.map((f) => f.name));
+    if (page.data!.length < 1000) return names;
+  }
 }
 
 // The organizer's Plan view switch (settings.plan_view).
@@ -207,6 +216,20 @@ export async function claimBingoBlackout(name: string): Promise<boolean> {
   return data;
 }
 
+export async function removeBingoBlackout(name: string): Promise<boolean> {
+  const { data, error } = await db.rpc('remove_bingo_blackout', { p_guest: await guestId(name) });
+  check('remove bingo blackout', error);
+  return data;
+}
+
+// The guest holding the blackout, or null.
+export async function blackoutHolder(): Promise<string | null> {
+  const { data, error } = await db.from('bingo_cards').select('guests!inner(name)').not('blackout_at', 'is', null);
+  check('blackout holder', error);
+  const row = data?.[0] as unknown as { guests: { name: string } } | undefined;
+  return row?.guests.name ?? null;
+}
+
 // Live blackout rows only: a removed blackout is undone, not deleted.
 export async function blackoutAwards(): Promise<{ team_id: string; points: number; note: string }[]> {
   const { data, error } = await db.from('awards').select('team_id, points, note').eq('source', 'blackout').is('undone_at', null);
@@ -245,6 +268,36 @@ export async function seedPhoto(
     (await db.from('photos').insert({ id, guest_id: guest, path, thumb_path: thumbPath, ...fields })).error,
   );
   return { id, path, thumbPath };
+}
+
+// Gallery rows only, no files, for counts past the database's 1000-row page. All saved in the
+// same instant, so a paged read must use the id to know where the next page starts.
+export async function seedPhotoRows(name: string, count: number) {
+  const guest = await guestId(name);
+  const created_at = new Date(Date.now() - 60_000).toISOString();
+  const rows = Array.from({ length: count }, () => {
+    const id = randomUUID();
+    return { id, guest_id: guest, path: `${guest}/${id}.jpg`, thumb_path: `${guest}/${id}-thumb.jpg`, created_at };
+  });
+  check('insert photo rows', (await db.from('photos').insert(rows)).error);
+}
+
+// Every file in a guest's folder in the test bucket.
+export async function filesOf(name: string): Promise<string[]> {
+  return listAll(await guestId(name));
+}
+
+// Bare files in a guest's folder with no gallery row, as a stuck or cut-off upload leaves them.
+export async function seedFiles(name: string, count: number) {
+  const guest = await guestId(name);
+  const bucket = db.storage.from('photos');
+  for (let i = 0; i < count; i += 50) {
+    await Promise.all(
+      Array.from({ length: Math.min(50, count - i) }, async () =>
+        check('upload', (await bucket.upload(`${guest}/${randomUUID()}.jpg`, Buffer.from('x'), { contentType: 'image/jpeg' })).error),
+      ),
+    );
+  }
 }
 
 export async function fileExists(path: string): Promise<boolean> {

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { teaser } from '../content/photos';
-import { fileExists, fileSize, photosOf, resetPhotos, resetPins, seedPhoto, setUploadBlocked, setUploadMode } from './db';
+import { fileExists, fileSize, filesOf, photosOf, resetPhotos, resetPins, seedFiles, seedPhoto, seedPhotoRows, setUploadBlocked, setUploadMode } from './db';
 import { testDb } from './env';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
 
@@ -62,7 +62,88 @@ function withExifDate(jpeg: Buffer, taken: string): Buffer {
   return Buffer.concat([jpeg.subarray(0, 2), header, Buffer.from('Exif\0\0', 'ascii'), tiff, jpeg.subarray(2)]);
 }
 
+// The gallery shows 60 photos. "Show older photos" adds 60 more each tap. All seeded in the same
+// instant, so the next page must start by id. A photo deleted from an older page leaves too.
+test('Show older photos pages through the gallery 60 at a time', async ({ page }) => {
+  await seedPhotoRows('Alex Weirth', 130);
+  // The rows have no files. Answer their thumbnails at once, so 60 slow 500s on hosted do not
+  // hold up the "Show older photos" request behind them (a browser opens ~6 connections to a host).
+  await page.route('**/photos/*/thumb', (route) => route.fulfill({ status: 404 }));
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/photos');
+  const tiles = wall(page).getByRole('button', { name: /^Photo by Alex Weirth/ });
+  const older = page.getByRole('button', { name: 'Show older photos' });
+  // The counts cover every photo, not only the ones shown.
+  await expect(page.getByText('130 photos · 1 person')).toBeVisible();
+  await expect(tiles).toHaveCount(60);
+  await older.click();
+  await expect(tiles).toHaveCount(120);
+  await older.click();
+  await expect(tiles).toHaveCount(130);
+  await expect(older).toHaveCount(0);
+
+  await tiles.last().click();
+  const dialog = page.getByRole('dialog', { name: 'Photo by Alex Weirth' });
+  await dialog.getByRole('button', { name: 'Delete' }).click();
+  await submitAction(page, 'Yes, delete');
+  await expect(dialog).toBeHidden();
+  await expect(tiles).toHaveCount(129);
+  await expect(page.getByText('129 photos · 1 person')).toBeVisible();
+  expect(await photosOf('Alex Weirth')).toHaveLength(129);
+});
+
+// A bar with no signal: the request for upload URLs never reaches the server. The guest must
+// see why, and the next tap must work.
+test('a dropped request for upload URLs says so, and Upload again works', async ({ page }) => {
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/photos');
+  await pick(page, [await cameraPhoto(page, 'IMG_0001.JPG', '#2d4f9e', '2026:12:18 19:05:31')]);
+  await expect(page.getByRole('button', { name: 'Upload photo' })).toBeEnabled();
+
+  // Server actions POST to the page itself. Only the first one is dropped.
+  let dropped = false;
+  await page.route('**/photos', async (route) => {
+    if (!dropped && route.request().method() === 'POST') {
+      dropped = true;
+      return route.abort('internetdisconnected');
+    }
+    return route.fallback();
+  });
+  await page.getByRole('button', { name: 'Upload photo' }).click();
+  await expect(page.getByText('Upload stopped. Check your signal and tap Upload again.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Upload photo' }).click();
+  await expect(page.getByText('Photo added.')).toBeVisible({ timeout: 15_000 });
+  expect(await photosOf('Alex Weirth')).toHaveLength(1);
+});
+
+// The full-size file went up, then the signal dropped before the thumbnail. Upload again uses
+// the same two files, so the bucket never keeps a file without a photo.
+test('a retry after a dropped thumbnail reuses the same files', async ({ page }) => {
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/photos');
+  await pick(page, [await cameraPhoto(page, 'IMG_0001.JPG', '#2d4f9e', '2026:12:18 19:05:31')]);
+  await expect(page.getByRole('button', { name: 'Upload photo' })).toBeEnabled();
+
+  let dropped = false;
+  await page.route(/\/upload\/sign\/.*-thumb\.jpg/, async (route) => {
+    if (dropped) return route.fallback();
+    dropped = true;
+    return route.abort('internetdisconnected');
+  });
+  await page.getByRole('button', { name: 'Upload photo' }).click();
+  await expect(page.getByText('Upload stopped. Check your signal and tap Upload again.')).toBeVisible();
+  expect(await filesOf('Alex Weirth')).toHaveLength(1);
+
+  await page.getByRole('button', { name: 'Upload photo' }).click();
+  await expect(page.getByText('Photo added.')).toBeVisible({ timeout: 15_000 });
+  const [photo] = await photosOf('Alex Weirth');
+  expect((await filesOf('Alex Weirth')).sort()).toEqual([photo.path, photo.thumb_path].map((p) => p.split('/')[1]).sort());
+});
+
 test('a guest uploads two tagged photos, and another guest sees them with name and caption', async ({ page, browser }, testInfo) => {
+  // Two uploads, a second phone and a full-size image: close to 20 s on hosted.
+  test.slow();
   await signIn(page, 'Alex Weirth');
   await page.getByRole('link', { name: 'Photos' }).click();
   await expect(page).toHaveURL('/photos');
@@ -295,7 +376,11 @@ test('Dorian hides a photo and changes its tag, and guests stop seeing it', asyn
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-photo-admin-controls.png` });
   await dialog.getByRole('button', { name: 'Close' }).click();
   // Dorian still sees it, marked, so he can unhide it.
-  await expect(wall(page).getByRole('button', { name: 'Photo by Alex Weirth: Blurry, hidden' })).toBeVisible();
+  const hiddenTile = wall(page).getByRole('button', { name: 'Photo by Alex Weirth: Blurry, hidden' });
+  await expect(hiddenTile).toBeVisible();
+  // The "Hidden" badge fits on a small square tile.
+  await hiddenTile.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-photos-hidden-tile.png` });
   expect((await photosOf('Alex Weirth'))[0]).toMatchObject({ tag: 'Pub', hidden: true });
 
   const guest = await secondPhone(browser, testInfo);
@@ -319,6 +404,21 @@ test('Dorian clears every test photo from Photos admin', async ({ page }) => {
   expect(await fileExists(a.path)).toBe(false);
   await page.goto('/photos');
   await expect(page.getByText('No photos yet.')).toBeVisible();
+});
+
+// Storage lists 1000 names per call, and a guest folder holds 2 files per photo. The rest must
+// go too. iPhone only: 1001 uploads to hosted Storage take about 30 s, and the taps are covered above.
+test('Delete all photos empties a folder past 1000 files', { tag: '@one-device' }, async ({ page }) => {
+  test.setTimeout(120_000);
+  await seedFiles('Alex Weirth', 1001);
+  await seedPhoto('Alex Weirth', (await cameraPhoto(page, 'x.jpg', '#2d4f9e', '2026:12:18 19:05:31')).buffer);
+
+  await signIn(page, 'Dorian Raboy');
+  await page.goto('/admin/photos');
+  await page.getByText('Delete all photos').click();
+  await submitAction(page, 'Yes, delete all 1');
+  await expect(page.getByText('0 photos in the gallery.')).toBeVisible();
+  expect(await filesOf('Alex Weirth')).toEqual([]);
 });
 
 test('the roll: newest photo as a big card, tag counts, a wall, and the add button above the tab bar', async ({ page }, testInfo) => {

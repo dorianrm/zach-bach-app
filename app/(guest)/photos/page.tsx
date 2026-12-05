@@ -5,9 +5,10 @@ import { teaser } from '@/content/photos';
 import { requireGuest, type Guest } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { loadItinerary } from '@/lib/itinerary-edits';
-import { photoTags, photoTime, photoUrl } from '@/lib/photos';
+import { photoTags } from '@/lib/photos';
 import { isBlocked, uploadStatus } from '@/lib/uploads';
-import { Gallery, type GalleryPhoto } from './Gallery';
+import { Gallery } from './Gallery';
+import { loadGalleryPage } from './gallery-page';
 import { UploadForm } from './UploadForm';
 
 export default function PhotosPage(props: PageProps<'/photos'>) {
@@ -37,11 +38,8 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
   const asked = (await searchParams).tag;
   // An unknown ?tag= shows every photo.
   const tag = typeof asked === 'string' && tags.includes(asked) ? asked : null;
-  const [rows, blocked] = await Promise.all([listRows(me), isBlocked(me.id)]);
-  const photos = withUrls(me, tag ? rows.filter((r) => r.tag === tag) : rows);
-  const people = new Set(rows.map((r) => r.guest_id)).size;
-  const counts = new Map<string, number>();
-  for (const r of rows) if (r.tag) counts.set(r.tag, (counts.get(r.tag) ?? 0) + 1);
+  const [first, counts, blocked] = await Promise.all([loadGalleryPage(me, tag), photoCounts(me), isBlocked(me.id)]);
+  const { photos: total, people } = counts;
 
   // Direct children of <main>: each one rises in on load, and the floating button (UploadForm)
   // must not sit inside a section that moves while it does.
@@ -49,7 +47,7 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
     <>
       <section className="flex flex-col gap-3">
         <Title
-          eyebrow={`${rows.length} ${rows.length === 1 ? 'photo' : 'photos'}${people > 0 ? ` · ${people} ${people === 1 ? 'person' : 'people'}` : ''}`}
+          eyebrow={`${total} ${total === 1 ? 'photo' : 'photos'}${people > 0 ? ` · ${people} ${people === 1 ? 'person' : 'people'}` : ''}`}
         />
         {!(open && !blocked) && (
           <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">
@@ -59,16 +57,16 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
         )}
       </section>
       <Gallery
-        photos={photos}
+        first={first}
+        tag={tag}
         tags={tags}
         isAdmin={me.isAdmin}
         empty={tag ? `No ${tag} photos yet.` : 'No photos yet.'}
-        filtered={tag !== null}
         filter={
           <nav aria-label="Filter by tag" className="-mx-6 flex gap-2 overflow-x-auto px-6 [scrollbar-width:none]">
             {[null, ...tags].map((t) => {
               const active = t === tag;
-              const count = t ? counts.get(t) : undefined;
+              const count = t ? counts.tags[t] : undefined;
               return (
                 <a
                   key={t ?? 'all'}
@@ -102,37 +100,11 @@ function Title({ eyebrow }: { eyebrow: string }) {
   );
 }
 
-type Row = { id: string; guest_id: string; caption: string | null; tag: string | null; hidden: boolean; created_at: string; by: string };
-
-// Newest first. Guests never get hidden photos. The organizer sees them, marked, to unhide.
-// Every row comes back, so the header and the chips can count them all.
-async function listRows(me: Guest): Promise<Row[]> {
-  let query = db()
-    .from('photos')
-    .select('id, guest_id, caption, tag, hidden, created_at, guests(name)')
-    .order('created_at', { ascending: false });
-  if (!me.isAdmin) query = query.eq('hidden', false);
-  const { data, error } = await query;
+// Every photo the guest can see: total, people, and per tag (migration 0015). Hidden photos
+// count only for the organizer, who sees them in the gallery.
+type Counts = { photos: number; people: number; tags: Record<string, number> };
+async function photoCounts(me: Guest): Promise<Counts> {
+  const { data, error } = await db().rpc('photo_counts', { p_include_hidden: me.isAdmin });
   if (error) throw error;
-  return data.map(({ guests, ...p }) => {
-    // One guest per photo. The generated type allows an array, so take the first.
-    const guest = Array.isArray(guests) ? guests[0] : guests;
-    return { ...p, by: guest?.name ?? 'A guest' };
-  });
-}
-
-// The app's own photo URLs, the same on every load, so phones keep the files (see photoUrl).
-// The full-size file is only downloaded when a guest taps the photo.
-function withUrls(me: Guest, rows: Row[]): GalleryPhoto[] {
-  return rows.map((p) => ({
-    id: p.id,
-    thumbUrl: photoUrl(p.id, 'thumb'),
-    fullUrl: photoUrl(p.id, 'full'),
-    caption: p.caption,
-    by: p.by,
-    tag: p.tag,
-    hidden: p.hidden,
-    mine: p.guest_id === me.id,
-    time: photoTime(p.created_at),
-  }));
+  return data as Counts;
 }
