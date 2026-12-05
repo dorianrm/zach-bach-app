@@ -49,6 +49,9 @@ export async function signIn(page: Page, name: string, pin = '1234') {
     Buffer.from(SESSION_SECRET, 'base64'),
   );
   await page.context().addCookies([{ name: SESSION_COOKIE, value: session, url: BASE_URL }]);
+  // An open page already holds the tab bar's prefetches from before sign-in, which redirect to
+  // /join. Reload to drop them, as the real join form does when it refreshes the router.
+  if (page.url().startsWith(BASE_URL)) await page.reload();
 }
 
 // The organizer uses the same form as any guest, with the 6-digit admin PIN.

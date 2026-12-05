@@ -139,6 +139,8 @@ test('a retry after a dropped thumbnail reuses the same files', async ({ page })
 });
 
 test('a guest uploads two tagged photos, and another guest sees them with name and caption', async ({ page, browser }, testInfo) => {
+  // Two uploads, a second phone and a full-size image: close to 20 s on hosted.
+  test.slow();
   await signIn(page, 'Alex Weirth');
   await page.getByRole('link', { name: 'Photos' }).click();
   await expect(page).toHaveURL('/photos');
