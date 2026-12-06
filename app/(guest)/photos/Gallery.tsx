@@ -164,7 +164,7 @@ function Hero(props: { photo: GalleryPhoto; opened: Opened | null; onOpen: () =>
         type="button"
         onClick={onOpen}
         aria-label={photoLabel(photo)}
-        className="relative flex aspect-[4/5] w-full items-end overflow-hidden rounded-3xl bg-card text-left text-hero-text shadow-[0_0_0_1px_var(--color-line),0_24px_44px_-20px_color-mix(in_srgb,var(--color-glow)_70%,transparent)]"
+        className="relative flex aspect-[4/3] w-full items-end overflow-hidden rounded-3xl bg-card text-left text-hero-text shadow-[0_0_0_1px_var(--color-line),0_24px_44px_-20px_color-mix(in_srgb,var(--color-glow)_70%,transparent)]"
       >
         <Morph photo={photo} place="card" opened={opened}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
