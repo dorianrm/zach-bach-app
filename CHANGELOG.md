@@ -13,7 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Changed
 
-- **Photos:** the newest photo card is shorter, 60% of its old height, so the tag chips and the first row of the wall fit on the first screen. Tall photos are cropped a little more at the top and bottom.
+- **Photos:** the newest photo card is shorter, 60% of its old height, so the tag chips and the first row of the wall fit on the first screen. Tall photos are cropped a little more at the top and bottom. (#52)
 
 ## 2026-12-05
 
