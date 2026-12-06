@@ -9,6 +9,12 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 - Format: `- **Area:** what changed, in one or two short sentences. (#48)`. Areas: Plan, Join, Me, Crawl, Bingo, Photos, Admin, UI, Tests, Docs.
 - Say what a guest or Dorian notices, not how the code does it. Name a migration (`0009`) when there is one, because it must be pasted into both hosted projects.
 
+## 2026-12-06
+
+### Changed
+
+- **Photos:** the newest photo card is shorter, 60% of its old height, so the tag chips and the first row of the wall fit on the first screen. Tall photos are cropped a little more at the top and bottom.
+
 ## 2026-12-05
 
 ### Fixed
