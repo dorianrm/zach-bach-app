@@ -1,5 +1,6 @@
 // The race view on the Crawl tab, worked out from the standings. Pure, so it is unit tested.
 
+import type { ChallengeKind } from '../content/crawl';
 import { placeOf, type HistoryLine, type Standing } from './scores';
 
 export type RaceRow = Standing & {
@@ -38,7 +39,7 @@ export type Winner = { name: string; color: string };
 
 // Who took a challenge so far. An award challenge lists every team that got it. A
 // placement lists 1st place only. Empty while it is still open.
-export function winners(list: Standing[], challengeId: string, kind: 'award' | 'placement'): Winner[] {
+export function winners(list: Standing[], challengeId: string, kind: ChallengeKind): Winner[] {
   const scored = list
     .map((s) => ({ s, best: Math.max(-Infinity, ...s.history.filter((h) => h.challengeId === challengeId).map((h) => h.points)) }))
     .filter((x) => x.best > -Infinity);

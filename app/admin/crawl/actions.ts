@@ -3,6 +3,7 @@
 import { refresh, updateTag } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
 import { awardLabel, awardText, parseBonus, parsePlacement, topTie } from '@/lib/awards';
+import type { ChallengeKind } from '@/content/crawl';
 import { CRAWL_MODES, crawlFinal, FINAL_ERROR, lastUndoable, loadStandings, teamsRevealed } from '@/lib/crawl';
 import { PLACEMENT_POINTS } from '@/lib/crawl-rows';
 import { db } from '@/lib/db';
@@ -61,7 +62,7 @@ export async function undoLast(): Promise<AwardResult> {
   return { message: `Undid ${last.text}`, at: Date.now() };
 }
 
-type ChallengeRow = { id: string; title: string; points: number; kind: 'award' | 'placement' };
+type ChallengeRow = { id: string; title: string; points: number; kind: ChallengeKind };
 
 async function challenge(id: unknown): Promise<ChallengeRow | null> {
   if (typeof id !== 'string' || id === '') return null;

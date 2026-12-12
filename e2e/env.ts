@@ -49,13 +49,13 @@ export const STOPS: Stop[] = [
     name: 'Test Stop A',
     address: '1 Main St, Portland, OR',
     challenges: [
-      { id: 'a-photo', title: 'Photo with the bartender', kind: 'award', points: 2 },
-      { id: 'a-darts', title: 'Darts', kind: 'placement' },
+      { id: 'a-photo', title: 'Photo with the bartender', kind: 'award', points: 2, category: 'bar_game' },
+      { id: 'a-darts', title: 'Darts', kind: 'placement', category: 'bar_game' },
     ],
   },
-  { id: 'stop-b', name: 'Test Stop B', address: '2 Main St, Portland, OR', challenges: [{ id: 'b-toast', title: 'Best toast', kind: 'award', points: 3 }] },
+  { id: 'stop-b', name: 'Test Stop B', address: '2 Main St, Portland, OR', challenges: [{ id: 'b-toast', title: 'Best toast', kind: 'award', points: 3, category: 'bar_game' }] },
 ];
-export const ANYTIME: Challenge[] = [{ id: 'any-chant', title: 'Team chant', kind: 'award', points: 1 }];
+export const ANYTIME: Challenge[] = [{ id: 'any-chant', title: 'Team chant', kind: 'award', points: 1, category: 'all_night' }];
 
 function readEnvFile(path: string): Record<string, string> {
   if (!existsSync(path)) return {};

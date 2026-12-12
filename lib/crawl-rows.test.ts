@@ -10,18 +10,47 @@ describe('crawlRows', () => {
   });
 
   it('stores 3 points for a placement challenge (1st place)', () => {
-    const rows = crawlRows([{ id: 's', name: 'S', address: 'A', challenges: [{ id: 'p', title: 'P', kind: 'placement' }] }], []);
-    expect(rows.challenges[0]).toMatchObject({ id: 'p', stop_id: 's', sort: 0, points: 3, kind: 'placement' });
+    const rows = crawlRows([{ id: 's', name: 'S', address: 'A', challenges: [{ id: 'p', title: 'P', kind: 'placement', category: 'bar_game' }] }], []);
+    expect(rows.challenges[0]).toMatchObject({ id: 'p', stop_id: 's', sort: 0, points: 3, kind: 'placement', max_points: null });
   });
 
   it('refuses an award challenge with no points', () => {
-    expect(() => crawlRows([], [{ id: 'x', title: 'X', kind: 'award' }])).toThrow("x: an 'award' challenge needs whole points above 0");
-    expect(() => crawlRows([], [{ id: 'x', title: 'X', kind: 'award', points: 1.5 }])).toThrow();
+    expect(() => crawlRows([], [{ id: 'x', title: 'X', kind: 'award', category: 'all_night' }])).toThrow(
+      "x: 'award' challenges need whole points above 0",
+    );
+    expect(() => crawlRows([], [{ id: 'x', title: 'X', kind: 'award', points: 1.5, category: 'all_night' }])).toThrow();
+    expect(() => crawlRows([], [{ id: 'x', title: 'X', kind: 'first', category: 'all_night' }])).toThrow(
+      "x: 'first' challenges need whole points above 0",
+    );
   });
 
   it('refuses a duplicate id across stops and challenges', () => {
     expect(() =>
-      crawlRows([{ id: 'dup', name: 'S', address: 'A', challenges: [] }], [{ id: 'dup', title: 'X', kind: 'award', points: 1 }]),
+      crawlRows([{ id: 'dup', name: 'S', address: 'A', challenges: [] }], [{ id: 'dup', title: 'X', kind: 'award', points: 1, category: 'all_night' }]),
     ).toThrow("Duplicate crawl id 'dup'");
+  });
+
+  it('stores 1 point and the cap for a per-member challenge', () => {
+    const rows = crawlRows([{ id: 's', name: 'S', address: 'A', challenges: [{ id: 'd', title: 'D', kind: 'per_member', max: 3, category: 'drink' }] }], []);
+    expect(rows.challenges[0]).toMatchObject({ id: 'd', points: 1, kind: 'per_member', max_points: 3, category: 'drink', details: null });
+  });
+
+  it('refuses a per-member challenge with no cap or with points, and a cap on any other kind', () => {
+    const at = (c: object) => () => crawlRows([{ id: 's', name: 'S', address: 'A', challenges: [{ id: 'd', title: 'D', category: 'drink', ...c } as never] }], []);
+    expect(at({ kind: 'per_member' })).toThrow("d: a 'per_member' challenge needs a whole max above 0");
+    expect(at({ kind: 'per_member', max: 3, points: 2 })).toThrow("d: a 'per_member' challenge scores 1 per member, so it has no points");
+    expect(at({ kind: 'award', points: 2, max: 3 })).toThrow("d: only a 'per_member' challenge has a max");
+  });
+
+  it('keeps all_night for anytime challenges only', () => {
+    expect(() => crawlRows([], [{ id: 'x', title: 'X', kind: 'first', points: 2, category: 'bar_game' }])).toThrow('x: only an anytime');
+    expect(() =>
+      crawlRows([{ id: 's', name: 'S', address: 'A', challenges: [{ id: 'y', title: 'Y', kind: 'award', points: 1, category: 'all_night' }] }], []),
+    ).toThrow('y: only an anytime');
+  });
+
+  it('keeps the details line, or stores null', () => {
+    const rows = crawlRows([], [{ id: 'x', title: 'X', kind: 'first', points: 3, category: 'all_night', details: 'First squad only.' }]);
+    expect(rows.challenges[0]).toMatchObject({ kind: 'first', points: 3, details: 'First squad only.' });
   });
 });

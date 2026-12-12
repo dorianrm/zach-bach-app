@@ -1,10 +1,11 @@
 import 'server-only';
+import type { ChallengeKind } from '@/content/crawl';
 import { awardLabel, awardText } from './awards';
 import { db } from './db';
 import { setting as read } from './settings';
 import { standings, type Standing } from './scores';
 
-export type ChallengeView = { id: string; title: string; points: number; kind: 'award' | 'placement' };
+export type ChallengeView = { id: string; title: string; points: number; kind: ChallengeKind };
 export type StopView = { id: string; name: string; address: string; revealed: boolean; challenges: ChallengeView[] };
 
 // What guest phones poll from GET /api/state. Before the reveal it holds no rosters, scores
@@ -57,7 +58,7 @@ export async function loadRoute(): Promise<{ stops: StopView[]; anytime: Challen
     db().from('challenges').select('id, stop_id, title, points, kind').order('sort'),
   ]);
   for (const r of [stops, challenges]) if (r.error) throw r.error;
-  const view = (c: { id: string; title: string; points: number; kind: 'award' | 'placement' }): ChallengeView => ({
+  const view = (c: { id: string; title: string; points: number; kind: ChallengeKind }): ChallengeView => ({
     id: c.id,
     title: c.title,
     points: c.points,

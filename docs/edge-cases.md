@@ -136,6 +136,8 @@ A running list of edge cases found while building, and how each one is covered. 
 | Reset crawl after bingo head starts (T7) | Bingo rows stay. Other awards are marked undone, not deleted, so SQL can bring them back. | E2E |
 | Challenge removed from `content/crawl.ts` after it was awarded | Re-seed deletes it. Its awards keep their points and lose the link. | Not tested |
 | Duplicate id or an award challenge with no points in `content/crawl.ts` | Seed stops before any write | Unit |
+| A 'first' challenge with no points, a 'per_member' one with no max or with points, or a max on any other kind | Seed stops before any write. The database refuses a max on any kind but 'per_member' too. | Unit |
+| 'all_night' on a stop's challenge, or another category on an anytime one | Seed stops before any write | Unit |
 | Phone tab in the background | Polling stops, and fetches once on return | Not tested |
 | Phone offline for a moment | Keeps the last scores, retries on the next tick | Not tested |
 

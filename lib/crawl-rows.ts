@@ -1,7 +1,7 @@
 // Turns content/crawl.ts into stops and challenges rows. Used by the seed and the e2e
 // fixtures, so it uses relative imports only. Throws on content mistakes before any write.
 
-import type { Challenge, Stop } from '../content/crawl.ts';
+import type { Category, Challenge, ChallengeKind, Stop } from '../content/crawl.ts';
 
 export type StopRow = { id: string; sort: number; name: string; address: string };
 export type ChallengeRow = {
@@ -10,11 +10,16 @@ export type ChallengeRow = {
   sort: number;
   title: string;
   points: number;
-  kind: 'award' | 'placement';
+  kind: ChallengeKind;
+  category: Category;
+  details: string | null;
+  max_points: number | null;
 };
 
 // 1st, 2nd and 3rd in a head-to-head challenge.
 export const PLACEMENT_POINTS = [3, 2, 1];
+
+const whole = (n: number | undefined): n is number => Number.isInteger(n) && n! > 0;
 
 export function crawlRows(stops: Stop[], anytime: Challenge[]): { stops: StopRow[]; challenges: ChallengeRow[] } {
   const ids = new Set<string>();
@@ -24,11 +29,35 @@ export function crawlRows(stops: Stop[], anytime: Challenge[]): { stops: StopRow
   };
   const challenge = (c: Challenge, stopId: string | null, sort: number): ChallengeRow => {
     unique(c.id);
-    if (c.kind === 'award' && !(Number.isInteger(c.points) && c.points! > 0)) {
-      throw new Error(`${c.id}: an 'award' challenge needs whole points above 0`);
+    // Anytime challenges are the all-night ones. A stop's challenges never are.
+    if ((stopId === null) !== (c.category === 'all_night')) {
+      throw new Error(`${c.id}: only an anytime challenge is 'all_night', and every anytime challenge is`);
     }
-    const points = c.kind === 'placement' ? PLACEMENT_POINTS[0] : c.points!;
-    return { id: c.id, stop_id: stopId, sort, title: c.title, points, kind: c.kind };
+    if ((c.kind === 'award' || c.kind === 'first') && !whole(c.points)) {
+      throw new Error(`${c.id}: '${c.kind}' challenges need whole points above 0`);
+    }
+    if (c.kind === 'per_member' && !whole(c.max)) {
+      throw new Error(`${c.id}: a 'per_member' challenge needs a whole max above 0`);
+    }
+    if (c.kind === 'per_member' && c.points !== undefined) {
+      throw new Error(`${c.id}: a 'per_member' challenge scores 1 per member, so it has no points`);
+    }
+    if (c.kind !== 'per_member' && c.max !== undefined) {
+      throw new Error(`${c.id}: only a 'per_member' challenge has a max`);
+    }
+    // Placement stores 1st place. Per member stores the point for one member.
+    const points = c.kind === 'placement' ? PLACEMENT_POINTS[0] : c.kind === 'per_member' ? 1 : c.points!;
+    return {
+      id: c.id,
+      stop_id: stopId,
+      sort,
+      title: c.title,
+      points,
+      kind: c.kind,
+      category: c.category,
+      details: c.details ?? null,
+      max_points: c.kind === 'per_member' ? c.max! : null,
+    };
   };
 
   return {
