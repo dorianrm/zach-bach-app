@@ -147,6 +147,30 @@ test('a signed-in phone can switch only to names that have a PIN', async ({ page
   await expectSignedInAs(page, 'Chris Acosta');
 });
 
+test('the groom is the last name, centered when alone on the last row', async ({ page }) => {
+  const grid = page.getByRole('list').filter({ has: page.getByRole('button', { name: 'Zach Luis', exact: true }) });
+  const names = grid.getByRole('listitem');
+  const centerOf = async (l: typeof grid) => {
+    const box = (await l.boundingBox())!;
+    return box.x + box.width / 2;
+  };
+
+  // Signed out, all 6 fixture names show: 2 full rows, so nothing is centered.
+  await page.goto('/join');
+  await expect(names).toHaveCount(6);
+  await expect(names.last()).toHaveText('Zach Luis');
+  expect(await centerOf(names.last())).toBeGreaterThan((await centerOf(grid)) + 50);
+
+  // Signed in, only names with a PIN show: Dorian, Alex, Chris and Zach. Zach is alone on row 2.
+  await setPin('Chris Acosta');
+  await setPin('Zach Luis');
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/join');
+  await expect(names).toHaveCount(4);
+  await expect(names.last()).toHaveText('Zach Luis');
+  expect(Math.abs((await centerOf(names.last())) - (await centerOf(grid)))).toBeLessThan(2);
+});
+
 test('sign out on Me clears the session and shows the name grid', async ({ page }) => {
   await signIn(page, 'Alex Weirth');
   await page.goto('/more');
