@@ -6,7 +6,7 @@ import { requireAdmin } from '@/lib/auth';
 import { AdminGroup, GuestsSee } from '@/components/AdminGroup';
 import { Banner } from '@/components/Banner';
 import { ToastProvider } from '@/components/Toast';
-import { crawlFinal, lastUndoable, loadRoute, loadStandings, teamsRevealed, toCrawlMode } from '@/lib/crawl';
+import { crawlFinal, loadRoute, loadStandings, recentUndoable, teamsRevealed, toCrawlMode } from '@/lib/crawl';
 import { hideLastStop, resetCrawl, revealNextStop } from './actions';
 import { AwardControls } from './AwardControls';
 import { ConfirmAction } from './ConfirmAction';
@@ -32,10 +32,10 @@ export default function AdminCrawlPage() {
 
 async function CrawlAdmin() {
   await requireAdmin('/admin/crawl');
-  const [revealed, teams, last, route, final] = await Promise.all([
+  const [revealed, teams, recent, route, final] = await Promise.all([
     teamsRevealed(),
     loadStandings(),
-    lastUndoable(),
+    recentUndoable(),
     loadRoute(),
     crawlFinal(),
   ]);
@@ -51,6 +51,15 @@ async function CrawlAdmin() {
       .reverse()
       .map((s) => ({ label: s.name, challenges: s.challenges })),
   ].filter((g) => g.challenges.length > 0);
+  // Live points per challenge and team, for "Taken by" and "2 of 3" on the award buttons.
+  const scored: Record<string, Record<string, number>> = {};
+  for (const t of teams) {
+    for (const h of t.history) {
+      if (!h.challengeId) continue;
+      const row = (scored[h.challengeId] ??= {});
+      row[t.id] = (row[t.id] ?? 0) + h.points;
+    }
+  }
 
   return (
     <ToastProvider>
@@ -101,7 +110,9 @@ async function CrawlAdmin() {
         <AwardControls
           teams={teams.map((t) => ({ id: t.id, name: t.name }))}
           groups={groups}
-          undoText={last?.text ?? null}
+          scored={scored}
+          undoText={recent[0]?.text ?? null}
+          recent={recent}
           final={final}
         />
       </AdminGroup>
