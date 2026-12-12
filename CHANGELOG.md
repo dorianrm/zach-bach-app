@@ -17,7 +17,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Changed
 
-- **Crawl:** every guest except Aiden is on a team: Blue (Zach), Orange or Pink, five each. Teams are renamed from the Red, Gray and Gold placeholders.
+- **Crawl:** every guest except Aiden is on a team: Blue (Zach), Orange or Pink, five each. Teams are renamed from the Red, Gray and Gold placeholders. (#55)
 - **Join:** Drew is back on the guest list. Zachelor is now the last name in the name grid, centered on his own row, so 16 names still fill the 3 columns evenly. (#53)
 
 ## 2026-12-06
