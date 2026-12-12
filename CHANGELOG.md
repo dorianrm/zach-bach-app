@@ -9,6 +9,12 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 - Format: `- **Area:** what changed, in one or two short sentences. (#48)`. Areas: Plan, Join, Me, Crawl, Bingo, Photos, Admin, UI, Tests, Docs.
 - Say what a guest or Dorian notices, not how the code does it. Name a migration (`0009`) when there is one, because it must be pasted into both hosted projects.
 
+## 2026-12-12
+
+### Changed
+
+- **Join:** Drew is back on the guest list. Zachelor is now the last name in the name grid, centered on his own row, so 16 names still fill the 3 columns evenly. (#53)
+
 ## 2026-12-06
 
 ### Changed
