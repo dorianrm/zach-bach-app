@@ -51,6 +51,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Signed-out guest opens the Me tab | Name grid shows there. After joining, stays on Me. | E2E |
 | Tab tapped while signed out (sent to join), then tapped again after joining | Opens the tab. Joining ends with a full page load, so the hidden copy of the signed-out tab (its redirect to join) is gone. | E2E |
 | Sign out on Me | Session cleared, event cookie kept, name grid shows | E2E |
+| Name count leaves one name alone on the last row of the 3-column grid (16 guests, or a signed-in phone that sees 4) | The groom is always last, and the lone last name sits in the middle column | E2E |
 | Change PIN with a wrong current PIN | "Wrong current PIN." Counts toward the 5-try lock | E2E |
 | Change PIN, new PINs differ | "The two new PINs do not match." | E2E |
 | Change PIN succeeds | This phone stays signed in. Other phones of that guest are signed out. | E2E |

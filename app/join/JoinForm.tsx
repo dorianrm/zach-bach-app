@@ -13,10 +13,11 @@ export function JoinForm({ guests, next }: { guests: Option[]; next: string }) {
 
   if (!picked) {
     return (
-      // Three columns, so all 15 names fit on one phone screen without scrolling.
+      // Three columns, so all 16 names fit on one phone screen without scrolling. A name alone
+      // on the last row (the groom, see options.ts) sits in the middle column.
       <ul className="grid grid-cols-3 gap-3">
-        {guests.map((g) => (
-          <li key={g.id}>
+        {guests.map((g, i) => (
+          <li key={g.id} className={i === guests.length - 1 && guests.length % 3 === 1 ? 'col-start-2' : undefined}>
             <button
               type="button"
               onClick={() => setPicked(g)}
