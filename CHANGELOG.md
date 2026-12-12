@@ -11,6 +11,10 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ## 2026-12-12
 
+### Added
+
+- **Crawl:** the real first two stops, Kells and Ground Kontrol, with their challenges, plus two all-night challenges. Challenges can now be first-to (only the first team scores) or +1 per member up to a cap, and each has a category and a one-line rule. On Crawl admin, Dorian awards those with one tap per team or per member count, and can undo any of the last 10 awards, not only the newest. The guest Crawl tab shows the standings as a podium like Bingo's, a Teams card, and one card per category with what your team has. Migration `0017`. (#54)
+
 ### Changed
 
 - **Join:** Drew is back on the guest list. Zachelor is now the last name in the name grid, centered on his own row, so 16 names still fill the 3 columns evenly. (#53)

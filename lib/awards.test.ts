@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { awardLabel, awardText, parseBonus, parsePlacement, topTie } from './awards';
+import { awardLabel, awardText, parseBonus, parseCount, parsePlacement, topTie } from './awards';
 
 describe('parseBonus', () => {
   it('accepts a team, whole points and a note', () => {
@@ -74,5 +74,16 @@ describe('topTie', () => {
 
   it('counts 0 to 0 as a tie', () => {
     expect(topTie([team('Red', 0), team('Gray', 0)])).not.toBeNull();
+  });
+});
+
+describe('parseCount', () => {
+  it('takes a whole number from 1 to the cap', () => {
+    expect(parseCount('1', 3)).toBe(1);
+    expect(parseCount('3', 3)).toBe(3);
+  });
+
+  it('refuses 0, more than the cap, a fraction and a blank', () => {
+    for (const bad of ['0', '4', '1.5', '', null]) expect(parseCount(bad, 3)).toEqual({ error: 'Pick 1 to 3 members.' });
   });
 });

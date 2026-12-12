@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { feed, raceRows, winners } from './race';
+import { challengeStatus, feed, raceRows, winners } from './race';
 import type { HistoryLine, Standing } from './scores';
 
 const line = (id: string, points: number, at: string, challengeId: string | null = null): HistoryLine => ({
@@ -85,5 +85,40 @@ describe('winners', () => {
   it('is empty while a challenge is open', () => {
     expect(winners(list, 'toast', 'award')).toEqual([]);
     expect(winners(list, 'trivia', 'placement')).toEqual([]);
+  });
+});
+
+describe('challengeStatus', () => {
+  const t = '2026-12-18T22:00:00Z';
+  const award = { id: 'c', kind: 'award' as const, max: null };
+  const list = [team('red', 2, [line('a', 2, t, 'c')]), team('gray', 0)];
+
+  it('is open until someone has it, and closed after the final', () => {
+    expect(challengeStatus([team('red', 0), team('gray', 0)], award, 'red', false)).toEqual({ kind: 'open' });
+    expect(challengeStatus([team('red', 0), team('gray', 0)], award, 'red', true)).toEqual({ kind: 'closed' });
+  });
+
+  it("says You when the guest's team has it, else names the teams that do", () => {
+    expect(challengeStatus(list, award, 'red', false)).toEqual({ kind: 'mine', text: 'You' });
+    expect(challengeStatus(list, award, 'gray', false)).toEqual({ kind: 'teams', prefix: null, teams: [{ name: 'red Team', color: '#fff' }] });
+    expect(challengeStatus(list, { ...award, kind: 'first' }, null, false)).toMatchObject({ kind: 'teams', prefix: null });
+  });
+
+  it('names 1st place for a placement, even for the 1st team', () => {
+    const placed = [team('red', 2, [line('a', 2, t, 'c')]), team('gray', 3, [line('b', 3, t, 'c')])];
+    expect(challengeStatus(placed, { ...award, kind: 'placement' }, 'gray', false)).toEqual({
+      kind: 'teams',
+      prefix: '1st',
+      teams: [{ name: 'gray Team', color: '#fff' }],
+    });
+  });
+
+  it("counts a per-member challenge for the guest's team, 0 included", () => {
+    const drink = { id: 'c', kind: 'per_member' as const, max: 3 };
+    const counted = [team('red', 3, [line('a', 2, t, 'c'), line('b', 1, t, 'c')]), team('gray', 0)];
+    expect(challengeStatus(counted, drink, 'red', false)).toEqual({ kind: 'mine', text: '3/3' });
+    expect(challengeStatus(counted, drink, 'gray', false)).toEqual({ kind: 'mine', text: '0/3' });
+    // A guest with no team sees who has some.
+    expect(challengeStatus(counted, drink, null, false)).toMatchObject({ kind: 'teams', prefix: null });
   });
 });

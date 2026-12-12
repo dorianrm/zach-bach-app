@@ -2,8 +2,9 @@
 
 import { refresh, updateTag } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
-import { awardLabel, awardText, parseBonus, parsePlacement, topTie } from '@/lib/awards';
-import { CRAWL_MODES, crawlFinal, FINAL_ERROR, lastUndoable, loadStandings, teamsRevealed } from '@/lib/crawl';
+import { awardLabel, awardText, parseBonus, parseCount, parsePlacement, topTie } from '@/lib/awards';
+import type { ChallengeKind } from '@/content/crawl';
+import { CRAWL_MODES, crawlFinal, FINAL_ERROR, lastUndoable, loadStandings, teamsRevealed, undoableById, type Undoable } from '@/lib/crawl';
 import { PLACEMENT_POINTS } from '@/lib/crawl-rows';
 import { db } from '@/lib/db';
 import { CRAWL_TAG } from '@/lib/poll-cache';
@@ -38,48 +39,85 @@ export async function bonus(_prev: AwardResult, form: FormData): Promise<AwardRe
   return { message: awardText(input.points, name, awardLabel({ source: 'bonus', note: input.note })), at: Date.now() };
 }
 
-// Takes back the newest live award that Dorian gave. Never deletes: it sets undone_at, so
-// history stays readable and the totals follow.
-// A placement is one tap, so its rows are undone together.
-export async function undoLast(): Promise<AwardResult> {
-  await requireAdmin();
-  if (await crawlFinal()) return fail(FINAL_ERROR);
-  const last = await lastUndoable();
-  if (!last) return fail('Nothing to undo.');
-
+// Takes back one award. Never deletes: it sets undone_at, so history stays readable and the
+// totals follow. A placement is one tap, so its rows are undone together.
+async function undo(award: Undoable): Promise<AwardResult> {
   // The undone_at guard means two taps that race cannot undo the same rows twice.
   const { data, error } = await db()
     .from('awards')
     .update({ undone_at: new Date().toISOString() })
-    .in('id', last.ids)
+    .in('id', award.ids)
     .is('undone_at', null)
     .select('id');
   if (error) throw error;
   if (!data?.length) return fail('Already undone. Check the scores.');
   refresh();
   updateTag(CRAWL_TAG);
-  return { message: `Undid ${last.text}`, at: Date.now() };
+  return { message: `Undid ${award.text}`, at: Date.now() };
 }
 
-type ChallengeRow = { id: string; title: string; points: number; kind: 'award' | 'placement' };
+// The newest live award that Dorian gave.
+export async function undoLast(): Promise<AwardResult> {
+  await requireAdmin();
+  if (await crawlFinal()) return fail(FINAL_ERROR);
+  const last = await lastUndoable();
+  if (!last) return fail('Nothing to undo.');
+  return undo(last);
+}
+
+// Any award in the recent list, by its newest row. The server finds the whole award again,
+// so a stale list can never undo half a placement or a bingo row.
+export async function undoAward(_prev: AwardResult, form: FormData): Promise<AwardResult> {
+  await requireAdmin();
+  if (await crawlFinal()) return fail(FINAL_ERROR);
+  const id = form.get('awardId');
+  const award = typeof id === 'string' && id !== '' ? await undoableById(id) : null;
+  if (!award) return fail('Already undone. Check the scores.');
+  return undo(award);
+}
+
+type ChallengeRow = { id: string; title: string; points: number; kind: ChallengeKind; max_points: number | null };
 
 async function challenge(id: unknown): Promise<ChallengeRow | null> {
   if (typeof id !== 'string' || id === '') return null;
-  const { data, error } = await db().from('challenges').select('id, title, points, kind').eq('id', id).maybeSingle();
+  const { data, error } = await db().from('challenges').select('id, title, points, kind, max_points').eq('id', id).maybeSingle();
   if (error) throw error;
   return data;
 }
 
+type Awarded = { status: 'ok' | 'taken' | 'over_cap' | 'bad_count' | 'wrong_kind'; given: number; total: number; holder: string | null };
+
 // Award in 2 taps: pick the challenge, then tap the team. Gives the challenge's points.
+// 'first' and 'per_member' go through award_challenge, which checks the holder and the cap
+// under a lock. A 'per_member' award also sends how many members did it.
 export async function award(_prev: AwardResult, form: FormData): Promise<AwardResult> {
   await requireAdmin();
   if (await crawlFinal()) return fail(FINAL_ERROR);
   const c = await challenge(form.get('challengeId'));
   if (!c) return fail('Pick a challenge.');
-  if (c.kind !== 'award') return fail('That one is head to head. Enter the placement.');
+  if (c.kind === 'placement') return fail('That one is head to head. Enter the placement.');
   const teamId = form.get('teamId');
   const name = typeof teamId === 'string' ? await teamName(teamId) : null;
   if (!name) return fail('Pick a team.');
+
+  if (c.kind === 'first' || c.kind === 'per_member') {
+    const max = c.max_points ?? 0;
+    const count = c.kind === 'per_member' ? parseCount(form.get('count'), max) : 1;
+    if (typeof count !== 'number') return fail(count.error);
+    const { data, error } = await db()
+      .rpc('award_challenge', { p_challenge: c.id, p_team: teamId, p_count: count })
+      .single<Awarded>();
+    if (error) throw error;
+    if (data.status === 'taken') return fail(`${data.holder} already took ${c.title}.`);
+    if (data.status === 'over_cap') {
+      return fail(data.total >= max ? `${name} already has ${max} of ${max}.` : `${name} has ${data.total} of ${max}. Only ${max - data.total} left.`);
+    }
+    if (data.status !== 'ok') return fail('That award did not save. Try again.');
+    refresh();
+    updateTag(CRAWL_TAG);
+    const label = c.kind === 'per_member' ? `${c.title} (${data.total} of ${max})` : c.title;
+    return { message: awardText(data.given, name, label), at: Date.now() };
+  }
 
   const { error } = await db()
     .from('awards')

@@ -315,6 +315,31 @@ export async function insertAward(row: { team_id: string; points: number; source
   check('insert award', (await db.from('awards').insert(row)).error);
 }
 
+// Reveals one stop by id, for tests that start mid-crawl.
+export async function revealStop(id: string) {
+  check('reveal stop', (await db.from('stops').update({ revealed_at: new Date().toISOString() }).eq('id', id)).error);
+}
+
+// The award_challenge function, as the Crawl admin's award action calls it.
+export async function awardChallenge(challengeId: string, teamId: string, count = 1) {
+  const { data, error } = await db
+    .rpc('award_challenge', { p_challenge: challengeId, p_team: teamId, p_count: count })
+    .single<{ status: string; given: number; total: number; holder: string | null }>();
+  check('award challenge', error);
+  return data!;
+}
+
+// Live award rows for one challenge, as [team, points].
+export async function challengeAwards(challengeId: string): Promise<[string, number][]> {
+  const { data, error } = await db.from('awards').select('team_id, points').eq('challenge_id', challengeId).is('undone_at', null);
+  check('challenge awards', error);
+  return (data ?? []).map((a) => [a.team_id, a.points]);
+}
+
+export async function undoChallengeAwards(challengeId: string) {
+  check('undo challenge', (await db.from('awards').update({ undone_at: new Date().toISOString() }).eq('challenge_id', challengeId)).error);
+}
+
 export async function bingoCardCount(): Promise<number> {
   const { count, error } = await db.from('bingo_cards').select('guest_id', { count: 'exact', head: true });
   check('count bingo cards', error);

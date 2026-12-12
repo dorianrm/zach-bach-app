@@ -136,6 +136,19 @@ A running list of edge cases found while building, and how each one is covered. 
 | Reset crawl after bingo head starts (T7) | Bingo rows stay. Other awards are marked undone, not deleted, so SQL can bring them back. | E2E |
 | Challenge removed from `content/crawl.ts` after it was awarded | Re-seed deletes it. Its awards keep their points and lose the link. | Not tested |
 | Duplicate id or an award challenge with no points in `content/crawl.ts` | Seed stops before any write | Unit |
+| A 'first' challenge with no points, a 'per_member' one with no max or with points, or a max on any other kind | Seed stops before any write. The database refuses a max on any kind but 'per_member' too. | Unit |
+| 'all_night' on a stop's challenge, or another category on an anytime one | Seed stops before any write | Unit |
+| Two teams awarded the same first-to challenge at once (two taps, two phones) | One lands. The other gets "Orange Team already took …". `award_challenge` takes a table lock. | E2E (database) |
+| First-to award undone | The challenge is free again for any team | E2E (database) |
+| Per-member award that would pass the cap (2 of 3 already, +2 tapped) | Refused with "Red Team has 2 of 3. Only 1 left." Nothing is stored. Two taps at once for the last member: one lands. | Unit (count), E2E (database) |
+| Dorian opens a first-to challenge that a team already took | "Taken by Red Team. Undo that award to free it." and no team buttons | E2E |
+| Dorian opens a per-member challenge | Each team shows "2 of 3" and only the counts it has left. A full team shows no buttons. | E2E |
+| A mistake that is not the newest award | "Recent awards" on Crawl admin lists the last 10 awards Dorian gave, newest first. Undo, then "Yes, undo" takes one back. A placement is one row and undoes whole. Bingo rows are not listed. | E2E |
+| Undo tapped on a stale list (the award was already undone, on another phone) | "Already undone. Check the scores." The server finds the award again by id, so it never undoes half a placement or a bingo row. | Not tested |
+| Crawl tab standings | A podium like Bingo's: 1st tallest and yellow, in the middle with three teams. Each step shows the total and "Leading", "Tied for 1st" or "N behind". The guest's own team has a yellow border and "You". Rosters sit in a Teams card, own team first. | Unit (race rows), E2E (two teams) |
+| Two teams tied for 1st on the podium | Both say "1st" and "Tied for 1st", and both glow | Unit (race rows) |
+| A guest's view of a challenge | One card per category (Bar games, Drinks, On the walk, All night). The right side says Open, "✓ You", "1st Gray Team", or the teams that have it. Closed after the final. | Unit, E2E |
+| A per-member challenge on the guest view | The guest's team count, "0/3" to "3/3". A guest with no team sees the teams that have some. | Unit, E2E |
 | Phone tab in the background | Polling stops, and fetches once on return | Not tested |
 | Phone offline for a moment | Keeps the last scores, retries on the next tick | Not tested |
 

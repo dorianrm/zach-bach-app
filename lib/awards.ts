@@ -38,6 +38,14 @@ export function awardText(points: number, teamName: string, label: string): stri
 }
 
 
+// How many members did a 'per_member' challenge: a whole number from 1 to the cap. The
+// database checks the team's running total against the cap again, under a lock.
+export function parseCount(count: unknown, max: number): number | { error: string } {
+  const n = Number(count);
+  if (!Number.isInteger(n) || n < 1 || n > max) return { error: `Pick 1 to ${max} members.` };
+  return n;
+}
+
 // Head-to-head result (T5): 1st and 2nd are needed, 3rd only when a third team played.
 // Returns team ids in finishing order, all different.
 export function parsePlacement(places: unknown[]): string[] | { error: string } {

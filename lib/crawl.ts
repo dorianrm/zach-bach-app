@@ -1,10 +1,22 @@
 import 'server-only';
-import { awardLabel, awardText } from './awards';
+import type { Category, ChallengeKind } from '@/content/crawl';
+import { awardLabel, awardText, type AwardSource } from './awards';
 import { db } from './db';
 import { setting as read } from './settings';
 import { standings, type Standing } from './scores';
+import { formatInstant } from './time';
 
-export type ChallengeView = { id: string; title: string; points: number; kind: 'award' | 'placement' };
+// `max` is the per-team cap of a 'per_member' challenge, else null. `details` is one line of
+// rules under the title.
+export type ChallengeView = {
+  id: string;
+  title: string;
+  points: number;
+  kind: ChallengeKind;
+  max: number | null;
+  category: Category;
+  details: string | null;
+};
 export type StopView = { id: string; name: string; address: string; revealed: boolean; challenges: ChallengeView[] };
 
 // What guest phones poll from GET /api/state. Before the reveal it holds no rosters, scores
@@ -54,14 +66,25 @@ export async function loadStandings(): Promise<Standing[]> {
 export async function loadRoute(): Promise<{ stops: StopView[]; anytime: ChallengeView[] }> {
   const [stops, challenges] = await Promise.all([
     db().from('stops').select('id, name, address, revealed_at').order('sort'),
-    db().from('challenges').select('id, stop_id, title, points, kind').order('sort'),
+    db().from('challenges').select('id, stop_id, title, points, kind, max_points, category, details').order('sort'),
   ]);
   for (const r of [stops, challenges]) if (r.error) throw r.error;
-  const view = (c: { id: string; title: string; points: number; kind: 'award' | 'placement' }): ChallengeView => ({
+  const view = (c: {
+    id: string;
+    title: string;
+    points: number;
+    kind: ChallengeKind;
+    max_points: number | null;
+    category: Category;
+    details: string | null;
+  }): ChallengeView => ({
     id: c.id,
     title: c.title,
     points: c.points,
     kind: c.kind,
+    max: c.max_points,
+    category: c.category,
+    details: c.details,
   });
   return {
     stops: (stops.data ?? []).map((s) => ({
@@ -83,30 +106,71 @@ export async function crawlState(): Promise<CrawlState> {
   return { teamsRevealed: true, standings, stops, totalStops: route.stops.length, anytime: route.anytime, crawlFinal: final };
 }
 
-// What "Undo last" takes back: the newest live award that Dorian gave, with every row of
-// it (a placement is up to three rows, written in one insert, so they share created_at).
-// Bingo rows (T7, and the blackout) come from guests, so undo skips them.
-export async function lastUndoable(): Promise<{ ids: string[]; text: string } | null> {
-  const live = () =>
-    db()
-      .from('awards')
-      .select('id, points, source, note, challenge_id, created_at, teams (name)')
-      .is('undone_at', null)
-      .not('source', 'in', '(bingo,blackout)');
-  const { data: last, error } = await live().order('created_at', { ascending: false }).limit(1).maybeSingle();
-  if (error) throw error;
-  if (!last) return null;
+// One award Dorian can take back: every row of it (a placement is up to three rows, written
+// in one insert, so they share created_at). `id` is its newest row, the handle the undo
+// buttons send. Bingo rows (T7, and the blackout) come from guests, so undo skips them.
+export type Undoable = { id: string; ids: string[]; text: string; time: string };
 
-  let rows = [last];
-  if (last.source === 'placement') {
-    const group = await live().eq('challenge_id', last.challenge_id).eq('created_at', last.created_at).order('points', { ascending: false });
-    if (group.error) throw group.error;
-    rows = group.data ?? [last];
-  }
+type UndoRow = {
+  id: string;
+  points: number;
+  source: AwardSource;
+  note: string | null;
+  challenge_id: string | null;
+  created_at: string;
+  teams: unknown;
+};
+
+const liveGiven = () =>
+  db()
+    .from('awards')
+    .select('id, points, source, note, challenge_id, created_at, teams (name)')
+    .is('undone_at', null)
+    .not('source', 'in', '(bingo,blackout)');
+
+// Rows of one award, newest first: a placement's rows share challenge_id and created_at.
+const sameAward = (a: UndoRow, b: UndoRow) =>
+  a.id === b.id || (a.source === 'placement' && b.source === 'placement' && a.challenge_id === b.challenge_id && a.created_at === b.created_at);
+
+function toUndoable(rows: UndoRow[]): Undoable {
   // awards.team_id points at one team, so Supabase returns an object here. The untyped
   // client cannot know that and guesses an array.
   const text = rows
-    .map((r) => awardText(r.points, (r.teams as unknown as { name: string } | null)?.name ?? 'Unknown team', awardLabel(r)))
+    .map((r) => awardText(r.points, (r.teams as { name: string } | null)?.name ?? 'Unknown team', awardLabel(r)))
     .join(', ');
-  return { ids: rows.map((r) => r.id), text };
+  return { id: rows[0].id, ids: rows.map((r) => r.id), text, time: formatInstant(rows[0].created_at) };
+}
+
+// The newest awards Dorian gave, newest first, at most `limit`. Each award has at most three
+// rows, so 3 x limit rows always hold the first `limit` awards whole.
+export async function recentUndoable(limit = 10): Promise<Undoable[]> {
+  const { data, error } = await liveGiven()
+    .order('created_at', { ascending: false })
+    .order('points', { ascending: false })
+    .limit(limit * 3);
+  if (error) throw error;
+  const groups: UndoRow[][] = [];
+  for (const row of (data ?? []) as UndoRow[]) {
+    const last = groups.at(-1);
+    if (last && sameAward(last[0], row)) last.push(row);
+    else groups.push([row]);
+  }
+  return groups.slice(0, limit).map(toUndoable);
+}
+
+// What "Undo last" takes back: the newest live award that Dorian gave.
+export async function lastUndoable(): Promise<Undoable | null> {
+  return (await recentUndoable(1))[0] ?? null;
+}
+
+// The live award that holds row `id`, whole, for the undo buttons in the recent list. Null
+// when the row is gone, already undone or a bingo row.
+export async function undoableById(id: string): Promise<Undoable | null> {
+  const { data: row, error } = await liveGiven().eq('id', id).maybeSingle();
+  if (error) throw error;
+  if (!row) return null;
+  if (row.source !== 'placement') return toUndoable([row as UndoRow]);
+  const group = await liveGiven().eq('challenge_id', row.challenge_id).eq('created_at', row.created_at).order('points', { ascending: false });
+  if (group.error) throw group.error;
+  return toUndoable((group.data ?? [row]) as UndoRow[]);
 }

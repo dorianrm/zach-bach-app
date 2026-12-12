@@ -3,11 +3,12 @@
 import { Banner } from '@/components/Banner';
 import { DayHeading } from '@/components/DayHeading';
 import { SoonCard } from '@/components/SoonCard';
+import type { Category } from '@/content/crawl';
 import type { ChallengeView, CrawlState, StopView } from '@/lib/crawl';
 import { mapUrl } from '@/lib/itinerary';
 import { useNow } from '@/lib/now';
 import { usePolled } from '@/lib/poll';
-import { feed, raceRows, winners, type FeedLine, type RaceRow } from '@/lib/race';
+import { challengeStatus, feed, raceRows, type ChallengeStatus, type FeedLine, type RaceRow } from '@/lib/race';
 import type { Standing } from '@/lib/scores';
 import { ago } from '@/lib/time';
 
@@ -51,20 +52,14 @@ export function CrawlView({ initial, myTeamId, rules, teaser }: Props) {
         </Banner>
       )}
 
-      <section aria-label="Standings">
-        <ol className="flex flex-col gap-2.5">
-          {raceRows(state.standings).map((row) => (
-            <RaceCard key={row.id} row={row} mine={row.id === myTeamId} />
-          ))}
-        </ol>
-      </section>
+      <Podium rows={raceRows(state.standings)} myTeamId={myTeamId} />
 
       <section className="flex flex-col gap-3">
         <DayHeading>At this stop</DayHeading>
         {current ? (
           <>
             <StopTitle stop={current} />
-            <Challenges label="Challenges at this stop" challenges={current.challenges} standings={state.standings} final={state.crawlFinal} />
+            <Challenges challenges={current.challenges} standings={state.standings} myTeamId={myTeamId} final={state.crawlFinal} />
           </>
         ) : (
           <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">First stop revealed soon.</p>
@@ -72,13 +67,12 @@ export function CrawlView({ initial, myTeamId, rules, teaser }: Props) {
       </section>
 
       {state.anytime.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <DayHeading>Anytime</DayHeading>
-          <Challenges label="Anytime challenges" challenges={state.anytime} standings={state.standings} final={state.crawlFinal} />
-        </section>
+        <Challenges challenges={state.anytime} standings={state.standings} myTeamId={myTeamId} final={state.crawlFinal} />
       )}
 
       <Feed lines={feed(state.standings)} final={state.crawlFinal} />
+
+      <Teams rows={state.standings} myTeamId={myTeamId} />
 
       {past.length > 0 && (
         <section className="flex flex-col gap-3">
@@ -90,7 +84,7 @@ export function CrawlView({ initial, myTeamId, rules, teaser }: Props) {
                 <a href={mapUrl(s.address)} target="_blank" rel="noopener noreferrer" className="text-sm text-link">
                   {s.address}
                 </a>
-                <Challenges label={`${s.name} challenges`} challenges={s.challenges} standings={state.standings} final={state.crawlFinal} />
+                <Challenges challenges={s.challenges} standings={state.standings} myTeamId={myTeamId} final={state.crawlFinal} />
               </div>
             </details>
           ))}
@@ -165,53 +159,72 @@ function Route({ revealed, total, final }: { revealed: number; total: number; fi
   );
 }
 
-// One team on the scoreboard: place, name, total, and a bar in its color against the leader.
-function RaceCard({ row, mine }: { row: RaceRow; mine: boolean }) {
-  let status: string | null = null;
-  if (row.crown) status = row.tiedFirst ? 'Tied for 1st' : 'Leading';
-  else if (row.behind > 0) status = `${row.behind} behind`;
-  const sub = [mine ? 'You' : null, status, row.members.length > 0 ? row.members.join(', ') : 'No one yet'].filter(Boolean).join(' · ');
-  const big = row.crown ? 'text-[40px]' : 'text-[34px]';
+const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1] ?? `${place}th`;
 
+// Step heights by place, like the bingo podium: 1st is the tallest.
+const STEP_HEIGHT = ['min-h-[124px]', 'min-h-24', 'min-h-20'];
+
+// The standings as a podium, like Bingo's winners. With three teams, 1st stands in the middle,
+// 2nd on the left and 3rd on the right. In the reading order 1st still comes first.
+// Teams on the same total share a place.
+function Podium({ rows, myTeamId }: { rows: RaceRow[]; myTeamId: string | null }) {
+  const order = rows.length === 3 ? ['order-2', 'order-1', 'order-3'] : [];
   return (
-    <li
-      aria-label={`${row.name}: ${row.total} points${mine ? ', your team' : ''}`}
-      className={`grid grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 rounded-xl bg-card ${
-        mine ? 'border-2 border-highlight p-3.5' : 'p-4'
-      }`}
-      // Team colors come from the teams table, so they are data, not tokens.
-      style={
-        row.crown
-          ? { backgroundImage: `linear-gradient(90deg, color-mix(in srgb, ${row.color} 28%, transparent), transparent)` }
-          : undefined
-      }
-    >
-      <span className={`${big} leading-[0.9] font-black font-stretch-condensed ${row.place === 1 ? 'text-highlight' : 'text-muted'}`}>
-        {row.place}
-      </span>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="flex items-center gap-1.5 text-[17px] font-bold text-text">
-          {row.crown && (
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[18px] shrink-0 fill-highlight">
-              <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" />
-            </svg>
-          )}
-          <span className="truncate">{row.name}</span>
-        </p>
-        <p className={`text-xs leading-snug ${mine ? 'text-body' : 'text-muted'}`}>{sub}</p>
-      </div>
-      <span className={`${big} leading-[0.9] font-black font-stretch-condensed ${row.crown ? 'text-text' : 'text-body'}`}>{row.total}</span>
-      <div aria-hidden="true" className={`col-span-full overflow-hidden rounded-full bg-text/10 ${row.crown ? 'h-2.5' : 'h-2'}`}>
-        <div
-          className="h-full origin-left rounded-full transition-transform duration-500"
-          style={{
-            backgroundColor: row.color,
-            transform: `scaleX(${row.bar / 100})`,
-            boxShadow: row.crown ? `0 0 14px ${row.color}` : undefined,
-          }}
-        />
-      </div>
-    </li>
+    <section aria-label="Standings" className="mx-1.5">
+      <ol className="grid items-end gap-2" style={{ gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))` }}>
+        {rows.map((row, i) => {
+          const mine = row.id === myTeamId;
+          let status: string | null = null;
+          if (row.crown) status = row.tiedFirst ? 'Tied for 1st' : 'Leading';
+          else if (row.behind > 0) status = `${row.behind} behind`;
+          const sub = [mine ? 'You' : null, status].filter(Boolean).join(' · ');
+          return (
+            <li
+              key={row.id}
+              aria-label={`${row.name}: ${row.total} points${mine ? ', your team' : ''}`}
+              className={`${order[i] ?? ''} ${STEP_HEIGHT[row.place - 1] ?? STEP_HEIGHT[2]} flex min-w-0 flex-col items-center justify-end gap-1 rounded-t-2xl rounded-b-lg px-1 pt-2.5 pb-2.5 ${
+                row.crown
+                  ? 'bg-card bg-[linear-gradient(180deg,color-mix(in_srgb,var(--color-highlight)_25%,transparent),color-mix(in_srgb,var(--color-highlight)_5%,transparent))] text-highlight shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-highlight)_50%,transparent)]'
+                  : 'bg-card text-muted shadow-[0_0_0_1px_var(--color-line)]'
+              } ${mine && !row.crown ? 'shadow-[0_0_0_2px_var(--color-highlight)]' : ''}`}
+            >
+              <span className={`${row.place === 1 ? 'text-[26px]' : 'text-[22px]'} leading-none font-black font-stretch-condensed`}>{ordinal(row.place)}</span>
+              <span className="flex w-full items-center justify-center gap-1.5 text-center text-[15px] leading-tight font-bold text-text [overflow-wrap:anywhere]">
+                {/* Team colors come from the teams table, so they are data, not tokens. */}
+                <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: row.color }} />
+                {row.name}
+              </span>
+              <span className={`font-mono font-bold ${row.place === 1 ? 'text-xl text-text' : 'text-base text-body'}`}>{row.total}</span>
+              {sub && <span className={`text-center text-[11px] leading-tight ${mine ? 'text-highlight' : 'text-muted'}`}>{sub}</span>}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+// Who is on each team, in rows like Bingo's "Who is close". The guest's own team is first.
+function Teams({ rows, myTeamId }: { rows: Standing[]; myTeamId: string | null }) {
+  const sorted = [...rows].sort((a, b) => Number(b.id === myTeamId) - Number(a.id === myTeamId));
+  return (
+    <section className="flex flex-col rounded-xl bg-card px-4 pt-3.5 pb-1.5">
+      <h2 className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Teams</h2>
+      <ul aria-label="Teams">
+        {sorted.map((t) => (
+          <li key={t.id} aria-label={t.name} className="flex items-start gap-3 border-b border-line py-2.5 last:border-b-0">
+            <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: t.color }} />
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <p className="text-[15px] font-semibold text-text">
+                {t.name}
+                {t.id === myTeamId && <span className="text-highlight"> · You</span>}
+              </p>
+              <p className="text-xs leading-snug text-body">{t.members.length > 0 ? t.members.join(', ') : 'No one yet'}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -226,52 +239,80 @@ function StopTitle({ stop }: { stop: StopView }) {
   );
 }
 
-// Challenge cards with a point badge, and who took each one so far. After the final, one
-// nobody took says Closed, because points are locked.
+// Category cards in this order. All night is the anytime list.
+const CATEGORIES: { id: Category; title: string }[] = [
+  { id: 'bar_game', title: 'Bar games' },
+  { id: 'drink', title: 'Drinks' },
+  { id: 'walk', title: 'On the walk' },
+  { id: 'all_night', title: 'All night' },
+];
+
+// The points pill on the left of each row: its color says how the challenge scores.
+function pill(c: ChallengeView): { text: string; tone: string } {
+  if (c.kind === 'placement') return { text: '3·2·1', tone: 'bg-link/15 text-link' };
+  if (c.kind === 'first') return { text: `1st +${c.points}`, tone: 'bg-live/15 text-live' };
+  if (c.kind === 'per_member') return { text: '+1 ea', tone: 'bg-highlight/15 text-highlight' };
+  return { text: `+${c.points}`, tone: 'bg-highlight/15 text-highlight' };
+}
+
+// One card per category, rows like Bingo's "Who is close": the points pill, the title and its
+// rules line, then what the guest's team has on the right.
 function Challenges({
-  label,
   challenges,
   standings,
+  myTeamId,
   final,
 }: {
-  label: string;
   challenges: ChallengeView[];
   standings: Standing[];
+  myTeamId: string | null;
   final: boolean;
 }) {
   return (
-    <ul aria-label={label} className="grid grid-cols-2 gap-2.5">
-      {challenges.map((c) => {
-        const placement = c.kind === 'placement';
-        const won = winners(standings, c.id, c.kind);
+    <div className="flex flex-col gap-3">
+      {CATEGORIES.map(({ id, title }) => {
+        const rows = challenges.filter((c) => c.category === id);
+        if (rows.length === 0) return null;
         return (
-          <li key={c.id} className="flex flex-col gap-2 rounded-xl bg-card p-3.5">
-            <span
-              className={`self-start rounded-full px-2.5 py-0.5 font-mono text-xs font-bold ${
-                placement ? 'bg-link/15 text-link' : 'bg-highlight/15 text-highlight'
-              }`}
-            >
-              {placement ? '3 · 2 · 1' : `+${c.points}`}
-            </span>
-            <p className="text-[15px] leading-tight font-semibold text-text">{c.title}</p>
-            {won.length > 0 ? (
-              <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-body">
-                {placement ? '1st:' : 'Won by'}
-                {won.map((w, i) => (
-                  <span key={w.name} className="inline-flex items-center gap-1">
-                    <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: w.color }} />
-                    {w.name}
-                    {i < won.length - 1 ? ',' : ''}
-                  </span>
-                ))}
-              </p>
-            ) : (
-              <p className="text-xs text-muted">{final ? 'Closed' : 'Open'}</p>
-            )}
-          </li>
+          <section key={id} className="flex flex-col rounded-xl bg-card px-4 pt-3.5 pb-1.5">
+            <h3 className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{title}</h3>
+            <ul aria-label={title}>
+              {rows.map((c) => {
+                const p = pill(c);
+                return (
+                  <li key={c.id} className="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0">
+                    <span className={`w-12 shrink-0 rounded-full py-0.5 text-center font-mono text-[11px] font-bold ${p.tone}`}>{p.text}</span>
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <p className="text-[15px] leading-tight text-text">{c.title}</p>
+                      {c.details && <p className="text-xs leading-snug text-muted">{c.details}</p>}
+                    </div>
+                    <Status status={challengeStatus(standings, c, myTeamId, final)} />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         );
       })}
-    </ul>
+    </div>
+  );
+}
+
+function Status({ status }: { status: ChallengeStatus }) {
+  const base = 'shrink-0 text-right font-mono text-xs font-bold';
+  if (status.kind === 'open') return <span className={`${base} text-muted`}>Open</span>;
+  if (status.kind === 'closed') return <span className={`${base} text-muted`}>Closed</span>;
+  if (status.kind === 'mine') return <span className={`${base} text-highlight`}>{status.text === 'You' ? '✓ You' : status.text}</span>;
+  return (
+    <span className={`${base} flex max-w-28 flex-wrap justify-end gap-x-1.5 text-body`}>
+      {status.prefix && <span>{status.prefix} </span>}
+      {status.teams.map((t) => (
+        <span key={t.name} className="inline-flex items-center gap-1">
+          <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: t.color }} />
+          {t.name}
+        </span>
+      ))}
+    </span>
   );
 }
 
