@@ -23,6 +23,7 @@ export const guests: Guest[] = [
   { name: 'Dorian', isAdmin: true },
   { name: 'Benjamin' },
   { name: 'Justus' },
+  { name: 'Drew' },
   { name: 'John C.' },
   { name: 'Miguel' },
   { name: 'Scott' },
