@@ -37,6 +37,7 @@ Update this table when a thread's PR merges.
 | Bingo blackout (extra, T7 area) | Live | #31 |
 | Itinerary edits on Plan admin (extra, T1 area) | Live | #37 |
 | Bingo call order + hand-given places (extra, T7 area) | In progress | #35 |
+| Crawl admin redesign (extra, T5 area) | In progress | |
 | T8 Upload + view | Live. Uploads open Dec 18 to 27 (Photos admin switch). | #10 |
 | T9 Tags, filter, delete, hide | Live. Includes a per-guest upload block (Photos admin). | #12, #18 |
 | T10 Testing and dry run | Not started | |
@@ -47,7 +48,7 @@ After T3, the remaining threads form three tracks that can be built at the same 
 
 | Track | Threads, in order | Needs | Migrations |
 | --- | --- | --- | --- |
-| Crawl | T4, then T5 | T3 | T5: `0005`, challenge types: `0017`, tab redesign (stop note, hunt items): `0018` |
+| Crawl | T4, then T5 | T3 | T5: `0005`, challenge types: `0017`, tab redesign (stop note, hunt items): `0018`, admin redesign (seed keeps admin edits): `0019` |
 | Bingo | T6, then T7 | T2. T7 also writes `awards` (T3). | T6: `0006`, T7: `0008`, blackout: `0009`, call order: `0010`, place shift: `0011`, Zach plays: `0012`, drop plays_bingo: `0013` |
 | Gallery | T8, then T9 | T2 | T8: `0007` |
 | Fixes | Bug fixes after the tracks | | PIN try lock: `0014`, photo counts: `0015`, blackout take-back: `0016` |

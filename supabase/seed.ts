@@ -3,12 +3,16 @@
 //
 // - Teams, guests, stops and challenges are upserted. Guest PINs, failed attempts, locks
 //   and stop reveals are never touched.
+// - A guest's team is set only when the guest is new. After that, moves made on /admin/crawl
+//   win: change a team there, not in content/guests.ts.
+// - Stops and challenges added, edited or deleted on /admin/crawl stay as the admin page left
+//   them (lib/crawl-rows.ts, routePlan).
 // - Rows that are no longer in content/ are deleted, and the script lists them.
 
 import { createClient } from '@supabase/supabase-js';
 import { anytime, stops } from '../content/crawl.ts';
 import { guests, teams } from '../content/guests.ts';
-import { crawlRows } from '../lib/crawl-rows.ts';
+import { crawlRows, routePlan } from '../lib/crawl-rows.ts';
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -30,18 +34,15 @@ check(
   await db.from('teams').upsert(teams.map((t, i) => ({ id: t.id, name: t.name, color: t.color, sort: i }))),
 );
 
-check(
-  'upsert guests',
-  await db.from('guests').upsert(
-    guests.map((g) => ({
-      name: g.name,
-      team_id: g.team ?? null,
-      is_admin: g.isAdmin ?? false,
-      is_groom: g.isGroom ?? false,
-    })),
-    { onConflict: 'name' },
-  ),
-);
+// Existing guests keep their team: Dorian moves players on /admin/crawl.
+const before = new Set((check('list guests', await db.from('guests').select('name')) ?? []).map((g) => g.name));
+const guestRow = (g: (typeof guests)[number]) => ({ name: g.name, is_admin: g.isAdmin ?? false, is_groom: g.isGroom ?? false });
+const known = guests.filter((g) => before.has(g.name));
+const added = guests.filter((g) => !before.has(g.name));
+if (known.length > 0) check('upsert guests', await db.from('guests').upsert(known.map(guestRow), { onConflict: 'name' }));
+if (added.length > 0) {
+  check('insert guests', await db.from('guests').insert(added.map((g) => ({ ...guestRow(g), team_id: g.team ?? null }))));
+}
 
 const existingGuests = check('list guests', await db.from('guests').select('name')) ?? [];
 const goneGuests = existingGuests.map((g) => g.name).filter((n) => !guests.some((g) => g.name === n));
@@ -59,24 +60,27 @@ if (goneTeams.length > 0) {
 
 // Crawl: stops first, since challenges point at them. Then remove what content dropped:
 // challenges before stops. Awards keep their points when a challenge goes away.
-const crawl = crawlRows(stops, anytime);
-check('upsert stops', await db.from('stops').upsert(crawl.stops));
-check('upsert challenges', await db.from('challenges').upsert(crawl.challenges));
-
-const existingChallenges = check('list challenges', await db.from('challenges').select('id')) ?? [];
-const goneChallenges = existingChallenges.map((c) => c.id).filter((id) => !crawl.challenges.some((c) => c.id === id));
-if (goneChallenges.length > 0) {
-  check('delete challenges', await db.from('challenges').delete().in('id', goneChallenges));
-  console.log('Deleted challenges:', goneChallenges.join(', '));
+const removedSetting = check('read route_removed', await db.from('settings').select('value').eq('key', 'route_removed').maybeSingle());
+const removed = Array.isArray(removedSetting?.value) ? (removedSetting.value as string[]) : [];
+const plan = routePlan(
+  crawlRows(stops, anytime),
+  {
+    stops: check('list stops', await db.from('stops').select('id, admin_managed')) ?? [],
+    challenges: check('list challenges', await db.from('challenges').select('id, admin_managed')) ?? [],
+  },
+  removed,
+);
+if (plan.stops.length > 0) check('upsert stops', await db.from('stops').upsert(plan.stops));
+if (plan.challenges.length > 0) check('upsert challenges', await db.from('challenges').upsert(plan.challenges));
+if (plan.deleteChallenges.length > 0) {
+  check('delete challenges', await db.from('challenges').delete().in('id', plan.deleteChallenges));
+  console.log('Deleted challenges:', plan.deleteChallenges.join(', '));
 }
-
-const existingStops = check('list stops', await db.from('stops').select('id')) ?? [];
-const goneStops = existingStops.map((s) => s.id).filter((id) => !crawl.stops.some((s) => s.id === id));
-if (goneStops.length > 0) {
-  check('delete stops', await db.from('stops').delete().in('id', goneStops));
-  console.log('Deleted stops:', goneStops.join(', '));
+if (plan.deleteStops.length > 0) {
+  check('delete stops', await db.from('stops').delete().in('id', plan.deleteStops));
+  console.log('Deleted stops:', plan.deleteStops.join(', '));
 }
 
 console.log(
-  `Seeded ${teams.length} teams, ${guests.length} guests, ${crawl.stops.length} stops and ${crawl.challenges.length} challenges.`,
+  `Seeded ${teams.length} teams, ${guests.length} guests, ${plan.stops.length} stops and ${plan.challenges.length} challenges. Admin page edits kept.`,
 );

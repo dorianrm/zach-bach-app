@@ -21,11 +21,12 @@ async function teamName(teamId: string): Promise<string | null> {
 
 const fail = (error: string): AwardResult => ({ error, at: Date.now() });
 
-// "+N for team". The note is optional and shows in the team's history.
+// "+N for team" or "-N for team". The note is optional when adding and needed when taking
+// away. It shows in the team's history.
 export async function bonus(_prev: AwardResult, form: FormData): Promise<AwardResult> {
   await requireAdmin();
   if (await crawlFinal()) return fail(FINAL_ERROR);
-  const input = parseBonus(form.get('teamId'), form.get('points'), form.get('note'));
+  const input = parseBonus(form.get('teamId'), form.get('points'), form.get('note'), form.get('direction'));
   if ('error' in input) return { error: input.error, at: Date.now() };
   const name = await teamName(input.teamId);
   if (!name) return { error: 'That team no longer exists.', at: Date.now() };
@@ -37,6 +38,28 @@ export async function bonus(_prev: AwardResult, form: FormData): Promise<AwardRe
   refresh();
   updateTag(CRAWL_TAG);
   return { message: awardText(input.points, name, awardLabel({ source: 'bonus', note: input.note })), at: Date.now() };
+}
+
+// Moves a guest to another team, or to no team (teamId ''). Points already won stay with the
+// old team: awards belong to teams, not players. Allowed after Locked too, since no points change.
+export async function movePlayer(_prev: AwardResult, form: FormData): Promise<AwardResult> {
+  await requireAdmin();
+  const guestId = form.get('guestId');
+  const teamId = form.get('teamId');
+  if (typeof guestId !== 'string' || guestId === '' || typeof teamId !== 'string') return fail('Pick a player and a team.');
+  const name = teamId === '' ? 'no team' : await teamName(teamId);
+  if (!name) return fail('That team no longer exists.');
+  const { data, error } = await db()
+    .from('guests')
+    .update({ team_id: teamId === '' ? null : teamId })
+    .eq('id', guestId)
+    .select('name')
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return fail('That player is no longer on the list.');
+  refresh();
+  updateTag(CRAWL_TAG);
+  return { message: `${data.name} moved to ${name}.`, at: Date.now() };
 }
 
 // Takes back one award. Never deletes: it sets undone_at, so history stays readable and the
@@ -65,7 +88,7 @@ export async function undoLast(): Promise<AwardResult> {
   return undo(last);
 }
 
-// Any award in the recent list, by its newest row. The server finds the whole award again,
+// Any award, by one of its rows (Remove on Scores). The server finds the whole award again,
 // so a stale list can never undo half a placement or a bingo row.
 export async function undoAward(_prev: AwardResult, form: FormData): Promise<AwardResult> {
   await requireAdmin();

@@ -31,6 +31,53 @@ export async function loadFixtures(target = db) {
   check('open bingo', (await target.from('settings').upsert({ key: 'bingo_mode', value: 'open' })).error);
 }
 
+// Puts the fixture route and teams back after a Crawl admin test edits them: every stop
+// and challenge as in STOPS and ANYTIME, no ids marked removed, every guest on their
+// fixture team. Guests keep their rows (PINs, cards).
+export async function resetRouteAndTeams() {
+  const route = crawlRows(STOPS, ANYTIME);
+  check('delete challenges', (await db.from('challenges').delete().not('id', 'is', null)).error);
+  check('delete stops', (await db.from('stops').delete().not('id', 'is', null)).error);
+  check('insert stops', (await db.from('stops').insert(route.stops)).error);
+  check('insert challenges', (await db.from('challenges').insert(route.challenges)).error);
+  check('clear removed', (await db.from('settings').delete().eq('key', 'route_removed')).error);
+  for (const g of GUESTS) {
+    check('reset team', (await db.from('guests').update({ team_id: g.team_id }).eq('name', g.name)).error);
+  }
+}
+
+export async function guestTeam(name: string): Promise<string | null> {
+  const { data, error } = await db.from('guests').select('team_id').eq('name', name).single();
+  check('guest team', error);
+  return data!.team_id;
+}
+
+// Live awards of one team, oldest first, as [points, note].
+export async function teamAwards(teamId: string): Promise<[number, string | null][]> {
+  const { data, error } = await db.from('awards').select('points, note, created_at').eq('team_id', teamId).is('undone_at', null).order('created_at');
+  check('team awards', error);
+  return (data ?? []).map((a) => [a.points, a.note]);
+}
+
+// The route as the database holds it: stops in order with their challenge titles, and the
+// ids the admin page deleted.
+export async function routeNow(): Promise<{ stops: { name: string; managed: boolean; challenges: string[] }[]; removed: unknown }> {
+  const [stops, challenges, removed] = await Promise.all([
+    db.from('stops').select('id, name, admin_managed').order('sort'),
+    db.from('challenges').select('stop_id, title').order('sort'),
+    db.from('settings').select('value').eq('key', 'route_removed').maybeSingle(),
+  ]);
+  for (const r of [stops, challenges, removed]) check('route', r.error);
+  return {
+    stops: (stops.data ?? []).map((st) => ({
+      name: st.name,
+      managed: st.admin_managed,
+      challenges: (challenges.data ?? []).filter((c) => c.stop_id === st.id).map((c) => c.title),
+    })),
+    removed: removed.data?.value ?? null,
+  };
+}
+
 // Clears every PIN and lock, so each test starts from "nobody has joined".
 export async function resetPins() {
   const { error } = await db

@@ -173,7 +173,7 @@ export async function lastUndoable(): Promise<Undoable | null> {
   return (await recentUndoable(1))[0] ?? null;
 }
 
-// The live award that holds row `id`, whole, for the undo buttons in the recent list. Null
+// The live award that holds row `id`, whole, for Remove on Scores. Null
 // when the row is gone, already undone or a bingo row.
 export async function undoableById(id: string): Promise<Undoable | null> {
   const { data: row, error } = await liveGiven().eq('id', id).maybeSingle();

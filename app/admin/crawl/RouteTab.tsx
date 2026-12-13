@@ -1,0 +1,73 @@
+import { AdminGroup } from '@/components/AdminGroup';
+import { loadRoute, type ChallengeView } from '@/lib/crawl';
+import { badge, STOP_CATEGORIES } from '@/lib/route-edit';
+import { ChallengeForm, MoveButtons, StopForm } from './RouteForms';
+
+const typeLabel = (c: ChallengeView) => STOP_CATEGORIES.find((s) => s.value === c.category)?.label;
+
+// Every stop in guest order, then the anytime challenges. Each can be edited from here, and
+// new stops and challenges added. Only hidden stops move or delete: revealed ones are on
+// every phone, and "Reveal next" follows this order.
+export async function RouteTab() {
+  const route = await loadRoute();
+  const current = route.stops.filter((s) => s.revealed).at(-1);
+  const picks = route.stops.map((s) => ({ id: s.id, name: s.name }));
+
+  const challenges = (list: ChallengeView[], stopId: string | null) => (
+    <ul className="flex flex-col divide-y divide-line border-t border-line">
+      {list.map((c) => (
+        <li key={c.id} aria-label={c.title} className="flex flex-col py-1">
+          <div className="flex items-center gap-3 pt-2">
+            <span className="min-w-0 flex-1 text-[15px] text-text">{c.title}</span>
+            <span className="shrink-0 rounded-full bg-line px-2 py-0.5 font-mono text-[11px] font-bold text-body">
+              {stopId === null ? badge(c) : `${typeLabel(c)} · ${badge(c)}`}
+            </span>
+          </div>
+          <ChallengeForm challenge={c} stopId={stopId} stops={picks} />
+        </li>
+      ))}
+      {list.length === 0 && <li className="py-3 text-[15px] text-muted">No challenges yet.</li>}
+    </ul>
+  );
+
+  return (
+    <AdminGroup title="Route">
+      <p className="text-[15px] text-body">Stops show to guests in this order. Revealed stops stay put. Hidden ones can move or be deleted.</p>
+      {route.stops.map((s, i) => {
+        const hidden = !s.revealed;
+        const status = s === current ? 'Current' : s.revealed ? 'Done' : 'Hidden';
+        return (
+          <section key={s.id} aria-label={s.name} className="flex flex-col gap-2 rounded-xl bg-card p-[18px]">
+            <div className="flex items-center justify-between gap-3">
+              <span className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${s === current ? 'bg-highlight text-on-highlight' : 'bg-line text-body'}`}>
+                {i + 1} · {status}
+              </span>
+              {hidden && (
+                <MoveButtons
+                  id={s.id}
+                  name={s.name}
+                  up={i > 0 && !route.stops[i - 1].revealed}
+                  down={i < route.stops.length - 1}
+                />
+              )}
+            </div>
+            <div>
+              <h4 className="text-lg font-semibold text-text">{s.name}</h4>
+              <p className="text-[13px] text-muted">{s.address}</p>
+              {s.note && <p className="pt-1 text-sm text-body">{s.note}</p>}
+            </div>
+            <StopForm stop={s} />
+            {challenges(s.challenges, s.id)}
+            <ChallengeForm stopId={s.id} stops={picks} />
+          </section>
+        );
+      })}
+      <StopForm />
+      <section aria-label="Anytime" className="flex flex-col gap-2 rounded-xl bg-card p-[18px]">
+        <span className="self-start rounded-full bg-line px-2 py-0.5 font-mono text-[11px] font-bold text-body">Anytime · all night</span>
+        {challenges(route.anytime, null)}
+        <ChallengeForm stopId={null} stops={picks} />
+      </section>
+    </AdminGroup>
+  );
+}

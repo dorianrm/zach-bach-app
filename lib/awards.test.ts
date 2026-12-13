@@ -25,6 +25,12 @@ describe('parseBonus', () => {
   it('refuses a note over 60 characters', () => {
     expect(parseBonus('red', '1', 'x'.repeat(61))).toEqual({ error: 'Keep the note under 60 characters.' });
   });
+
+  it('takes points away as a negative award, and only with a reason', () => {
+    expect(parseBonus('red', '2', ' Skipped the walk ', 'take')).toEqual({ teamId: 'red', points: -2, note: 'Skipped the walk' });
+    expect(parseBonus('red', '2', '  ', 'take')).toEqual({ error: 'Say why you take points away.' });
+    expect(parseBonus('red', '-2', 'x', 'take')).toEqual({ error: 'Points must be 1 to 10.' });
+  });
 });
 
 describe('award text', () => {

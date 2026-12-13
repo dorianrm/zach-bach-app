@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { anytime, stops, type Challenge } from '../content/crawl';
-import { crawlRows } from './crawl-rows';
+import { crawlRows, routePlan } from './crawl-rows';
 
 describe('crawlRows', () => {
   it('loads the content: stops in order, anytime challenges with no stop', () => {
@@ -67,5 +67,38 @@ describe('crawlRows', () => {
       crawlRows([{ id: 's', name: 'S', address: 'A', challenges: [{ id: 'h', title: 'H', kind: 'placement', category: 'bar_game', items }] }], []);
     expect(at([])).toThrow('h: items need at least one, and none blank');
     expect(at(['Shamrock', ' '])).toThrow('h: items need at least one, and none blank');
+  });
+});
+
+describe('routePlan', () => {
+  const content = crawlRows(
+    [
+      { id: 'a', name: 'A', address: 'A st', challenges: [{ id: 'a-1', title: 'A1', kind: 'award', points: 1, category: 'bar_game' }] },
+      { id: 'b', name: 'B', address: 'B st', challenges: [{ id: 'b-1', title: 'B1', kind: 'award', points: 1, category: 'bar_game' }] },
+    ],
+    [],
+  );
+  const row = (id: string, admin_managed = false) => ({ id, admin_managed });
+
+  it('follows content when nothing was changed on the admin page', () => {
+    const plan = routePlan(content, { stops: [row('a'), row('b'), row('old')], challenges: [row('a-1'), row('b-1')] }, []);
+    expect(plan.stops.map((s) => s.id)).toEqual(['a', 'b']);
+    expect(plan.challenges.map((c) => c.id)).toEqual(['a-1', 'b-1']);
+    expect(plan.deleteStops).toEqual(['old']);
+    expect(plan.deleteChallenges).toEqual([]);
+  });
+
+  it('never updates or deletes a row edited or added on the admin page', () => {
+    const plan = routePlan(content, { stops: [row('a', true), row('b'), row('added', true)], challenges: [row('a-1', true), row('b-1'), row('added-1', true)] }, []);
+    expect(plan.stops.map((s) => s.id)).toEqual(['b']);
+    expect(plan.challenges.map((c) => c.id)).toEqual(['b-1']);
+    expect(plan.deleteStops).toEqual([]);
+    expect(plan.deleteChallenges).toEqual([]);
+  });
+
+  it('does not bring back a stop or challenge deleted on the admin page, nor the challenges of that stop', () => {
+    const plan = routePlan(content, { stops: [row('a')], challenges: [row('a-1')] }, ['b', 'a-1']);
+    expect(plan.stops.map((s) => s.id)).toEqual(['a']);
+    expect(plan.challenges).toEqual([]);
   });
 });
