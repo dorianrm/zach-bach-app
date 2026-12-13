@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { teaser } from '../content/photos';
 import { fileExists, fileSize, filesOf, photosOf, resetPhotos, resetPins, seedFiles, seedPhoto, seedPhotoRows, setUploadBlocked, setUploadMode } from './db';
-import { testDb } from './env';
+import { HOSTED, testDb } from './env';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
 
 // The newest photo is both the card and a wall tile. Tests find photos on the wall, where every photo is.
@@ -407,8 +407,11 @@ test('Dorian clears every test photo from Photos admin', async ({ page }) => {
 });
 
 // Storage lists 1000 names per call, and a guest folder holds 2 files per photo. The rest must
-// go too. iPhone only: 1001 uploads to hosted Storage take about 30 s, and the taps are covered above.
+// go too. iPhone only, and the taps are covered above. Local only: the local stack runs the same
+// Storage version as hosted, so the 1000-name limit is the same, and 1001 uploads to hosted
+// Storage hit its rate limit (429 SlowDown) before the test reaches the app.
 test('Delete all photos empties a folder past 1000 files', { tag: '@one-device' }, async ({ page }) => {
+  test.skip(HOSTED, 'Hosted Storage rate-limits the 1001 setup uploads. The local stack covers this.');
   test.setTimeout(120_000);
   await seedFiles('Alex Weirth', 1001);
   await seedPhoto('Alex Weirth', (await cameraPhoto(page, 'x.jpg', '#2d4f9e', '2026:12:18 19:05:31')).buffer);
