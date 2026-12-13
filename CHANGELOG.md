@@ -11,6 +11,10 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ## 2026-12-13
 
+### Added
+
+- **Admin:** Bingo, Crawl and Photos show Dorian a gear beside the page title that opens that tab's admin page, and Plan shows one beside Friday (on the Now card during the weekend), so he no longer goes through Me. Guests see nothing new. The links on Me stay.
+
 ### Changed
 
 - **Crawl:** the Crawl tab now looks like the other tabs. Section titles are quiet gray labels, the stop's map button is soft white like Plan's Directions, icons you cannot tap are gray, and the folded rows are link blue with a ⌄ like "See the full plan". The stop card, "Team vs team" and "Open points here" now sit closer together as one block. The points pills keep their colors. Card labels on Crawl and Bingo use the same weight as Plan's, and the map pin is the same icon on Plan and Crawl. (#57)
