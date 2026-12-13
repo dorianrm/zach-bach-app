@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ordinal } from '@/lib/ordinal';
 
 type Props = {
   name: string;
@@ -10,8 +11,6 @@ type Props = {
   holders: Record<number, string>;
   blackoutHolder?: string;
 };
-
-const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1];
 
 const chip =
   'flex min-h-11 cursor-pointer flex-col items-center justify-center rounded-full px-1 text-sm font-semibold text-link transition active:scale-[0.97] has-checked:bg-highlight has-checked:text-on-highlight has-focus-visible:outline-2 has-focus-visible:outline-link';

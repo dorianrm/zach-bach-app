@@ -7,6 +7,7 @@ import { SoonCard } from '@/components/SoonCard';
 import type { PointsRule, Rules } from '@/content/crawl';
 import type { ChallengeView, CrawlState, StopView } from '@/lib/crawl';
 import { mapUrl } from '@/lib/itinerary';
+import { ordinal } from '@/lib/ordinal';
 import { useNow } from '@/lib/now';
 import { usePolled } from '@/lib/poll';
 import { feed, maxPoints, pointsFor, raceRows, scorers, ticker, type FeedLine, type RaceRow, type Ticker } from '@/lib/race';
@@ -429,7 +430,8 @@ function SectionTitle({ id, title, hint }: { id: string; title: string; hint: st
   );
 }
 
-const ordinal = (points: number) => ['3rd', '2nd', '1st'][points - 1] ?? `+${points}`;
+// A placement's points as the place: 3 is 1st, 1 is 3rd. Other points show as "+N".
+const place = (points: number) => (points >= 1 && points <= 3 ? ordinal(4 - points) : `+${points}`);
 
 // Head-to-head games, one card each. Once Dorian places the teams, the card lists 1st to 3rd.
 function TeamVsTeam({ challenges, ctx }: { challenges: ChallengeView[]; ctx: Ctx }) {
@@ -455,11 +457,11 @@ function TeamVsTeam({ challenges, ctx }: { challenges: ChallengeView[]; ctx: Ctx
                     {placed.map((p, i) => (
                       <li
                         key={p.id}
-                        aria-label={`${ordinal(p.points)} ${p.name}`}
+                        aria-label={`${place(p.points)} ${p.name}`}
                         className={`flex items-center gap-[5px] ${p.id === ctx.mine?.id ? 'text-highlight' : i === 0 ? 'text-text' : 'text-muted'}`}
                       >
                         <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: p.color }} />
-                        {ordinal(p.points)}
+                        {place(p.points)}
                       </li>
                     ))}
                   </ol>

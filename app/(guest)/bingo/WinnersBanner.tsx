@@ -7,9 +7,8 @@ import { useToast } from '@/components/Toast';
 import { teaser } from '@/content/bingo-tiles';
 import type { BingoMode } from '@/lib/bingo';
 import type { BingoProgress, BingoWinner } from '@/lib/bingo-card';
+import { ordinal } from '@/lib/ordinal';
 import { usePolled } from '@/lib/poll';
-
-export const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1];
 
 // What the Bingo tab polls: /api/bingo. While bingo is hidden the lists are empty.
 export type BingoLive = { mode: BingoMode; winners: BingoWinner[]; progress: BingoProgress[]; blackout: string | null };
