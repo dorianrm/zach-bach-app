@@ -24,7 +24,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Fixed
 
-- **Admin:** on Crawl admin's Scores tab, Remove on a placement whose challenge or stop was deleted on Route no longer shows a server error. It takes back the whole placement.
+- **Admin:** on Crawl admin's Scores tab, Remove on a placement whose challenge or stop was deleted on Route no longer shows a server error. It takes back the whole placement. (#62)
 
 ## 2026-12-12
 
