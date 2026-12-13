@@ -126,7 +126,7 @@ export async function resetCrawl() {
   // Separate tables, so the three calls run at the same time.
   const [awards, stops, settings] = await Promise.all([
     db.from('awards').delete().not('id', 'is', null),
-    db.from('stops').update({ revealed_at: null }).not('id', 'is', null),
+    db.from('stops').update({ revealed_at: null, skipped: false }).not('id', 'is', null),
     db.from('settings').upsert([
       { key: 'teams_revealed', value: false },
       { key: 'crawl_final', value: false },
