@@ -80,16 +80,17 @@ export async function deleteStop(_prev: AwardResult, form: FormData): Promise<Aw
   return done(`${stop.name} deleted.`);
 }
 
-// Swaps a hidden stop with its hidden neighbor. Revealed stops keep their place, since
-// guests saw them in that order and "Reveal next" follows it.
+// Swaps an on stop with its on neighbor, both not revealed. Revealed stops keep their place,
+// since guests saw them in that order and "Reveal next" follows it. Off stops sit after every
+// on stop and do not move: turn one on first.
 export async function moveStop(_prev: AwardResult, form: FormData): Promise<AwardResult> {
   await requireAdmin();
-  const { data: stops, error } = await db().from('stops').select('id, name, sort, revealed_at').order('sort');
+  const { data: stops, error } = await db().from('stops').select('id, name, sort, revealed_at, skipped').order('skipped').order('sort');
   if (error) throw error;
   const i = stops.findIndex((s) => s.id === form.get('id'));
   const j = form.get('direction') === 'up' ? i - 1 : i + 1;
   const [a, b] = [stops[i], stops[j]];
-  if (!a || !b || a.revealed_at !== null || b.revealed_at !== null) return fail('Only hidden stops can move, and only past other hidden stops.');
+  if (!a || !b || a.revealed_at !== null || b.revealed_at !== null || a.skipped || b.skipped) return fail('Only hidden stops that are on can move, and only past other hidden stops that are on.');
   // Sorts may repeat after a re-seed, so swap positions, not just the two values.
   const [sa, sb] = a.sort === b.sort ? (j > i ? [a.sort + 1, a.sort] : [a.sort - 1, a.sort]) : [b.sort, a.sort];
   const first = await db().from('stops').update({ sort: sa, admin_managed: true }).eq('id', a.id);
@@ -156,4 +157,20 @@ export async function deleteChallenge(_prev: AwardResult, form: FormData): Promi
   if (error) throw error;
   if (!data?.length) return fail('That challenge is no longer on the route.');
   return done(`${data[0].title} deleted. Points already given stay.`);
+}
+
+// Turns a stop off or on. Off: "Reveal next" skips it and it drops below every on stop. On: it
+// joins the end of the on stops (a new last sort), so it can never land before a revealed stop.
+// A revealed stop is on every phone, so it stays on.
+export async function setStopSkipped(_prev: AwardResult, form: FormData): Promise<AwardResult> {
+  await requireAdmin();
+  const skipped = form.get('skipped') === 'true';
+  const { data: stop, error } = await db().from('stops').select('id, name, revealed_at').eq('id', str(form.get('id'))).maybeSingle();
+  if (error) throw error;
+  if (!stop) return fail('That stop is gone.');
+  if (stop.revealed_at !== null) return fail(`${stop.name} is revealed. Hide it on Live first.`);
+  const update = skipped ? { skipped } : { skipped, sort: await nextSort('stops') };
+  const write = await db().from('stops').update({ ...update, admin_managed: true }).eq('id', stop.id);
+  if (write.error) throw write.error;
+  return done(`${stop.name} turned ${skipped ? 'off' : 'on'}.`);
 }

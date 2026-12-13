@@ -3,7 +3,7 @@
 
 import type { Category, Challenge, ChallengeKind, Stop } from '../content/crawl.ts';
 
-export type StopRow = { id: string; sort: number; name: string; address: string; note: string | null };
+export type StopRow = { id: string; sort: number; name: string; address: string; note: string | null; skipped: boolean };
 export type ChallengeRow = {
   id: string;
   stop_id: string | null;
@@ -94,7 +94,7 @@ export function crawlRows(stops: Stop[], anytime: Challenge[]): { stops: StopRow
   return {
     stops: stops.map((s, i) => {
       unique(s.id);
-      return { id: s.id, sort: i, name: s.name, address: s.address, note: s.note ?? null };
+      return { id: s.id, sort: i, name: s.name, address: s.address, note: s.note ?? null, skipped: s.off ?? false };
     }),
     challenges: [
       ...stops.flatMap((s) => s.challenges.map((c, i) => challenge(c, s.id, i))),

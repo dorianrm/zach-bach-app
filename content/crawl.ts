@@ -13,6 +13,7 @@
 // - `details`: one line of rules under the title. For a photo, end with "Post to Photos, captioned X."
 // - `items`: a checklist under the title, for a hunt. Guests tick items on their own phone.
 // - A stop's `note`: one line under its name, what the stop is about.
+// - A stop with `off: true` starts off: "Reveal next stop" skips it until Dorian turns it on, on the Route tab.
 // - Ids are slugs. Keep an id when you edit a stop or a challenge, so its awards stay linked.
 // - Never put the Kells performer's name here: it is a hunt item.
 
@@ -28,7 +29,7 @@ export type Challenge = {
   details?: string;
   items?: string[];
 };
-export type Stop = { id: string; name: string; address: string; note?: string; challenges: Challenge[] };
+export type Stop = { id: string; name: string; address: string; note?: string; off?: boolean; challenges: Challenge[] };
 
 // "How tonight works" on the Crawl tab, one card in three parts, each in this order. Read on
 // every page load, so an edit needs no seed. A crawl rule gets an icon, a points rule gets the
