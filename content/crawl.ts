@@ -269,6 +269,7 @@ export const stops: Stop[] = [
     name: 'River Pool and Sports Bar',
     address: '19 NW 5th Ave, Portland, OR',
     note: 'Backup stop. Mellow sports bar with free pool.',
+    off: true,
     challenges: [
       {
         id: 'rp-pool',
@@ -314,6 +315,7 @@ export const stops: Stop[] = [
     name: 'Life of Riley Tavern',
     address: '300 NW 10th Ave, Portland, OR',
     note: 'Backup stop. Basement game room.',
+    off: true,
     challenges: [
       {
         id: 'lor-game-1',
@@ -368,6 +370,7 @@ export const stops: Stop[] = [
     name: 'The Downbeat',
     address: '433 NW 4th Ave, Portland, OR',
     note: 'Backup stop. Music bar. Order on separate tabs.',
+    off: true,
     challenges: [
       {
         id: 'db-cocktail',
@@ -415,6 +418,7 @@ export const stops: Stop[] = [
     name: 'Teardrop Lounge',
     address: '1015 NW Everett, Portland, OR',
     note: 'Backup stop. Calm craft cocktail bar.',
+    off: true,
     challenges: [
       {
         id: 'td-flavor-flight',
@@ -463,6 +467,7 @@ export const stops: Stop[] = [
     name: 'Rialto Pool Room',
     address: '529 SW 4th Ave, Portland, OR',
     note: 'Backup stop. No challenges planned yet.',
+    off: true,
     challenges: [
     ],
   },
