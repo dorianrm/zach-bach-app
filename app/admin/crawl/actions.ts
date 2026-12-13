@@ -183,18 +183,18 @@ export async function placement(_prev: AwardResult, form: FormData): Promise<Awa
   return { message: `${c.title}: ${names.map((n, i) => `${PLACES[i]} ${n}`).join(', ')}`, at: Date.now() };
 }
 
-async function revealedStops(): Promise<{ id: string; revealed_at: string | null }[]> {
-  const { data, error } = await db().from('stops').select('id, revealed_at').order('sort');
+async function revealedStops(): Promise<{ id: string; revealed_at: string | null; skipped: boolean }[]> {
+  const { data, error } = await db().from('stops').select('id, revealed_at, skipped').order('skipped').order('sort');
   if (error) throw error;
   return data ?? [];
 }
 
-// Shows the next stop in route order on every phone. Refused before the teams reveal,
+// Shows the next stop in route order on every phone. Stops turned off are skipped. Refused before the teams reveal,
 // because guests get no stops until then.
 export async function revealNextStop(): Promise<void> {
   await requireAdmin();
   if (!(await teamsRevealed())) return;
-  const next = (await revealedStops()).find((s) => s.revealed_at === null);
+  const next = (await revealedStops()).find((s) => s.revealed_at === null && !s.skipped);
   if (next) {
     const { error } = await db()
       .from('stops')

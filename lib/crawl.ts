@@ -24,6 +24,7 @@ export type StopView = {
   address: string;
   note: string | null;
   revealed: boolean;
+  skipped: boolean;
   challenges: ChallengeView[];
 };
 
@@ -69,10 +70,10 @@ export async function loadStandings(): Promise<Standing[]> {
 }
 
 // Every stop in route order, revealed or not, with its challenges, plus the anytime
-// challenges. Admin pages read all of it. Guests get only the revealed stops.
+// challenges. Stops that are on come first, then the off ones, each in sort order. Admin pages read all of it. Guests get only the revealed stops.
 export async function loadRoute(): Promise<{ stops: StopView[]; anytime: ChallengeView[] }> {
   const [stops, challenges] = await Promise.all([
-    db().from('stops').select('id, name, address, note, revealed_at').order('sort'),
+    db().from('stops').select('id, name, address, note, revealed_at, skipped').order('skipped').order('sort'),
     db().from('challenges').select('id, stop_id, title, points, kind, max_points, category, details, items').order('sort'),
   ]);
   for (const r of [stops, challenges]) if (r.error) throw r.error;
@@ -102,6 +103,7 @@ export async function loadRoute(): Promise<{ stops: StopView[]; anytime: Challen
       address: s.address,
       note: s.note,
       revealed: s.revealed_at !== null,
+      skipped: s.skipped,
       challenges: (challenges.data ?? []).filter((c) => c.stop_id === s.id).map(view),
     })),
     anytime: (challenges.data ?? []).filter((c) => c.stop_id === null).map(view),

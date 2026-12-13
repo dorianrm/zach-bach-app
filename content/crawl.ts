@@ -13,6 +13,7 @@
 // - `details`: one line of rules under the title. For a photo, end with "Post to Photos, captioned X."
 // - `items`: a checklist under the title, for a hunt. Guests tick items on their own phone.
 // - A stop's `note`: one line under its name, what the stop is about.
+// - A stop with `off: true` starts off: "Reveal next stop" skips it until Dorian turns it on, on the Route tab.
 // - Ids are slugs. Keep an id when you edit a stop or a challenge, so its awards stay linked.
 // - Never put the Kells performer's name here: it is a hunt item.
 
@@ -28,7 +29,7 @@ export type Challenge = {
   details?: string;
   items?: string[];
 };
-export type Stop = { id: string; name: string; address: string; note?: string; challenges: Challenge[] };
+export type Stop = { id: string; name: string; address: string; note?: string; off?: boolean; challenges: Challenge[] };
 
 // "How tonight works" on the Crawl tab, one card in three parts, each in this order. Read on
 // every page load, so an edit needs no seed. A crawl rule gets an icon, a points rule gets the
@@ -268,6 +269,7 @@ export const stops: Stop[] = [
     name: 'River Pool and Sports Bar',
     address: '19 NW 5th Ave, Portland, OR',
     note: 'Backup stop. Mellow sports bar with free pool.',
+    off: true,
     challenges: [
       {
         id: 'rp-pool',
@@ -313,6 +315,7 @@ export const stops: Stop[] = [
     name: 'Life of Riley Tavern',
     address: '300 NW 10th Ave, Portland, OR',
     note: 'Backup stop. Basement game room.',
+    off: true,
     challenges: [
       {
         id: 'lor-game-1',
@@ -367,6 +370,7 @@ export const stops: Stop[] = [
     name: 'The Downbeat',
     address: '433 NW 4th Ave, Portland, OR',
     note: 'Backup stop. Music bar. Order on separate tabs.',
+    off: true,
     challenges: [
       {
         id: 'db-cocktail',
@@ -414,6 +418,7 @@ export const stops: Stop[] = [
     name: 'Teardrop Lounge',
     address: '1015 NW Everett, Portland, OR',
     note: 'Backup stop. Calm craft cocktail bar.',
+    off: true,
     challenges: [
       {
         id: 'td-flavor-flight',
@@ -462,6 +467,7 @@ export const stops: Stop[] = [
     name: 'Rialto Pool Room',
     address: '529 SW 4th Ave, Portland, OR',
     note: 'Backup stop. No challenges planned yet.',
+    off: true,
     challenges: [
     ],
   },

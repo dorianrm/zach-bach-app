@@ -129,6 +129,32 @@ test('Route: Dorian adds a stop and a challenge, edits it, and deletes them', as
   expect((route.removed as string[]).length).toBe(2);
 });
 
+test('Route: a stop turned off drops below the on stops, "Reveal next" skips it, and a revealed stop cannot be switched', async ({ page }) => {
+  await setTeamsRevealed(true);
+  await page.goto('/admin/crawl?tab=route');
+  const toast = page.getByRole('status');
+
+  await submitAction(page, 'Turn Test Stop A off');
+  await expect(toast).toHaveText('Test Stop A turned off.');
+  await expect(page.locator('h4')).toHaveText(['Test Stop B', 'Test Stop A']);
+  await expect(page.getByRole('region', { name: 'Test Stop A' })).toContainText('Off');
+  await expect(page.getByRole('button', { name: 'Move Test Stop A down' })).toHaveCount(0);
+
+  // Live: B is next, and revealing it skips the off A.
+  await page.goto('/admin/crawl');
+  await page.getByRole('button', { name: 'Reveal Test Stop B' }).click();
+  await submitAction(page, 'Yes, reveal');
+  await expect(page.getByRole('button', { name: /^Reveal / })).toHaveCount(0);
+
+  // Revealed: no switch. Turn A back on, and it is next.
+  await page.goto('/admin/crawl?tab=route');
+  await expect(page.getByRole('button', { name: 'Turn Test Stop B off' })).toHaveCount(0);
+  await submitAction(page, 'Turn Test Stop A on');
+  await expect(toast).toHaveText('Test Stop A turned on.');
+  await page.goto('/admin/crawl');
+  await expect(page.getByRole('button', { name: 'Reveal Test Stop A' })).toBeVisible();
+});
+
 test('Route: an edit on a revealed stop reaches guests, and only hidden stops move or delete', async ({ page, browser }, testInfo) => {
   await setTeamsRevealed(true);
   await revealStop('stop-a');

@@ -21,7 +21,7 @@ export async function LiveTab() {
   ]);
   const shown = route.stops.filter((s) => s.revealed);
   const current = shown.at(-1);
-  const next = route.stops.find((s) => !s.revealed);
+  const next = route.stops.find((s) => !s.revealed && !s.skipped);
   // Award picks: the current stop, then anytime. Earlier stops are on Scores.
   const groups = [
     ...(current ? [{ label: current.name, challenges: current.challenges }] : []),
@@ -58,7 +58,7 @@ export async function LiveTab() {
         <NowCard
           key={`${current?.id ?? ''}-${next?.id ?? ''}`}
           shown={shown.length}
-          total={route.stops.length}
+          total={route.stops.filter((s) => !s.skipped).length}
           current={current ? { id: current.id, name: current.name } : null}
           next={next ? { id: next.id, name: next.name } : null}
           teamsRevealed={revealed}

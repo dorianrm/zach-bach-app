@@ -8,7 +8,7 @@ import type { ChallengeView } from '@/lib/crawl';
 import { ANYTIME, KINDS, STOP_CATEGORIES } from '@/lib/route-edit';
 import type { AwardResult } from './actions';
 import { Spinner } from './ConfirmAction';
-import { deleteChallenge, deleteStop, moveStop, saveChallenge, saveStop } from './route-actions';
+import { deleteChallenge, deleteStop, moveStop, saveChallenge, saveStop, setStopSkipped } from './route-actions';
 
 type Action = (prev: AwardResult, form: FormData) => Promise<AwardResult>;
 
@@ -139,6 +139,25 @@ export function MoveButtons({ id, name, up, down }: { id: string; name: string; 
       {arrow('up', up)}
       {arrow('down', down)}
     </div>
+  );
+}
+
+// One tap, no confirm: guests never see an unrevealed stop, so nothing reaches a phone.
+export function StopSwitch({ id, name, skipped }: { id: string; name: string; skipped: boolean }) {
+  const [, run, pending] = useRouteAction(setStopSkipped);
+  return (
+    <form action={run}>
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="skipped" value={String(!skipped)} />
+      <button
+        type="submit"
+        disabled={pending}
+        aria-label={`Turn ${name} ${skipped ? 'on' : 'off'}`}
+        className="min-h-11 rounded-full border border-line px-4 text-sm font-semibold text-text disabled:opacity-35"
+      >
+        {skipped ? 'Turn on' : 'Turn off'}
+      </button>
+    </form>
   );
 }
 

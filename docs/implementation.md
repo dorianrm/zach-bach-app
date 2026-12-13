@@ -48,7 +48,7 @@ After T3, the remaining threads form three tracks that can be built at the same 
 
 | Track | Threads, in order | Needs | Migrations |
 | --- | --- | --- | --- |
-| Crawl | T4, then T5 | T3 | T5: `0005`, challenge types: `0017`, tab redesign (stop note, hunt items): `0018`, admin redesign (seed keeps admin edits): `0019` |
+| Crawl | T4, then T5 | T3 | T5: `0005`, challenge types: `0017`, tab redesign (stop note, hunt items): `0018`, admin redesign (seed keeps admin edits): `0019`, stop on/off switch: `0020` |
 | Bingo | T6, then T7 | T2. T7 also writes `awards` (T3). | T6: `0006`, T7: `0008`, blackout: `0009`, call order: `0010`, place shift: `0011`, Zach plays: `0012`, drop plays_bingo: `0013` |
 | Gallery | T8, then T9 | T2 | T8: `0007` |
 | Fixes | Bug fixes after the tracks | | PIN try lock: `0014`, photo counts: `0015`, blackout take-back: `0016` |

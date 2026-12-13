@@ -1,16 +1,19 @@
+import { Fragment } from 'react';
 import { AdminGroup } from '@/components/AdminGroup';
 import { loadRoute, type ChallengeView } from '@/lib/crawl';
 import { badge, STOP_CATEGORIES } from '@/lib/route-edit';
-import { ChallengeForm, MoveButtons, StopForm } from './RouteForms';
+import { ChallengeForm, MoveButtons, StopForm, StopSwitch } from './RouteForms';
 
 const typeLabel = (c: ChallengeView) => STOP_CATEGORIES.find((s) => s.value === c.category)?.label;
 
 // Every stop in guest order, then the anytime challenges. Each can be edited from here, and
-// new stops and challenges added. Only hidden stops move or delete: revealed ones are on
-// every phone, and "Reveal next" follows this order.
+// new stops and challenges added. Only hidden stops move, turn off or delete: revealed ones are
+// on every phone, and "Reveal next" follows this order. Off stops sit below every on stop.
 export async function RouteTab() {
   const route = await loadRoute();
   const current = route.stops.filter((s) => s.revealed).at(-1);
+  const firstOff = route.stops.findIndex((s) => s.skipped);
+  const onCount = firstOff === -1 ? route.stops.length : firstOff;
   const picks = route.stops.map((s) => ({ id: s.id, name: s.name }));
 
   const challenges = (list: ChallengeView[], stopId: string | null) => (
@@ -32,23 +35,30 @@ export async function RouteTab() {
 
   return (
     <AdminGroup title="Route">
-      <p className="text-[15px] text-body">Stops show to guests in this order. Revealed stops stay put. Hidden ones can move or be deleted.</p>
+      <p className="text-[15px] text-body">Stops show to guests in this order. Revealed stops stay put. Hidden ones can move, be turned off or be deleted. Off stops are skipped.</p>
       {route.stops.map((s, i) => {
         const hidden = !s.revealed;
-        const status = s === current ? 'Current' : s.revealed ? 'Done' : 'Hidden';
+        const status = s === current ? 'Current' : s.revealed ? 'Done' : s.skipped ? 'Off' : 'Hidden';
         return (
-          <section key={s.id} aria-label={s.name} className="flex flex-col gap-2 rounded-xl bg-card p-[18px]">
+          <Fragment key={s.id}>
+            {i === firstOff && <h3 className="pt-2 text-sm font-semibold text-muted">Off. Skipped when you reveal the next stop.</h3>}
+            <section aria-label={s.name} className={`flex flex-col gap-2 rounded-xl bg-card p-[18px] ${s.skipped ? 'opacity-70' : ''}`}>
             <div className="flex items-center justify-between gap-3">
               <span className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${s === current ? 'bg-highlight text-on-highlight' : 'bg-line text-body'}`}>
-                {i + 1} · {status}
+                {s.skipped ? status : `${i + 1} · ${status}`}
               </span>
               {hidden && (
-                <MoveButtons
-                  id={s.id}
-                  name={s.name}
-                  up={i > 0 && !route.stops[i - 1].revealed}
-                  down={i < route.stops.length - 1}
-                />
+                <div className="flex items-center gap-1.5">
+                  {!s.skipped && (
+                    <MoveButtons
+                      id={s.id}
+                      name={s.name}
+                      up={i > 0 && !route.stops[i - 1].revealed}
+                      down={i < onCount - 1}
+                    />
+                  )}
+                  <StopSwitch id={s.id} name={s.name} skipped={s.skipped} />
+                </div>
               )}
             </div>
             <div>
@@ -59,7 +69,8 @@ export async function RouteTab() {
             <StopForm stop={s} />
             {challenges(s.challenges, s.id)}
             <ChallengeForm stopId={s.id} stops={picks} />
-          </section>
+            </section>
+          </Fragment>
         );
       })}
       <StopForm />
