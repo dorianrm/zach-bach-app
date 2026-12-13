@@ -383,12 +383,9 @@ function TeamList({ rows, myTeamId }: { rows: Standing[]; myTeamId: string | nul
   );
 }
 
-// "112 SW 2nd Ave, Portland, OR" fits the map chip as "112 SW 2nd Ave".
-const street = (address: string) => address.split(',')[0];
-
 function PinIcon() {
   return (
-    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
       <circle cx="12" cy="10" r="2.5" />
     </svg>
@@ -406,18 +403,22 @@ function CurrentStop({ stop, number }: { stop: StopView; number: number }) {
         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-highlight">Now · Stop {number}</p>
         <p className="font-mono text-[11px] text-hero-muted">Up to {maxPoints(stop.challenges)} pts</p>
       </div>
-      <h2 className="text-[30px] leading-none font-black font-stretch-condensed uppercase">{stop.name}</h2>
-      {stop.note && <p className="text-[13px] leading-[1.35] text-hero-muted">{stop.note}</p>}
-      <a
-        href={mapUrl(stop.address)}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={stop.address}
-        className="mt-1 inline-flex min-h-10 items-center gap-1.5 self-start rounded-full bg-highlight px-3.5 text-xs font-bold text-on-highlight"
-      >
-        <PinIcon />
-        {street(stop.address)}
-      </a>
+      {/* The map button sits beside the name, so the card stays short. Its label is the address. */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <h2 className="text-[30px] leading-none font-black font-stretch-condensed uppercase">{stop.name}</h2>
+          {stop.note && <p className="text-[13px] leading-[1.35] text-hero-muted">{stop.note}</p>}
+        </div>
+        <a
+          href={mapUrl(stop.address)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={stop.address}
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-highlight text-on-highlight"
+        >
+          <PinIcon />
+        </a>
+      </div>
     </section>
   );
 }
