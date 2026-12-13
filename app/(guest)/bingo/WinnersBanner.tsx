@@ -58,7 +58,7 @@ export function WhoIsClose({ progress, me }: { progress: BingoProgress[]; me: Bi
   const rows = [{ ...me, you: true }, ...others];
   return (
     <section className="mx-1.5 flex flex-col rounded-xl bg-card px-4 py-3.5">
-      <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Who is close</h3>
+      <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Who is close</h3>
       <ol aria-label="Who is close">
         {rows.map((p) => {
           const you = 'you' in p;

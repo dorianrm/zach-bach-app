@@ -172,7 +172,7 @@ function Route({ stops, final }: { stops: StopView[]; final: boolean }) {
 }
 
 // Card titles, quiet like Bingo's.
-const LABEL = 'text-[11px] font-bold uppercase tracking-[0.14em] text-muted';
+const LABEL = 'text-[11px] font-semibold uppercase tracking-[0.14em] text-muted';
 
 // "Orange Team" fits the bar row as "Orange".
 const short = (name: string) => name.replace(/ Team$/, '');
@@ -187,7 +187,7 @@ function YourTeam({ team }: { team: Standing }) {
       className="flex flex-col gap-2.5 rounded-[20px] bg-hero p-4"
       style={{ boxShadow: `0 0 0 2px ${team.color}, 0 0 24px color-mix(in srgb, ${team.color} 35%, transparent)` }}
     >
-      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-highlight">You are on</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-highlight">You are on</p>
       <h2 className="text-[44px] leading-[0.95] font-black font-stretch-condensed uppercase" style={{ color: team.color }}>
         {team.name}
       </h2>
@@ -394,7 +394,7 @@ function CurrentStop({ stop, number }: { stop: StopView; number: number }) {
       className="flex flex-col gap-1.5 rounded-[20px] bg-hero px-4 py-3.5 shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-highlight)_50%,transparent),0_0_22px_color-mix(in_srgb,var(--color-highlight)_28%,transparent)]"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-highlight">Now · Stop {number}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-highlight">Now · Stop {number}</p>
         <p className="font-mono text-[11px] text-hero-muted">Up to {maxPoints(stop.challenges)} pts</p>
       </div>
       {/* The map button sits beside the name, so the card stays short. Its label is the address. */}
