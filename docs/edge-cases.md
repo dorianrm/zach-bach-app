@@ -137,16 +137,30 @@ A running list of edge cases found while building, and how each one is covered. 
 | Final tapped by mistake | Live on the Crawl switch clears the final. Award controls come back, points stay. | E2E |
 | Test run before the crawl | "Reset crawl" (two taps, last on the page) hides teams and stops, clears the final, takes back every award | E2E |
 | Reset crawl after bingo head starts (T7) | Bingo rows stay. Other awards are marked undone, not deleted, so SQL can bring them back. | E2E |
-| Challenge removed from `content/crawl.ts` after it was awarded | Re-seed deletes it. Its awards keep their points and lose the link. | Not tested |
+| Challenge removed from `content/crawl.ts` after it was awarded | Re-seed deletes it, unless Dorian edited it on Crawl admin. Its awards keep their points and lose the link. | Not tested |
+| Re-seed after Dorian edits on Crawl admin | Stops and challenges he added or edited keep his version (`admin_managed`). Ones he deleted stay deleted (`route_removed`). Players he moved keep their team: the seed sets `team` only for new guests. | Unit (plan), checked by hand (seed rehearsal) |
+| A content stop deleted on Crawl admin | Its challenges are marked removed too, so a re-seed does not bring them back on their own | Unit (plan) |
+| Dorian moves a player to another team | Their phone shows the new team from the next poll. Points already won stay with the old team. "No team" is a choice too. Allowed after Locked. | E2E (admin and database). Guest phone and after Locked not tested. |
+| Dorian takes points away on Teams or Live | Needs a reason ("Say why you take points away."), stored as a negative bonus with the reason, shown in the team's history. Up to 10. | Unit, E2E |
+| Dorian adds a stop | It goes last, hidden, so "Reveal next" reaches it after the content stops | E2E |
+| Dorian deletes or moves a revealed stop | Refused: "{name} is revealed. Hide it on Live first." Only hidden stops show Move and Delete. A hidden stop never moves above a revealed one. | E2E |
+| Dorian edits a revealed stop or challenge | Guest phones show the new text on the next poll | E2E |
+| Dorian changes how a challenge scores after points were given | Refused: "{title} already has points. Remove them on Scores, then change how it scores." Title, points and text can still change. | Not tested |
+| Anytime challenge with a type | Anytime is always all night. Type is hidden for it, and a stop's challenge cannot be all night | Unit |
 | Duplicate id or an award challenge with no points in `content/crawl.ts` | Seed stops before any write | Unit |
 | A 'first' challenge with no points, a 'per_member' one with no max or with points, or a max on any other kind | Seed stops before any write. The database refuses a max on any kind but 'per_member' too. | Unit |
 | 'all_night' on a stop's challenge, or another category on an anytime one | Seed stops before any write | Unit |
 | Two teams awarded the same first-to challenge at once (two taps, two phones) | One lands. The other gets "Orange Team already took …". `award_challenge` takes a table lock. | E2E (database) |
 | First-to award undone | The challenge is free again for any team | E2E (database) |
 | Per-member award that would pass the cap (2 of 3 already, +2 tapped) | Refused with "Red Team has 2 of 3. Only 1 left." Nothing is stored. Two taps at once for the last member: one lands. | Unit (count), E2E (database) |
-| Dorian opens a first-to challenge that a team already took | "Taken by Red Team. Undo that award to free it." and no team buttons | E2E |
+| Dorian opens a first-to challenge that a team already took | "Taken by Red Team. Remove that award to free it." and no team buttons | E2E |
 | Dorian opens a per-member challenge | Each team shows "2 of 3" and only the counts it has left. A full team shows no buttons. | E2E |
-| A mistake that is not the newest award | "Recent awards" on Crawl admin lists the last 10 awards Dorian gave, newest first. Undo, then "Yes, undo" takes one back. A placement is one row and undoes whole. Bingo rows are not listed. | E2E |
+| A mistake that is not the newest award | Crawl admin, Scores tab: every revealed stop and Anytime, each challenge with what it gave. Remove, then "Yes, remove" takes one back. A placement is one entry and removes whole. Bonus rows have their own list. | Unit (grouping), E2E |
+| Points at a stop that is no longer current | Live shows only the current stop and Anytime, with "Earlier stops are on Scores". Scores has "Give points" on every challenge of every revealed stop. | E2E |
+| Changing a placement on Scores | Give points is replaced by "To change the placement, remove it, then enter it again.", so 3/2/1 is never given twice | E2E |
+| Bingo points on Scores | Read-only totals per team, with a link to Bingo admin, where places are taken back | E2E |
+| Points of a challenge deleted on Route | They stay, listed under "Deleted challenges" on Scores with Remove | Unit (grouping) |
+| Scores after Locked | Read-only: no Remove, no Give points, and "The crawl is final. Points are locked." | Not tested |
 | Undo tapped on a stale list (the award was already undone, on another phone) | "Already undone. Check the scores." The server finds the award again by id, so it never undoes half a placement or a bingo row. | Not tested |
 | Crawl tab standings | One bar per team, highest first, sized against the leader. The leader has a crown and a glow. The guest's own team is outlined in yellow with "You". | Unit (race rows), E2E (two teams) |
 | Two teams tied for 1st | Both get the crown | Unit (race rows) |

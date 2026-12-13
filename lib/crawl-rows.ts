@@ -22,6 +22,32 @@ export const PLACEMENT_POINTS = [3, 2, 1];
 
 const whole = (n: number | undefined): n is number => Number.isInteger(n) && n! > 0;
 
+// What `npm run seed` writes for the route, given content and the rows already in the
+// database. A row marked admin_managed (added or edited on /admin/crawl) is never updated or
+// deleted. An id in `removed` (deleted on /admin/crawl) is never written again, and neither is
+// a content challenge on a removed stop. Everything else follows content, as before.
+type Existing = { id: string; admin_managed: boolean };
+export type RoutePlan = {
+  stops: StopRow[];
+  challenges: ChallengeRow[];
+  deleteStops: string[];
+  deleteChallenges: string[];
+};
+
+export function routePlan(
+  content: { stops: StopRow[]; challenges: ChallengeRow[] },
+  existing: { stops: Existing[]; challenges: Existing[] },
+  removed: string[],
+): RoutePlan {
+  const managed = new Set([...existing.stops, ...existing.challenges].filter((r) => r.admin_managed).map((r) => r.id));
+  const skip = new Set([...managed, ...removed]);
+  const stops = content.stops.filter((s) => !skip.has(s.id));
+  const challenges = content.challenges.filter((c) => !skip.has(c.id) && !(c.stop_id !== null && removed.includes(c.stop_id)));
+  const inContent = new Set([...content.stops, ...content.challenges].map((r) => r.id));
+  const gone = (rows: Existing[]) => rows.filter((r) => !r.admin_managed && !inContent.has(r.id)).map((r) => r.id);
+  return { stops, challenges, deleteStops: gone(existing.stops), deleteChallenges: gone(existing.challenges) };
+}
+
 export function crawlRows(stops: Stop[], anytime: Challenge[]): { stops: StopRow[]; challenges: ChallengeRow[] } {
   const ids = new Set<string>();
   const unique = (id: string) => {

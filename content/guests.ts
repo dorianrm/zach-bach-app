@@ -1,6 +1,7 @@
 // Edited by Dorian only. After an edit, re-run the seed: npm run seed
 // First names only. A shared first name adds the last initial, like 'John C.'
 // Teams are picked (Dec 12). Aiden has no team: he skips Friday.
+// `team` applies only when a guest is first seeded. After that, move players on Crawl admin (Teams).
 
 export type Team = { id: string; name: string; color: string };
 
