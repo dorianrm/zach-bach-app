@@ -13,7 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Changed
 
-- **Crawl:** the Crawl tab is redesigned. After dinner it shows your team big, "How tonight works" in 7 steps, and the other teams. Mid-crawl it shows standings as bars, a smaller stop card, then "Team vs team" and "Open points here", with "Scored" and member dots for your team. The scavenger hunt is a checklist that stays on your phone. Bounties, the live feed, and folded Teams, Past stops (who scored what) and How tonight works follow. The route no longer shows how many stops are left. Migration `0018`.
+- **Crawl:** the Crawl tab is redesigned. After dinner it shows your team big, "How tonight works" in 7 steps, and the other teams. Mid-crawl it shows standings as bars, a smaller stop card, then "Team vs team" and "Open points here", with "Scored" and member dots for your team. The scavenger hunt is a checklist that stays on your phone. Bounties, the live feed, and folded Teams, Past stops (who scored what) and How tonight works follow. The route no longer shows how many stops are left. Migration `0018`. (#56)
 
 ### Added
 
