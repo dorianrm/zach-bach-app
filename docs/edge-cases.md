@@ -90,7 +90,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Guest opens `/admin/crawl` | Sent back to `/admin` | E2E |
 | Dorian reveals, guest phone not reloaded | Rosters and 0 points within ~5 s, own team highlighted | E2E |
 | Stray tap on Open (Crawl switch) | One tap reveals, like Bingo and Photos. Dorian chose this over a confirm step. Hidden takes it back. | E2E |
-| Crawl Hidden | Guests see "Teams are revealed after Friday dinner." and a one-line hint in one card (`teaser` in `content/crawl.ts`), no rules. The rules show with the teams, with no reload. | E2E |
+| Crawl Hidden | Guests see "Teams are revealed after Friday dinner." and a one-line hint in one card (`teaser` in `content/crawl.ts`), no rules. "How tonight works" shows with the teams, with no reload. | E2E |
 | Reveal tapped too early | Hidden on the Crawl switch sends phones back to "Teams are revealed after Friday dinner." within ~5 s. Anyone who already looked has seen the teams. | E2E |
 | Locked picked while Hidden (Crawl) | Reveals the teams and ends the crawl in one step (no tie) | None |
 | Undone award | Left out of the totals | Unit |
@@ -114,10 +114,13 @@ A running list of edge cases found while building, and how each one is covered. 
 | Two teams tied | Content order (`teams.sort`) | Unit |
 | Guest with no team | Not on any roster, no "Your team" | Unit |
 | Guest reads `/api/state` after a stop reveal | Only revealed stops. Upcoming stops never leave the server. | E2E |
-| Route strip | Done stops filled with a check, the current one glowing ("Here"), the rest hollow with "?" and the last one "Final". Only the stop count reaches the phone, never upcoming names. | E2E |
-| Route after the final | No stop glows. The title says "Final". | Not tested |
-| No stops in content | No route strip, the title says "0 stops" | Not tested |
-| No stop revealed yet | "First stop revealed soon." Anytime challenges and rules still show. | E2E |
+| Route strip | Done stops filled with a check and their name, the current one glowing ("Here"), then one hollow "?" for "Next". Upcoming stops never reach the phone, not even how many there are (`totalStops` is gone from `/api/state`). | E2E |
+| Route after the final | Every revealed stop is done, no "Next", and the title says "Final". There is no current stop card: every stop is a past one. | E2E |
+| Teams revealed, no stop yet | The after-dinner view: the crawl's hours (from the Plan card, with Plan admin edits), "You are on X Team" with the teammates, How tonight works, standings and the other teams. No route. | E2E |
+| A guest with no team after the reveal | No team card. The teams card is titled "Teams" and lists every team. Open points show no "Scored" or dots. | E2E (reveal view) |
+| Long stop names on the route (4 or more stops) | Each column takes an equal share of the width. A name too long for its column is cut with "…". | Manual (2 stops) |
+| Hunt ticks (a challenge with `items`) | Stay on that phone only (localStorage), keep after a reload, and never reach the server or the score. Another teammate's phone has its own ticks. Blocked storage: the tick works until the page reloads. | E2E |
+| Hunt item renamed in content after a guest ticked it | The old tick drops out of the count: only items still in the list are counted. | Not tested |
 | Stop revealed, guest phone not reloaded | New current stop with a map link within ~5 s. The previous stop moves to "Past stops". | E2E |
 | Dorian reveals a stop before the teams | Not possible: "Set the crawl to Open first." replaces the stop panel, and the server refuses. Guests get no stops before the teams reveal. | E2E |
 | Stop revealed too early | "Hide last stop" (two taps) takes it off phones. Points already given stay. | E2E |
@@ -145,10 +148,14 @@ A running list of edge cases found while building, and how each one is covered. 
 | Dorian opens a per-member challenge | Each team shows "2 of 3" and only the counts it has left. A full team shows no buttons. | E2E |
 | A mistake that is not the newest award | "Recent awards" on Crawl admin lists the last 10 awards Dorian gave, newest first. Undo, then "Yes, undo" takes one back. A placement is one row and undoes whole. Bingo rows are not listed. | E2E |
 | Undo tapped on a stale list (the award was already undone, on another phone) | "Already undone. Check the scores." The server finds the award again by id, so it never undoes half a placement or a bingo row. | Not tested |
-| Crawl tab standings | A podium like Bingo's: 1st tallest and yellow, in the middle with three teams. Each step shows the total and "Leading", "Tied for 1st" or "N behind". The guest's own team has a yellow border and "You". Rosters sit in a Teams card, own team first. | Unit (race rows), E2E (two teams) |
-| Two teams tied for 1st on the podium | Both say "1st" and "Tied for 1st", and both glow | Unit (race rows) |
-| A guest's view of a challenge | One card per category (Bar games, Drinks, On the walk, All night). The right side says Open, "✓ You", "1st Gray Team", or the teams that have it. Closed after the final. | Unit, E2E |
-| A per-member challenge on the guest view | The guest's team count, "0/3" to "3/3". A guest with no team sees the teams that have some. | Unit, E2E |
+| Crawl tab standings | One bar per team, highest first, sized against the leader. The leader has a crown and a glow. The guest's own team is outlined in yellow with "You". | Unit (race rows), E2E (two teams) |
+| Two teams tied for 1st | Both get the crown | Unit (race rows) |
+| The line next to Standings | "No points yet", then "Bingo head starts" while every point is a bingo place or the blackout, then "Latest: +3 Orange · Squad game" | Unit, E2E |
+| A guest's view of the current stop | A stop card (name, note, "Up to N pts", map), then "Team vs team" (placements) and "Open points here" (the rest). A placed game lists 1st to 3rd with team dots, the guest's team in yellow. Before that it says 3·2·1, and Closed after the final. | Unit, E2E |
+| An open point the guest's team scored | The row is tinted in the team color, with a check and "Scored". Other teams' scores are not shown on the row (the feed has them). | E2E |
+| A per-member challenge on the guest view | One dot per member up to the cap, filled in the team color, and "1/3". | E2E |
+| All-night challenges | A first-to bounty is struck through once taken, with the team that took it. Any other kind stays open for every team and shows "Scored" for the guest's team. "Closed" after the final. | E2E |
+| Past stops | Folded at the bottom with "Kells · you +9" (or "2 stops · you +13"). Opened: every challenge with the teams that scored and their points, the guest's team outlined, or "No points". | E2E |
 | Phone tab in the background | Polling stops, and fetches once on return | Not tested |
 | Phone offline for a moment | Keeps the last scores, retries on the next tick | Not tested |
 

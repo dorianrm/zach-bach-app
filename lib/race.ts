@@ -35,44 +35,37 @@ export function feed(list: Standing[]): FeedLine[] {
     .sort((x, y) => Date.parse(y.at) - Date.parse(x.at) || y.points - x.points);
 }
 
-export type Winner = { name: string; color: string };
+// The one line next to the standings title: nothing yet, only bingo head starts, or the
+// newest award.
+export type Ticker = { kind: 'none' } | { kind: 'bingo' } | { kind: 'latest'; line: FeedLine };
 
-// Who took a challenge so far. An award challenge lists every team that got it. A
-// placement lists 1st place only. Empty while it is still open.
-export function winners(list: Standing[], challengeId: string, kind: ChallengeKind): Winner[] {
-  const scored = list
-    .map((s) => ({ s, best: Math.max(-Infinity, ...s.history.filter((h) => h.challengeId === challengeId).map((h) => h.points)) }))
-    .filter((x) => x.best > -Infinity);
-  if (kind === 'placement') {
-    const first = Math.max(...scored.map((x) => x.best));
-    return scored.filter((x) => x.best === first).map((x) => ({ name: x.s.name, color: x.s.color }));
-  }
-  return scored.map((x) => ({ name: x.s.name, color: x.s.color }));
+export function ticker(list: Standing[]): Ticker {
+  const lines = feed(list);
+  if (lines.length === 0) return { kind: 'none' };
+  if (lines.every((l) => l.source === 'bingo' || l.source === 'blackout')) return { kind: 'bingo' };
+  return { kind: 'latest', line: lines[0] };
 }
 
-// What a challenge row on the Crawl tab says on the right, for the guest's own team.
-// - open / closed: nobody has it yet (closed once the crawl is final).
-// - mine: the guest's team has it ("You"). A per-member one shows "2/3" instead.
-// - teams: the teams that have it, with `prefix` for a placement ("1st").
-export type ChallengeStatus =
-  | { kind: 'open' }
-  | { kind: 'closed' }
-  | { kind: 'mine'; text: string }
-  | { kind: 'teams'; prefix: string | null; teams: Winner[] };
+// A team's live points for one challenge. A per-member challenge adds up its rows.
+export function pointsFor(team: Standing | undefined, challengeId: string): number {
+  return team ? team.history.filter((h) => h.challengeId === challengeId).reduce((n, h) => n + h.points, 0) : 0;
+}
 
-type StatusChallenge = { id: string; kind: ChallengeKind; max: number | null };
+export type Scorer = { id: string; name: string; color: string; points: number };
 
-export function challengeStatus(list: Standing[], c: StatusChallenge, myTeamId: string | null, final: boolean): ChallengeStatus {
-  const mine = list.find((s) => s.id === myTeamId);
-  const has = (s: Standing) => s.history.filter((h) => h.challengeId === c.id).reduce((n, h) => n + h.points, 0);
-  const none: ChallengeStatus = { kind: final ? 'closed' : 'open' };
+// The teams that scored a challenge, most points first. For a placement that is 1st, 2nd,
+// 3rd (3, 2, 1 points). For a first-to challenge it is the one team that took it.
+export function scorers(list: Standing[], challengeId: string): Scorer[] {
+  return list
+    .map((s) => ({ id: s.id, name: s.name, color: s.color, points: pointsFor(s, challengeId) }))
+    .filter((s) => s.points > 0)
+    .sort((x, y) => y.points - x.points);
+}
 
-  // A per-member challenge is a count for the guest's own team, 0 included.
-  if (c.kind === 'per_member' && mine) return { kind: 'mine', text: `${has(mine)}/${c.max}` };
+type Scored = { kind: ChallengeKind; points: number; max: number | null };
 
-  const won = winners(list, c.id, c.kind);
-  if (won.length === 0) return none;
-  if (c.kind === 'placement') return { kind: 'teams', prefix: '1st', teams: won };
-  if (mine && has(mine) > 0) return { kind: 'mine', text: 'You' };
-  return { kind: 'teams', prefix: null, teams: won };
+// The most one team can score from these challenges: "Up to 15 pts" on the stop card.
+// A placement stores 1st place (3 points). A per-member challenge scores up to its cap.
+export function maxPoints(challenges: Scored[]): number {
+  return challenges.reduce((n, c) => n + (c.kind === 'per_member' ? (c.max ?? 0) : c.points), 0);
 }

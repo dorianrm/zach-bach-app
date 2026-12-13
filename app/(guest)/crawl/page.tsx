@@ -3,6 +3,8 @@ import { PageShell } from '@/components/PageShell';
 import { rules, teaser } from '@/content/crawl';
 import { requireGuest } from '@/lib/auth';
 import { crawlState } from '@/lib/crawl';
+import { timeRange } from '@/lib/itinerary';
+import { loadItinerary } from '@/lib/itinerary-edits';
 import { CrawlView } from './CrawlView';
 
 export default function CrawlPage() {
@@ -16,7 +18,9 @@ export default function CrawlPage() {
 }
 
 async function CrawlContent() {
-  // Both at once. The state never leaves the server if there is no guest: requireGuest redirects.
-  const [me, initial] = await Promise.all([requireGuest('/crawl'), crawlState()]);
-  return <CrawlView initial={initial} myTeamId={me.teamId} rules={rules} teaser={teaser} />;
+  // All at once. The state never leaves the server if there is no guest: requireGuest redirects.
+  const [me, initial, itinerary] = await Promise.all([requireGuest('/crawl'), crawlState(), loadItinerary()]);
+  // The crawl's times from the Plan tab, with Dorian's edits from Plan admin.
+  const card = itinerary.cards.find((c) => c.tag === 'Crawl');
+  return <CrawlView initial={initial} myTeamId={me.teamId} rules={rules} teaser={teaser} hours={card ? timeRange(card) : null} />;
 }

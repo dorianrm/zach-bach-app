@@ -69,8 +69,8 @@ describe('standings', () => {
     ];
     const red = standings(teams, awards, []).find((s) => s.id === 'red')!;
     expect(red.history).toEqual([
-      { id: 'second', points: 1, label: 'Bonus', time: '9:30 PM', at: '2026-12-19T05:30:00.123456+00:00', challengeId: null },
-      { id: 'first', points: 2, label: "Groom's choice", time: '9:14 PM', at: '2026-12-19T05:14:00Z', challengeId: null },
+      { id: 'second', points: 1, label: 'Bonus', time: '9:30 PM', at: '2026-12-19T05:30:00.123456+00:00', challengeId: null, source: 'bonus' },
+      { id: 'first', points: 2, label: "Groom's choice", time: '9:14 PM', at: '2026-12-19T05:14:00Z', challengeId: null, source: 'bonus' },
     ]);
   });
 });

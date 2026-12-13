@@ -11,7 +11,9 @@
 //   - 'per_member': +1 for each team member who does it, up to `max` per team.
 // - Category: 'bar_game', 'drink' or 'walk' at a stop. 'all_night' for anytime challenges.
 //   A walk challenge goes on the stop the group walks to, so it shows when that stop does.
-// - `details`: one line of rules under the title. Name the photo caption here.
+// - `details`: one line of rules under the title. For a photo, end with "Post to Photos, captioned X."
+// - `items`: a checklist under the title, for a hunt. Guests tick items on their own phone.
+// - A stop's `note`: one line under its name, what the stop is about.
 // - Ids are slugs. Keep an id when you edit a stop or a challenge, so its awards stay linked.
 // - Never put the Kells performer's name here: it is a hunt item.
 
@@ -25,15 +27,31 @@ export type Challenge = {
   points?: number;
   max?: number;
   details?: string;
+  items?: string[];
 };
-export type Stop = { id: string; name: string; address: string; challenges: Challenge[] };
+export type Stop = { id: string; name: string; address: string; note?: string; challenges: Challenge[] };
 
-export const rules: string[] = [
-  'Stay with your team. Every member counts.',
-  'Dorian awards every point. His call is final.',
-  'Drinking challenges are volunteer only. Non-alcoholic drinks count the same.',
-  'Separate tabs, no group tab. Be kind to bar staff, and tip well.',
-];
+// "How tonight works" on the Crawl tab, one card in three parts, each in this order. Read on
+// every page load, so an edit needs no seed. A crawl rule gets an icon, a points rule gets the
+// points pills that the challenge rows use, and the scoring steps are numbered.
+export type CrawlRule = { title: string; text: string; icon: 'walk' | 'glass' };
+export type PointsRule = { title: string; text: string; kind: 'placement' | 'open' | 'bounty' };
+export type Rules = { crawl: CrawlRule[]; points: PointsRule[]; whenYouScore: string[] };
+export const rules: Rules = {
+  crawl: [
+    { icon: 'walk', title: 'Crawl Old Town with your team', text: 'Score points with your team at each bar. The winning team wins a prize.' },
+    { icon: 'glass', title: 'Drinks are optional', text: 'Drinking challenges are volunteer only. Non-alcoholic drinks count the same.' },
+  ],
+  points: [
+    { kind: 'placement', title: 'Team vs team', text: 'Head-to-head games at each stop. 1st gets 3, 2nd gets 2, 3rd gets 1.' },
+    { kind: 'open', title: 'Open points', text: 'Points your team can do any time at a stop.' },
+    { kind: 'bounty', title: 'Bounties', text: 'Open all night. Only the first team to do it scores.' },
+  ],
+  whenYouScore: [
+    'Photo challenge? Post it to Photos with the challenge name as the caption.',
+    "Tell Dorian, and he'll mark it.",
+  ],
+};
 
 // What guests see on the Crawl tab before Dorian reveals the teams: what the crawl is, with no
 // teams, stops or rules yet. Read on every page load, so an edit needs no seed.
@@ -45,6 +63,7 @@ export const stops: Stop[] = [
     id: 'kells',
     name: 'Kells Irish Pub',
     address: '112 SW 2nd Ave, Portland, OR',
+    note: 'Live Irish music until 11:30. Head for the floor near the stage.',
     challenges: [
       {
         id: 'kells-split-the-g',
@@ -66,8 +85,17 @@ export const stops: Stop[] = [
         title: 'Scavenger hunt',
         kind: 'placement',
         category: 'bar_game',
-        details:
-          "Find 8: a Guinness item that isn't a glass, a shamrock, an Irish flag, a stranger in green, a Celtic knot, a team photo with the performer, and tell Dorian the bartender's and the performer's names. Caption: Hunt.",
+        details: 'The team that finds the most wins. Post to Photos, captioned Hunt.',
+        items: [
+          "Guinness item, not a glass",
+          'Shamrock',
+          'Irish flag',
+          'Stranger in green',
+          'Celtic knot',
+          'Team photo with the performer',
+          "Bartender's name",
+          "Performer's name",
+        ],
       },
     ],
   },
@@ -75,6 +103,7 @@ export const stops: Stop[] = [
     id: 'ground-kontrol',
     name: 'Ground Kontrol',
     address: '115 NW 5th Ave, Portland, OR',
+    note: 'Arcade bar. Games first, drinks second.',
     challenges: [
       {
         id: 'walk-voodoo',
@@ -82,7 +111,7 @@ export const stops: Stop[] = [
         kind: 'award',
         points: 2,
         category: 'walk',
-        details: 'Whole team, on the walk over. Caption: Voodoo.',
+        details: 'Whole team, on the walk over. Post to Photos, captioned Voodoo.',
       },
       {
         id: 'gk-squad-game',
@@ -119,7 +148,7 @@ export const stops: Stop[] = [
         kind: 'award',
         points: 2,
         category: 'bar_game',
-        details: 'Whole team in a row, fighter poses, at a fighting game. Caption: Select.',
+        details: 'Whole team in a row, fighter poses, at a fighting game. Post to Photos, captioned Select.',
       },
       {
         id: 'gk-action-shot',
@@ -127,7 +156,7 @@ export const stops: Stop[] = [
         kind: 'award',
         points: 1,
         category: 'bar_game',
-        details: 'A teammate mid-game, any cabinet. Caption: Action.',
+        details: 'A teammate mid-game, any cabinet. Post to Photos, captioned Action.',
       },
     ],
   },
@@ -148,6 +177,6 @@ export const anytime: Challenge[] = [
     kind: 'first',
     points: 2,
     category: 'all_night',
-    details: 'First team only. Caption: Zach.',
+    details: 'First team only. Post to Photos, captioned Zach.',
   },
 ];
