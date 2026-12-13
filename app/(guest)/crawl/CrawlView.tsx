@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { Banner } from '@/components/Banner';
+import { PinIcon } from '@/components/PinIcon';
 import { SoonCard } from '@/components/SoonCard';
 import type { PointsRule, Rules } from '@/content/crawl';
 import type { ChallengeView, CrawlState, StopView } from '@/lib/crawl';
@@ -384,15 +385,6 @@ function TeamList({ rows, myTeamId }: { rows: Standing[]; myTeamId: string | nul
   );
 }
 
-function PinIcon() {
-  return (
-    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
-      <circle cx="12" cy="10" r="2.5" />
-    </svg>
-  );
-}
-
 // The stop the group is at: its name, what it is about, the most points on offer and a map.
 function CurrentStop({ stop, number }: { stop: StopView; number: number }) {
   return (
@@ -418,7 +410,7 @@ function CurrentStop({ stop, number }: { stop: StopView; number: number }) {
           // Soft white like Plan's Directions button: yellow is for what matters now, not for taps.
           className="flex size-11 shrink-0 items-center justify-center rounded-full bg-hero-text/15 text-hero-text"
         >
-          <PinIcon />
+          <PinIcon className="size-5" />
         </a>
       </div>
     </section>
