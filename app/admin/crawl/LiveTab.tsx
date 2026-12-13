@@ -3,10 +3,11 @@ import { AdminGroup, GuestsSee } from '@/components/AdminGroup';
 import { Banner } from '@/components/Banner';
 import { TeamChip } from '@/components/TeamChip';
 import { crawlFinal, lastUndoable, loadRoute, loadStandings, teamsRevealed, toCrawlMode } from '@/lib/crawl';
-import { hideLastStop, resetCrawl, revealNextStop } from './actions';
+import { resetCrawl } from './actions';
 import { AwardControls } from './AwardControls';
 import { ConfirmAction } from './ConfirmAction';
 import { CrawlSwitch } from './CrawlSwitch';
+import { NowCard } from './NowCard';
 import { tabHref } from './CrawlTabs';
 
 // The night-of screen: what guests see, the scores, the current stop and points for it.
@@ -54,39 +55,14 @@ export async function LiveTab() {
       </ul>
 
       <AdminGroup title="Now">
-        <div className="flex flex-col gap-1 rounded-xl bg-card p-[18px]">
-          <p className="font-mono text-xs font-medium text-muted">
-            {route.stops.length === 0 ? 'No stops yet' : `Stop ${shown.length} of ${route.stops.length}`}
-          </p>
-          <p className="text-xl font-semibold text-text">{current?.name ?? 'No stop revealed yet'}</p>
-          {next && <p className="text-sm text-muted">Next up: {next.name}</p>}
-        </div>
-        {/* Guests get no stops until the teams are revealed, so a stop revealed earlier
-            would show on no phone. */}
-        {next && !revealed && (
-          <p className="rounded-xl bg-card p-[18px] text-[15px] text-muted">Set the crawl to Open first. Then you can reveal stops.</p>
-        )}
-        {/* Keyed by stop, so the panel opens closed again after each reveal. */}
-        {next && revealed && (
-          <ConfirmAction
-            key={`reveal-${next.id}`}
-            summary={`Reveal next stop: ${next.name}`}
-            body="Every phone shows this stop, its address and its challenges within a few seconds."
-            button="Yes, reveal the stop"
-            done={`${next.name} revealed.`}
-            action={revealNextStop}
-          />
-        )}
-        {current && (
-          <ConfirmAction
-            key={`hide-${current.id}`}
-            summary={`Hide last stop: ${current.name}`}
-            body="Phones stop showing it within a few seconds. Points already given stay."
-            button="Yes, hide the stop"
-            done={`${current.name} hidden.`}
-            action={hideLastStop}
-          />
-        )}
+        <NowCard
+          key={`${current?.id ?? ''}-${next?.id ?? ''}`}
+          shown={shown.length}
+          total={route.stops.length}
+          current={current ? { id: current.id, name: current.name } : null}
+          next={next ? { id: next.id, name: next.name } : null}
+          teamsRevealed={revealed}
+        />
       </AdminGroup>
 
       <AdminGroup title="Points">

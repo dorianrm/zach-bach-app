@@ -115,9 +115,9 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   const toast = page.getByRole('status');
 
   // Reveal stop A: two taps.
-  await page.getByText('Reveal next stop: Test Stop A').click();
-  await submitAction(page, 'Yes, reveal the stop');
-  await expect(page.getByText('Reveal next stop: Test Stop B')).toBeVisible();
+  await page.getByRole('button', { name: 'Reveal Test Stop A' }).click();
+  await submitAction(page, 'Yes, reveal');
+  await expect(page.getByRole('button', { name: 'Reveal Test Stop B' })).toBeVisible();
   await expect(guest.getByRole('heading', { name: 'Test Stop A' })).toBeVisible({ timeout: 8_000 });
   const stop = guest.getByRole('region', { name: 'Current stop' });
   await expect(stop).toContainText('Now · Stop 1');
@@ -168,8 +168,8 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-history.png` });
 
   // Stop B: stop A moves to past stops on the guest phone.
-  await page.getByText('Reveal next stop: Test Stop B').click();
-  await submitAction(page, 'Yes, reveal the stop');
+  await page.getByRole('button', { name: 'Reveal Test Stop B' }).click();
+  await submitAction(page, 'Yes, reveal');
   await expect(guest.getByRole('heading', { name: 'Test Stop B' })).toBeVisible({ timeout: 8_000 });
   await expect(guest.getByText('Past stops')).toBeVisible();
   await expect(guest.getByText('Stop 2', { exact: true })).toBeVisible();
@@ -226,10 +226,10 @@ test('stops stay locked until the teams are revealed', async ({ page }) => {
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/crawl');
   await expect(page.getByText('Set the crawl to Open first. Then you can reveal stops.')).toBeVisible();
-  await expect(page.getByText('Reveal next stop: Test Stop A')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Reveal Test Stop A' })).toHaveCount(0);
 
   await submitAction(page, 'Open');
-  await expect(page.getByText('Reveal next stop: Test Stop A')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reveal Test Stop A' })).toBeVisible();
   await expect(page.getByText('Set the crawl to Open first.')).toHaveCount(0);
 });
 
@@ -237,11 +237,11 @@ test('hiding the last stop takes it off guest phones', async ({ page }) => {
   await setTeamsRevealed(true);
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/crawl');
-  await page.getByText('Reveal next stop: Test Stop A').click();
-  await submitAction(page, 'Yes, reveal the stop');
-  await page.getByText('Hide last stop: Test Stop A').click();
-  await submitAction(page, 'Yes, hide the stop');
-  await expect(page.getByText('Reveal next stop: Test Stop A')).toBeVisible();
+  await page.getByRole('button', { name: 'Reveal Test Stop A' }).click();
+  await submitAction(page, 'Yes, reveal');
+  await page.getByRole('button', { name: 'Hide Test Stop A' }).click();
+  await submitAction(page, 'Yes, hide');
+  await expect(page.getByRole('button', { name: 'Reveal Test Stop A' })).toBeVisible();
   // With no stop left, the tab goes back to the after-dinner view.
   await page.goto('/crawl');
   await expect(page.getByRole('heading', { name: 'How tonight works' })).toBeVisible();
@@ -255,8 +255,8 @@ test('reset crawl hides everything and zeroes the totals, but keeps bingo head s
   await insertAward({ team_id: 'red', points: 3, source: 'blackout', note: 'Bingo blackout' });
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/crawl');
-  await page.getByText('Reveal next stop: Test Stop A').click();
-  await submitAction(page, 'Yes, reveal the stop');
+  await page.getByRole('button', { name: 'Reveal Test Stop A' }).click();
+  await submitAction(page, 'Yes, reveal');
 
   await page.getByText('Reset crawl').click();
   await submitAction(page, 'Yes, reset the crawl');
