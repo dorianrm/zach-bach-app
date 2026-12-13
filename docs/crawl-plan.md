@@ -245,7 +245,7 @@ Starts ~1 AM after the crowning, Uber home from there, last call 2:30 AM. Each l
 - Built in the crawl steel thread: Kells and Ground Kontrol in `content/crawl.ts`, first-to and +1-per-member scoring, categories and rule lines, undo any recent award.
 - Still to build:
   - Reorder stops on the night (Plan B) and swap hunt items from an admin page, or keep the text order-neutral.
-  - Backup bars as hidden stops Dorian switches on, with their challenges ready.
+  - Backup bars as stops that start off: Dorian turns one on from the Route tab (built, `skipped` column, migration `0020`).
   - Switch single challenges on or off from admin (Life of Riley menu, jig drop, last-stop-only items).
   - Double points on the last stop would need a change: placements are fixed at 3/2/1.
 - Site text: drinking challenges are tagged, the Shanghai legend line, Hallway "1 to all squad members", the Downbeat separate-tabs note.

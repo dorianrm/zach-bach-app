@@ -15,6 +15,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 - **Admin:** Bingo, Crawl and Photos show Dorian a gear beside the page title that opens that tab's admin page, and Plan shows one beside Friday (on the Now card during the weekend), so he no longer goes through Me. Guests see nothing new. The links on Me stay. (#61)
 - **Crawl:** the last two stops, Shanghai Tunnel and Hallway, with their challenges, plus the backup bars (River Pool, Life of Riley, The Downbeat, Teardrop, Rialto). Kells gets a Guinness round and an Irish slammer, and the all-night list gets three more bounties. The backup bars show as stops after Hallway until Dorian removes them on Crawl admin. (#59)
+- **Admin:** each hidden stop on the Crawl Route tab has Turn off and Turn on. An off stop is skipped by "Reveal next stop", sits below the on stops and is dimmed. Revealed stops cannot be switched. Migration `0020`.
 
 ### Changed
 

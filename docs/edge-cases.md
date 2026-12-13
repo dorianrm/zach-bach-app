@@ -124,6 +124,10 @@ A running list of edge cases found while building, and how each one is covered. 
 | Hunt item renamed in content after a guest ticked it | The old tick drops out of the count: only items still in the list are counted. | Not tested |
 | Stop revealed, guest phone not reloaded | New current stop with a map link within ~5 s. The previous stop moves to "Past stops". | E2E |
 | Dorian reveals a stop before the teams | Not possible: "Set the crawl to Open first." replaces the stop panel, and the server refuses. Guests get no stops before the teams reveal. | E2E |
+| A stop is turned off on the Route tab | "Reveal next stop" skips it. It drops below every on stop, with an "Off" label and a Turn on button. Live counts only on stops. Guests never see it. | E2E |
+| Turn on a stop | It joins the end of the on stops, so it can never land before a revealed stop. | E2E |
+| Turn off or on a revealed stop | Refused: "Hide it on Live first." Move arrows work only between on stops that are not revealed. | E2E |
+| Every unrevealed stop is off | Live shows no Reveal button. Turn one on to continue. | Not tested |
 | Stop revealed too early | Hide on the Now card (Hide, then "Yes, hide") takes it off phones. Points already given stay. | E2E |
 | Every stop revealed | No Reveal button on the Now card, only Hide | Not tested |
 | Award a head-to-head challenge with one tap | Server refuses: "That one is head to head. Enter the placement." | Not tested |
