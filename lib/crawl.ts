@@ -182,7 +182,9 @@ export async function undoableById(id: string): Promise<Undoable | null> {
   if (error) throw error;
   if (!row) return null;
   if (row.source !== 'placement') return toUndoable([row as UndoRow]);
-  const group = await liveGiven().eq('challenge_id', row.challenge_id).eq('created_at', row.created_at).order('points', { ascending: false });
+  // A deleted challenge leaves challenge_id null, and eq() never matches null.
+  const sameChallenge = row.challenge_id === null ? liveGiven().is('challenge_id', null) : liveGiven().eq('challenge_id', row.challenge_id);
+  const group = await sameChallenge.eq('created_at', row.created_at).order('points', { ascending: false });
   if (group.error) throw group.error;
-  return toUndoable((group.data ?? [row]) as UndoRow[]);
+  return toUndoable(group.data?.length ? (group.data as UndoRow[]) : [row as UndoRow]);
 }
