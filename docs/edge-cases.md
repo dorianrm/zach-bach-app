@@ -166,6 +166,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Bingo points on Scores | Read-only totals per team, with a link to Bingo admin, where places are taken back | E2E |
 | Points of a challenge deleted on Route | They stay, listed under "Deleted challenges" on Scores with Remove | Unit (grouping) |
 | Scores after Locked | Read-only: no Remove, no Give points, and "The crawl is final. Points are locked." | Not tested |
+| Remove a placement whose challenge (or stop) was deleted on Route | Its rows show under "Bonus and adjustments". Remove on any of them takes back the whole placement. | E2E |
 | Undo tapped on a stale list (the award was already undone, on another phone) | "Already undone. Check the scores." The server finds the award again by id, so it never undoes half a placement or a bingo row. | Not tested |
 | Crawl tab standings | One bar per team, highest first, sized against the leader. The leader has a crown and a glow. The guest's own team is outlined in yellow with "You". | Unit (race rows), E2E (two teams) |
 | Two teams tied for 1st | Both get the crown | Unit (race rows) |
