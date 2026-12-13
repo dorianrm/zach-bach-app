@@ -399,6 +399,24 @@ test('on Scores, Dorian removes and gives points at an earlier stop, and bingo s
   expect((await challengeAwards('a-photo')).sort()).toEqual([['gray', 2], ['red', 2]]);
 });
 
+test('on Scores, a placement whose challenge was deleted still removes whole', async ({ page }) => {
+  await setTeamsRevealed(true);
+  // Deleting a challenge sets challenge_id to null on its awards (migration 0005).
+  const at = '2026-12-18T20:00:00Z';
+  await insertAward({ team_id: 'gray', points: 3, source: 'placement', note: '1st: Pinball', created_at: at });
+  await insertAward({ team_id: 'red', points: 2, source: 'placement', note: '2nd: Pinball', created_at: at });
+  await signIn(page, 'Dorian Raboy');
+  await page.goto('/admin/crawl');
+  await page.getByRole('link', { name: 'Scores' }).click();
+
+  const bonus = page.getByRole('region', { name: 'Bonus and adjustments' });
+  const first = bonus.getByRole('listitem', { name: '+3 Gray Team: 1st: Pinball' });
+  await first.getByRole('button', { name: 'Remove' }).click();
+  await submitAction(page, 'Yes, remove');
+  await expect(page.getByRole('status')).toHaveText('Undid +3 Gray Team: 1st: Pinball, +2 Red Team: 2nd: Pinball');
+  await expect(bonus).not.toContainText('Pinball');
+});
+
 test('mid-crawl, the Crawl tab shows standings bars, the stop lists and what your team has', async ({ page }, testInfo) => {
   await setTeamsRevealed(true);
   await Promise.all([revealStop('stop-a'), revealStop('stop-b')]);
