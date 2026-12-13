@@ -5,6 +5,7 @@ import { requireGuest } from '@/lib/auth';
 import { crawlState } from '@/lib/crawl';
 import { timeRange } from '@/lib/itinerary';
 import { loadItinerary } from '@/lib/itinerary-edits';
+import { adminPageFor } from '@/lib/organizer';
 import { CrawlView } from './CrawlView';
 
 export default function CrawlPage() {
@@ -22,5 +23,14 @@ async function CrawlContent() {
   const [me, initial, itinerary] = await Promise.all([requireGuest('/crawl'), crawlState(), loadItinerary()]);
   // The crawl's times from the Plan tab, with Dorian's edits from Plan admin.
   const card = itinerary.cards.find((c) => c.tag === 'Crawl');
-  return <CrawlView initial={initial} myTeamId={me.teamId} rules={rules} teaser={teaser} hours={card ? timeRange(card) : null} />;
+  return (
+    <CrawlView
+      initial={initial}
+      myTeamId={me.teamId}
+      rules={rules}
+      teaser={teaser}
+      hours={card ? timeRange(card) : null}
+      admin={adminPageFor('crawl', me.isAdmin)}
+    />
+  );
 }

@@ -4,7 +4,9 @@ import type { ReactNode } from 'react';
 import type { Card } from '@/content/itinerary';
 import { cardStatuses, mapUrl, timeRange, type CardStatus } from '@/lib/itinerary';
 import { useNow } from '@/lib/now';
+import type { OrganizerPage } from '@/lib/organizer';
 import { formatClock, pacificToUtc, startsIn } from '@/lib/time';
+import { AdminLink } from './AdminLink';
 import { Itinerary } from './Itinerary';
 import { PinIcon } from './PinIcon';
 import { Tag } from './Tag';
@@ -25,7 +27,19 @@ const dot: Record<CardStatus, string> = {
 
 // Plan while the weekend is live: what is on now (or next), what comes after, the guest's
 // tiles, and the weekend as a short timeline. The full itinerary stays one tap away.
-export function LiveNow({ cards, tiles, bingoHidden }: { cards: Card[]; tiles: ReactNode; bingoHidden: boolean }) {
+// `admin`: the organizer's gear to Plan admin, on the big card (or on "The weekend" when no
+// event is left).
+export function LiveNow({
+  cards,
+  tiles,
+  bingoHidden,
+  admin,
+}: {
+  cards: Card[];
+  tiles: ReactNode;
+  bingoHidden: boolean;
+  admin?: OrganizerPage;
+}) {
   const now = useNow();
   if (now === null) return null;
   const statuses = cardStatuses(cards, now);
@@ -50,9 +64,17 @@ export function LiveNow({ cards, tiles, bingoHidden }: { cards: Card[]; tiles: R
               <Tag>{nowIndex >= 0 ? 'Now' : 'Next up'}</Tag>
               <span className="font-mono text-xs text-hero-muted">{timeRange(hero)}</span>
             </span>
-            <span className="flex items-center gap-1.5 rounded-full border border-live/40 bg-live/15 px-2.5 py-1 font-mono text-[11px] font-bold tracking-[0.1em] text-live">
-              <span aria-hidden="true" className="size-[7px] animate-blink rounded-full bg-live" />
-              LIVE
+            <span className="flex items-center gap-1.5">
+              <span className="flex items-center gap-1.5 rounded-full border border-live/40 bg-live/15 px-2.5 py-1 font-mono text-[11px] font-bold tracking-[0.1em] text-live">
+                <span aria-hidden="true" className="size-[7px] animate-blink rounded-full bg-live" />
+                LIVE
+              </span>
+              {/* Negative margin: the 44-point gear does not make the row taller. */}
+              {admin && (
+                <span className="-my-2.5">
+                  <AdminLink page={admin} />
+                </span>
+              )}
             </span>
           </div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-highlight">{NIGHT[hero.day]}</p>
@@ -110,7 +132,14 @@ export function LiveNow({ cards, tiles, bingoHidden }: { cards: Card[]; tiles: R
       {tiles}
 
       <section aria-label="The weekend" className="rounded-xl bg-card px-4 pt-4 pb-1.5">
-        <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">The weekend</h2>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">The weekend</h2>
+          {!hero && (
+            <span className="-my-2.5">
+              <AdminLink page={admin} />
+            </span>
+          )}
+        </div>
         <ol className="flex flex-col">
           {cards.map((card, i) => (
             <li key={i} className="grid grid-cols-[22px_minmax(0,1fr)_auto] items-start gap-x-3 pb-4">

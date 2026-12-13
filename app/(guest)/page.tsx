@@ -8,10 +8,11 @@ import { PageShell } from '@/components/PageShell';
 import { PhaseSwitch } from '@/components/PhaseSwitch';
 import { TonightTiles } from '@/components/TonightTiles';
 import { cards as contentCards, type Card } from '@/content/itinerary';
-import { currentGuest, preloadGuest } from '@/lib/auth';
+import { currentGuest } from '@/lib/auth';
 import { bingoMode } from '@/lib/bingo-card';
 import { googleCalendarUrl } from '@/lib/ics';
 import { loadItinerary } from '@/lib/itinerary-edits';
+import { adminPageFor } from '@/lib/organizer';
 import { loadTonight } from '@/lib/tonight';
 import { formatClock, formatStamp } from '@/lib/time';
 
@@ -56,15 +57,15 @@ async function PlanCalendar() {
 }
 
 async function PlanContent() {
-  // The live tiles below need the guest, and render only after this part. Start it now.
-  preloadGuest();
-  const [{ cards, lastUpdated }, bingo] = await Promise.all([loadItinerary(), bingoMode()]);
+  // The guest read is shared with the live tiles below (React cache).
+  const [{ cards, lastUpdated }, bingo, me] = await Promise.all([loadItinerary(), bingoMode(), currentGuest()]);
+  const admin = adminPageFor('plan', me?.isAdmin ?? false);
   // Before (and after) the weekend: the full itinerary. During it: the live view.
   return (
     <PhaseSwitch
       before={
         <>
-          <Itinerary cards={cards} />
+          <Itinerary cards={cards} admin={admin} />
           <p className="text-center font-mono text-[11px] text-muted">Updated {formatStamp(lastUpdated)}</p>
         </>
       }
@@ -72,6 +73,7 @@ async function PlanContent() {
         <LiveNow
           cards={cards}
           bingoHidden={bingo === 'hidden'}
+          admin={admin}
           tiles={
             <Suspense fallback={null}>
               <Tiles />

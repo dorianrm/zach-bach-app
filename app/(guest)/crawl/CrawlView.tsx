@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore, type ReactNode } from 'react';
+import { AdminLink } from '@/components/AdminLink';
 import { Banner } from '@/components/Banner';
 import { PinIcon } from '@/components/PinIcon';
 import { SoonCard } from '@/components/SoonCard';
@@ -8,24 +9,32 @@ import type { PointsRule, Rules } from '@/content/crawl';
 import type { ChallengeView, CrawlState, StopView } from '@/lib/crawl';
 import { mapUrl } from '@/lib/itinerary';
 import { ordinal } from '@/lib/ordinal';
+import type { OrganizerPage } from '@/lib/organizer';
 import { useNow } from '@/lib/now';
 import { usePolled } from '@/lib/poll';
 import { feed, maxPoints, pointsFor, raceRows, scorers, ticker, type FeedLine, type RaceRow, type Ticker } from '@/lib/race';
 import type { Standing } from '@/lib/scores';
 import { ago } from '@/lib/time';
 
-type Props = { initial: CrawlState; myTeamId: string | null; rules: Rules; teaser: string; hours: string | null };
+type Props = {
+  initial: CrawlState;
+  myTeamId: string | null;
+  rules: Rules;
+  teaser: string;
+  hours: string | null;
+  admin?: OrganizerPage; // The organizer's shortcut to Crawl admin, beside the title.
+};
 
 // The feed shows this many awards. The rest are one tap away.
 const FEED_SIZE = 3;
 
-export function CrawlView({ initial, myTeamId, rules, teaser, hours }: Props) {
+export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Props) {
   const state = usePolled('/api/state', initial);
 
   if (!state.teamsRevealed) {
     return (
       <>
-        <Title />
+        <Title admin={admin} />
         {/* A hint of the night for guests who look early. Teams, stops and rules come with the reveal. */}
         <SoonCard title="Teams are revealed after Friday dinner." hint={teaser} />
       </>
@@ -41,7 +50,7 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours }: Props) {
   if (state.stops.length === 0 && !final) {
     return (
       <>
-        <Title progress={hours ?? undefined} />
+        <Title progress={hours ?? undefined} admin={admin} />
         {mine && <YourTeam team={mine} />}
         <HowItWorks rules={rules} />
         {standings}
@@ -59,7 +68,7 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours }: Props) {
   return (
     <>
       <section className="flex flex-col gap-3.5">
-        <Title progress={final ? 'Final' : `Stop ${state.stops.length}`} />
+        <Title progress={final ? 'Final' : `Stop ${state.stops.length}`} admin={admin} />
         <Route stops={state.stops} final={final} />
       </section>
 
@@ -109,7 +118,7 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours }: Props) {
 // team) and whether the crawl is over.
 type Ctx = { standings: Standing[]; mine: Standing | undefined; final: boolean };
 
-function Title({ progress }: { progress?: string }) {
+function Title({ progress, admin }: { progress?: string; admin?: OrganizerPage }) {
   return (
     // The stop count sits on the yellow line's row, so "Bar crawl" keeps one line on a 375-point phone.
     <div className="flex flex-col gap-0.5">
@@ -117,7 +126,10 @@ function Title({ progress }: { progress?: string }) {
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-highlight">Old Town PDX</p>
         {progress && <p className="font-mono text-xs whitespace-nowrap text-muted">{progress}</p>}
       </div>
-      <h2 className="text-[52px] leading-[0.9] font-black font-stretch-condensed uppercase">Bar crawl</h2>
+      <div className="flex items-center gap-1.5">
+        <h2 className="whitespace-nowrap text-[52px] leading-[0.9] font-black font-stretch-condensed uppercase">Bar crawl</h2>
+        <AdminLink page={admin} />
+      </div>
     </div>
   );
 }
