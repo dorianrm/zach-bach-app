@@ -7,7 +7,7 @@ import { standings, type Standing } from './scores';
 import { formatInstant } from './time';
 
 // `max` is the per-team cap of a 'per_member' challenge, else null. `details` is one line of
-// rules under the title.
+// rules under the title. `items` is a hunt's checklist, else null.
 export type ChallengeView = {
   id: string;
   title: string;
@@ -16,20 +16,27 @@ export type ChallengeView = {
   max: number | null;
   category: Category;
   details: string | null;
+  items: string[] | null;
 };
-export type StopView = { id: string; name: string; address: string; revealed: boolean; challenges: ChallengeView[] };
+export type StopView = {
+  id: string;
+  name: string;
+  address: string;
+  note: string | null;
+  revealed: boolean;
+  challenges: ChallengeView[];
+};
 
 // What guest phones poll from GET /api/state. Before the reveal it holds no rosters, scores
 // or stops, so a guest cannot read them early from the network tab. After it, only revealed
-// stops are sent: the last one is the current stop. `totalStops` counts every stop, so the
-// route strip can draw the ones still to come without their names.
+// stops are sent: the last one is the current stop. Not even the count of the stops still to
+// come is sent: the route shows only "?" for the next one.
 export type CrawlState =
   | { teamsRevealed: false }
   | {
       teamsRevealed: true;
       standings: Standing[];
       stops: StopView[];
-      totalStops: number;
       anytime: ChallengeView[];
       crawlFinal: boolean;
     };
@@ -65,8 +72,8 @@ export async function loadStandings(): Promise<Standing[]> {
 // challenges. Admin pages read all of it. Guests get only the revealed stops.
 export async function loadRoute(): Promise<{ stops: StopView[]; anytime: ChallengeView[] }> {
   const [stops, challenges] = await Promise.all([
-    db().from('stops').select('id, name, address, revealed_at').order('sort'),
-    db().from('challenges').select('id, stop_id, title, points, kind, max_points, category, details').order('sort'),
+    db().from('stops').select('id, name, address, note, revealed_at').order('sort'),
+    db().from('challenges').select('id, stop_id, title, points, kind, max_points, category, details, items').order('sort'),
   ]);
   for (const r of [stops, challenges]) if (r.error) throw r.error;
   const view = (c: {
@@ -77,6 +84,7 @@ export async function loadRoute(): Promise<{ stops: StopView[]; anytime: Challen
     max_points: number | null;
     category: Category;
     details: string | null;
+    items: string[] | null;
   }): ChallengeView => ({
     id: c.id,
     title: c.title,
@@ -85,12 +93,14 @@ export async function loadRoute(): Promise<{ stops: StopView[]; anytime: Challen
     max: c.max_points,
     category: c.category,
     details: c.details,
+    items: c.items,
   });
   return {
     stops: (stops.data ?? []).map((s) => ({
       id: s.id,
       name: s.name,
       address: s.address,
+      note: s.note,
       revealed: s.revealed_at !== null,
       challenges: (challenges.data ?? []).filter((c) => c.stop_id === s.id).map(view),
     })),
@@ -101,9 +111,9 @@ export async function loadRoute(): Promise<{ stops: StopView[]; anytime: Challen
 export async function crawlState(): Promise<CrawlState> {
   if (!(await teamsRevealed())) return { teamsRevealed: false };
   const [standings, route, final] = await Promise.all([loadStandings(), loadRoute(), crawlFinal()]);
-  // Upcoming stops never leave the server, only their count.
+  // Upcoming stops never leave the server, not even their count.
   const stops = route.stops.filter((s) => s.revealed);
-  return { teamsRevealed: true, standings, stops, totalStops: route.stops.length, anytime: route.anytime, crawlFinal: final };
+  return { teamsRevealed: true, standings, stops, anytime: route.anytime, crawlFinal: final };
 }
 
 // One award Dorian can take back: every row of it (a placement is up to three rows, written

@@ -311,7 +311,14 @@ export async function setTeamsRevealed(value: boolean) {
 }
 
 // An award row written straight to the database, for rows the admin page cannot make yet (bingo, T7).
-export async function insertAward(row: { team_id: string; points: number; source: string; note?: string; created_at?: string }) {
+export async function insertAward(row: {
+  team_id: string;
+  points: number;
+  source: string;
+  note?: string;
+  challenge_id?: string;
+  created_at?: string;
+}) {
   check('insert award', (await db.from('awards').insert(row)).error);
 }
 

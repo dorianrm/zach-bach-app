@@ -48,9 +48,10 @@ export const STOPS: Stop[] = [
     id: 'stop-a',
     name: 'Test Stop A',
     address: '1 Main St, Portland, OR',
+    note: 'A test bar with darts.',
     challenges: [
       { id: 'a-photo', title: 'Photo with the bartender', kind: 'award', points: 2, category: 'bar_game' },
-      { id: 'a-darts', title: 'Darts', kind: 'placement', category: 'bar_game' },
+      { id: 'a-darts', title: 'Darts', kind: 'placement', category: 'bar_game', items: ['Shamrock', 'Celtic knot'] },
     ],
   },
   {

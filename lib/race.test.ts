@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { challengeStatus, feed, raceRows, winners } from './race';
+import { feed, maxPoints, pointsFor, raceRows, scorers, ticker } from './race';
 import type { HistoryLine, Standing } from './scores';
 
-const line = (id: string, points: number, at: string, challengeId: string | null = null): HistoryLine => ({
+const line = (id: string, points: number, at: string, challengeId: string | null = null, source: HistoryLine['source'] = 'bonus'): HistoryLine => ({
   id,
   points,
   label: id,
   time: '',
   at,
   challengeId,
+  source,
 });
 const team = (id: string, total: number, history: HistoryLine[] = []): Standing => ({
   id,
@@ -17,6 +18,16 @@ const team = (id: string, total: number, history: HistoryLine[] = []): Standing 
   total,
   members: [],
   history,
+});
+
+describe('ticker', () => {
+  it('says nothing yet, then bingo head starts, then the newest award', () => {
+    expect(ticker([team('red', 0), team('gray', 0)])).toEqual({ kind: 'none' });
+    const bingo = [team('red', 3, [line('b1', 3, '2026-12-19T01:00:00Z', null, 'bingo')]), team('gray', 3, [line('bo', 3, '2026-12-19T02:00:00Z', null, 'blackout')])];
+    expect(ticker(bingo)).toEqual({ kind: 'bingo' });
+    bingo[1].history.push(line('jig', 2, '2026-12-19T05:00:00Z'));
+    expect(ticker(bingo)).toMatchObject({ kind: 'latest', line: { id: 'jig', team: 'gray Team' } });
+  });
 });
 
 describe('raceRows', () => {
@@ -66,59 +77,38 @@ describe('feed', () => {
   });
 });
 
-describe('winners', () => {
-  const at = '2026-12-19T05:00:00Z';
+describe('pointsFor and scorers', () => {
   const list = [
-    team('red', 0, [line('a', 2, at, 'photo'), line('b', 2, at, 'darts')]),
-    team('gray', 0, [line('c', 3, at, 'darts'), line('d', 2, at, 'photo')]),
+    team('red', 5, [line('r1', 2, '2026-12-19T05:00:00Z', 'darts'), line('r2', 1, '2026-12-19T05:01:00Z', 'drink'), line('r3', 2, '2026-12-19T05:02:00Z', 'drink')]),
+    team('gray', 3, [line('g1', 3, '2026-12-19T05:00:00Z', 'darts')]),
     team('blue', 0),
   ];
 
-  it('lists every team that got an award challenge', () => {
-    expect(winners(list, 'photo', 'award').map((w) => w.name)).toEqual(['red Team', 'gray Team']);
+  it('adds up a team, rows of a per-member challenge included', () => {
+    expect(pointsFor(list[0], 'drink')).toBe(3);
+    expect(pointsFor(list[2], 'drink')).toBe(0);
+    expect(pointsFor(undefined, 'drink')).toBe(0);
   });
 
-  it('lists 1st place only for a placement', () => {
-    expect(winners(list, 'darts', 'placement').map((w) => w.name)).toEqual(['gray Team']);
-  });
-
-  it('is empty while a challenge is open', () => {
-    expect(winners(list, 'toast', 'award')).toEqual([]);
-    expect(winners(list, 'trivia', 'placement')).toEqual([]);
+  it('lists the teams that scored, most points first, and no one else', () => {
+    expect(scorers(list, 'darts').map((s) => [s.id, s.points])).toEqual([
+      ['gray', 3],
+      ['red', 2],
+    ]);
+    expect(scorers(list, 'toast')).toEqual([]);
   });
 });
 
-describe('challengeStatus', () => {
-  const t = '2026-12-18T22:00:00Z';
-  const award = { id: 'c', kind: 'award' as const, max: null };
-  const list = [team('red', 2, [line('a', 2, t, 'c')]), team('gray', 0)];
-
-  it('is open until someone has it, and closed after the final', () => {
-    expect(challengeStatus([team('red', 0), team('gray', 0)], award, 'red', false)).toEqual({ kind: 'open' });
-    expect(challengeStatus([team('red', 0), team('gray', 0)], award, 'red', true)).toEqual({ kind: 'closed' });
-  });
-
-  it("says You when the guest's team has it, else names the teams that do", () => {
-    expect(challengeStatus(list, award, 'red', false)).toEqual({ kind: 'mine', text: 'You' });
-    expect(challengeStatus(list, award, 'gray', false)).toEqual({ kind: 'teams', prefix: null, teams: [{ name: 'red Team', color: '#fff' }] });
-    expect(challengeStatus(list, { ...award, kind: 'first' }, null, false)).toMatchObject({ kind: 'teams', prefix: null });
-  });
-
-  it('names 1st place for a placement, even for the 1st team', () => {
-    const placed = [team('red', 2, [line('a', 2, t, 'c')]), team('gray', 3, [line('b', 3, t, 'c')])];
-    expect(challengeStatus(placed, { ...award, kind: 'placement' }, 'gray', false)).toEqual({
-      kind: 'teams',
-      prefix: '1st',
-      teams: [{ name: 'gray Team', color: '#fff' }],
-    });
-  });
-
-  it("counts a per-member challenge for the guest's team, 0 included", () => {
-    const drink = { id: 'c', kind: 'per_member' as const, max: 3 };
-    const counted = [team('red', 3, [line('a', 2, t, 'c'), line('b', 1, t, 'c')]), team('gray', 0)];
-    expect(challengeStatus(counted, drink, 'red', false)).toEqual({ kind: 'mine', text: '3/3' });
-    expect(challengeStatus(counted, drink, 'gray', false)).toEqual({ kind: 'mine', text: '0/3' });
-    // A guest with no team sees who has some.
-    expect(challengeStatus(counted, drink, null, false)).toMatchObject({ kind: 'teams', prefix: null });
+describe('maxPoints', () => {
+  it('counts 1st place for a placement and the cap for a per-member challenge', () => {
+    expect(
+      maxPoints([
+        { kind: 'placement', points: 3, max: null },
+        { kind: 'award', points: 2, max: null },
+        { kind: 'per_member', points: 1, max: 3 },
+        { kind: 'first', points: 2, max: null },
+      ]),
+    ).toBe(10);
+    expect(maxPoints([])).toBe(0);
   });
 });

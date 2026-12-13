@@ -19,7 +19,15 @@ export type RosterGuest = { name: string; team_id: string | null };
 
 // One line of a team's point history, such as "9:14 PM  Groom's choice  +2". `at` is the raw
 // timestamp, for "2m ago". `challengeId` links a challenge or placement award to its challenge.
-export type HistoryLine = { id: string; points: number; label: string; time: string; at: string; challengeId: string | null };
+export type HistoryLine = {
+  id: string;
+  points: number;
+  label: string;
+  time: string;
+  at: string;
+  challengeId: string | null;
+  source: AwardSource;
+};
 
 export type Standing = {
   id: string;
@@ -58,6 +66,7 @@ export function standings(teams: TeamRow[], awards: AwardRow[], guests: RosterGu
           time: formatInstant(a.created_at),
           at: a.created_at,
           challengeId: a.challenge_id,
+          source: a.source,
         })),
     }));
 }

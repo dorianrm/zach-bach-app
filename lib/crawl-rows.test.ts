@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anytime, stops } from '../content/crawl';
+import { anytime, stops, type Challenge } from '../content/crawl';
 import { crawlRows } from './crawl-rows';
 
 describe('crawlRows', () => {
@@ -52,5 +52,20 @@ describe('crawlRows', () => {
   it('keeps the details line, or stores null', () => {
     const rows = crawlRows([], [{ id: 'x', title: 'X', kind: 'first', points: 3, category: 'all_night', details: 'First squad only.' }]);
     expect(rows.challenges[0]).toMatchObject({ kind: 'first', points: 3, details: 'First squad only.' });
+  });
+
+  it('keeps a stop note and hunt items, or stores null', () => {
+    const hunt: Challenge = { id: 'h', title: 'H', kind: 'placement', category: 'bar_game', items: ['Shamrock', 'Celtic knot'] };
+    const rows = crawlRows([{ id: 's', name: 'S', address: 'A', note: 'Arcade bar.', challenges: [hunt, { id: 'p', title: 'P', kind: 'placement', category: 'bar_game' }] }], []);
+    expect(rows.stops[0].note).toBe('Arcade bar.');
+    expect(rows.challenges.map((c) => c.items)).toEqual([['Shamrock', 'Celtic knot'], null]);
+    expect(crawlRows([{ id: 's', name: 'S', address: 'A', challenges: [] }], []).stops[0].note).toBeNull();
+  });
+
+  it('refuses an empty or blank hunt item list', () => {
+    const at = (items: string[]) => () =>
+      crawlRows([{ id: 's', name: 'S', address: 'A', challenges: [{ id: 'h', title: 'H', kind: 'placement', category: 'bar_game', items }] }], []);
+    expect(at([])).toThrow('h: items need at least one, and none blank');
+    expect(at(['Shamrock', ' '])).toThrow('h: items need at least one, and none blank');
   });
 });

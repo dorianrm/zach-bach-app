@@ -1,23 +1,23 @@
 'use client';
 
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { Banner } from '@/components/Banner';
-import { DayHeading } from '@/components/DayHeading';
 import { SoonCard } from '@/components/SoonCard';
-import type { Category } from '@/content/crawl';
+import type { Rule } from '@/content/crawl';
 import type { ChallengeView, CrawlState, StopView } from '@/lib/crawl';
 import { mapUrl } from '@/lib/itinerary';
 import { useNow } from '@/lib/now';
 import { usePolled } from '@/lib/poll';
-import { challengeStatus, feed, raceRows, type ChallengeStatus, type FeedLine, type RaceRow } from '@/lib/race';
+import { feed, maxPoints, pointsFor, raceRows, scorers, ticker, type FeedLine, type RaceRow, type Ticker } from '@/lib/race';
 import type { Standing } from '@/lib/scores';
 import { ago } from '@/lib/time';
 
-type Props = { initial: CrawlState; myTeamId: string | null; rules: string[]; teaser: string };
+type Props = { initial: CrawlState; myTeamId: string | null; rules: Rule[]; teaser: string; hours: string | null };
 
 // The feed shows this many awards. The rest are one tap away.
-const FEED_SIZE = 5;
+const FEED_SIZE = 3;
 
-export function CrawlView({ initial, myTeamId, rules, teaser }: Props) {
+export function CrawlView({ initial, myTeamId, rules, teaser, hours }: Props) {
   const state = usePolled('/api/state', initial);
 
   if (!state.teamsRevealed) {
@@ -26,24 +26,39 @@ export function CrawlView({ initial, myTeamId, rules, teaser }: Props) {
         <Title />
         {/* A hint of the night for guests who look early. Teams, stops and rules come with the reveal. */}
         <SoonCard title="Teams are revealed after Friday dinner." hint={teaser} />
-        {/* No rules before the reveal either, like Bingo before it opens. They show with the teams. */}
       </>
     );
   }
 
-  const current = state.stops.at(-1);
-  const past = state.stops.slice(0, -1).reverse();
-  const winner = state.crawlFinal ? state.standings[0] : undefined;
-  const revealed = state.stops.length;
-  let progress = `${state.totalStops} stops`;
-  if (state.crawlFinal) progress = 'Final';
-  else if (revealed > 0) progress = `Stop ${revealed} / ${state.totalStops}`;
+  const final = state.crawlFinal;
+  const mine = state.standings.find((t) => t.id === myTeamId);
+  const others = state.standings.filter((t) => t.id !== myTeamId);
+  const standings = <Standings rows={raceRows(state.standings)} myTeamId={myTeamId} ticker={ticker(state.standings)} />;
+
+  // Right after dinner, before Stop 1: who is on your team and how the night works.
+  if (state.stops.length === 0 && !final) {
+    return (
+      <>
+        <Title progress={hours ?? undefined} />
+        {mine && <YourTeam team={mine} />}
+        <HowItWorks rules={rules} />
+        {standings}
+        <Teams rows={others} myTeamId={null} title={mine ? 'Other teams' : 'Teams'} />
+      </>
+    );
+  }
+
+  // After the final there is no current stop: every stop is a past one.
+  const current = final ? undefined : state.stops.at(-1);
+  const past = final ? state.stops : state.stops.slice(0, -1);
+  const winner = final ? state.standings[0] : undefined;
+  const ctx: Ctx = { standings: state.standings, mine, final };
 
   return (
     <>
-      <section className="flex flex-col gap-5">
-        <Title progress={progress} />
-        {state.totalStops > 0 && <Route revealed={revealed} total={state.totalStops} final={state.crawlFinal} />}
+      <section className="flex flex-col gap-3.5">
+        <Title progress={final ? 'Final' : `Stop ${state.stops.length}`} />
+        <Route stops={state.stops} final={final} />
       </section>
 
       {winner && (
@@ -52,49 +67,43 @@ export function CrawlView({ initial, myTeamId, rules, teaser }: Props) {
         </Banner>
       )}
 
-      <Podium rows={raceRows(state.standings)} myTeamId={myTeamId} />
+      {standings}
 
-      <section className="flex flex-col gap-3">
-        <DayHeading>At this stop</DayHeading>
-        {current ? (
-          <>
-            <StopTitle stop={current} />
-            <Challenges challenges={current.challenges} standings={state.standings} myTeamId={myTeamId} final={state.crawlFinal} />
-          </>
-        ) : (
-          <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">First stop revealed soon.</p>
+      {current && (
+        <>
+          <CurrentStop stop={current} number={state.stops.length} />
+          <TeamVsTeam challenges={current.challenges.filter((c) => c.kind === 'placement')} ctx={ctx} />
+          <OpenPoints challenges={current.challenges.filter((c) => c.kind !== 'placement')} ctx={ctx} />
+        </>
+      )}
+
+      {state.anytime.length > 0 && <Bounties challenges={state.anytime} ctx={ctx} />}
+
+      <Feed lines={feed(state.standings)} final={final} />
+
+      {/* Reference, folded away: who is on which team, what happened earlier, the rules. */}
+      <div className="flex flex-col rounded-xl bg-card px-4">
+        <Fold title="Teams" meta={<TeamDots rows={state.standings} />}>
+          <TeamList rows={state.standings} myTeamId={myTeamId} />
+        </Fold>
+        {past.length > 0 && (
+          <Fold title="Past stops" meta={pastMeta(past, mine)}>
+            <PastStops stops={past} ctx={ctx} />
+          </Fold>
         )}
-      </section>
-
-      {state.anytime.length > 0 && (
-        <Challenges challenges={state.anytime} standings={state.standings} myTeamId={myTeamId} final={state.crawlFinal} />
-      )}
-
-      <Feed lines={feed(state.standings)} final={state.crawlFinal} />
-
-      <Teams rows={state.standings} myTeamId={myTeamId} />
-
-      {past.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <DayHeading>Past stops</DayHeading>
-          {past.map((s) => (
-            <details key={s.id} className="rounded-xl bg-card p-[18px]">
-              <summary className="cursor-pointer text-base font-semibold text-text">{s.name}</summary>
-              <div className="flex flex-col gap-3 pt-3">
-                <a href={mapUrl(s.address)} target="_blank" rel="noopener noreferrer" className="text-sm text-link">
-                  {s.address}
-                </a>
-                <Challenges challenges={s.challenges} standings={state.standings} myTeamId={myTeamId} final={state.crawlFinal} />
-              </div>
-            </details>
-          ))}
-        </section>
-      )}
-
-      <Rules rules={rules} />
+        <Fold title="How tonight works">
+          <div className="pt-1 pb-4">
+            <RuleList rules={rules} />
+          </div>
+        </Fold>
+      </div>
     </>
   );
 }
+
+// What every challenge row needs: the scores, the guest's own team (none for a guest with no
+// team) and whether the crawl is over.
+type Ctx = { standings: Standing[]; mine: Standing | undefined; final: boolean };
 
 function Title({ progress }: { progress?: string }) {
   return (
@@ -109,93 +118,196 @@ function Title({ progress }: { progress?: string }) {
   );
 }
 
-type StopStatus = 'done' | 'here' | 'upcoming';
+type StopStatus = 'done' | 'here' | 'next';
 
 const dot: Record<StopStatus, string> = {
   done: 'size-[26px] bg-highlight text-xs font-extrabold text-on-highlight',
   here: '-mt-0.5 size-[30px] bg-highlight text-[13px] font-black text-on-highlight shadow-[0_0_0_6px_color-mix(in_srgb,var(--color-highlight)_22%,transparent),0_0_18px_var(--color-highlight)]',
-  upcoming: 'size-[26px] bg-bg text-xs font-bold text-muted shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--color-muted)_45%,transparent)]',
+  next: 'size-[26px] bg-bg text-xs font-bold text-muted shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--color-muted)_45%,transparent)]',
 };
 
-// Stops as dots on a line: done ones filled, the current one glowing, the rest hollow.
-// Names of upcoming stops never reach the phone, so they show as "?".
-function Route({ revealed, total, final }: { revealed: number; total: number; final: boolean }) {
-  // After the final there is no current stop: every revealed stop is done.
-  const status = (i: number): StopStatus => {
-    if (i >= revealed) return 'upcoming';
-    return i === revealed - 1 && !final ? 'here' : 'done';
-  };
-  const label = (i: number) => {
-    const s = status(i);
-    if (s === 'here') return 'Here';
-    if (s === 'done') return `Stop ${i + 1}`;
-    return i === total - 1 ? 'Final' : '?';
-  };
-  // The line runs from the middle of the first column to the middle of the last one.
-  const inset = `${50 / total}%`;
-  const fill = total > 1 ? Math.max(0, revealed - 1) / (total - 1) : 0;
+// Revealed stops as dots on a line: done ones filled with their name, the current one
+// glowing, then one hollow "?" for the next. How many stops are left never reaches the phone,
+// so the route ends at "Next". After the final there is no current stop and no next one.
+function Route({ stops, final }: { stops: StopView[]; final: boolean }) {
+  const points: { key: string; status: StopStatus; label: string; aria: string }[] = stops.map((s, i) => {
+    const here = i === stops.length - 1 && !final;
+    return {
+      key: s.id,
+      status: here ? 'here' : 'done',
+      label: here ? 'Here' : s.name,
+      aria: `Stop ${i + 1}: ${here ? 'you are here' : 'done'}`,
+    };
+  });
+  if (!final) points.push({ key: 'next', status: 'next', label: 'Next', aria: 'Next stop: not revealed yet' });
 
   return (
-    <div className="relative px-1.5">
-      <div aria-hidden="true" className="absolute top-[11.5px] h-[3px] rounded-full bg-line" style={{ left: inset, right: inset }}>
-        <div className="h-full origin-left rounded-full bg-highlight transition-transform duration-500" style={{ transform: `scaleX(${fill})` }} />
-      </div>
-      <ol aria-label="Route" className="relative grid justify-items-center" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
-        {Array.from({ length: total }, (_, i) => {
-          const s = status(i);
-          return (
-            <li key={i} aria-label={`Stop ${i + 1}: ${s === 'here' ? 'you are here' : s}`} className="flex flex-col items-center gap-1.5">
-              <span aria-hidden="true" className={`flex items-center justify-center rounded-full ${dot[s]}`}>
-                {s === 'done' ? '✓' : i + 1}
-              </span>
-              <span aria-hidden="true" className={`text-[11px] ${s === 'here' ? 'font-bold text-highlight' : 'text-muted'}`}>
-                {label(i)}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
+    <ol aria-label="Route" className="grid justify-items-center" style={{ gridTemplateColumns: `repeat(${points.length}, minmax(0, 1fr))` }}>
+      {points.map((p, i) => {
+        const after = points[i + 1];
+        return (
+          <li key={p.key} aria-label={p.aria} className="relative flex w-full min-w-0 flex-col items-center gap-1.5">
+            {/* The line to the next dot: solid to a revealed stop, dashed to the unknown one. */}
+            {after && (
+              <span
+                aria-hidden="true"
+                className={`absolute top-[11.5px] left-1/2 w-full ${after.status === 'next' ? 'border-t-[3px] border-dashed border-line' : 'h-[3px] rounded-full bg-highlight'}`}
+              />
+            )}
+            <span aria-hidden="true" className={`relative flex items-center justify-center rounded-full ${dot[p.status]}`}>
+              {p.status === 'done' ? '✓' : p.status === 'here' ? i + 1 : '?'}
+            </span>
+            <span aria-hidden="true" className={`max-w-full truncate px-1 text-[11px] ${p.status === 'here' ? 'font-bold text-highlight' : 'text-muted'}`}>
+              {p.label}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
-const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1] ?? `${place}th`;
+// Card titles, quiet like Bingo's.
+const LABEL_BASE = 'text-[11px] font-bold uppercase tracking-[0.14em]';
+const LABEL = `${LABEL_BASE} text-muted`;
 
-// Step heights by place, like the bingo podium: 1st is the tallest.
-const STEP_HEIGHT = ['min-h-[124px]', 'min-h-24', 'min-h-20'];
+// "Orange Team" fits the bar row as "Orange".
+const short = (name: string) => name.replace(/ Team$/, '');
 
-// The standings as a podium, like Bingo's winners. With three teams, 1st stands in the middle,
-// 2nd on the left and 3rd on the right. In the reading order 1st still comes first.
-// Teams on the same total share a place.
-function Podium({ rows, myTeamId }: { rows: RaceRow[]; myTeamId: string | null }) {
-  const order = rows.length === 3 ? ['order-2', 'order-1', 'order-3'] : [];
+// The guest's own team, big, in its color: the first thing they look for after dinner.
+function YourTeam({ team }: { team: Standing }) {
+  // Team colors come from the teams table, so they are data, not tokens.
+  const tint = `color-mix(in srgb, ${team.color} 15%, transparent)`;
   return (
-    <section aria-label="Standings" className="mx-1.5">
-      <ol className="grid items-end gap-2" style={{ gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))` }}>
-        {rows.map((row, i) => {
+    <section
+      aria-label="Your team"
+      className="flex flex-col gap-2.5 rounded-[20px] bg-hero p-4"
+      style={{ boxShadow: `0 0 0 2px ${team.color}, 0 0 24px color-mix(in srgb, ${team.color} 35%, transparent)` }}
+    >
+      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-highlight">You are on</p>
+      <h2 className="text-[44px] leading-[0.95] font-black font-stretch-condensed uppercase" style={{ color: team.color }}>
+        {team.name}
+      </h2>
+      <ul aria-label="Your teammates" className="flex flex-wrap gap-1.5">
+        {team.members.map((m) => (
+          <li key={m} className="rounded-full px-2.5 py-1.5 text-[13px] text-text" style={{ backgroundColor: tint }}>
+            {m}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// The points pills next to a rule, the same ones the challenge rows use.
+const RULE_PILLS: Record<NonNullable<Rule['kind']>, { text: string; tone: string }[]> = {
+  placement: [{ text: '3·2·1', tone: 'bg-link/15 text-link' }],
+  open: [
+    { text: '+1', tone: 'bg-highlight/15 text-highlight' },
+    { text: '+2', tone: 'bg-highlight/15 text-highlight' },
+  ],
+  bounty: [{ text: '1st +3', tone: 'bg-live/15 text-live' }],
+};
+
+// The card after dinner. Mid-crawl the same steps sit in a collapsed row at the bottom.
+function HowItWorks({ rules }: { rules: Rule[] }) {
+  return (
+    <section aria-labelledby="how-it-works" className="flex flex-col gap-3.5 rounded-xl bg-card p-4">
+      <h2 id="how-it-works" className={LABEL}>
+        How tonight works
+      </h2>
+      <RuleList rules={rules} />
+    </section>
+  );
+}
+
+function RuleList({ rules }: { rules: Rule[] }) {
+  return (
+    <ol className="flex flex-col gap-3.5">
+      {rules.map((r, i) => (
+        <li key={r.title} className="flex gap-3">
+          <span aria-hidden="true" className="flex size-[26px] shrink-0 items-center justify-center rounded-full bg-line font-mono text-xs font-bold text-highlight">
+            {i + 1}
+          </span>
+          <div className="flex min-w-0 flex-col gap-[3px]">
+            <p className="flex flex-wrap items-center gap-1.5 text-[15px] font-bold text-text">
+              {r.title}
+              {r.kind &&
+                RULE_PILLS[r.kind].map((p) => (
+                  <span key={p.text} className={`rounded-full px-1.5 py-px font-mono text-[11px] font-bold ${p.tone}`}>
+                    {p.text}
+                  </span>
+                ))}
+            </p>
+            <p className="text-xs leading-[1.4] text-muted">{r.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// What happened last, next to the Standings title.
+function TickerLine({ ticker }: { ticker: Ticker }) {
+  if (ticker.kind === 'none') return <p className="text-xs text-muted">No points yet</p>;
+  return (
+    <p className="flex min-w-0 items-center gap-1.5 text-xs text-body">
+      <span aria-hidden="true" className="size-[7px] shrink-0 rounded-full bg-live shadow-[0_0_8px_var(--color-live)]" />
+      {ticker.kind === 'bingo' ? (
+        'Bingo head starts'
+      ) : (
+        <span className="truncate">
+          Latest:{' '}
+          <span className="font-mono font-bold text-highlight">
+            {ticker.line.points >= 0 ? '+' : ''}
+            {ticker.line.points}
+          </span>{' '}
+          {short(ticker.line.team)} · {ticker.line.label}
+        </span>
+      )}
+    </p>
+  );
+}
+
+// One bar per team, highest first, each sized against the leader. The guest's own team is
+// outlined. Teams on the same total in 1st all get the crown.
+function Standings({ rows, myTeamId, ticker }: { rows: RaceRow[]; myTeamId: string | null; ticker: Ticker }) {
+  return (
+    <section aria-label="Standings" className="flex flex-col gap-3 rounded-xl bg-card px-4 py-3.5">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className={`${LABEL} shrink-0`}>Standings</h2>
+        <TickerLine ticker={ticker} />
+      </div>
+      <ol className="flex flex-col gap-2.5">
+        {rows.map((row) => {
           const mine = row.id === myTeamId;
-          let status: string | null = null;
-          if (row.crown) status = row.tiedFirst ? 'Tied for 1st' : 'Leading';
-          else if (row.behind > 0) status = `${row.behind} behind`;
-          const sub = [mine ? 'You' : null, status].filter(Boolean).join(' · ');
           return (
             <li
               key={row.id}
               aria-label={`${row.name}: ${row.total} points${mine ? ', your team' : ''}`}
-              className={`${order[i] ?? ''} ${STEP_HEIGHT[row.place - 1] ?? STEP_HEIGHT[2]} flex min-w-0 flex-col items-center justify-end gap-1 rounded-t-2xl rounded-b-lg px-1 pt-2.5 pb-2.5 ${
-                row.crown
-                  ? 'bg-card bg-[linear-gradient(180deg,color-mix(in_srgb,var(--color-highlight)_25%,transparent),color-mix(in_srgb,var(--color-highlight)_5%,transparent))] text-highlight shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-highlight)_50%,transparent)]'
-                  : 'bg-card text-muted shadow-[0_0_0_1px_var(--color-line)]'
-              } ${mine && !row.crown ? 'shadow-[0_0_0_2px_var(--color-highlight)]' : ''}`}
+              className={`flex items-center gap-2.5 ${mine ? '-mx-1.5 -my-1 rounded-[12px] px-1.5 py-1 shadow-[0_0_0_2px_var(--color-highlight)]' : ''}`}
             >
-              <span className={`${row.place === 1 ? 'text-[26px]' : 'text-[22px]'} leading-none font-black font-stretch-condensed`}>{ordinal(row.place)}</span>
-              <span className="flex w-full items-center justify-center gap-1.5 text-center text-[15px] leading-tight font-bold text-text [overflow-wrap:anywhere]">
-                {/* Team colors come from the teams table, so they are data, not tokens. */}
-                <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: row.color }} />
-                {row.name}
+              <span className="flex w-[76px] shrink-0 items-baseline gap-1 text-sm font-bold text-text">
+                <span className="truncate">{short(row.name)}</span>
+                {row.crown && (
+                  <span aria-hidden="true" className="text-[13px] text-highlight">
+                    ♛
+                  </span>
+                )}
+                {mine && <span className="text-[11px] text-highlight">You</span>}
               </span>
-              <span className={`font-mono font-bold ${row.place === 1 ? 'text-xl text-text' : 'text-base text-body'}`}>{row.total}</span>
-              {sub && <span className={`text-center text-[11px] leading-tight ${mine ? 'text-highlight' : 'text-muted'}`}>{sub}</span>}
+              {/* The fill slides in from the left. Only transform animates. */}
+              <div aria-hidden="true" className="h-[18px] flex-1 overflow-hidden rounded-full bg-bg shadow-[inset_0_0_0_1px_var(--color-line)]">
+                <div
+                  className="h-full rounded-full transition-transform duration-500"
+                  style={{
+                    transform: `translateX(${row.bar - 100}%)`,
+                    backgroundColor: row.color,
+                    boxShadow: row.crown ? `0 0 12px color-mix(in srgb, ${row.color} 50%, transparent)` : undefined,
+                  }}
+                />
+              </div>
+              <span className="w-7 shrink-0 text-right font-mono text-lg font-bold text-text">{row.total}</span>
             </li>
           );
         })}
@@ -205,49 +317,360 @@ function Podium({ rows, myTeamId }: { rows: RaceRow[]; myTeamId: string | null }
 }
 
 // Who is on each team, in rows like Bingo's "Who is close". The guest's own team is first.
-function Teams({ rows, myTeamId }: { rows: Standing[]; myTeamId: string | null }) {
-  const sorted = [...rows].sort((a, b) => Number(b.id === myTeamId) - Number(a.id === myTeamId));
+function Teams({ rows, myTeamId, title }: { rows: Standing[]; myTeamId: string | null; title: string }) {
   return (
     <section className="flex flex-col rounded-xl bg-card px-4 pt-3.5 pb-1.5">
-      <h2 className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Teams</h2>
-      <ul aria-label="Teams">
-        {sorted.map((t) => (
-          <li key={t.id} aria-label={t.name} className="flex items-start gap-3 border-b border-line py-2.5 last:border-b-0">
-            <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: t.color }} />
-            <div className="flex min-w-0 flex-col gap-0.5">
-              <p className="text-[15px] font-semibold text-text">
-                {t.name}
-                {t.id === myTeamId && <span className="text-highlight"> · You</span>}
-              </p>
-              <p className="text-xs leading-snug text-body">{t.members.length > 0 ? t.members.join(', ') : 'No one yet'}</p>
-            </div>
-          </li>
+      <h2 className={`mb-1 ${LABEL}`}>{title}</h2>
+      <TeamList rows={rows} myTeamId={myTeamId} />
+    </section>
+  );
+}
+
+function TeamList({ rows, myTeamId }: { rows: Standing[]; myTeamId: string | null }) {
+  const sorted = [...rows].sort((a, b) => Number(b.id === myTeamId) - Number(a.id === myTeamId));
+  return (
+    <ul aria-label="Teams">
+      {sorted.map((t) => (
+        <li key={t.id} aria-label={t.name} className="flex items-start gap-3 border-b border-line py-2.5 last:border-b-0">
+          <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: t.color }} />
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <p className="text-[15px] font-semibold text-text">
+              {t.name}
+              {t.id === myTeamId && <span className="text-highlight"> · You</span>}
+            </p>
+            <p className="text-xs leading-snug text-body">{t.members.length > 0 ? t.members.join(', ') : 'No one yet'}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// "112 SW 2nd Ave, Portland, OR" fits the map chip as "112 SW 2nd Ave".
+const street = (address: string) => address.split(',')[0];
+
+function PinIcon() {
+  return (
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </svg>
+  );
+}
+
+// The stop the group is at: its name, what it is about, the most points on offer and a map.
+function CurrentStop({ stop, number }: { stop: StopView; number: number }) {
+  return (
+    <section
+      aria-label="Current stop"
+      className="flex flex-col gap-1.5 rounded-[20px] bg-hero px-4 py-3.5 shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-highlight)_50%,transparent),0_0_22px_color-mix(in_srgb,var(--color-highlight)_28%,transparent)]"
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-highlight">Now · Stop {number}</p>
+        <p className="font-mono text-[11px] text-hero-muted">Up to {maxPoints(stop.challenges)} pts</p>
+      </div>
+      <h2 className="text-[30px] leading-none font-black font-stretch-condensed uppercase">{stop.name}</h2>
+      {stop.note && <p className="text-[13px] leading-[1.35] text-hero-muted">{stop.note}</p>}
+      <a
+        href={mapUrl(stop.address)}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={stop.address}
+        className="mt-1 inline-flex min-h-10 items-center gap-1.5 self-start rounded-full bg-highlight px-3.5 text-xs font-bold text-on-highlight"
+      >
+        <PinIcon />
+        {street(stop.address)}
+      </a>
+    </section>
+  );
+}
+
+// A section title in the color of its points pill, with a small square of that color.
+function SectionTitle({ id, title, tone, square, hint }: { id: string; title: string; tone: string; square: string; hint: string }) {
+  return (
+    <div className="-mb-1 flex items-baseline justify-between gap-3 pt-1.5">
+      <h2 id={id} className={`flex shrink-0 items-center gap-2 text-[13px] font-bold whitespace-nowrap uppercase tracking-[0.12em] ${tone}`}>
+        <span aria-hidden="true" className={`size-2.5 rounded-[2px] ${square}`} />
+        {title}
+      </h2>
+      <p className="min-w-0 truncate font-mono text-[11px] text-muted">{hint}</p>
+    </div>
+  );
+}
+
+const ordinal = (points: number) => ['3rd', '2nd', '1st'][points - 1] ?? `+${points}`;
+
+// Head-to-head games, one card each. Once Dorian places the teams, the card lists 1st to 3rd.
+function TeamVsTeam({ challenges, ctx }: { challenges: ChallengeView[]; ctx: Ctx }) {
+  if (challenges.length === 0) return null;
+  return (
+    <>
+      <SectionTitle id="team-vs-team" title="Team vs team" tone="text-link" square="bg-link" hint="1st 3 · 2nd 2 · 3rd 1" />
+      <ul aria-labelledby="team-vs-team" className="flex flex-col gap-3">
+        {challenges.map((c) => {
+          const placed = scorers(ctx.standings, c.id);
+          return (
+            <li key={c.id} className={`flex flex-col gap-2.5 rounded-xl bg-card px-4 py-3.5 ${placed.length > 0 ? 'opacity-90' : ''}`}>
+              <div className="flex items-center gap-3.5">
+                <span aria-hidden="true" className={`flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-line ${placed.length > 0 ? 'text-muted' : 'text-link'}`}>
+                  <Icon name="trophy" size={22} />
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
+                  <p className="text-base font-bold text-text">{c.title}</p>
+                  {c.details && <p className="text-xs leading-[1.35] text-muted">{c.details}</p>}
+                </div>
+                {placed.length > 0 ? (
+                  <ol aria-label="Places" className="flex shrink-0 flex-col items-end gap-[3px] font-mono text-xs font-bold">
+                    {placed.map((p, i) => (
+                      <li
+                        key={p.id}
+                        aria-label={`${ordinal(p.points)} ${p.name}`}
+                        className={`flex items-center gap-[5px] ${p.id === ctx.mine?.id ? 'text-highlight' : i === 0 ? 'text-text' : 'text-muted'}`}
+                      >
+                        <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: p.color }} />
+                        {ordinal(p.points)}
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <span className={`shrink-0 font-mono text-xs font-bold ${ctx.final ? 'text-muted' : 'text-highlight'}`}>{ctx.final ? 'Closed' : '3·2·1'}</span>
+                )}
+              </div>
+              {c.items && <Hunt id={c.id} items={c.items} color={ctx.mine?.color} />}
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+// Ticks for a hunt, kept on this phone only (localStorage). Dorian scores what the team
+// shows him, so the ticks never reach the server.
+const huntKey = (id: string) => `crawl-hunt:${id}`;
+const huntListeners = new Set<() => void>();
+
+function subscribeHunt(onChange: () => void) {
+  huntListeners.add(onChange);
+  window.addEventListener('storage', onChange);
+  return () => {
+    huntListeners.delete(onChange);
+    window.removeEventListener('storage', onChange);
+  };
+}
+
+function readHunt(id: string): string {
+  try {
+    return localStorage.getItem(huntKey(id)) ?? '[]';
+  } catch {
+    return '[]';
+  }
+}
+
+function parseHunt(raw: string): string[] {
+  try {
+    const value: unknown = JSON.parse(raw);
+    return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function Hunt({ id, items, color }: { id: string; items: string[]; color: string | undefined }) {
+  // The server has no phone storage, so the first render shows no ticks.
+  const raw = useSyncExternalStore(subscribeHunt, () => readHunt(id), () => '[]');
+  const checked = parseHunt(raw).filter((item) => items.includes(item));
+  const toggle = (item: string, on: boolean) => {
+    const next = on ? [...checked, item] : checked.filter((c) => c !== item);
+    try {
+      localStorage.setItem(huntKey(id), JSON.stringify(next));
+    } catch {
+      // Storage is full or blocked: the tick just does not stick.
+    }
+    huntListeners.forEach((l) => l());
+  };
+  const accent = color ?? 'var(--color-highlight)';
+
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-x-2.5 border-t border-line pt-2.5">
+        {items.map((item) => {
+          const on = checked.includes(item);
+          return (
+            <label key={item} className={`flex min-h-8 items-center gap-2 text-xs ${on ? 'text-muted' : 'text-body'}`}>
+              <input
+                type="checkbox"
+                checked={on}
+                onChange={(e) => toggle(item, e.target.checked)}
+                className="size-[18px] shrink-0"
+                style={{ accentColor: accent }}
+              />
+              {item}
+            </label>
+          );
+        })}
+      </div>
+      <p className="text-[11px] leading-[1.4] text-muted">
+        <span className="font-mono font-bold" style={{ color: accent }}>
+          {checked.length}/{items.length}
+        </span>{' '}
+        · Checks stay on your phone. Show Dorian your finds to score.
+      </p>
+    </>
+  );
+}
+
+// Points any team can take while at the stop, in one list. The guest's own team sees what it
+// already has: "Scored", or dots for a per-member challenge.
+function OpenPoints({ challenges, ctx }: { challenges: ChallengeView[]; ctx: Ctx }) {
+  if (challenges.length === 0) return null;
+  return (
+    <>
+      <SectionTitle id="open-points" title="Open points here" tone="text-highlight" square="bg-highlight" hint="Any time at this stop" />
+      <ul aria-labelledby="open-points" className="flex flex-col overflow-hidden rounded-xl bg-card px-4">
+        {challenges.map((c) => (
+          <OpenRow key={c.id} c={c} ctx={ctx} />
         ))}
+      </ul>
+    </>
+  );
+}
+
+function OpenRow({ c, ctx }: { c: ChallengeView; ctx: Ctx }) {
+  const has = pointsFor(ctx.mine, c.id);
+  const color = ctx.mine?.color;
+  const scored = c.kind !== 'per_member' && has > 0 && color !== undefined;
+  const value = c.kind === 'per_member' ? '+1 ea' : `+${c.points}`;
+  return (
+    <li
+      className="-mx-4 flex items-center gap-3 border-b border-line px-4 py-[11px] last:border-b-0"
+      style={scored ? { backgroundColor: `color-mix(in srgb, ${color} 9%, transparent)` } : undefined}
+    >
+      {scored ? (
+        <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-full text-[13px] font-black text-on-highlight" style={{ backgroundColor: color }}>
+          ✓
+        </span>
+      ) : (
+        <span aria-hidden="true" className="mx-0.5 shrink-0 text-link">
+          <Icon name={iconFor(c)} size={20} />
+        </span>
+      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p className="text-[15px] font-semibold text-text">{c.title}</p>
+        {c.details && <p className="text-xs leading-[1.35] text-muted">{c.details}</p>}
+      </div>
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        <span className="font-mono text-[13px] font-bold text-highlight" style={scored ? { color } : undefined}>
+          {value}
+        </span>
+        {scored && (
+          <span className="text-[11px] font-bold" style={{ color }}>
+            Scored
+          </span>
+        )}
+        {c.kind === 'per_member' && c.max !== null && color && <Pips has={has} max={c.max} color={color} />}
+      </div>
+    </li>
+  );
+}
+
+// "1/3" for a per-member challenge: one dot per member up to the cap, filled in the team color.
+function Pips({ has, max, color }: { has: number; max: number; color: string }) {
+  return (
+    <span className="flex items-center gap-1.5" aria-label={`${has} of ${max} scored`}>
+      <span aria-hidden="true" className="flex gap-[3px]">
+        {Array.from({ length: max }, (_, i) => (
+          <span key={i} className="h-1.5 w-2.5 rounded-[3px] bg-line" style={i < has ? { backgroundColor: color } : undefined} />
+        ))}
+      </span>
+      <span aria-hidden="true" className={`font-mono text-[11px] font-bold ${has > 0 ? '' : 'text-muted'}`} style={has > 0 ? { color } : undefined}>
+        {has}/{max}
+      </span>
+    </span>
+  );
+}
+
+// Challenges open all night. A first-to one is struck through once taken, with who took it.
+// Any other kind stays open for every team: the guest's own team sees "Scored".
+function Bounties({ challenges, ctx }: { challenges: ChallengeView[]; ctx: Ctx }) {
+  return (
+    <section className="flex flex-col gap-2.5 rounded-xl bg-card px-4 py-3.5">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className={`${LABEL_BASE} text-live`}>All night bounties</h2>
+        <p className="text-[11px] text-muted">First team only</p>
+      </div>
+      <ul aria-label="All night" className="flex flex-col gap-2.5">
+        {challenges.map((c) => {
+          const taker = c.kind === 'first' ? scorers(ctx.standings, c.id)[0] : undefined;
+          const scored = c.kind !== 'first' && pointsFor(ctx.mine, c.id) > 0;
+          return (
+            <li key={c.id} className="flex items-center gap-3">
+              <span
+                className={`min-w-10 shrink-0 rounded-[10px] py-1 text-center font-mono text-sm font-bold ${taker ? 'bg-line text-muted' : c.kind === 'first' ? 'bg-live/15 text-live' : 'bg-highlight/15 text-highlight'}`}
+              >
+                {c.kind === 'per_member' ? '+1 ea' : `+${c.points}`}
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <p className={`text-sm ${taker ? 'text-muted line-through' : 'text-text'}`}>{c.title}</p>
+                {c.details && !taker && <p className="text-xs leading-[1.35] text-muted">{c.details}</p>}
+              </div>
+              {taker ? (
+                <span className="flex shrink-0 items-center gap-[5px] text-[11px] text-body">
+                  <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: taker.color }} />
+                  {short(taker.name)}
+                </span>
+              ) : scored ? (
+                <span className="shrink-0 text-[11px] font-bold" style={{ color: ctx.mine?.color }}>
+                  Scored
+                </span>
+              ) : (
+                <span className="shrink-0 text-[11px] text-muted">{ctx.final ? 'Closed' : 'Open'}</span>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
 }
 
-function StopTitle({ stop }: { stop: StopView }) {
+// One row of the folded reference card. Closed by default, so the page stays short.
+function Fold({ title, meta, children }: { title: string; meta?: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1">
-      <h3 className="text-xl font-semibold text-text">{stop.name}</h3>
-      <a href={mapUrl(stop.address)} target="_blank" rel="noopener noreferrer" className="self-start text-sm text-link">
-        {stop.address}
-      </a>
-    </div>
+    <details className="group border-b border-line last:border-b-0 [&_summary::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3">
+        <span className="text-[15px] font-semibold text-text">{title}</span>
+        <span className="flex items-center gap-2 text-xs text-muted">
+          {meta}
+          <span aria-hidden="true" className="text-sm transition-transform group-open:rotate-90">
+            ▸
+          </span>
+        </span>
+      </summary>
+      {children}
+    </details>
   );
 }
 
-// Category cards in this order. All night is the anytime list.
-const CATEGORIES: { id: Category; title: string }[] = [
-  { id: 'bar_game', title: 'Bar games' },
-  { id: 'drink', title: 'Drinks' },
-  { id: 'walk', title: 'On the walk' },
-  { id: 'all_night', title: 'All night' },
-];
+function TeamDots({ rows }: { rows: Standing[] }) {
+  return (
+    <span aria-hidden="true" className="flex gap-[3px]">
+      {rows.map((t) => (
+        <span key={t.id} className="size-2 rounded-full" style={{ backgroundColor: t.color }} />
+      ))}
+    </span>
+  );
+}
 
-// The points pill on the left of each row: its color says how the challenge scores.
+// "Kells · you +9" for one past stop, "2 stops · you +13" for more.
+function pastMeta(stops: StopView[], mine: Standing | undefined): string {
+  const head = stops.length === 1 ? stops[0].name.split(' ')[0] : `${stops.length} stops`;
+  if (!mine) return head;
+  const total = stops.flatMap((s) => s.challenges).reduce((n, c) => n + pointsFor(mine, c.id), 0);
+  return `${head} · you +${total}`;
+}
+
+// The points pill next to a challenge title: its color says how the challenge scores.
 function pill(c: ChallengeView): { text: string; tone: string } {
   if (c.kind === 'placement') return { text: '3·2·1', tone: 'bg-link/15 text-link' };
   if (c.kind === 'first') return { text: `1st +${c.points}`, tone: 'bg-live/15 text-live' };
@@ -255,64 +678,89 @@ function pill(c: ChallengeView): { text: string; tone: string } {
   return { text: `+${c.points}`, tone: 'bg-highlight/15 text-highlight' };
 }
 
-// One card per category, rows like Bingo's "Who is close": the points pill, the title and its
-// rules line, then what the guest's team has on the right.
-function Challenges({
-  challenges,
-  standings,
-  myTeamId,
-  final,
-}: {
-  challenges: ChallengeView[];
-  standings: Standing[];
-  myTeamId: string | null;
-  final: boolean;
-}) {
+// Every past stop in route order, and who scored what there. The guest's own team is outlined.
+function PastStops({ stops, ctx }: { stops: StopView[]; ctx: Ctx }) {
   return (
-    <div className="flex flex-col gap-3">
-      {CATEGORIES.map(({ id, title }) => {
-        const rows = challenges.filter((c) => c.category === id);
-        if (rows.length === 0) return null;
-        return (
-          <section key={id} className="flex flex-col rounded-xl bg-card px-4 pt-3.5 pb-1.5">
-            <h3 className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{title}</h3>
-            <ul aria-label={title}>
-              {rows.map((c) => {
-                const p = pill(c);
-                return (
-                  <li key={c.id} className="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0">
-                    <span className={`w-12 shrink-0 rounded-full py-0.5 text-center font-mono text-[11px] font-bold ${p.tone}`}>{p.text}</span>
-                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <p className="text-[15px] leading-tight text-text">{c.title}</p>
-                      {c.details && <p className="text-xs leading-snug text-muted">{c.details}</p>}
-                    </div>
-                    <Status status={challengeStatus(standings, c, myTeamId, final)} />
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        );
-      })}
+    <div className="flex flex-col pb-1.5">
+      {stops.map((s, i) => (
+        <section key={s.id} aria-label={s.name}>
+          <div className="flex items-baseline justify-between gap-3 pt-3 pb-1">
+            <h3 className="text-[15px] font-bold text-text">
+              {i + 1}. {s.name}
+            </h3>
+            <a href={mapUrl(s.address)} target="_blank" rel="noopener noreferrer" aria-label={`Map: ${s.address}`} className="text-xs text-link">
+              Map
+            </a>
+          </div>
+          <ul>
+            {s.challenges.map((c) => {
+              const p = pill(c);
+              const who = scorers(ctx.standings, c.id);
+              return (
+                <li key={c.id} className="flex flex-col gap-[7px] border-b border-line py-2.5 last:border-b-0">
+                  <p className="flex items-center gap-2 text-sm font-semibold text-text">
+                    {c.title}
+                    <span className={`rounded-full px-1.5 py-px font-mono text-[11px] font-bold ${p.tone}`}>{p.text}</span>
+                  </p>
+                  {who.length === 0 ? (
+                    <p className="text-xs text-muted">No points</p>
+                  ) : (
+                    <ul aria-label={`${c.title} points`} className="flex flex-wrap gap-1.5">
+                      {who.map((t) => (
+                        <li
+                          key={t.id}
+                          className={`inline-flex items-center gap-[5px] rounded-full bg-bg px-[9px] py-1 text-xs text-text ${t.id === ctx.mine?.id ? 'shadow-[inset_0_0_0_1.5px_var(--color-highlight)]' : ''}`}
+                        >
+                          <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: t.color }} />
+                          {short(t.name)}
+                          <span className="font-mono font-bold text-highlight">+{t.points}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }
 
-function Status({ status }: { status: ChallengeStatus }) {
-  const base = 'shrink-0 text-right font-mono text-xs font-bold';
-  if (status.kind === 'open') return <span className={`${base} text-muted`}>Open</span>;
-  if (status.kind === 'closed') return <span className={`${base} text-muted`}>Closed</span>;
-  if (status.kind === 'mine') return <span className={`${base} text-highlight`}>{status.text === 'You' ? '✓ You' : status.text}</span>;
+type IconName = 'trophy' | 'camera' | 'glass' | 'walk' | 'star';
+
+// A photo challenge says so in its rules line ("Post to Photos, captioned X.").
+function iconFor(c: ChallengeView): IconName {
+  if (c.category === 'walk') return 'walk';
+  if (c.category === 'drink') return 'glass';
+  if (c.details?.includes('Post to Photos')) return 'camera';
+  return 'star';
+}
+
+const ICON_PATHS: Record<IconName, ReactNode> = {
+  trophy: <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" />,
+  camera: (
+    <>
+      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </>
+  ),
+  glass: <path d="M5 4h14l-7 8zM12 12v8M8 20h8" />,
+  walk: (
+    <>
+      <circle cx="13" cy="4" r="2" />
+      <path d="M7 21l3-6 3 2v4M10 15l1-6 4 3 3 1M9 9l-3 3" />
+    </>
+  ),
+  star: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />,
+};
+
+function Icon({ name, size }: { name: IconName; size: number }) {
   return (
-    <span className={`${base} flex max-w-28 flex-wrap justify-end gap-x-1.5 text-body`}>
-      {status.prefix && <span>{status.prefix} </span>}
-      {status.teams.map((t) => (
-        <span key={t.name} className="inline-flex items-center gap-1">
-          <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: t.color }} />
-          {t.name}
-        </span>
-      ))}
-    </span>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {ICON_PATHS[name]}
+    </svg>
   );
 }
 
@@ -338,12 +786,15 @@ function Feed({ lines, final }: { lines: FeedLine[]; final: boolean }) {
 
   return (
     <section className="rounded-xl bg-card px-4 pt-3.5 pb-1.5">
-      <h2 className="mb-1 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
-        {!final && (
-          <span aria-hidden="true" className="size-[7px] animate-blink rounded-full bg-live shadow-[0_0_8px_var(--color-live)]" />
-        )}
-        {final ? 'Points' : 'Live'}
-      </h2>
+      <div className="mb-1 flex items-center justify-between gap-3">
+        <h2 className={`flex items-center gap-2 ${LABEL}`}>
+          {!final && (
+            <span aria-hidden="true" className="size-[7px] animate-blink rounded-full bg-live shadow-[0_0_8px_var(--color-live)]" />
+          )}
+          {final ? 'Points' : 'Live feed'}
+        </h2>
+        <p className="text-[11px] text-muted">Newest first</p>
+      </div>
       {lines.length === 0 ? (
         <p className="py-2.5 text-sm text-muted">No points yet.</p>
       ) : (
@@ -363,19 +814,6 @@ function Feed({ lines, final }: { lines: FeedLine[]; final: boolean }) {
           )}
         </>
       )}
-    </section>
-  );
-}
-
-function Rules({ rules }: { rules: string[] }) {
-  return (
-    <section className="flex flex-col gap-3">
-      <DayHeading>Rules</DayHeading>
-      <ul className="flex list-disc flex-col gap-1.5 rounded-xl bg-card p-[18px] pl-9 text-[15px] text-body">
-        {rules.map((r) => (
-          <li key={r}>{r}</li>
-        ))}
-      </ul>
     </section>
   );
 }

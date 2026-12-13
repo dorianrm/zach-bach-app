@@ -3,7 +3,7 @@
 
 import type { Category, Challenge, ChallengeKind, Stop } from '../content/crawl.ts';
 
-export type StopRow = { id: string; sort: number; name: string; address: string };
+export type StopRow = { id: string; sort: number; name: string; address: string; note: string | null };
 export type ChallengeRow = {
   id: string;
   stop_id: string | null;
@@ -13,6 +13,7 @@ export type ChallengeRow = {
   kind: ChallengeKind;
   category: Category;
   details: string | null;
+  items: string[] | null;
   max_points: number | null;
 };
 
@@ -45,6 +46,9 @@ export function crawlRows(stops: Stop[], anytime: Challenge[]): { stops: StopRow
     if (c.kind !== 'per_member' && c.max !== undefined) {
       throw new Error(`${c.id}: only a 'per_member' challenge has a max`);
     }
+    if (c.items !== undefined && (c.items.length === 0 || c.items.some((item) => item.trim() === ''))) {
+      throw new Error(`${c.id}: items need at least one, and none blank`);
+    }
     // Placement stores 1st place. Per member stores the point for one member.
     const points = c.kind === 'placement' ? PLACEMENT_POINTS[0] : c.kind === 'per_member' ? 1 : c.points!;
     return {
@@ -56,6 +60,7 @@ export function crawlRows(stops: Stop[], anytime: Challenge[]): { stops: StopRow
       kind: c.kind,
       category: c.category,
       details: c.details ?? null,
+      items: c.items ?? null,
       max_points: c.kind === 'per_member' ? c.max! : null,
     };
   };
@@ -63,7 +68,7 @@ export function crawlRows(stops: Stop[], anytime: Challenge[]): { stops: StopRow
   return {
     stops: stops.map((s, i) => {
       unique(s.id);
-      return { id: s.id, sort: i, name: s.name, address: s.address };
+      return { id: s.id, sort: i, name: s.name, address: s.address, note: s.note ?? null };
     }),
     challenges: [
       ...stops.flatMap((s) => s.challenges.map((c, i) => challenge(c, s.id, i))),
