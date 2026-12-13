@@ -13,7 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Added
 
-- **Admin:** Bingo, Crawl and Photos show Dorian a gear beside the page title that opens that tab's admin page, and Plan shows one beside Friday (on the Now card during the weekend), so he no longer goes through Me. Guests see nothing new. The links on Me stay.
+- **Admin:** Bingo, Crawl and Photos show Dorian a gear beside the page title that opens that tab's admin page, and Plan shows one beside Friday (on the Now card during the weekend), so he no longer goes through Me. Guests see nothing new. The links on Me stay. (#61)
 
 ### Changed
 
