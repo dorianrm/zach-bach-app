@@ -31,18 +31,27 @@ export type Challenge = {
 };
 export type Stop = { id: string; name: string; address: string; note?: string; challenges: Challenge[] };
 
-// "How tonight works" on the Crawl tab, in this order. Read on every page load, so an edit
-// needs no seed. `kind` adds the points pills that the challenge rows use.
-export type Rule = { title: string; text: string; kind?: 'placement' | 'open' | 'bounty' };
-export const rules: Rule[] = [
-  { title: 'Crawl Old Town with your team', text: 'Score points with your team at each bar. The winning team wins a prize.' },
-  { title: 'Team vs team', kind: 'placement', text: 'Head-to-head games at each stop. 1st gets 3, 2nd gets 2, 3rd gets 1.' },
-  { title: 'Open points', kind: 'open', text: 'Points your team can do any time at a stop.' },
-  { title: 'Bounties', kind: 'bounty', text: 'Open all night. Only the first team to do it scores.' },
-  { title: 'Photo challenges', text: 'Post your photo to the Photos tab with the challenge name as the caption, so Dorian can find it.' },
-  { title: 'Drinks are optional', text: 'Drinking challenges are volunteer only. Non-alcoholic drinks count the same.' },
-  { title: 'Tell Dorian when you score', text: "Let Dorian know when your team scores a point, and he'll mark it." },
-];
+// "How tonight works" on the Crawl tab, one card in three parts, each in this order. Read on
+// every page load, so an edit needs no seed. A crawl rule gets an icon, a points rule gets the
+// points pills that the challenge rows use, and the scoring steps are numbered.
+export type CrawlRule = { title: string; text: string; icon: 'walk' | 'glass' };
+export type PointsRule = { title: string; text: string; kind: 'placement' | 'open' | 'bounty' };
+export type Rules = { crawl: CrawlRule[]; points: PointsRule[]; whenYouScore: string[] };
+export const rules: Rules = {
+  crawl: [
+    { icon: 'walk', title: 'Crawl Old Town with your team', text: 'Score points with your team at each bar. The winning team wins a prize.' },
+    { icon: 'glass', title: 'Drinks are optional', text: 'Drinking challenges are volunteer only. Non-alcoholic drinks count the same.' },
+  ],
+  points: [
+    { kind: 'placement', title: 'Team vs team', text: 'Head-to-head games at each stop. 1st gets 3, 2nd gets 2, 3rd gets 1.' },
+    { kind: 'open', title: 'Open points', text: 'Points your team can do any time at a stop.' },
+    { kind: 'bounty', title: 'Bounties', text: 'Open all night. Only the first team to do it scores.' },
+  ],
+  whenYouScore: [
+    'Photo challenge? Post it to Photos with the challenge name as the caption.',
+    "Tell Dorian, and he'll mark it.",
+  ],
+};
 
 // What guests see on the Crawl tab before Dorian reveals the teams: what the crawl is, with no
 // teams, stops or rules yet. Read on every page load, so an edit needs no seed.

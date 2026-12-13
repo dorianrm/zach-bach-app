@@ -3,7 +3,7 @@
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { Banner } from '@/components/Banner';
 import { SoonCard } from '@/components/SoonCard';
-import type { Rule } from '@/content/crawl';
+import type { PointsRule, Rules } from '@/content/crawl';
 import type { ChallengeView, CrawlState, StopView } from '@/lib/crawl';
 import { mapUrl } from '@/lib/itinerary';
 import { useNow } from '@/lib/now';
@@ -12,7 +12,7 @@ import { feed, maxPoints, pointsFor, raceRows, scorers, ticker, type FeedLine, t
 import type { Standing } from '@/lib/scores';
 import { ago } from '@/lib/time';
 
-type Props = { initial: CrawlState; myTeamId: string | null; rules: Rule[]; teaser: string; hours: string | null };
+type Props = { initial: CrawlState; myTeamId: string | null; rules: Rules; teaser: string; hours: string | null };
 
 // The feed shows this many awards. The rest are one tap away.
 const FEED_SIZE = 3;
@@ -200,7 +200,7 @@ function YourTeam({ team }: { team: Standing }) {
 }
 
 // The points pills next to a rule, the same ones the challenge rows use.
-const RULE_PILLS: Record<NonNullable<Rule['kind']>, { text: string; tone: string }[]> = {
+const RULE_PILLS: Record<PointsRule['kind'], { text: string; tone: string }[]> = {
   placement: [{ text: '3·2·1', tone: 'bg-link/15 text-link' }],
   open: [
     { text: '+1', tone: 'bg-highlight/15 text-highlight' },
@@ -210,7 +210,7 @@ const RULE_PILLS: Record<NonNullable<Rule['kind']>, { text: string; tone: string
 };
 
 // The card after dinner. Mid-crawl the same steps sit in a collapsed row at the bottom.
-function HowItWorks({ rules }: { rules: Rule[] }) {
+function HowItWorks({ rules }: { rules: Rules }) {
   return (
     <section aria-labelledby="how-it-works" className="flex flex-col gap-3.5 rounded-xl bg-card p-4">
       <h2 id="how-it-works" className={LABEL}>
@@ -221,29 +221,66 @@ function HowItWorks({ rules }: { rules: Rule[] }) {
   );
 }
 
-function RuleList({ rules }: { rules: Rule[] }) {
+// Three parts split by a line: the crawl (icons), the kinds of points (a pills column, so the
+// three line up) and the numbered steps after a team scores.
+function RuleList({ rules }: { rules: Rules }) {
+  const part = 'flex flex-col gap-3';
+  const partTitle = 'text-xs font-bold text-body';
   return (
-    <ol className="flex flex-col gap-3.5">
-      {rules.map((r, i) => (
-        <li key={r.title} className="flex gap-3">
-          <span aria-hidden="true" className="flex size-[26px] shrink-0 items-center justify-center rounded-full bg-line font-mono text-xs font-bold text-highlight">
-            {i + 1}
-          </span>
-          <div className="flex min-w-0 flex-col gap-[3px]">
-            <p className="flex flex-wrap items-center gap-1.5 text-[15px] font-bold text-text">
-              {r.title}
-              {r.kind &&
-                RULE_PILLS[r.kind].map((p) => (
-                  <span key={p.text} className={`rounded-full px-1.5 py-px font-mono text-[11px] font-bold ${p.tone}`}>
+    <div className="flex flex-col gap-4 [&>section+section]:border-t [&>section+section]:border-line [&>section+section]:pt-4">
+      <section aria-label="The crawl" className={part}>
+        <h3 className={partTitle}>The crawl</h3>
+        <ul className="flex flex-col gap-3.5">
+          {rules.crawl.map((r) => (
+            <li key={r.title} className="flex gap-3">
+              <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-line text-highlight">
+                <Icon name={r.icon} size={16} />
+              </span>
+              <RuleText title={r.title} text={r.text} />
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section aria-label="Points" className={part}>
+        <h3 className={partTitle}>Points</h3>
+        <ul className="flex flex-col gap-3.5">
+          {rules.points.map((r) => (
+            <li key={r.title} className="grid grid-cols-[62px_1fr] gap-x-3">
+              <span className="flex gap-1 pt-0.5">
+                {RULE_PILLS[r.kind].map((p) => (
+                  <span key={p.text} className={`self-start rounded-full px-1.5 py-px font-mono text-[11px] font-bold whitespace-nowrap ${p.tone}`}>
                     {p.text}
                   </span>
                 ))}
-            </p>
-            <p className="text-xs leading-[1.4] text-muted">{r.text}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
+              </span>
+              <RuleText title={r.title} text={r.text} />
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section aria-label="When you score" className={part}>
+        <h3 className={partTitle}>When you score</h3>
+        <ol className="flex flex-col gap-2.5">
+          {rules.whenYouScore.map((step, i) => (
+            <li key={step} className="flex gap-2.5">
+              <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center rounded-full bg-line font-mono text-[11px] font-bold text-highlight">
+                {i + 1}
+              </span>
+              <p className="text-xs leading-[1.4] text-body">{step}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  );
+}
+
+function RuleText({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-[3px]">
+      <p className="text-[15px] font-bold text-text">{title}</p>
+      <p className="text-xs leading-[1.4] text-muted">{text}</p>
+    </div>
   );
 }
 
