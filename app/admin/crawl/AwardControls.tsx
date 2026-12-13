@@ -26,76 +26,28 @@ const PLACES = ['1st', '2nd', '3rd'];
 export const teamButton =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-[18px] text-sm font-semibold text-hero-text transition active:scale-[0.97] disabled:opacity-60';
 
-// Award, placement, bonus and undo. Locked on the Crawl switch above ends the crawl. After each tap a toast says what changed, so
+type Action = (prev: AwardResult, form: FormData) => Promise<AwardResult>;
+
+// Award, placement, bonus and undo. One award card for the current stop and one for Anytime.
+// Locked on the Crawl switch above ends the crawl. After each tap a toast says what changed, so
 // Dorian can check it without reading the scoreboard. After the final, points are locked.
 export function AwardControls({ teams, groups, scored, undoText, final }: Props) {
-  const [picked, setPicked] = useState<ChallengeView | null>(null);
   const toast = useToast();
-  type Action = (prev: AwardResult, form: FormData) => Promise<AwardResult>;
-  // Every answer shows as a toast. A saved award also clears the pick, so the next tap on a
-  // team cannot repeat it by accident.
-  const withToast =
-    (action: Action, clearPick = false): Action =>
-    async (prev, form) => {
-      const result = await action(prev, form);
-      if (clearPick && result.message) setPicked(null);
-      toast(result);
-      return result;
-    };
-  const [, awardAction, awardPending] = useActionState(withToast(award, true), {});
-  const [, placeAction, placePending] = useActionState(withToast(placement, true), {});
-  const [, undoAction, undoPending] = useActionState(withToast(undoLast), {});
+  const [, undoAction, undoPending] = useActionState(async (): Promise<AwardResult> => {
+    const result = await undoLast();
+    toast(result);
+    return result;
+  }, {});
   if (final) {
-    return (
-      <>
-        <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">The crawl is final. Points are locked.</p>
-      </>
-    );
+    return <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">The crawl is final. Points are locked.</p>;
   }
 
   return (
     <>
-      {/* The challenge pick is page state. Each team button and the placement have their
-          own form, so the request always carries the challenge and the team. */}
-      <div className="flex flex-col gap-4 rounded-xl bg-card p-[18px]">
-        <h3 className="text-base font-semibold text-text">Award a challenge</h3>
-        {groups.length === 0 && <p className="text-[15px] text-muted">No challenges yet. Reveal a stop or run the seed.</p>}
-        {groups.map((g) => (
-          <fieldset key={g.label} className="flex flex-col gap-2">
-            <legend className="pb-2 text-sm text-body">{g.label}</legend>
-            <div className="flex flex-wrap gap-2">
-              {g.challenges.map((c) => (
-                <label
-                  key={c.id}
-                  className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line px-4 py-2 text-sm font-semibold text-text has-checked:border-highlight has-checked:bg-highlight has-checked:text-on-highlight has-focus-visible:outline-2 has-focus-visible:outline-link transition active:scale-95"
-                >
-                  <input
-                    type="radio"
-                    name="challengeId"
-                    value={c.id}
-                    checked={picked?.id === c.id}
-                    onChange={() => setPicked(c)}
-                    className="sr-only"
-                  />
-                  {c.title} · {badge(c)}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        ))}
-
-        {picked && (
-          <GiveControls
-            challenge={picked}
-            teams={teams}
-            scored={scored[picked.id] ?? {}}
-            awardAction={awardAction}
-            awardPending={awardPending}
-            placeAction={placeAction}
-            placePending={placePending}
-          />
-        )}
-      </div>
+      {groups.length === 0 && <p className="rounded-xl bg-card p-[18px] text-[15px] text-muted">No challenges yet. Reveal a stop or run the seed.</p>}
+      {groups.map((g) => (
+        <AwardCard key={g.label} group={g} teams={teams} scored={scored} />
+      ))}
 
       <PointsForm teams={teams} title="+/- points" />
 
@@ -106,8 +58,64 @@ export function AwardControls({ teams, groups, scored, undoText, final }: Props)
           {undoPending ? 'Undoing…' : 'Undo last'}
         </Button>
       </form>
-
     </>
+  );
+}
+
+// One group's challenges: pick one, then tap the team. The pick is card state. Each team button
+// and the placement have their own form, so the request always carries the challenge and the team.
+function AwardCard({ group, teams, scored }: { group: Group; teams: Team[]; scored: Props['scored'] }) {
+  const [picked, setPicked] = useState<ChallengeView | null>(null);
+  const toast = useToast();
+  // Every answer shows as a toast. A saved award also clears the pick, so the next tap on a
+  // team cannot repeat it by accident.
+  const withToast =
+    (action: Action): Action =>
+    async (prev, form) => {
+      const result = await action(prev, form);
+      if (result.message) setPicked(null);
+      toast(result);
+      return result;
+    };
+  const [, awardAction, awardPending] = useActionState(withToast(award), {});
+  const [, placeAction, placePending] = useActionState(withToast(placement), {});
+
+  return (
+    <section aria-label={group.label} className="flex flex-col gap-4 rounded-xl bg-card p-[18px]">
+      <fieldset className="flex flex-col gap-2">
+        <legend className="pb-3 text-base font-semibold text-text">{group.label}</legend>
+        <div className="flex flex-wrap gap-2">
+          {group.challenges.map((c) => (
+            <label
+              key={c.id}
+              className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line px-4 py-2 text-sm font-semibold text-text has-checked:border-highlight has-checked:bg-highlight has-checked:text-on-highlight has-focus-visible:outline-2 has-focus-visible:outline-link transition active:scale-95"
+            >
+              <input
+                type="radio"
+                name={`challenge-${group.label}`}
+                value={c.id}
+                checked={picked?.id === c.id}
+                onChange={() => setPicked(c)}
+                className="sr-only"
+              />
+              {c.title} · {badge(c)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      {picked && (
+        <GiveControls
+          challenge={picked}
+          teams={teams}
+          scored={scored[picked.id] ?? {}}
+          awardAction={awardAction}
+          awardPending={awardPending}
+          placeAction={placeAction}
+          placePending={placePending}
+        />
+      )}
+    </section>
   );
 }
 
