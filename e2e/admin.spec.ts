@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { organizerPages } from '../lib/organizer';
 import { pinFingerprint } from '../lib/pin';
 import { signSession, SESSION_COOKIE } from '../lib/session';
-import { guestId, resetPins, setFailedAttempts } from './db';
+import { guestId, resetPins, setBingoMode, setFailedAttempts, setPlanView, setTeamsRevealed, setUploadMode } from './db';
 import { ADMIN_PIN, ADMIN_PIN_HASH, SESSION_SECRET } from './env';
 import { enter, expectSignedInAs, joinAsOrganizer, secondPhone, setPin, signIn, submitAction } from './helpers';
 
@@ -16,6 +16,11 @@ test.beforeEach(async ({ page }) => {
   await resetPins();
   await enter(page);
 });
+
+// The defaults other files expect: bingo open, teams hidden, uploads hidden, Plan on Auto.
+test.afterEach(() =>
+  Promise.all([setBingoMode('open'), setTeamsRevealed(false), setUploadMode('hidden'), setPlanView('auto')]),
+);
 
 test('a guest cannot reach admin or any organizer page', { tag: '@one-device' }, async ({ page }) => {
   await signIn(page, 'Alex Weirth');
@@ -53,6 +58,57 @@ test('the organizer signs in with the admin PIN, which also unlocks admin', asyn
   await page.getByRole('link', { name: 'Guest PINs' }).click();
   await expect(page.getByRole('listitem').filter({ hasText: 'Alex Weirth' })).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: 'Dorian Raboy' })).toHaveCount(0);
+});
+
+// Each guest tab with an admin page (`tab` in lib/organizer.ts) has a one-tap shortcut to it.
+// Plan is the home page, every other tab is at /<tab>.
+const tabShortcuts = organizerPages.flatMap(({ tab, href, label }) =>
+  tab ? [{ path: tab === 'plan' ? '/' : `/${tab}`, href, label }] : [],
+);
+
+// Each tab draws its title in another place while closed and while open, so both get checked.
+const tabStates = [
+  { state: 'closed', set: () => Promise.all([setBingoMode('hidden'), setTeamsRevealed(false), setUploadMode('hidden')]) },
+  { state: 'open', set: () => Promise.all([setBingoMode('open'), setTeamsRevealed(true), setUploadMode('open')]) },
+];
+
+test('each tab has a gear to its admin page, for the organizer only', async ({ page }) => {
+  for (const { state, set } of tabStates) {
+    await set();
+    // Off the last admin page first: signIn reloads, and Alex there is sent on to /admin.
+    await page.goto('/more');
+    await signIn(page, 'Alex Weirth');
+    for (const { path, label } of tabShortcuts) {
+      await page.goto(path);
+      await expect(page.getByRole('navigation', { name: 'Main' }), `${state} ${path}`).toBeVisible();
+      await expect(page.getByRole('link', { name: label }), `${state} ${path}`).toHaveCount(0);
+    }
+
+    await signIn(page, 'Dorian Raboy');
+    for (const { path, href, label } of tabShortcuts) {
+      await page.goto(path);
+      const link = page.getByRole('link', { name: label });
+      await expect(link, `${state} ${path}`).toBeVisible();
+      const tab = href.split('/').pop();
+      await page.screenshot({ path: `test-results/screens/${test.info().project.name}-admin-gear-${tab}-${state}.png` });
+      await link.click();
+      await expect(page, `${state} ${path}`).toHaveURL(href);
+    }
+  }
+
+  // Plan during the weekend: the gear moves onto the big card, or onto "The weekend" when no
+  // event is left (Plan admin forced live after the last one).
+  const gear = page.getByRole('link', { name: 'Plan admin' });
+  await page.clock.setFixedTime(new Date('2026-12-18T19:30:00-08:00'));
+  await page.goto('/');
+  await expect(page.getByRole('region', { name: 'Happening now' }).getByRole('link', { name: 'Plan admin' })).toBeVisible();
+  await expect(gear).toHaveCount(1);
+  await page.screenshot({ path: `test-results/screens/${test.info().project.name}-admin-gear-plan-live.png` });
+  await setPlanView('live');
+  await page.clock.setFixedTime(new Date('2026-12-21T12:00:00-08:00'));
+  await page.goto('/');
+  await expect(page.getByRole('region', { name: 'The weekend' }).getByRole('link', { name: 'Plan admin' })).toBeVisible();
+  await expect(gear).toHaveCount(1);
 });
 
 test('10 wrong tries at /join lock the organizer, but not the re-prompt on their own phone', async ({

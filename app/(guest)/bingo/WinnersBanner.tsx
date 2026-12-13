@@ -2,12 +2,14 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+import { AdminLink } from '@/components/AdminLink';
 import { SoonCard } from '@/components/SoonCard';
 import { useToast } from '@/components/Toast';
 import { teaser } from '@/content/bingo-tiles';
 import type { BingoMode } from '@/lib/bingo';
 import type { BingoProgress, BingoWinner } from '@/lib/bingo-card';
 import { ordinal } from '@/lib/ordinal';
+import type { OrganizerPage } from '@/lib/organizer';
 import { usePolled } from '@/lib/poll';
 
 // What the Bingo tab polls: /api/bingo. While bingo is hidden the lists are empty.
@@ -27,12 +29,15 @@ export function useBingoLive(initial: BingoLive): BingoLive {
 }
 
 // The big title. The badge shows while one tap would finish a line.
-export function BingoTitle({ oneAway = false }: { oneAway?: boolean }) {
+export function BingoTitle({ oneAway = false, admin }: { oneAway?: boolean; admin?: OrganizerPage }) {
   return (
     <div className="flex items-end justify-between gap-3">
       <div className="flex flex-col gap-0.5">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-highlight">Dinner · Fogo de Chao</p>
-        <h2 className="text-[52px] leading-[0.9] font-black font-stretch-condensed uppercase">Bingo</h2>
+        <div className="flex items-center gap-1.5">
+          <h2 className="text-[52px] leading-[0.9] font-black font-stretch-condensed uppercase">Bingo</h2>
+          <AdminLink page={admin} />
+        </div>
       </div>
       {oneAway && (
         <span className="mb-1.5 rounded-full bg-highlight px-3 py-[7px] text-xs font-extrabold text-on-highlight shadow-[0_0_24px_color-mix(in_srgb,var(--color-highlight)_55%,transparent)]">
@@ -152,11 +157,11 @@ export function useWinToasts(winners: BingoWinner[], blackout: string | null, me
 }
 
 // Before Dorian opens bingo: no card, no winners, no "Who is close", so nobody starts early.
-export function BingoClosed() {
+export function BingoClosed({ admin }: { admin?: OrganizerPage }) {
   useBingoLive(HIDDEN);
   return (
     <>
-      <BingoTitle />
+      <BingoTitle admin={admin} />
       <SoonCard title="Bingo opens at Friday dinner." hint={teaser} />
     </>
   );

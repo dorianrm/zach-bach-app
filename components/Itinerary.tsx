@@ -3,6 +3,8 @@
 import { days, type Card, type Day } from '@/content/itinerary';
 import { cardStatuses } from '@/lib/itinerary';
 import { useNow } from '@/lib/now';
+import type { OrganizerPage } from '@/lib/organizer';
+import { AdminLink } from './AdminLink';
 import { EventCard } from './EventCard';
 
 // The timeline dot beside each card: filled for a set time, hollow for TBD, glowing for the
@@ -13,7 +15,8 @@ function dotClass(card: Card) {
   return 'size-3.5 -left-[28px] top-[23px] bg-highlight shadow-[0_0_0_4px_var(--color-bg)]';
 }
 
-export function Itinerary({ cards }: { cards: Card[] }) {
+// `admin`: the organizer's gear to Plan admin, beside the first day's name.
+export function Itinerary({ cards, admin }: { cards: Card[]; admin?: OrganizerPage }) {
   // The one card to go to: the one happening now, else the next one. None after the weekend.
   // `now` is null on the server, so the mark appears once the page script runs.
   const now = useNow();
@@ -25,14 +28,17 @@ export function Itinerary({ cards }: { cards: Card[] }) {
     .map((day) => ({ day, items: cards.map((card, index) => ({ card, index })).filter((c) => c.card.day === day) }))
     .filter((g) => g.items.length > 0);
 
-  return groups.map(({ day, items }) => {
+  return groups.map(({ day, items }, i) => {
     // 'Friday, Dec 18': the weekday big, the date small. The label keeps the heading reading
     // "Friday, Dec 18" (flex spacing would read it as "Friday , Dec 18").
     const [weekday, date] = days[day].split(', ');
     return (
       <section key={day} className="flex flex-col gap-3">
         <h2 aria-label={days[day]} className="flex items-baseline justify-between gap-3">
-          <span className="text-[34px] leading-[0.9] font-bold font-stretch-condensed uppercase text-text">{weekday}</span>
+          <span className="flex items-center gap-1.5">
+            <span className="text-[34px] leading-[0.9] font-bold font-stretch-condensed uppercase text-text">{weekday}</span>
+            {i === 0 && <AdminLink page={admin} />}
+          </span>
           <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{date}</span>
         </h2>
         <ol className="ml-2 flex flex-col gap-2.5 border-l-2 border-line pl-[18px]">

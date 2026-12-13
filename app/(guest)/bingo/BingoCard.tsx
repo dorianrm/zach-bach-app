@@ -5,6 +5,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Confetti, confettiPieces, type ConfettiPiece } from '@/components/Confetti';
 import { bestLine, finishedLines, finishingSquares, hasBlackout } from '@/lib/bingo-lines';
 import { ordinal } from '@/lib/ordinal';
+import type { OrganizerPage } from '@/lib/organizer';
 import { setMark } from './actions';
 import { BingoTitle, Podium, useBingoLive, useWinToasts, WhoIsClose, type BingoLive } from './WinnersBanner';
 
@@ -14,6 +15,7 @@ type Props = {
   initialMarks: boolean[];
   initialLine: boolean;
   initial: BingoLive;
+  admin?: OrganizerPage; // The organizer's shortcut to Bingo admin, beside the title.
 };
 
 // A dauber stamp is a slight oval that leans a little, each square its own way. Fixed per position, so it never
@@ -21,7 +23,7 @@ type Props = {
 const lean = (position: number) => ((position * 37) % 30) - 15;
 
 // `squares` holds tile text by position, null for the free center.
-export function BingoCard({ name, squares, initialMarks, initialLine, initial }: Props) {
+export function BingoCard({ name, squares, initialMarks, initialLine, initial, admin }: Props) {
   const [marks, setMarks] = useState(initialMarks);
   const [line, setLine] = useState(initialLine);
   // A reload from the server (router.refresh() below) brings new marks: they replace the card.
@@ -96,7 +98,7 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial }:
   return (
     <>
       {burst && <Confetti pieces={burst} onDone={endBurst} />}
-      <BingoTitle oneAway={near.size > 0} />
+      <BingoTitle oneAway={near.size > 0} admin={admin} />
       {/* Above the card, so the tab bar never covers it. */}
       {locked && (
         <p role="status" className="rounded-xl bg-card p-[18px] text-[15px] font-semibold text-text">

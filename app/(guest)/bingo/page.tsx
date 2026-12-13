@@ -4,6 +4,7 @@ import { ToastProvider } from '@/components/Toast';
 import { bingoTiles, zachTiles } from '@/content/bingo-tiles';
 import { requireGuest } from '@/lib/auth';
 import { cardSquares, hasLine } from '@/lib/bingo';
+import { adminPageFor } from '@/lib/organizer';
 import { bingoMode, cardFor, loadBingoBlackout, loadBingoProgress, loadBingoWinners } from '@/lib/bingo-card';
 import { BingoCard } from './BingoCard';
 import { BingoClosed, BingoTitle } from './WinnersBanner';
@@ -33,7 +34,8 @@ export default function BingoPage() {
 async function BingoContent() {
   const [me, mode] = await Promise.all([requireGuest('/bingo'), bingoMode()]);
   // Before Dorian opens bingo: no card is made, so no one sees their tiles early.
-  if (mode === 'hidden') return <BingoClosed />;
+  const admin = adminPageFor('bingo', me.isAdmin);
+  if (mode === 'hidden') return <BingoClosed admin={admin} />;
   // All at once. On a first visit the card is new, so "Who is close" is read again after it,
   // and the new player counts right away.
   const [{ card, created }, winners, firstProgress, blackout] = await Promise.all([
@@ -50,6 +52,7 @@ async function BingoContent() {
       initialMarks={card.marks}
       initialLine={hasLine(card.marks)}
       initial={{ mode, winners, progress, blackout }}
+      admin={admin}
     />
   );
 }

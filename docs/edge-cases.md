@@ -69,6 +69,7 @@ A running list of edge cases found while building, and how each one is covered. 
 |---|---|---|
 | Guest opens `/admin` or any page in `lib/organizer.ts` | "This page is for the organizer only." or sent back to `/admin` | E2E |
 | Organizer section on Me | Shows only for Dorian, one link per admin page | E2E |
+| Admin gear on Plan, Bingo, Crawl and Photos | Dorian sees a gear beside the page title to that tab's admin page. Plan: beside Friday, on the Now card while live, on "The weekend" when no event is left. Guests see none. | E2E |
 | Admin window ended, Dorian opens an organizer page | PIN prompt, then back to that page | E2E |
 | Dorian on `/join` | Same label ("Your PIN") and messages as any guest | E2E |
 | Wrong admin PIN at `/join` | "Wrong PIN." | E2E |
