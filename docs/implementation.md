@@ -129,6 +129,7 @@ Palette "Dusk", picked Nov 29 after trying it on a preview, from the directions 
 - **Dark theme for night use, on the lighter side.** Deep indigo, not black. Bright text and vivid accents so nothing is hard to read in a bar.
 - **Header:** deep indigo with a strong violet and blue glow that drifts slowly. The full header (title, dates, countdown) is on Plan and the gate only. Every other page gets a compact header, so content starts higher.
 - **Two accents, two jobs.** Cobalt is for things you tap (links, map addresses, the active tab). Yellow is for what matters now: times, "Now", your team's score, marked bingo squares. Primary buttons are a blue-to-violet gradient with white text (`bg-primary text-hero-text`). Section labels stay quiet in muted lavender-gray.
+- **Crawl points pills.** On Crawl, a pill's color says how a challenge scores: cobalt `3·2·1` for team vs team, yellow `+1` for open points, red `1st +3` for first-to bounties. Only the pills carry these colors. Section titles stay muted, icons that do nothing on tap stay muted, and map buttons on a hero card are soft white (`bg-hero-text/15`), like Plan's Directions. Mid-crawl, the stop card, Team vs team and Open points here form one block (12 px gaps inside, the page's 32 px around it), so a stop reads as one unit.
 - **Raised cards.** Rounder corners (20px), a thin outline, a faint top light and a soft violet shadow, so cards separate from the page.
 - **Plan has two states.** Before the weekend: countdown tiles, Add to calendar, and the full itinerary as a timeline (big day headings, a dot per event). From the first start to the last end, by the phone's clock: a live view with a big Now card (or Next up between events), Up next, the guest's tiles (team, bingo, latest photo), a short weekend timeline, and the full plan one tap away. After the weekend it goes back to the itinerary. On Plan admin (`/admin/plan`), Dorian can force either view (Live, Itinerary) or leave it on Auto (`settings.plan_view`, no row means Auto). Plan admin also edits each event's start, end, place and address (`settings.itinerary_edits`, keyed by card tag, on top of `content/itinerary.ts`). Plan, the live window, the live dot, the calendar file and the photo tag guess all follow. Reset puts back the content's values.
 - **Mature, lightly themed.** Airsoft is the "Final round." Teams are "teams." No game UI chrome, no "OBJ" or "Operation" language.
@@ -158,7 +159,7 @@ Defined once in `app/globals.css` with a Tailwind `@theme` block. Pages use toke
 | `--color-primary-to` | `#7b45e0` | Primary button gradient, end (white text on both passes 4.5:1) |
 | `--color-highlight` | `#ffd84d` | Times, "Now", your team's score, marked bingo squares, toasts |
 | `--color-on-highlight` | `#14161a` | Text on yellow |
-| `--color-live` | `#ff6b6b` | The LIVE badge on Plan during the weekend |
+| `--color-live` | `#ff6b6b` | The LIVE badge on Plan during the weekend, live dots on Crawl, first-to bounty pills |
 
 `--radius-xl` is 20px, so every `rounded-xl` card and photo thumbnail matches. All text pairs pass 4.5:1 contrast.
 

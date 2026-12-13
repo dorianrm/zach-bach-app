@@ -2,10 +2,12 @@
 
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { Banner } from '@/components/Banner';
+import { PinIcon } from '@/components/PinIcon';
 import { SoonCard } from '@/components/SoonCard';
 import type { PointsRule, Rules } from '@/content/crawl';
 import type { ChallengeView, CrawlState, StopView } from '@/lib/crawl';
 import { mapUrl } from '@/lib/itinerary';
+import { ordinal } from '@/lib/ordinal';
 import { useNow } from '@/lib/now';
 import { usePolled } from '@/lib/poll';
 import { feed, maxPoints, pointsFor, raceRows, scorers, ticker, type FeedLine, type RaceRow, type Ticker } from '@/lib/race';
@@ -69,12 +71,14 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours }: Props) {
 
       {standings}
 
+      {/* One block per stop: tighter gaps inside, the page's gap around it, so the stop's
+          challenges read as part of the stop. */}
       {current && (
-        <>
+        <section aria-label={`Stop ${state.stops.length}`} className="flex flex-col gap-3">
           <CurrentStop stop={current} number={state.stops.length} />
           <TeamVsTeam challenges={current.challenges.filter((c) => c.kind === 'placement')} ctx={ctx} />
           <OpenPoints challenges={current.challenges.filter((c) => c.kind !== 'placement')} ctx={ctx} />
-        </>
+        </section>
       )}
 
       {state.anytime.length > 0 && <Bounties challenges={state.anytime} ctx={ctx} />}
@@ -168,8 +172,7 @@ function Route({ stops, final }: { stops: StopView[]; final: boolean }) {
 }
 
 // Card titles, quiet like Bingo's.
-const LABEL_BASE = 'text-[11px] font-bold uppercase tracking-[0.14em]';
-const LABEL = `${LABEL_BASE} text-muted`;
+const LABEL = 'text-[11px] font-semibold uppercase tracking-[0.14em] text-muted';
 
 // "Orange Team" fits the bar row as "Orange".
 const short = (name: string) => name.replace(/ Team$/, '');
@@ -184,7 +187,7 @@ function YourTeam({ team }: { team: Standing }) {
       className="flex flex-col gap-2.5 rounded-[20px] bg-hero p-4"
       style={{ boxShadow: `0 0 0 2px ${team.color}, 0 0 24px color-mix(in srgb, ${team.color} 35%, transparent)` }}
     >
-      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-highlight">You are on</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-highlight">You are on</p>
       <h2 className="text-[44px] leading-[0.95] font-black font-stretch-condensed uppercase" style={{ color: team.color }}>
         {team.name}
       </h2>
@@ -383,15 +386,6 @@ function TeamList({ rows, myTeamId }: { rows: Standing[]; myTeamId: string | nul
   );
 }
 
-function PinIcon() {
-  return (
-    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
-      <circle cx="12" cy="10" r="2.5" />
-    </svg>
-  );
-}
-
 // The stop the group is at: its name, what it is about, the most points on offer and a map.
 function CurrentStop({ stop, number }: { stop: StopView; number: number }) {
   return (
@@ -400,7 +394,7 @@ function CurrentStop({ stop, number }: { stop: StopView; number: number }) {
       className="flex flex-col gap-1.5 rounded-[20px] bg-hero px-4 py-3.5 shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-highlight)_50%,transparent),0_0_22px_color-mix(in_srgb,var(--color-highlight)_28%,transparent)]"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-highlight">Now · Stop {number}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-highlight">Now · Stop {number}</p>
         <p className="font-mono text-[11px] text-hero-muted">Up to {maxPoints(stop.challenges)} pts</p>
       </div>
       {/* The map button sits beside the name, so the card stays short. Its label is the address. */}
@@ -414,21 +408,21 @@ function CurrentStop({ stop, number }: { stop: StopView; number: number }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={stop.address}
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-highlight text-on-highlight"
+          // Soft white like Plan's Directions button: yellow is for what matters now, not for taps.
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-hero-text/15 text-hero-text"
         >
-          <PinIcon />
+          <PinIcon className="size-5" />
         </a>
       </div>
     </section>
   );
 }
 
-// A section title in the color of its points pill, with a small square of that color.
-function SectionTitle({ id, title, tone, square, hint }: { id: string; title: string; tone: string; square: string; hint: string }) {
+// A section title, quiet like the card labels. The points pills carry the color.
+function SectionTitle({ id, title, hint }: { id: string; title: string; hint: string }) {
   return (
     <div className="-mb-1 flex items-baseline justify-between gap-3 pt-1.5">
-      <h2 id={id} className={`flex shrink-0 items-center gap-2 text-[13px] font-bold whitespace-nowrap uppercase tracking-[0.12em] ${tone}`}>
-        <span aria-hidden="true" className={`size-2.5 rounded-[2px] ${square}`} />
+      <h2 id={id} className={`shrink-0 whitespace-nowrap ${LABEL}`}>
         {title}
       </h2>
       <p className="min-w-0 truncate font-mono text-[11px] text-muted">{hint}</p>
@@ -436,21 +430,22 @@ function SectionTitle({ id, title, tone, square, hint }: { id: string; title: st
   );
 }
 
-const ordinal = (points: number) => ['3rd', '2nd', '1st'][points - 1] ?? `+${points}`;
+// A placement's points as the place: 3 is 1st, 1 is 3rd. Other points show as "+N".
+const place = (points: number) => (points >= 1 && points <= 3 ? ordinal(4 - points) : `+${points}`);
 
 // Head-to-head games, one card each. Once Dorian places the teams, the card lists 1st to 3rd.
 function TeamVsTeam({ challenges, ctx }: { challenges: ChallengeView[]; ctx: Ctx }) {
   if (challenges.length === 0) return null;
   return (
     <>
-      <SectionTitle id="team-vs-team" title="Team vs team" tone="text-link" square="bg-link" hint="1st 3 · 2nd 2 · 3rd 1" />
+      <SectionTitle id="team-vs-team" title="Team vs team" hint="1st 3 · 2nd 2 · 3rd 1" />
       <ul aria-labelledby="team-vs-team" className="flex flex-col gap-3">
         {challenges.map((c) => {
           const placed = scorers(ctx.standings, c.id);
           return (
             <li key={c.id} className={`flex flex-col gap-2.5 rounded-xl bg-card px-4 py-3.5 ${placed.length > 0 ? 'opacity-90' : ''}`}>
               <div className="flex items-center gap-3.5">
-                <span aria-hidden="true" className={`flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-line ${placed.length > 0 ? 'text-muted' : 'text-link'}`}>
+                <span aria-hidden="true" className={`flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-line text-muted`}>
                   <Icon name="trophy" size={22} />
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
@@ -462,11 +457,11 @@ function TeamVsTeam({ challenges, ctx }: { challenges: ChallengeView[]; ctx: Ctx
                     {placed.map((p, i) => (
                       <li
                         key={p.id}
-                        aria-label={`${ordinal(p.points)} ${p.name}`}
+                        aria-label={`${place(p.points)} ${p.name}`}
                         className={`flex items-center gap-[5px] ${p.id === ctx.mine?.id ? 'text-highlight' : i === 0 ? 'text-text' : 'text-muted'}`}
                       >
                         <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: p.color }} />
-                        {ordinal(p.points)}
+                        {place(p.points)}
                       </li>
                     ))}
                   </ol>
@@ -564,7 +559,7 @@ function OpenPoints({ challenges, ctx }: { challenges: ChallengeView[]; ctx: Ctx
   if (challenges.length === 0) return null;
   return (
     <>
-      <SectionTitle id="open-points" title="Open points here" tone="text-highlight" square="bg-highlight" hint="Any time at this stop" />
+      <SectionTitle id="open-points" title="Open points here" hint="Any time at this stop" />
       <ul aria-labelledby="open-points" className="flex flex-col overflow-hidden rounded-xl bg-card px-4">
         {challenges.map((c) => (
           <OpenRow key={c.id} c={c} ctx={ctx} />
@@ -589,7 +584,7 @@ function OpenRow({ c, ctx }: { c: ChallengeView; ctx: Ctx }) {
           ✓
         </span>
       ) : (
-        <span aria-hidden="true" className="mx-0.5 shrink-0 text-link">
+        <span aria-hidden="true" className="mx-0.5 shrink-0 text-muted">
           <Icon name={iconFor(c)} size={20} />
         </span>
       )}
@@ -634,7 +629,7 @@ function Bounties({ challenges, ctx }: { challenges: ChallengeView[]; ctx: Ctx }
   return (
     <section className="flex flex-col gap-2.5 rounded-xl bg-card px-4 py-3.5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className={`${LABEL_BASE} text-live`}>All night bounties</h2>
+        <h2 className={LABEL}>All night bounties</h2>
         <p className="text-[11px] text-muted">First team only</p>
       </div>
       <ul aria-label="All night" className="flex flex-col gap-2.5">
@@ -672,16 +667,17 @@ function Bounties({ challenges, ctx }: { challenges: ChallengeView[]; ctx: Ctx }
   );
 }
 
-// One row of the folded reference card. Closed by default, so the page stays short.
+// One row of the folded reference card. Closed by default, so the page stays short. Link blue
+// with a ⌄, like Plan's "See the full plan".
 function Fold({ title, meta, children }: { title: string; meta?: ReactNode; children: ReactNode }) {
   return (
     <details className="group border-b border-line last:border-b-0 [&_summary::-webkit-details-marker]:hidden">
       <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3">
-        <span className="text-[15px] font-semibold text-text">{title}</span>
+        <span className="text-[15px] font-semibold text-link">{title}</span>
         <span className="flex items-center gap-2 text-xs text-muted">
           {meta}
-          <span aria-hidden="true" className="text-sm transition-transform group-open:rotate-90">
-            ▸
+          <span aria-hidden="true" className="transition-transform group-open:rotate-180">
+            ⌄
           </span>
         </span>
       </summary>

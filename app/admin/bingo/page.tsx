@@ -7,6 +7,7 @@ import { requireAdmin } from '@/lib/auth';
 import { bingoTiles, zachTiles } from '@/content/bingo-tiles';
 import { cardSquares, TILE_COUNT, type BingoMode } from '@/lib/bingo';
 import { finishedLines } from '@/lib/bingo-lines';
+import { ordinal } from '@/lib/ordinal';
 import { bingoMode, loadBingoBoard, type BoardRow, type Card } from '@/lib/bingo-card';
 import {
   changeBingoPlace,
@@ -19,8 +20,6 @@ import {
 } from './actions';
 import { ConfirmAction } from './ConfirmAction';
 import { PlacePicker } from './PlacePicker';
-
-const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1];
 
 // The guest's first finished line, outlined on the card so Dorian finds it at a glance.
 const lineToCheck = (marks: boolean[]) => finishedLines(marks)[0] ?? [];

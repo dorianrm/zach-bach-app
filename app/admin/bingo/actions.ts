@@ -6,6 +6,7 @@ import { BINGO_MODES, emptyMarks, hasBlackout, hasLine, type BingoMode } from '@
 import { getOrCreateCard } from '@/lib/bingo-card';
 import { crawlFinal, FINAL_ERROR } from '@/lib/crawl';
 import { db } from '@/lib/db';
+import { ordinal } from '@/lib/ordinal';
 import { BINGO_TAG, CRAWL_TAG } from '@/lib/poll-cache';
 
 // What the admin page says after a tap, so Dorian sees the result without scrolling.
@@ -96,8 +97,6 @@ export async function rejectBingoLine(_prev: AdminResult, form: FormData): Promi
   if (cleared.data.length === 0) return done(`${card.name} already has a place. Use Change place instead.`);
   return done(`Cleared ${card.name}'s card. Not a bingo.`);
 }
-
-const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1];
 
 // After Dorian checked the full card at the table: gives the one blackout and +3 for the
 // guest's team. A line winner can win it too. The card is checked again here, in case the

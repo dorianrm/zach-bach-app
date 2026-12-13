@@ -7,9 +7,8 @@ import { useToast } from '@/components/Toast';
 import { teaser } from '@/content/bingo-tiles';
 import type { BingoMode } from '@/lib/bingo';
 import type { BingoProgress, BingoWinner } from '@/lib/bingo-card';
+import { ordinal } from '@/lib/ordinal';
 import { usePolled } from '@/lib/poll';
-
-export const ordinal = (place: number) => ['1st', '2nd', '3rd'][place - 1];
 
 // What the Bingo tab polls: /api/bingo. While bingo is hidden the lists are empty.
 export type BingoLive = { mode: BingoMode; winners: BingoWinner[]; progress: BingoProgress[]; blackout: string | null };
@@ -59,7 +58,7 @@ export function WhoIsClose({ progress, me }: { progress: BingoProgress[]; me: Bi
   const rows = [{ ...me, you: true }, ...others];
   return (
     <section className="mx-1.5 flex flex-col rounded-xl bg-card px-4 py-3.5">
-      <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Who is close</h3>
+      <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Who is close</h3>
       <ol aria-label="Who is close">
         {rows.map((p) => {
           const you = 'you' in p;

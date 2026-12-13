@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { Card } from '@/content/itinerary';
 import { mapUrl } from '@/lib/itinerary';
 import { formatClock } from '@/lib/time';
+import { PinIcon } from './PinIcon';
 import { Tag } from './Tag';
 
 // `mark`: the one card to go to. 'now' while it happens, else 'next' for the next one.
@@ -12,7 +13,6 @@ const icon = (path: ReactNode) => (
     {path}
   </svg>
 );
-const pin = icon(<><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>);
 const clock = icon(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>);
 const bag = icon(<><path d="M5 8h14l-1 12H6z" /><path d="M9 8a3 3 0 0 1 6 0" /></>);
 
@@ -47,7 +47,7 @@ function Place({ card }: { card: Card }) {
   if (!card.address) return <p className="text-sm text-body">{text}</p>;
   return (
     <a href={mapUrl(card.address)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-link">
-      {pin}
+      <PinIcon className="size-3.5 shrink-0" />
       {text}
     </a>
   );

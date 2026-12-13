@@ -1,7 +1,7 @@
 import Link from 'next/link';
+import { ordinal } from '@/lib/ordinal';
 import type { Tonight } from '@/lib/tonight';
 
-const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
 const RING = 2 * Math.PI * 32; // Circumference of the bingo ring.
 
 const card = 'rounded-xl bg-card p-4 text-text no-underline';

@@ -4,8 +4,9 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Confetti, confettiPieces, type ConfettiPiece } from '@/components/Confetti';
 import { bestLine, finishedLines, finishingSquares, hasBlackout } from '@/lib/bingo-lines';
+import { ordinal } from '@/lib/ordinal';
 import { setMark } from './actions';
-import { BingoTitle, ordinal, Podium, useBingoLive, useWinToasts, WhoIsClose, type BingoLive } from './WinnersBanner';
+import { BingoTitle, Podium, useBingoLive, useWinToasts, WhoIsClose, type BingoLive } from './WinnersBanner';
 
 type Props = {
   name: string;
