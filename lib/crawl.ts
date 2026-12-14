@@ -24,6 +24,7 @@ export type StopView = {
   address: string;
   note: string | null;
   revealed: boolean;
+  revealedAt: string | null; // For the recap: points with no stop count toward the stop current then.
   skipped: boolean;
   challenges: ChallengeView[];
 };
@@ -103,6 +104,7 @@ export async function loadRoute(): Promise<{ stops: StopView[]; anytime: Challen
       address: s.address,
       note: s.note,
       revealed: s.revealed_at !== null,
+      revealedAt: s.revealed_at,
       skipped: s.skipped,
       challenges: (challenges.data ?? []).filter((c) => c.stop_id === s.id).map(view),
     })),

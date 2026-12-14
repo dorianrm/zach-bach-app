@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { AdminLink } from '@/components/AdminLink';
-import { Banner } from '@/components/Banner';
 import { PinIcon } from '@/components/PinIcon';
 import { SoonCard } from '@/components/SoonCard';
 import type { PointsRule, Rules } from '@/content/crawl';
@@ -15,6 +14,7 @@ import { usePolled } from '@/lib/poll';
 import { feed, maxPoints, pointsFor, raceRows, scorers, ticker, type FeedLine, type RaceRow, type Ticker } from '@/lib/race';
 import type { Standing } from '@/lib/scores';
 import { ago } from '@/lib/time';
+import { Recap } from './Recap';
 
 type Props = {
   initial: CrawlState;
@@ -59,24 +59,28 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
     );
   }
 
-  // After the final there is no current stop: every stop is a past one.
-  const current = final ? undefined : state.stops.at(-1);
-  const past = final ? state.stops : state.stops.slice(0, -1);
-  const winner = final ? state.standings[0] : undefined;
-  const ctx: Ctx = { standings: state.standings, mine, final };
+  // After Locked: the recap, then every point, newest first.
+  if (final) {
+    const n = state.stops.length;
+    return (
+      <>
+        <Title progress={`Final · ${n} ${n === 1 ? 'stop' : 'stops'}`} admin={admin} />
+        <Recap standings={state.standings} stops={state.stops} anytime={state.anytime} myTeamId={myTeamId} />
+        <Feed lines={feed(state.standings)} final />
+      </>
+    );
+  }
+
+  const current = state.stops.at(-1);
+  const past = state.stops.slice(0, -1);
+  const ctx: Ctx = { standings: state.standings, mine };
 
   return (
     <>
       <section className="flex flex-col gap-3.5">
-        <Title progress={final ? 'Final' : `Stop ${state.stops.length}`} admin={admin} />
-        <Route stops={state.stops} final={final} />
+        <Title progress={`Stop ${state.stops.length}`} admin={admin} />
+        <Route stops={state.stops} />
       </section>
-
-      {winner && (
-        <Banner>
-          Final: {winner.name} wins with {winner.total} points!
-        </Banner>
-      )}
 
       {standings}
 
@@ -92,7 +96,7 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
 
       {state.anytime.length > 0 && <Bounties challenges={state.anytime} ctx={ctx} />}
 
-      <Feed lines={feed(state.standings)} final={final} />
+      <Feed lines={feed(state.standings)} final={false} />
 
       {/* Reference, folded away: who is on which team, what happened earlier, the rules. */}
       <div className="flex flex-col rounded-xl bg-card px-4">
@@ -114,9 +118,9 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
   );
 }
 
-// What every challenge row needs: the scores, the guest's own team (none for a guest with no
-// team) and whether the crawl is over.
-type Ctx = { standings: Standing[]; mine: Standing | undefined; final: boolean };
+// What every challenge row needs: the scores and the guest's own team (none for a guest with
+// no team).
+type Ctx = { standings: Standing[]; mine: Standing | undefined };
 
 function Title({ progress, admin }: { progress?: string; admin?: OrganizerPage }) {
   return (
@@ -144,10 +148,10 @@ const dot: Record<StopStatus, string> = {
 
 // Revealed stops as dots on a line: done ones filled with their name, the current one
 // glowing, then one hollow "?" for the next. How many stops are left never reaches the phone,
-// so the route ends at "Next". After the final there is no current stop and no next one.
-function Route({ stops, final }: { stops: StopView[]; final: boolean }) {
+// so the route ends at "Next". After Locked the recap shows instead.
+function Route({ stops }: { stops: StopView[] }) {
   const points: { key: string; status: StopStatus; label: string; aria: string }[] = stops.map((s, i) => {
-    const here = i === stops.length - 1 && !final;
+    const here = i === stops.length - 1;
     return {
       key: s.id,
       status: here ? 'here' : 'done',
@@ -155,7 +159,7 @@ function Route({ stops, final }: { stops: StopView[]; final: boolean }) {
       aria: `Stop ${i + 1}: ${here ? 'you are here' : 'done'}`,
     };
   });
-  if (!final) points.push({ key: 'next', status: 'next', label: 'Next', aria: 'Next stop: not revealed yet' });
+  points.push({ key: 'next', status: 'next', label: 'Next', aria: 'Next stop: not revealed yet' });
 
   return (
     <ol aria-label="Route" className="grid justify-items-center" style={{ gridTemplateColumns: `repeat(${points.length}, minmax(0, 1fr))` }}>
@@ -478,7 +482,7 @@ function TeamVsTeam({ challenges, ctx }: { challenges: ChallengeView[]; ctx: Ctx
                     ))}
                   </ol>
                 ) : (
-                  <span className={`shrink-0 font-mono text-xs font-bold ${ctx.final ? 'text-muted' : 'text-highlight'}`}>{ctx.final ? 'Closed' : '3·2·1'}</span>
+                  <span className="shrink-0 font-mono text-xs font-bold text-highlight">3·2·1</span>
                 )}
               </div>
               {c.items && <Hunt id={c.id} items={c.items} color={ctx.mine?.color} />}
@@ -669,7 +673,7 @@ function Bounties({ challenges, ctx }: { challenges: ChallengeView[]; ctx: Ctx }
                   Scored
                 </span>
               ) : (
-                <span className="shrink-0 text-[11px] text-muted">{ctx.final ? 'Closed' : 'Open'}</span>
+                <span className="shrink-0 text-[11px] text-muted">Open</span>
               )}
             </li>
           );

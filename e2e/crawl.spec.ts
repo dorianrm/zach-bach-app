@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { teaser } from '../content/crawl';
-import { awardChallenge, challengeAwards, insertAward, resetCrawl, resetPins, revealStop, setTeamsRevealed, undoChallengeAwards } from './db';
+import { awardChallenge, challengeAwards, insertAward, resetCrawl, resetPins, revealStop, setCrawlFinal, setTeamsRevealed, undoChallengeAwards } from './db';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -208,12 +208,16 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   await expect(page.getByRole('button', { name: 'Give points' })).toHaveCount(0);
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-admin-final.png` });
 
-  await expect(guest.getByText('Final: Gray Team wins with 3 points!')).toBeVisible({ timeout: 8_000 });
-  // No stop is current after the final: every stop on the route is done, and there is no Next.
+  // Every phone switches to the recap: the winner first, no stop, no challenges left to do.
+  const winner = guest.getByRole('region', { name: 'Winner' });
+  await expect(winner).toContainText('Gray Team', { timeout: 8_000 });
+  await expect(winner).toContainText('won by 1');
   await expect(guest.getByRole('region', { name: 'Current stop' })).toHaveCount(0);
-  await expect(guest.getByRole('list', { name: 'Route' }).getByRole('listitem', { name: /done$/ })).toHaveCount(2);
-  // Points are locked, so a challenge nobody took says Closed, not Open.
-  await expect(guest.getByRole('list', { name: 'All night' }).getByRole('listitem').filter({ hasText: 'Team chant' })).toContainText('Closed');
+  await expect(guest.getByRole('list', { name: 'Route' })).toHaveCount(0);
+  await expect(guest.getByRole('list', { name: 'All night' })).toHaveCount(0);
+  // The guest's own team card starts open, with where its points came from.
+  const redCard = guest.getByRole('group', { name: 'Red Team: 2nd, 2 points, your team' });
+  await expect(redCard.getByRole('region', { name: '1. Test Stop A' })).toContainText('Photo with the bartender');
   await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-final.png` });
 
   // A final tapped too early can be reopened. Points stay.
@@ -221,7 +225,7 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   // The winner banner is a status too, so match the toast by its text.
   await expect(page.getByRole('status').filter({ hasText: 'Crawl reopened.' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Give points' })).toBeVisible();
-  await expect(guest.getByText('Final: Gray Team wins')).toHaveCount(0, { timeout: 8_000 });
+  await expect(guest.getByRole('region', { name: 'Winner' })).toHaveCount(0, { timeout: 8_000 });
   await expect(guest.getByRole('listitem', { name: /Gray Team: 3 points$/ })).toBeVisible();
   await guest.context().close();
 });
@@ -481,6 +485,69 @@ test('mid-crawl, the Crawl tab shows standings bars, the stop lists and what you
   await expect(pastA.getByRole('listitem').filter({ hasText: 'Photo with the bartender' })).toContainText('No points');
   await pastA.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-past.png` });
+});
+
+test('after Locked, the Crawl tab shows the recap: winner, race, numbers, awards and team cards', async ({ page }, testInfo) => {
+  await setTeamsRevealed(true);
+  // A bingo head start at dinner, then Red leads after Stop A and Gray takes Stop B.
+  await insertAward({ team_id: 'red', points: 3, source: 'bingo', note: 'Bingo 1st: Alex Weirth', created_at: '2026-12-18T03:00:00Z' });
+  await revealStop('stop-a');
+  await insertAward({ team_id: 'red', points: 3, source: 'placement', note: '1st: Darts', challenge_id: 'a-darts' });
+  await insertAward({ team_id: 'gray', points: 2, source: 'placement', note: '2nd: Darts', challenge_id: 'a-darts' });
+  await insertAward({ team_id: 'red', points: 2, source: 'challenge', note: 'Photo with the bartender', challenge_id: 'a-photo' });
+  // Award times come from the database clock and the reveal time from this one: a gap keeps
+  // the order clear.
+  await new Promise((r) => setTimeout(r, 1100));
+  await revealStop('stop-b');
+  await new Promise((r) => setTimeout(r, 1100));
+  await insertAward({ team_id: 'gray', points: 3, source: 'challenge', note: 'Best toast', challenge_id: 'b-toast' });
+  await awardChallenge('b-drink', 'gray', 3);
+  await awardChallenge('b-drink', 'red', 1);
+  // No stop of its own: it counts at Stop B, current when it was given.
+  await awardChallenge('any-first', 'gray');
+  await setCrawlFinal(true);
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/crawl');
+
+  await expect(page.getByText('Final · 2 stops')).toBeVisible();
+  const winner = page.getByRole('region', { name: 'Winner' });
+  await expect(winner.getByRole('heading', { name: 'Gray Team' })).toBeVisible();
+  await expect(winner).toContainText('11points · won by 2');
+  await expect(winner.getByRole('list', { name: 'Winning team' }).getByRole('listitem')).toHaveText(['Benjamin Burton', 'Chris Acosta', 'Zach Luis']);
+  // The podium puts 1st in the middle: 2nd on the left.
+  const podium = page.getByRole('region', { name: 'Final standings' }).getByRole('listitem');
+  await expect(podium.nth(0)).toHaveAccessibleName('2nd: Red Team, 9 points, your team');
+  await expect(podium.nth(1)).toHaveAccessibleName('1st: Gray Team, 11 points');
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-recap.png` });
+
+  await expect(page.getByRole('img', { name: /Points after each stop/ })).toBeVisible();
+  await expect(page.getByText('1 lead change. Gray took the lead for good at Test Stop B.')).toBeVisible();
+  const numbers = page.getByRole('region', { name: 'The night in numbers' });
+  await expect(numbers.getByRole('listitem')).toHaveText(['20points scored', '5challenges played', '4drink rounds done', '1head-to-head games']);
+
+  const awards = page.getByRole('region', { name: 'Awards' }).getByRole('listitem').filter({ has: page.getByRole('list', { name: 'Won by' }) });
+  await expect(awards).toHaveText([
+    /Head-to-head kings1 win of 1 gameRed/,
+    /Best stop\+9 at Test Stop BGray/,
+    /ComebackLast after Test Stop A, 1st at the endGray/,
+    /Thirstiest3 drink roundsGray/,
+    /Bounty hunters1 of 1 bountyGray/,
+  ]);
+  await page.getByRole('region', { name: 'Awards' }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-recap-awards.png` });
+
+  // The guest's own card is open: points by kind, then by where they came from.
+  const red = page.getByRole('group', { name: 'Red Team: 2nd, 9 points, your team' });
+  await expect(red.getByRole('list', { name: 'Points by kind' }).getByRole('listitem')).toHaveText(['■ Team vs team 3', '■ Open 3', '■ Bingo 3']);
+  await expect(red.getByRole('heading', { level: 3 })).toHaveText(['Bingo head start+3', '1. Test Stop A+5', '2. Test Stop B+1']);
+  await expect(red.getByRole('region', { name: '2. Test Stop B' })).toContainText('House drink· 1 of 3');
+  // Another team's card opens with a tap.
+  const gray = page.getByRole('group', { name: 'Gray Team: 1st, 11 points' });
+  await expect(gray.getByRole('region', { name: 'All night' })).toBeHidden();
+  await gray.getByText('Gray Team', { exact: true }).click();
+  await expect(gray.getByRole('region', { name: 'All night' })).toContainText('Stranger buys Zach a drinkBounty+3');
+  await gray.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-recap-teams.png` });
 });
 
 test('hunt ticks stay on the phone after a reload, and never reach the server', async ({ page }, testInfo) => {
