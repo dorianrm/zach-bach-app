@@ -19,7 +19,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Changed
 
-- **Admin:** on the Crawl Route tab, each stop card and the Anytime card fold and unfold when Dorian taps the header. They start open. (#63)
+- **Admin:** on the Crawl Route tab, each stop card and the Anytime card fold and unfold when Dorian taps the header. They start folded. (#63)
 - **Crawl:** the Crawl tab now looks like the other tabs. Section titles are quiet gray labels, the stop's map button is soft white like Plan's Directions, icons you cannot tap are gray, and the folded rows are link blue with a ⌄ like "See the full plan". The stop card, "Team vs team" and "Open points here" now sit closer together as one block. The points pills keep their colors. Card labels on Crawl and Bingo use the same weight as Plan's, and the map pin is the same icon on Plan and Crawl. (#57)
 - **Admin:** Crawl admin is redesigned as four tabs. Live has the Crawl switch, score tiles, the current stop with Reveal and Hide, points for the current stop and Anytime, and Undo. Route adds, edits, deletes and reorders stops and challenges (title, subtitle, type, how it scores, points, checklist). Teams moves players between teams and gives or takes points with a reason. Scores lists every revealed stop's points by challenge, to give or remove points after a stop is past. A re-seed keeps these edits. Migration `0019`. (#58)
 
