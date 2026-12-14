@@ -6,6 +6,12 @@ import { ChallengeForm, MoveButtons, StopForm, StopSwitch } from './RouteForms';
 
 const typeLabel = (c: ChallengeView) => STOP_CATEGORIES.find((s) => s.value === c.category)?.label;
 
+const Chevron = () => (
+  <svg aria-hidden viewBox="0 0 20 20" className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m5 8 5 5 5-5" />
+  </svg>
+);
+
 // Every stop in guest order, then the anytime challenges. Each can be edited from here, and
 // new stops and challenges added. Only hidden stops move, turn off or delete: revealed ones are
 // on every phone, and "Reveal next" follows this order. Off stops sit below every on stop.
@@ -42,42 +48,55 @@ export async function RouteTab() {
         return (
           <Fragment key={s.id}>
             {i === firstOff && <h3 className="pt-2 text-sm font-semibold text-muted">Off. Skipped when you reveal the next stop.</h3>}
-            <section aria-label={s.name} className={`flex flex-col gap-2 rounded-xl bg-card p-[18px] ${s.skipped ? 'opacity-70' : ''}`}>
-            <div className="flex items-center justify-between gap-3">
-              <span className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${s === current ? 'bg-highlight text-on-highlight' : 'bg-line text-body'}`}>
-                {s.skipped ? status : `${i + 1} · ${status}`}
-              </span>
-              {hidden && (
-                <div className="flex items-center gap-1.5">
-                  {!s.skipped && (
-                    <MoveButtons
-                      id={s.id}
-                      name={s.name}
-                      up={i > 0 && !route.stops[i - 1].revealed}
-                      down={i < onCount - 1}
-                    />
+            <section aria-label={s.name} className={`rounded-xl bg-card px-[18px] py-2 ${s.skipped ? 'opacity-70' : ''}`}>
+              <details open className="group flex flex-col">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${s === current ? 'bg-highlight text-on-highlight' : 'bg-line text-body'}`}>
+                    {s.skipped ? status : `${i + 1} · ${status}`}
+                  </span>
+                  <h4 className="min-w-0 flex-1 text-lg font-semibold text-text">{s.name}</h4>
+                  <Chevron />
+                </summary>
+                <div className="flex flex-col gap-2 pb-2.5">
+                  {hidden && (
+                    <div className="flex items-center justify-end gap-1.5">
+                      {!s.skipped && (
+                        <MoveButtons
+                          id={s.id}
+                          name={s.name}
+                          up={i > 0 && !route.stops[i - 1].revealed}
+                          down={i < onCount - 1}
+                        />
+                      )}
+                      <StopSwitch id={s.id} name={s.name} skipped={s.skipped} />
+                    </div>
                   )}
-                  <StopSwitch id={s.id} name={s.name} skipped={s.skipped} />
+                  <div>
+                    <p className="text-[13px] text-muted">{s.address}</p>
+                    {s.note && <p className="pt-1 text-sm text-body">{s.note}</p>}
+                  </div>
+                  <StopForm stop={s} />
+                  {challenges(s.challenges, s.id)}
+                  <ChallengeForm stopId={s.id} stops={picks} />
                 </div>
-              )}
-            </div>
-            <div>
-              <h4 className="text-lg font-semibold text-text">{s.name}</h4>
-              <p className="text-[13px] text-muted">{s.address}</p>
-              {s.note && <p className="pt-1 text-sm text-body">{s.note}</p>}
-            </div>
-            <StopForm stop={s} />
-            {challenges(s.challenges, s.id)}
-            <ChallengeForm stopId={s.id} stops={picks} />
+              </details>
             </section>
           </Fragment>
         );
       })}
       <StopForm />
-      <section aria-label="Anytime" className="flex flex-col gap-2 rounded-xl bg-card p-[18px]">
-        <span className="self-start rounded-full bg-line px-2 py-0.5 font-mono text-[11px] font-bold text-body">Anytime · all night</span>
-        {challenges(route.anytime, null)}
-        <ChallengeForm stopId={null} stops={picks} />
+      <section aria-label="Anytime" className="rounded-xl bg-card px-[18px] py-2">
+        <details open className="group flex flex-col">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+            <span className="shrink-0 rounded-full bg-line px-2 py-0.5 font-mono text-[11px] font-bold text-body">Anytime · all night</span>
+            <span className="flex-1" />
+            <Chevron />
+          </summary>
+          <div className="flex flex-col gap-2 pb-2.5">
+            {challenges(route.anytime, null)}
+            <ChallengeForm stopId={null} stops={picks} />
+          </div>
+        </details>
       </section>
     </AdminGroup>
   );
