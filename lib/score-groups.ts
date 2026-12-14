@@ -11,57 +11,65 @@ export type AwardRow = {
   created_at: string;
 };
 
-// One award Dorian can remove: `id` is one of its rows (the undo handle), `lines` say what it gave.
-export type ScoreEntry = { id: string; lines: string[] };
+// One award Dorian can remove. `id` is one of its rows (the undo handle). `teamId` is the team
+// it is about (a placement's winner). `label` is its challenge's title, if it is on the route.
+// `group` says which filter shows it: the challenge's stop id or 'anytime', else 'bonus' or 'deleted'.
+export type FeedEntry = { id: string; teamId: string; title: string; label: string | null; group: string; at: string };
 
-export type ScoreGroups = {
-  // Per challenge id still on the route, oldest first.
-  byChallenge: Record<string, ScoreEntry[]>;
-  // Bonus and take-away rows, oldest first.
-  bonus: ScoreEntry[];
-  // Points from challenges that were deleted from the route, oldest first.
-  orphaned: ScoreEntry[];
+export type ScoreFeed = {
+  // Newest first, so the last thing given, the one most likely wrong, is at the top.
+  entries: FeedEntry[];
   // Bingo and blackout points per team id. Guests earn them, so Scores only shows the total.
   bingo: Record<string, number>;
 };
 
+// Where each challenge on the route lives: its title and its stop id, or 'anytime'.
+export type ChallengeHome = Record<string, { title: string; group: string }>;
+
 const PLACES = ['1st', '2nd', '3rd'];
 const signed = (n: number) => `${n >= 0 ? '+' : ''}${n}`;
 
-// Sorts the live awards into what the Scores tab shows. A placement is up to three rows
-// written in one insert (same challenge, same created_at), so it is one entry.
-export function scoreGroups(rows: AwardRow[], teamNames: Record<string, string>, challengeIds: Set<string>): ScoreGroups {
-  const out: ScoreGroups = { byChallenge: {}, bonus: [], orphaned: [], bingo: {} };
+// Turns the live awards into the Scores list. A placement is up to three rows written in one
+// insert (same challenge, same created_at), so it is one entry.
+export function scoreFeed(rows: AwardRow[], teamNames: Record<string, string>, home: ChallengeHome): ScoreFeed {
+  const out: ScoreFeed = { entries: [], bingo: {} };
   const name = (id: string) => teamNames[id] ?? 'Unknown team';
+  // Oldest first while building, so a placement's rows come in finishing order (best first).
   const sorted = [...rows].sort((a, b) => a.created_at.localeCompare(b.created_at) || b.points - a.points);
-  const placements = new Map<string, ScoreEntry>();
+  const placements = new Map<string, FeedEntry>();
 
   for (const r of sorted) {
     if (r.source === 'bingo' || r.source === 'blackout') {
       out.bingo[r.team_id] = (out.bingo[r.team_id] ?? 0) + r.points;
       continue;
     }
+    const base = { id: r.id, teamId: r.team_id, at: r.created_at };
     if (r.source === 'bonus' || r.challenge_id === null) {
-      out.bonus.push({ id: r.id, lines: [awardText(r.points, name(r.team_id), awardLabel(r))] });
+      out.entries.push({ ...base, title: awardText(r.points, name(r.team_id), awardLabel(r)), label: null, group: 'bonus' });
       continue;
     }
-    const onRoute = challengeIds.has(r.challenge_id);
-    const list = onRoute ? (out.byChallenge[r.challenge_id] ??= []) : out.orphaned;
+    const c = home[r.challenge_id];
+    if (!c) {
+      out.entries.push({ ...base, title: awardText(r.points, name(r.team_id), awardLabel(r)), label: null, group: 'deleted' });
+      continue;
+    }
     if (r.source === 'placement') {
       const key = `${r.challenge_id}|${r.created_at}`;
       const entry = placements.get(key);
-      const line = onRoute ? `${PLACES[entry?.lines.length ?? 0]} ${name(r.team_id)} ${signed(r.points)}` : awardText(r.points, name(r.team_id), awardLabel(r));
+      const place = PLACES[entry ? entry.title.split(', ').length : 0];
+      const line = `${place} ${name(r.team_id)} ${signed(r.points)}`;
       // Any row of a placement works as its undo handle: the server finds the whole placement again.
       if (entry) {
-        entry.lines.push(line);
+        entry.title += `, ${line}`;
         continue;
       }
-      const fresh = { id: r.id, lines: [line] };
+      const fresh = { ...base, title: line, label: c.title, group: c.group };
       placements.set(key, fresh);
-      list.push(fresh);
+      out.entries.push(fresh);
       continue;
     }
-    list.push({ id: r.id, lines: [onRoute ? `${name(r.team_id)} ${signed(r.points)}` : awardText(r.points, name(r.team_id), awardLabel(r))] });
+    out.entries.push({ ...base, title: `${signed(r.points)} ${name(r.team_id)}`, label: c.title, group: c.group });
   }
+  out.entries.reverse();
   return out;
 }
