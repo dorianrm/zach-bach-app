@@ -1,6 +1,9 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { guestTeam, resetCrawl, resetPins, resetRouteAndTeams, revealStop, routeNow, setTeamsRevealed, teamAwards } from './db';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
+
+// Route cards start folded: tap the header to open one.
+const openCard = (card: Locator) => card.locator('summary').first().click();
 
 // Crawl admin's Teams, Route and Scores tabs. Each test may edit the route or the rosters, so
 // both go back to the fixtures before and after.
@@ -87,6 +90,7 @@ test('Route: Dorian adds a stop and a challenge, edits it, and deletes them', as
   await expect(backup.getByText('3 · Hidden')).toBeVisible();
 
   // New challenge on it: head to head, with a checklist.
+  await openCard(backup);
   await backup.getByText('+ Add challenge').click();
   const add = page.getByRole('form', { name: 'New challenge for Backup Bar' });
   await add.getByLabel('Title', { exact: true }).fill('Pinball');
@@ -110,6 +114,7 @@ test('Route: Dorian adds a stop and a challenge, edits it, and deletes them', as
   await submitAction(page, 'Save challenge');
   await expect(toast).toHaveText('Pinball saved.');
   const anytime = page.getByRole('region', { name: 'Anytime' });
+  await openCard(anytime);
   await expect(anytime.getByRole('listitem', { name: 'Pinball' }).getByText('First +4')).toBeVisible();
   await expect(backup.getByRole('listitem', { name: 'Pinball' })).toHaveCount(0);
 
@@ -134,6 +139,7 @@ test('Route: a stop turned off drops below the on stops, "Reveal next" skips it,
   await page.goto('/admin/crawl?tab=route');
   const toast = page.getByRole('status');
 
+  await openCard(page.getByRole('region', { name: 'Test Stop A' }));
   await submitAction(page, 'Turn Test Stop A off');
   await expect(toast).toHaveText('Test Stop A turned off.');
   await expect(page.locator('h4')).toHaveText(['Test Stop B', 'Test Stop A']);
@@ -149,6 +155,7 @@ test('Route: a stop turned off drops below the on stops, "Reveal next" skips it,
   // Revealed: no switch. Turn A back on, and it is next.
   await page.goto('/admin/crawl?tab=route');
   await expect(page.getByRole('button', { name: 'Turn Test Stop B off' })).toHaveCount(0);
+  await openCard(page.getByRole('region', { name: 'Test Stop A' }));
   await submitAction(page, 'Turn Test Stop A on');
   await expect(toast).toHaveText('Test Stop A turned on.');
   await page.goto('/admin/crawl');
@@ -162,6 +169,8 @@ test('Route: an edit on a revealed stop reaches guests, and only hidden stops mo
   const toast = page.getByRole('status');
   const a = page.getByRole('region', { name: 'Test Stop A' });
   const b = page.getByRole('region', { name: 'Test Stop B' });
+  await openCard(a);
+  await openCard(b);
 
   // Revealed: no arrows, and delete is refused.
   await expect(a.getByRole('button', { name: /Move Test Stop A/ })).toHaveCount(0);
@@ -182,6 +191,7 @@ test('Route: an edit on a revealed stop reaches guests, and only hidden stops mo
   await newStop.getByLabel('Name').fill('Test Stop C');
   await newStop.getByLabel('Address').fill('3 Main St, Portland, OR');
   await submitAction(page, 'Add stop');
+  await openCard(page.getByRole('region', { name: 'Test Stop C' }));
   await submitAction(page, 'Move Test Stop C up');
   await expect(toast).toHaveText('Test Stop C moved up.');
   expect((await routeNow()).stops.map((st) => [st.name, st.managed])).toEqual([

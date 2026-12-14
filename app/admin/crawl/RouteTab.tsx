@@ -49,7 +49,7 @@ export async function RouteTab() {
           <Fragment key={s.id}>
             {i === firstOff && <h3 className="pt-2 text-sm font-semibold text-muted">Off. Skipped when you reveal the next stop.</h3>}
             <section aria-label={s.name} className={`rounded-xl bg-card px-[18px] py-2 ${s.skipped ? 'opacity-70' : ''}`}>
-              <details open className="group flex flex-col">
+              <details className="group flex flex-col">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
                   <span className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${s === current ? 'bg-highlight text-on-highlight' : 'bg-line text-body'}`}>
                     {s.skipped ? status : `${i + 1} · ${status}`}
@@ -86,7 +86,7 @@ export async function RouteTab() {
       })}
       <StopForm />
       <section aria-label="Anytime" className="rounded-xl bg-card px-[18px] py-2">
-        <details open className="group flex flex-col">
+        <details className="group flex flex-col">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
             <span className="shrink-0 rounded-full bg-line px-2 py-0.5 font-mono text-[11px] font-bold text-body">Anytime · all night</span>
             <span className="flex-1" />
