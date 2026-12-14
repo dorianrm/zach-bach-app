@@ -1,25 +1,16 @@
 'use client';
 
-import { useActionState, useState } from 'react';
-import { Button } from '@/components/Button';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/Toast';
 import type { ChallengeView } from '@/lib/crawl';
-import { award, placement, undoLast, type AwardResult } from './actions';
+import { award, placement, type AwardResult } from './actions';
 import { Spinner } from './ConfirmAction';
-import { badge } from '@/lib/route-edit';
 import { Chip } from './Chip';
-import { PointsForm } from './PointsForm';
 
 type Team = { id: string; name: string };
-type Group = { label: string; challenges: ChallengeView[] };
 // scored: live points per challenge id, then per team id.
-type Props = {
-  teams: Team[];
-  groups: Group[];
-  scored: Record<string, Record<string, number>>;
-  undoText: string | null;
-  final: boolean;
-};
+type Scored = Record<string, Record<string, number>>;
+type Props = { teams: Team[]; current: ChallengeView[]; anytime: ChallengeView[]; scored: Scored; final: boolean };
 
 const PLACES = ['1st', '2nd', '3rd'];
 
@@ -28,94 +19,157 @@ export const teamButton =
 
 type Action = (prev: AwardResult, form: FormData) => Promise<AwardResult>;
 
-// Award, placement, bonus and undo. One award card for the current stop and one for Anytime.
-// Locked on the Crawl switch above ends the crawl. After each tap a toast says what changed, so
-// Dorian can check it without reading the scoreboard. After the final, points are locked.
-export function AwardControls({ teams, groups, scored, undoText, final }: Props) {
-  const toast = useToast();
-  const [, undoAction, undoPending] = useActionState(async (): Promise<AwardResult> => {
-    const result = await undoLast();
-    toast(result);
-    return result;
-  }, {});
+// The current stop's challenges, then Anytime folded under one row. Tap a challenge, then the
+// team, in a sheet over the page. After the final, points are locked.
+export function AwardControls({ teams, current, anytime, scored, final }: Props) {
+  const [picked, setPicked] = useState<ChallengeView | null>(null);
   if (final) {
     return <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">The crawl is final. Points are locked.</p>;
   }
+  if (current.length + anytime.length === 0) {
+    return <p className="rounded-xl bg-card p-[18px] text-[15px] text-muted">No challenges yet. Reveal a stop or run the seed.</p>;
+  }
+  const rows = (list: ChallengeView[]) => (
+    <ul className="flex flex-col">
+      {list.map((c) => (
+        <ChallengeRow key={c.id} challenge={c} teams={teams} scored={scored[c.id] ?? {}} onPick={() => setPicked(c)} />
+      ))}
+    </ul>
+  );
 
   return (
-    <>
-      {groups.length === 0 && <p className="rounded-xl bg-card p-[18px] text-[15px] text-muted">No challenges yet. Reveal a stop or run the seed.</p>}
-      {groups.map((g) => (
-        <AwardCard key={g.label} group={g} teams={teams} scored={scored} />
-      ))}
-
-      <PointsForm teams={teams} title="+/- points" />
-
-      <form action={undoAction} className="flex flex-col gap-3 rounded-xl bg-card p-[18px]">
-        <p className="text-[15px] text-body">{undoText ? `Last award: ${undoText}` : 'No awards to undo.'}</p>
-        <Button type="submit" variant="secondary" disabled={undoPending || !undoText}>
-          {undoPending && <Spinner />}
-          {undoPending ? 'Undoing…' : 'Undo last'}
-        </Button>
-      </form>
-    </>
+    <div className="flex flex-col">
+      {rows(current)}
+      {anytime.length > 0 &&
+        (current.length === 0 ? (
+          rows(anytime)
+        ) : (
+          // Folded, so the current stop stays on the first screen. Open, it stays open after a save.
+          <details className="group">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 border-b border-line text-[15px] font-semibold text-muted">
+              Anytime ({anytime.length})
+              <Chevron className="rotate-90 group-open:-rotate-90" />
+            </summary>
+            {rows(anytime)}
+          </details>
+        ))}
+      {picked && <AwardSheet key={picked.id} challenge={picked} teams={teams} scored={scored[picked.id] ?? {}} onClose={() => setPicked(null)} />}
+    </div>
   );
 }
 
-// One group's challenges: pick one, then tap the team. The pick is card state. Each team button
-// and the placement have their own form, so the request always carries the challenge and the team.
-function AwardCard({ group, teams, scored }: { group: Group; teams: Team[]; scored: Props['scored'] }) {
-  const [picked, setPicked] = useState<ChallengeView | null>(null);
+// The points pill: the same text and colors as the guest Crawl tab, so a challenge reads the same.
+function pill(c: ChallengeView): { text: string; tone: string } {
+  if (c.kind === 'placement') return { text: '3·2·1', tone: 'bg-link/15 text-link' };
+  if (c.kind === 'first') return { text: `1st +${c.points}`, tone: 'bg-live/15 text-live' };
+  if (c.kind === 'per_member') return { text: '+1 ea', tone: 'bg-highlight/15 text-highlight' };
+  return { text: `+${c.points}`, tone: 'bg-highlight/15 text-highlight' };
+}
+
+// What a row says under the title: how it scores, or that it is done.
+function status(c: ChallengeView, teams: Team[], scored: Record<string, number>): { text: string; done: boolean } {
+  if (c.kind === 'first') {
+    const holder = teams.find((t) => (scored[t.id] ?? 0) > 0);
+    return holder ? { text: `Taken by ${holder.name}`, done: true } : { text: 'First team to do it', done: false };
+  }
+  if (c.kind === 'placement') {
+    return Object.keys(scored).length > 0 ? { text: 'Placed', done: true } : { text: 'Team vs team', done: false };
+  }
+  if (c.kind === 'per_member') {
+    const max = c.max ?? 0;
+    const full = teams.every((t) => (scored[t.id] ?? 0) >= max);
+    return full ? { text: 'Every team at the max', done: true } : { text: `+1 per member, max ${max}`, done: false };
+  }
+  return { text: 'Any team can score', done: false };
+}
+
+// One challenge as a row. A done row stays tappable: the sheet says who has it.
+function ChallengeRow({ challenge, teams, scored, onPick }: { challenge: ChallengeView; teams: Team[]; scored: Record<string, number>; onPick: () => void }) {
+  const p = pill(challenge);
+  const s = status(challenge, teams, scored);
+  return (
+    <li>
+      <button type="button" onClick={onPick} className="flex min-h-14 w-full items-center gap-3 border-b border-line py-2 text-left transition active:scale-[0.99]">
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className={`text-[15px] font-semibold ${s.done ? 'text-muted' : 'text-text'}`}>{challenge.title}</span>
+          <span className="text-[13px] text-muted">{s.text}</span>
+        </span>
+        <span className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${p.tone}`}>{p.text}</span>
+        {s.done ? <Check /> : <Chevron />}
+      </button>
+    </li>
+  );
+}
+
+// The give buttons for one challenge, in a sheet over the page. A native modal dialog, so the
+// page behind cannot be tapped and focus stays inside. Any answer closes it and shows as a
+// toast, so a second tap cannot give the points twice.
+function AwardSheet({ challenge, teams, scored, onClose }: { challenge: ChallengeView; teams: Team[]; scored: Record<string, number>; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
   const toast = useToast();
-  // Every answer shows as a toast. A saved award also clears the pick, so the next tap on a
-  // team cannot repeat it by accident.
+  // No cleanup: a dialog leaves the top layer when it unmounts. A close() in cleanup would fire
+  // `close` after React's dev double mount, and shut the sheet at once.
+  useEffect(() => {
+    if (!ref.current?.open) ref.current?.showModal();
+  }, []);
   const withToast =
     (action: Action): Action =>
     async (prev, form) => {
       const result = await action(prev, form);
-      if (result.message) setPicked(null);
+      ref.current?.close();
       toast(result);
       return result;
     };
   const [, awardAction, awardPending] = useActionState(withToast(award), {});
   const [, placeAction, placePending] = useActionState(withToast(placement), {});
+  const p = pill(challenge);
 
   return (
-    <section aria-label={group.label} className="flex flex-col gap-4 rounded-xl bg-card p-[18px]">
-      <fieldset className="flex flex-col gap-2">
-        <legend className="pb-3 text-base font-semibold text-text">{group.label}</legend>
-        <div className="flex flex-wrap gap-2">
-          {group.challenges.map((c) => (
-            <label
-              key={c.id}
-              className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line px-4 py-2 text-sm font-semibold text-text has-checked:border-highlight has-checked:bg-highlight has-checked:text-on-highlight has-focus-visible:outline-2 has-focus-visible:outline-link transition active:scale-95"
-            >
-              <input
-                type="radio"
-                name={`challenge-${group.label}`}
-                value={c.id}
-                checked={picked?.id === c.id}
-                onChange={() => setPicked(c)}
-                className="sr-only"
-              />
-              {c.title} · {badge(c)}
-            </label>
-          ))}
+    <dialog
+      ref={ref}
+      aria-labelledby="award-sheet-title"
+      onClose={onClose}
+      className="inset-x-0 mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl border-t border-line bg-card px-5 pt-4 pb-[calc(24px+env(safe-area-inset-bottom))] text-text backdrop:bg-bg/75"
+    >
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-3">
+          <h2 id="award-sheet-title" className="min-w-0 flex-1 text-xl font-semibold">
+            {challenge.title}
+          </h2>
+          <span className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${p.tone}`}>{p.text}</span>
+          <button type="button" aria-label="Close" onClick={() => ref.current?.close()} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-line text-text">
+            <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round">
+              <path d="M5 5l10 10M15 5L5 15" />
+            </svg>
+          </button>
         </div>
-      </fieldset>
-
-      {picked && (
         <GiveControls
-          challenge={picked}
+          challenge={challenge}
           teams={teams}
-          scored={scored[picked.id] ?? {}}
+          scored={scored}
           awardAction={awardAction}
           awardPending={awardPending}
           placeAction={placeAction}
           placePending={placePending}
         />
-      )}
-    </section>
+      </div>
+    </dialog>
+  );
+}
+
+function Chevron({ className = '' }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" className={`size-4 shrink-0 text-muted transition ${className}`} fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 5l5 5-5 5" />
+    </svg>
+  );
+}
+
+function Check() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0 text-highlight" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4.5 10.5l3.5 3.5 7.5-8" />
+    </svg>
   );
 }
 
@@ -134,6 +188,10 @@ export function GiveControls({ challenge, teams, scored, awardAction, awardPendi
   if (challenge.kind === 'first') return <FirstTo challenge={challenge} teams={teams} scored={scored} action={awardAction} pending={awardPending} />;
   if (challenge.kind === 'per_member') return <PerMember challenge={challenge} teams={teams} scored={scored} action={awardAction} pending={awardPending} />;
   if (challenge.kind === 'placement') {
+    // One placement per challenge: a second would give 3/2/1 twice.
+    if (Object.keys(scored).length > 0) {
+      return <p className="text-[15px] text-body">Placed. To change it, remove it on Scores, then enter it again.</p>;
+    }
     return (
       <form action={placeAction} className="flex flex-col gap-4">
         <input type="hidden" name="challengeId" value={challenge.id} />

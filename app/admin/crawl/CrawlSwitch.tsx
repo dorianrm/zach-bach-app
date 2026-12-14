@@ -21,5 +21,5 @@ export function CrawlSwitch({ current }: { current: CrawlMode }) {
     toast(result);
     return result;
   }, {});
-  return <ModeSwitch label="Crawl switch" choices={modes} current={current} action={action} />;
+  return <ModeSwitch label="Crawl switch" choices={modes} current={current} action={action} quiet />;
 }
