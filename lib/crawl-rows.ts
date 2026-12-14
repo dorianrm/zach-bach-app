@@ -48,6 +48,22 @@ export function routePlan(
   return { stops, challenges, deleteStops: gone(existing.stops), deleteChallenges: gone(existing.challenges) };
 }
 
+// What Full reset on /admin/crawl writes: the route exactly as content has it. Rows the admin
+// page added are deleted, every content row is written again (a deleted one comes back), and
+// nothing counts as admin-managed or removed, so `npm run seed` follows content again.
+export function contentRoutePlan(
+  content: { stops: StopRow[]; challenges: ChallengeRow[] },
+  existing: { stops: { id: string }[]; challenges: { id: string }[] },
+): RoutePlan {
+  const unmanaged = (rows: { id: string }[]) => rows.map((r) => ({ id: r.id, admin_managed: false }));
+  return routePlan(content, { stops: unmanaged(existing.stops), challenges: unmanaged(existing.challenges) }, []);
+}
+
+// Each guest's team as content/guests.ts has it. No team in content means no team.
+export function contentRosters(guests: { name: string; team?: string }[]): { name: string; team_id: string | null }[] {
+  return guests.map((g) => ({ name: g.name, team_id: g.team ?? null }));
+}
+
 export function crawlRows(stops: Stop[], anytime: Challenge[]): { stops: StopRow[]; challenges: ChallengeRow[] } {
   const ids = new Set<string>();
   const unique = (id: string) => {

@@ -3,9 +3,10 @@
 import { refresh, updateTag } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
 import { awardLabel, awardText, parseBonus, parseCount, parsePlacement, topTie } from '@/lib/awards';
-import type { ChallengeKind } from '@/content/crawl';
+import { anytime, stops as contentStops, type ChallengeKind } from '@/content/crawl';
+import { guests as contentGuests } from '@/content/guests';
 import { CRAWL_MODES, crawlFinal, FINAL_ERROR, lastUndoable, loadStandings, teamsRevealed, undoableById, type Undoable } from '@/lib/crawl';
-import { PLACEMENT_POINTS } from '@/lib/crawl-rows';
+import { contentRosters, contentRoutePlan, crawlRows, PLACEMENT_POINTS } from '@/lib/crawl-rows';
 import { db } from '@/lib/db';
 import { CRAWL_TAG } from '@/lib/poll-cache';
 
@@ -266,6 +267,42 @@ export async function resetCrawl(): Promise<void> {
     .is('undone_at', null)
     .not('source', 'in', '(bingo,blackout)');
   if (awards.error) throw awards.error;
+  refresh();
+  updateTag(CRAWL_TAG);
+}
+
+// Reset crawl, then the route and the rosters as content/ has them: stops and challenges added
+// on the admin page are deleted, edited and deleted ones are written back from content/crawl.ts,
+// and every guest goes back to their team in content/guests.ts. Each step is safe to run again,
+// so a second tap finishes a reset that failed halfway.
+export async function fullResetCrawl(): Promise<void> {
+  await resetCrawl();
+  const [stopsNow, challengesNow] = await Promise.all([db().from('stops').select('id'), db().from('challenges').select('id')]);
+  if (stopsNow.error) throw stopsNow.error;
+  if (challengesNow.error) throw challengesNow.error;
+  const plan = contentRoutePlan(crawlRows(contentStops, anytime), { stops: stopsNow.data, challenges: challengesNow.data });
+
+  // Challenges before stops, since challenges point at stops. Awards keep their rows (already undone).
+  if (plan.deleteChallenges.length > 0) {
+    const { error } = await db().from('challenges').delete().in('id', plan.deleteChallenges);
+    if (error) throw error;
+  }
+  if (plan.deleteStops.length > 0) {
+    const { error } = await db().from('stops').delete().in('id', plan.deleteStops);
+    if (error) throw error;
+  }
+  const stopsWrite = await db().from('stops').upsert(plan.stops.map((r) => ({ ...r, admin_managed: false })));
+  if (stopsWrite.error) throw stopsWrite.error;
+  const challengesWrite = await db().from('challenges').upsert(plan.challenges.map((r) => ({ ...r, admin_managed: false })));
+  if (challengesWrite.error) throw challengesWrite.error;
+  const removed = await db().from('settings').delete().eq('key', 'route_removed');
+  if (removed.error) throw removed.error;
+
+  const rosters = await Promise.all(
+    contentRosters(contentGuests).map((g) => db().from('guests').update({ team_id: g.team_id }).eq('name', g.name)),
+  );
+  const failed = rosters.find((r) => r.error);
+  if (failed) throw failed.error;
   refresh();
   updateTag(CRAWL_TAG);
 }

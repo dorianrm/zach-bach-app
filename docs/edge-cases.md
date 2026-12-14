@@ -153,6 +153,9 @@ A running list of edge cases found while building, and how each one is covered. 
 | Final tapped by mistake | Live on the Crawl switch clears the final. Award controls come back, points stay. | E2E |
 | Test run before the crawl | "Reset crawl" (two taps, last on the page) hides teams and stops, clears the final, takes back every award | E2E |
 | Reset crawl after bingo head starts (T7) | Bingo rows stay. Other awards are marked undone, not deleted, so SQL can bring them back. | E2E |
+| Full reset after route edits and player moves | Does Reset crawl, then the route and rosters follow `content/`: added stops and challenges are deleted, edited and deleted ones are written back, nothing stays `admin_managed` or in `route_removed`, every guest is on their content team | E2E (route), Unit (rosters: the test database has fixture guests) |
+| Full reset fails halfway | Each step can run again, so a second tap finishes it | Not tested |
+| Full reset tapped during the crawl | Route edits made on the night are lost. The confirm says so and says to use it after a test run | Accepted |
 | Challenge removed from `content/crawl.ts` after it was awarded | Re-seed deletes it, unless Dorian edited it on Crawl admin. Its awards keep their points and lose the link. | Not tested |
 | Re-seed after Dorian edits on Crawl admin | Stops and challenges he added or edited keep his version (`admin_managed`). Ones he deleted stay deleted (`route_removed`). Players he moved keep their team: the seed sets `team` only for new guests. | Unit (plan), checked by hand (seed rehearsal) |
 | A content stop deleted on Crawl admin | Its challenges are marked removed too, so a re-seed does not bring them back on their own | Unit (plan) |

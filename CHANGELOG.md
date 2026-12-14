@@ -13,6 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Added
 
+- **Admin:** Crawl admin's Live tab has Full reset under More, next to Reset crawl. It does everything Reset crawl does, then puts the route and the teams back to the plan in `content/`: stops and challenges added on the admin page go, edited or deleted ones come back as planned, and every player goes back to their first team. Route edits made on the admin page are lost. (#67)
 - **Crawl:** when Dorian locks the crawl, the Crawl tab turns into a recap for everyone. It shows the winning team with its players, a podium, a chart of the race stop by stop, the night in numbers, awards (head-to-head kings, best stop, comeback, thirstiest, bounty hunters) and a card per team with every point by stop, then the points feed. Open brings the live page back. (#66)
 
 ### Changed
