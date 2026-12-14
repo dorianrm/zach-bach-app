@@ -15,15 +15,18 @@ export type Filter = { id: string; label: string; give: ChallengeView[] | null }
 
 type Props = {
   entries: ListEntry[];
+  // Stops go in one menu, so 9 bars still fit on one row. The rest are chips.
+  stops: Filter[];
   filters: Filter[];
   teams: Team[];
   scored: Record<string, Record<string, number>>;
   final: boolean;
 };
 
-// Every award, newest first, with chips to narrow it to one stop, Bonus or Anytime. Each award
-// has Remove, then Yes. A stop's chip also opens its challenges, to give points there late.
-export function ScoreList({ entries, filters, teams, scored, final }: Props) {
+// Every award, newest first, with a stop menu and chips to narrow it to one stop, Bonus or
+// Anytime. Each award has Remove, then Yes. Picking a stop also opens its challenges, to give
+// points there late.
+export function ScoreList({ entries, stops, filters, teams, scored, final }: Props) {
   const [filter, setFilter] = useState('all');
   const [asking, setAsking] = useState<string | null>(null);
   const toast = useToast();
@@ -35,24 +38,50 @@ export function ScoreList({ entries, filters, teams, scored, final }: Props) {
     return result;
   }, {});
   const shown = filter === 'all' ? entries : entries.filter((e) => e.group === filter);
-  const picked = filters.find((f) => f.id === filter);
+  const picked = [...stops, ...filters].find((f) => f.id === filter);
+  const stopPicked = stops.some((s) => s.id === filter);
+  const look = (on: boolean) => (on ? 'border-highlight bg-highlight text-on-highlight' : 'border-line bg-transparent text-text');
+  const chip = (f: { id: string; label: string }) => (
+    <button
+      key={f.id}
+      type="button"
+      aria-pressed={filter === f.id}
+      onClick={() => setFilter(f.id)}
+      className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition active:scale-95 ${look(filter === f.id)}`}
+    >
+      {f.label}
+    </button>
+  );
 
   return (
     <div className="flex flex-col gap-3">
-      <div role="group" aria-label="Show" className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none]">
-        {[{ id: 'all', label: 'All' }, ...filters].map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            aria-pressed={filter === f.id}
-            onClick={() => setFilter(f.id)}
-            className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition active:scale-95 ${
-              filter === f.id ? 'border-highlight bg-highlight text-on-highlight' : 'border-line text-text'
-            }`}
-          >
-            {f.label}
-          </button>
-        ))}
+      <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
+        {chip({ id: 'all', label: 'All' })}
+        {filters.map(chip)}
+        {stops.length > 0 && (
+          // A native select on its own row: iPhone opens its own menu, which fits any number of
+          // stops, and the full width fits a long bar name.
+          <div className="relative basis-full">
+            <select
+              aria-label="Stop"
+              value={stopPicked ? filter : ''}
+              onChange={(e) => setFilter(e.target.value)}
+              className={`min-h-11 w-full appearance-none truncate rounded-full border pr-10 pl-4 text-sm font-semibold ${look(stopPicked)}`}
+            >
+              <option value="" disabled hidden>
+                Pick a stop
+              </option>
+              {stops.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+            <svg aria-hidden="true" viewBox="0 0 12 12" className={`pointer-events-none absolute top-1/2 right-4 size-3 -translate-y-1/2 ${stopPicked ? 'text-on-highlight' : 'text-text'}`} fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M2 4l4 4 4-4" />
+            </svg>
+          </div>
+        )}
       </div>
 
       {shown.length === 0 ? (

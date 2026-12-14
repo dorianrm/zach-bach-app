@@ -385,8 +385,10 @@ test('on Scores, Dorian removes and gives points at an earlier stop, and bingo s
   const show = page.getByRole('group', { name: 'Show' });
   await show.getByRole('button', { name: 'Bonus' }).click();
   await expect(list.getByRole('listitem')).toHaveCount(1);
-  await show.getByRole('button', { name: 'Test Stop A' }).click();
+  // Stops sit in one menu, so many bars still fit on one row.
+  await show.getByRole('combobox', { name: 'Stop' }).selectOption({ label: 'Test Stop A' });
   await expect(list.getByRole('listitem')).toHaveCount(2);
+  await expect(show.getByRole('button', { name: 'Bonus' })).toHaveAttribute('aria-pressed', 'false');
 
   // Two taps: Remove, then Yes. Keep backs out.
   await darts.getByRole('button', { name: 'Remove' }).click();

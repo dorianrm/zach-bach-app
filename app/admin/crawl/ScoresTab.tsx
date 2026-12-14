@@ -38,13 +38,15 @@ export async function ScoresTab() {
   // Revealed stops in route order, plus any hidden stop that still has points. Then Bonus
   // (Dorian reaches for it more than Anytime), Anytime, and deleted challenges if any.
   const has = (group: string) => feed.entries.some((e) => e.group === group);
+  const stops: Filter[] = route.stops
+    .filter((s) => s.revealed || has(s.id))
+    .map((s) => ({ id: s.id, label: s.name, give: s.revealed ? s.challenges : null }));
   const filters: Filter[] = [
-    ...route.stops.filter((s) => s.revealed || has(s.id)).map((s) => ({ id: s.id, label: s.name, give: s.revealed ? s.challenges : null })),
     { id: 'bonus', label: 'Bonus', give: null },
     { id: 'anytime', label: 'Anytime', give: route.anytime },
     ...(has('deleted') ? [{ id: 'deleted', label: 'Deleted challenges', give: null }] : []),
   ];
-  const groupName = Object.fromEntries([...filters.map((f) => [f.id, f.label])]);
+  const groupName = Object.fromEntries([...stops, ...filters].map((f) => [f.id, f.label]));
   const entries: ListEntry[] = feed.entries.map((e) => ({
     id: e.id,
     title: e.title,
@@ -58,7 +60,7 @@ export async function ScoresTab() {
     <>
       <ScoreStrip teams={standings} />
       {final && <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">The crawl is final. Points are locked.</p>}
-      <ScoreList entries={entries} filters={filters} teams={teams} scored={scored} final={final} />
+      <ScoreList entries={entries} stops={stops} filters={filters} teams={teams} scored={scored} final={final} />
       <section aria-label="Bingo">
         <p className="text-sm text-muted">
         {bingo.length > 0 ? `Bingo: ${bingo.map((t) => `${t.name} +${feed.bingo[t.id]}`).join(', ')}. ` : 'No bingo points yet. '}
