@@ -11,9 +11,7 @@ const ToastContext = createContext<(t: ToastMessage) => void>(() => {});
 
 export const useToast = () => useContext(ToastContext);
 
-// lift: the page has its own bar fixed above the tab bar (Crawl admin's Undo), so the toast
-// sits above that bar and never covers it.
-export function ToastProvider({ children, lift }: { children: ReactNode; lift?: boolean }) {
+export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<ToastMessage>({});
   const [hiddenAt, setHiddenAt] = useState<number | undefined>(undefined);
   const show = useCallback((t: ToastMessage) => {
@@ -34,9 +32,7 @@ export function ToastProvider({ children, lift }: { children: ReactNode; lift?: 
       <div
         role="status"
         aria-live="polite"
-        className={`pointer-events-none fixed inset-x-0 flex justify-center px-6 ${
-          lift ? 'bottom-[calc(72px+76px+env(safe-area-inset-bottom))]' : 'bottom-[calc(72px+12px+env(safe-area-inset-bottom))]'
-        }`}
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(72px+12px+env(safe-area-inset-bottom))] flex justify-center px-6"
       >
         {visible && (
           // Keyed by time, so each new toast slides in again, even with the same text.

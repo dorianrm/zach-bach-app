@@ -10,10 +10,10 @@ import { NowCard } from './NowCard';
 import { PointsForm } from './PointsForm';
 import { ScoreStrip } from './ScoreStrip';
 import { tabHref } from './CrawlTabs';
-import { UndoBar } from './UndoBar';
+import { UndoLast } from './UndoLast';
 
 // The night-of screen, in the order Dorian needs it: the switch, the scores, the current stop,
-// then its challenges. Rare tools (+/- points, reset) fold under More. Undo stays on screen.
+// then its challenges. Rare tools (undo, +/- points, reset) fold under More.
 export async function LiveTab() {
   const [revealed, teams, last, route, final] = await Promise.all([
     teamsRevealed(),
@@ -67,12 +67,13 @@ export async function LiveTab() {
       {/* Folded: needed a few times a night at most. Reset stays two taps inside it. */}
       <details className="group rounded-xl bg-card">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-[18px] text-[15px] font-semibold text-link">
-          More: +/- points, reset
+          More: undo, +/- points, reset
           <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 rotate-90 text-muted transition group-open:-rotate-90" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
             <path d="M8 5l5 5-5 5" />
           </svg>
         </summary>
         <div className="flex flex-col gap-3 px-2 pb-2">
+          {!final && <UndoLast undoText={last?.text ?? null} />}
           {!final && <PointsForm teams={teamList} title="+/- points" />}
           <ConfirmAction
             key="reset"
@@ -84,14 +85,6 @@ export async function LiveTab() {
           />
         </div>
       </details>
-
-      {!final && (
-        <>
-          {/* Room under the last card, so the fixed Undo bar never covers it. */}
-          <div aria-hidden="true" className="h-12" />
-          <UndoBar undoText={last?.text ?? null} />
-        </>
-      )}
     </>
   );
 }

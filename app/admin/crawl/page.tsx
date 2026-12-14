@@ -31,7 +31,7 @@ async function CrawlAdmin({ searchParams }: Pick<PageProps<'/admin/crawl'>, 'sea
   const tab = toTab((await searchParams).tab);
   await requireAdmin(tabHref(tab));
   return (
-    <ToastProvider lift={tab === 'live'}>
+    <ToastProvider>
       <CrawlTabs current={tab} />
       {tab === 'live' && <LiveTab />}
       {tab === 'route' && <RouteTab />}

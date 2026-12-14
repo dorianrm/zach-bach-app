@@ -83,7 +83,8 @@ test('undo skips bingo and blackout rows, which come from guests', async ({ page
 
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/crawl');
-  // The newest rows are bingo, so undo offers the older bonus.
+  // The newest rows are bingo, so undo offers the older bonus. Undo is folded under More.
+  await page.getByText('More: undo, +/- points, reset').click();
   await expect(page.getByText('Last award: +1 Red Team: Bonus')).toBeVisible();
   await submitAction(page, 'Undo last');
   await expect(page.getByRole('status')).toHaveText('Undid +1 Red Team: Bonus');
@@ -111,6 +112,8 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
 
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/crawl');
+  // Undo is folded under More. It stays open for the whole run.
+  await page.getByText('More: undo, +/- points, reset').click();
   await expect(page.getByText('No awards to undo.')).toBeVisible();
   const toast = page.getByRole('status');
 
@@ -183,8 +186,7 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
 
   // A tie at the top blocks the final. A +1 tiebreaker clears it.
   // The bonus form keeps the team and points after an award, and clears the note. It is folded
-  // under More, and stays open after each save.
-  await page.getByText('More: +/- points, reset').click();
+  // under More, opened above, and stays open after each save.
   await page.getByRole('group', { name: 'Team' }).getByText('Gray Team').click();
   await page.getByRole('group', { name: 'Points' }).getByText('+2').click();
   await submitAction(page, 'Give points');
@@ -260,7 +262,7 @@ test('reset crawl hides everything and zeroes the totals, but keeps bingo head s
   await page.getByRole('button', { name: 'Reveal Test Stop A' }).click();
   await submitAction(page, 'Yes, reveal');
 
-  await page.getByText('More: +/- points, reset').click();
+  await page.getByText('More: undo, +/- points, reset').click();
   await page.getByText('Reset crawl').click();
   await submitAction(page, 'Yes, reset the crawl');
   await expect(page.getByText('Teams are hidden.')).toBeVisible();

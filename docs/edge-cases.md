@@ -164,7 +164,6 @@ A running list of edge cases found while building, and how each one is covered. 
 | Points at a stop that is no longer current | Live shows only the current stop and Anytime, with "Earlier stops are on Scores". Scores has "Give points" on every challenge of every revealed stop. | E2E |
 | Changing a placement, on Live or Scores | The sheet says "Placed. To change it, remove it on Scores, then enter it again." and has no Save, so 3/2/1 is never given twice | E2E |
 | Award sheet open on Crawl admin | The page behind cannot be tapped. Any answer, saved or refused, closes the sheet and shows the toast, so a second tap never gives the points twice | E2E |
-| Toast right after an award on Live | It shows above the fixed Undo bar, so Undo is never covered | Not tested |
 | Bingo points on Scores | Read-only totals per team, with a link to Bingo admin, where places are taken back | E2E |
 | Points of a challenge deleted on Route | They stay, listed under "Deleted challenges" on Scores with Remove | Unit (grouping) |
 | Scores after Locked | Read-only: no Remove, no Give points, and "The crawl is final. Points are locked." | Not tested |
