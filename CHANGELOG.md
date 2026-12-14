@@ -9,6 +9,12 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 - Format: `- **Area:** what changed, in one or two short sentences. (#48)`. Areas: Plan, Join, Me, Crawl, Bingo, Photos, Admin, UI, Tests, Docs.
 - Say what a guest or Dorian notices, not how the code does it. Name a migration (`0009`) when there is one, because it must be pasted into both hosted projects.
 
+## 2026-12-14
+
+### Internal
+
+- **Tests:** the photo morph test in `e2e/motion.spec.ts` opens uploads itself. It failed at random when an earlier file on the same worker left Photos Hidden, so the gallery never showed.
+
 ## 2026-12-13
 
 ### Added
