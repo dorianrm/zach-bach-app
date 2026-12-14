@@ -11,6 +11,10 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ## 2026-12-14
 
+### Changed
+
+- **Admin:** Crawl admin's Live and Scores tabs are calmer on a phone. On Live each challenge is a row: tap it, then the team in a sheet over the page. Anytime folds into one row, and Undo (with the last award in it), +/- points and Reset fold under More. A placed challenge no longer takes a second placement on Live. Scores is one list of every award, newest first, with chips for Bonus and Anytime, a stop menu that fits all 9 bars, and Remove on each award. Picking a stop gives points there. (#64)
+
 ### Internal
 
 - **Tests:** the photo morph test in `e2e/motion.spec.ts` opens uploads itself. It failed at random when an earlier file on the same worker left Photos Hidden, so the gallery never showed. (#65)

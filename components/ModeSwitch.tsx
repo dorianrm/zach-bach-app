@@ -5,11 +5,13 @@ type Props<T extends string> = {
   choices: Choice<T>[];
   current: T;
   action: (form: FormData) => void | Promise<void>; // Gets the tapped value as `mode`.
+  // Quiet: the line below is for screen readers only. For a busy page whose labels say enough.
+  quiet?: boolean;
 };
 
 // An admin switch in one row: one tap picks a state, and the line below says what the
 // current state means. Short labels only (about 12 characters), so three fit on a 375-point phone.
-export function ModeSwitch<T extends string>({ label, choices, current, action }: Props<T>) {
+export function ModeSwitch<T extends string>({ label, choices, current, action, quiet }: Props<T>) {
   const detail = choices.find((c) => c.value === current)?.detail;
   const id = `${label.toLowerCase().replace(/\W+/g, '-')}-detail`;
   return (
@@ -36,7 +38,7 @@ export function ModeSwitch<T extends string>({ label, choices, current, action }
           );
         })}
       </ul>
-      <p id={id} className="px-1 text-[15px] text-body">
+      <p id={id} className={quiet ? 'sr-only' : 'px-1 text-[15px] text-body'}>
         {detail}
       </p>
     </div>
