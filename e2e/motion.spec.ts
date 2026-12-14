@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { resetBingo, resetPhotos, resetPins, seedPhoto } from './db';
+import { resetBingo, resetPhotos, resetPins, seedPhoto, setUploadMode } from './db';
 import { enter, signIn } from './helpers';
 
 // The rest of the suite runs with Reduce Motion on, for steady screenshots. These run with
@@ -53,6 +53,8 @@ test('a finished line glows and bursts confetti once, then the confetti clears',
 });
 
 test('a photo opens full size and closes with the morph', async ({ page }) => {
+  // Uploads start hidden (no gallery), and other files on this worker leave them either way.
+  await setUploadMode('open');
   const dataUrl = await page.evaluate(() => {
     const canvas = Object.assign(document.createElement('canvas'), { width: 40, height: 30 });
     canvas.getContext('2d')!.fillRect(0, 0, 40, 30);
