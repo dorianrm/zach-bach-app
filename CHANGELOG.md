@@ -11,6 +11,10 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ## 2026-12-14
 
+### Added
+
+- **Crawl:** when Dorian locks the crawl, the Crawl tab turns into a recap for everyone. It shows the winning team with its players, a podium, a chart of the race stop by stop, the night in numbers, awards (head-to-head kings, best stop, comeback, thirstiest, bounty hunters) and a card per team with every point by stop, then the points feed. Open brings the live page back. (#66)
+
 ### Changed
 
 - **Admin:** Crawl admin's Live and Scores tabs are calmer on a phone. On Live each challenge is a row: tap it, then the team in a sheet over the page. Anytime folds into one row, and Undo (with the last award in it), +/- points and Reset fold under More. A placed challenge no longer takes a second placement on Live. Scores is one list of every award, newest first, with chips for Bonus and Anytime, a stop menu that fits all 9 bars, and Remove on each award. Picking a stop gives points there. (#64)

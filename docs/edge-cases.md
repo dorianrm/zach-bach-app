@@ -136,8 +136,19 @@ A running list of edge cases found while building, and how each one is covered. 
 | Undo right after a placement | Takes back all of its rows at once (one insert, same `created_at`) | E2E |
 | Award saved | The challenge pick clears, so a second team tap cannot repeat it | Manual |
 | Locked with the top two tied (Crawl) | Refused with a toast naming the tied teams. The switch stays on Open. | Unit, E2E |
-| After the final | Every phone shows the winner. Award, bonus and undo are gone and the server refuses them. | E2E |
-| Challenge nobody took, after the final | Says "Closed" instead of "Open", because points are locked | E2E |
+| After the final | Every phone shows the recap in place of the live page: the winner, podium, race, numbers, awards and team cards. No stop, route or challenge list. Award, bonus and undo are gone and the server refuses them. | E2E |
+| Final reopened with Open | The live page comes back within ~5 s, points as they were | E2E |
+| Recap stats | Winner and margin, running totals at Start and after each stop, lead changes, points, challenges played, drink rounds, head-to-head games, five awards, each team's points by kind and by stop | Unit, E2E |
+| Points with no stop in the recap (bonus, bounty) | Count toward the stop that was current when Dorian gave them | Unit, E2E |
+| Stop challenge given later from Scores | Counts at its own stop in the race and the team card, not the stop current then | Unit |
+| Bingo head starts in the recap race | Always at Start, whenever given | Unit |
+| Teams tied for 1st after Locked (points changed after a reopen) | "Co-champions", both names, no margin and no "took the lead" line | Unit |
+| Two teams tied for an award | Both are listed on it | Unit |
+| An award nobody scored (no bounty taken, no drink rounds) | Hidden | Unit |
+| Locked with no stop revealed | The recap shows with no race chart | Unit |
+| Points of a deleted challenge in the recap | Under "Bonus points" with their saved label | Unit |
+| A stop hidden again after points were given, then Locked | The recap knows only revealed stops, so those points show under "Bonus points" with their challenge names, and count toward no stop or award. Accepted: Hide is for a reveal tapped too early, and a hidden stop's name never reaches phones | Accepted |
+| Guest with no team views the recap | Every team card starts folded, no "You" | Not tested |
 | Bingo confirm, Change place or Clear all bingo after the crawl is Locked | Refused: "The crawl is final. Points are locked." Bingo places and the blackout are crawl points, so the winner cannot change | E2E (confirms) |
 | Final tapped by mistake | Live on the Crawl switch clears the final. Award controls come back, points stay. | E2E |
 | Test run before the crawl | "Reset crawl" (two taps, last on the page) hides teams and stops, clears the final, takes back every award | E2E |
@@ -172,7 +183,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Crawl tab standings | One bar per team, highest first, sized against the leader. The leader has a crown and a glow. The guest's own team is outlined in yellow with "You". | Unit (race rows), E2E (two teams) |
 | Two teams tied for 1st | Both get the crown | Unit (race rows) |
 | The line next to Standings | "No points yet", then "Bingo head starts" while every point is a bingo place or the blackout, then "Latest: +3 Orange · Squad game" | Unit, E2E |
-| A guest's view of the current stop | A stop card (name, note, "Up to N pts", map), then "Team vs team" (placements) and "Open points here" (the rest). A placed game lists 1st to 3rd with team dots, the guest's team in yellow. Before that it says 3·2·1, and Closed after the final. | Unit, E2E |
+| A guest's view of the current stop | A stop card (name, note, "Up to N pts", map), then "Team vs team" (placements) and "Open points here" (the rest). A placed game lists 1st to 3rd with team dots, the guest's team in yellow. Before that it says 3·2·1. After the final the recap shows instead. | Unit, E2E |
 | An open point the guest's team scored | The row is tinted in the team color, with a check and "Scored". Other teams' scores are not shown on the row (the feed has them). | E2E |
 | A per-member challenge on the guest view | One dot per member up to the cap, filled in the team color, and "1/3". | E2E |
 | All-night challenges | A first-to bounty is struck through once taken, with the team that took it. Any other kind stays open for every team and shows "Scored" for the guest's team. "Closed" after the final. | E2E |

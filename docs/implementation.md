@@ -38,6 +38,7 @@ Update this table when a thread's PR merges.
 | Itinerary edits on Plan admin (extra, T1 area) | Live | #37 |
 | Bingo call order + hand-given places (extra, T7 area) | In progress | #35 |
 | Crawl admin redesign (extra, T5 area) | In progress | |
+| Crawl recap after Locked (extra, T5 area) | Live | #66 |
 | T8 Upload + view | Live. Uploads open Dec 18 to 27 (Photos admin switch). | #10 |
 | T9 Tags, filter, delete, hide | Live. Includes a per-guest upload block (Photos admin). | #12, #18 |
 | T10 Testing and dry run | Not started | |
@@ -203,7 +204,8 @@ Build these first in T1, then build every page from them.
 | `Button` | `primary` (yellow, dark text) and `secondary` (outline in `--color-line`) |
 | `Tag` | Small rounded label, such as "Now" or "Final round" |
 | `TeamChip` | Team color dot plus team name. Color comes from the database. |
-| `Banner` | Full-width notice, such as bingo winners or the crawl winner |
+| `Banner` | Full-width notice, such as bingo winners |
+| `Recap` | The Crawl tab after Locked (`app/(guest)/crawl/Recap.tsx`, stats from `lib/recap.ts`). The winner in a hero card in the team color, a podium (2nd, 1st, 3rd), the race (running totals at Start and after each stop), the night in numbers, awards, and one folded card per team (the guest's own starts open). The points feed follows. |
 
 ### Rules
 
@@ -410,7 +412,8 @@ Scores are always computed from `awards`, never stored. Undo and history then wo
 - Upcoming stops are never sent to the browser.
 - Admin award buttons show the current stop's challenges first, then anytime challenges. Award = pick the challenge, then the team.
 - Locked on the Crawl switch ends the crawl (`crawl_final`). If the top two totals tie, a toast warns and the switch stays on Open. Zach picks a tiebreaker game. Dorian enters it as a +1 bonus, then taps Locked.
-- After Locked, every phone shows the winning team, and award controls are disabled. Open reopens the crawl with points as they are.
+- After Locked, every phone shows the recap in place of the live page: the winner, the podium, the race, the night in numbers, awards and each team's points by stop. Award controls are disabled. Open reopens the crawl with points as they are, and the live page comes back.
+- Recap rules: a stop's challenge counts at its stop, even when given later from Scores. Bingo counts at Start. Other points with no stop count toward the stop that was current when Dorian gave them (`revealedAt` on each stop). Points of a deleted challenge show under Bonus points. Teams on the same most share an award, and an award nobody scored is hidden. Per-person stats are not possible: awards go to teams.
 - A route change on the night: edit `content/crawl.ts`, push, re-run the seed. The paper passport is the fallback.
 
 **Done when**
