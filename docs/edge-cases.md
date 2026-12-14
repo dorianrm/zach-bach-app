@@ -147,6 +147,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | An award nobody scored (no bounty taken, no drink rounds) | Hidden | Unit |
 | Locked with no stop revealed | The recap shows with no race chart | Unit |
 | Points of a deleted challenge in the recap | Under "Bonus points" with their saved label | Unit |
+| A stop hidden again after points were given, then Locked | The recap knows only revealed stops, so those points show under "Bonus points" with their challenge names, and count toward no stop or award. Accepted: Hide is for a reveal tapped too early, and a hidden stop's name never reaches phones | Accepted |
 | Guest with no team views the recap | Every team card starts folded, no "You" | Not tested |
 | Bingo confirm, Change place or Clear all bingo after the crawl is Locked | Refused: "The crawl is final. Points are locked." Bingo places and the blackout are crawl points, so the winner cannot change | E2E (confirms) |
 | Final tapped by mistake | Live on the Crawl switch clears the final. Award controls come back, points stay. | E2E |

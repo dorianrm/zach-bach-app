@@ -38,7 +38,7 @@ Update this table when a thread's PR merges.
 | Itinerary edits on Plan admin (extra, T1 area) | Live | #37 |
 | Bingo call order + hand-given places (extra, T7 area) | In progress | #35 |
 | Crawl admin redesign (extra, T5 area) | In progress | |
-| Crawl recap after Locked (extra, T5 area) | In progress | |
+| Crawl recap after Locked (extra, T5 area) | Live | #66 |
 | T8 Upload + view | Live. Uploads open Dec 18 to 27 (Photos admin switch). | #10 |
 | T9 Tags, filter, delete, hide | Live. Includes a per-guest upload block (Photos admin). | #12, #18 |
 | T10 Testing and dry run | Not started | |
