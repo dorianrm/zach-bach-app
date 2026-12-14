@@ -160,13 +160,15 @@ A running list of edge cases found while building, and how each one is covered. 
 | Per-member award that would pass the cap (2 of 3 already, +2 tapped) | Refused with "Red Team has 2 of 3. Only 1 left." Nothing is stored. Two taps at once for the last member: one lands. | Unit (count), E2E (database) |
 | Dorian opens a first-to challenge that a team already took | "Taken by Red Team. Remove that award to free it." and no team buttons | E2E |
 | Dorian opens a per-member challenge | Each team shows "2 of 3" and only the counts it has left. A full team shows no buttons. | E2E |
-| A mistake that is not the newest award | Crawl admin, Scores tab: every revealed stop and Anytime, each challenge with what it gave. Remove, then "Yes, remove" takes one back. A placement is one entry and removes whole. Bonus rows have their own list. | Unit (grouping), E2E |
+| A mistake that is not the newest award | Crawl admin, Scores tab: one list of every award, newest first, each with its challenge, stop and time. Chips narrow it to a stop, Bonus or Anytime. Remove, then "Yes, remove" takes one back. A placement is one entry and removes whole. | Unit (feed), E2E |
 | Points at a stop that is no longer current | Live shows only the current stop and Anytime, with "Earlier stops are on Scores". Scores has "Give points" on every challenge of every revealed stop. | E2E |
-| Changing a placement on Scores | Give points is replaced by "To change the placement, remove it, then enter it again.", so 3/2/1 is never given twice | E2E |
+| Changing a placement, on Live or Scores | The sheet says "Placed. To change it, remove it on Scores, then enter it again." and has no Save, so 3/2/1 is never given twice | E2E |
+| Award sheet open on Crawl admin | The page behind cannot be tapped. Any answer, saved or refused, closes the sheet and shows the toast, so a second tap never gives the points twice | E2E |
+| Toast right after an award on Live | It shows above the fixed Undo bar, so Undo is never covered | Not tested |
 | Bingo points on Scores | Read-only totals per team, with a link to Bingo admin, where places are taken back | E2E |
 | Points of a challenge deleted on Route | They stay, listed under "Deleted challenges" on Scores with Remove | Unit (grouping) |
 | Scores after Locked | Read-only: no Remove, no Give points, and "The crawl is final. Points are locked." | Not tested |
-| Remove a placement whose challenge (or stop) was deleted on Route | Its rows show under "Bonus and adjustments". Remove on any of them takes back the whole placement. | E2E |
+| Remove a placement whose challenge (or stop) was deleted on Route | Its rows show in the Scores list under the Bonus chip. Remove on any of them takes back the whole placement. | E2E |
 | Undo tapped on a stale list (the award was already undone, on another phone) | "Already undone. Check the scores." The server finds the award again by id, so it never undoes half a placement or a bingo row. | Not tested |
 | Crawl tab standings | One bar per team, highest first, sized against the leader. The leader has a crown and a glow. The guest's own team is outlined in yellow with "You". | Unit (race rows), E2E (two teams) |
 | Two teams tied for 1st | Both get the crown | Unit (race rows) |
