@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { anytime, stops, type Challenge } from '../content/crawl';
-import { crawlRows, routePlan } from './crawl-rows';
+import { contentRosters, contentRoutePlan, crawlRows, routePlan } from './crawl-rows';
 
 describe('crawlRows', () => {
   it('loads the content: stops in order, anytime challenges with no stop', () => {
@@ -105,5 +105,37 @@ describe('routePlan', () => {
     const plan = routePlan(content, { stops: [row('a')], challenges: [row('a-1')] }, ['b', 'a-1']);
     expect(plan.stops.map((s) => s.id)).toEqual(['a']);
     expect(plan.challenges).toEqual([]);
+  });
+});
+
+describe('contentRoutePlan', () => {
+  const content = crawlRows(
+    [{ id: 'a', name: 'A', address: 'A st', challenges: [{ id: 'a-1', title: 'A1', kind: 'award', points: 1, category: 'bar_game' }] }],
+    [],
+  );
+
+  it('writes every content row, deleted ones too, and deletes rows added on the admin page', () => {
+    const plan = contentRoutePlan(content, { stops: [{ id: 'added' }], challenges: [{ id: 'added-1' }] });
+    expect(plan.stops.map((s) => s.id)).toEqual(['a']);
+    expect(plan.challenges.map((c) => c.id)).toEqual(['a-1']);
+    expect(plan.deleteStops).toEqual(['added']);
+    expect(plan.deleteChallenges).toEqual(['added-1']);
+  });
+
+  it('writes content over rows edited on the admin page', () => {
+    const plan = contentRoutePlan(content, { stops: [{ id: 'a' }], challenges: [{ id: 'a-1' }] });
+    expect(plan.stops).toEqual(content.stops);
+    expect(plan.challenges).toEqual(content.challenges);
+    expect(plan.deleteStops).toEqual([]);
+    expect(plan.deleteChallenges).toEqual([]);
+  });
+});
+
+describe('contentRosters', () => {
+  it('puts each guest on their content team, or on no team', () => {
+    expect(contentRosters([{ name: 'Ann', team: 'red' }, { name: 'Bo' }])).toEqual([
+      { name: 'Ann', team_id: 'red' },
+      { name: 'Bo', team_id: null },
+    ]);
   });
 });

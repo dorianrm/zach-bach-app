@@ -369,6 +369,13 @@ export async function insertAward(row: {
   check('insert award', (await db.from('awards').insert(row)).error);
 }
 
+// A stop as the Route tab writes one (admin-managed, last), and a content stop id marked deleted
+// there, for tests that start from an edited route.
+export async function editRouteAsAdmin(stop: { id: string; name: string }, removedId: string) {
+  check('add managed stop', (await db.from('stops').insert({ ...stop, address: 'Somewhere', sort: 99, admin_managed: true })).error);
+  check('mark removed', (await db.from('settings').upsert({ key: 'route_removed', value: [removedId] })).error);
+}
+
 // Reveals one stop by id, for tests that start mid-crawl.
 export async function revealStop(id: string) {
   check('reveal stop', (await db.from('stops').update({ revealed_at: new Date().toISOString() }).eq('id', id)).error);

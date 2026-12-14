@@ -267,7 +267,7 @@ test('reset crawl hides everything and zeroes the totals, but keeps bingo head s
   await submitAction(page, 'Yes, reveal');
 
   await page.getByText('More: undo, +/- points, reset').click();
-  await page.getByText('Reset crawl').click();
+  await page.getByText('Reset crawl', { exact: true }).click();
   await submitAction(page, 'Yes, reset the crawl');
   await expect(page.getByText('Teams are hidden.')).toBeVisible();
   await expect(page.getByText('Stop 0 of 2')).toBeVisible();

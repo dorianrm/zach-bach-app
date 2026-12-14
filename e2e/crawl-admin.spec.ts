@@ -1,5 +1,7 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { guestTeam, resetCrawl, resetPins, resetRouteAndTeams, revealStop, routeNow, setTeamsRevealed, teamAwards } from './db';
+import { anytime, stops } from '../content/crawl';
+import { crawlRows } from '../lib/crawl-rows';
+import { editRouteAsAdmin, guestTeam, insertAward, resetCrawl, resetPins, resetRouteAndTeams, revealStop, routeNow, setTeamsRevealed, teamAwards } from './db';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
 
 // Route cards start folded: tap the header to open one.
@@ -205,4 +207,32 @@ test('Route: an edit on a revealed stop reaches guests, and only hidden stops mo
   await signIn(guest, 'Alex Weirth');
   await guest.goto('/crawl');
   await expect(guest.getByRole('heading', { name: 'Test Stop A2' })).toBeVisible();
+});
+
+// The test database holds fixture guests, not the content ones, so this checks the route half.
+// The roster half is the same writes by name (contentRosters, unit tested).
+test('Live: Full reset puts the route back to content and clears the crawl', async ({ page }) => {
+  await setTeamsRevealed(true);
+  await revealStop('stop-a');
+  await insertAward({ team_id: 'red', points: 2, source: 'bonus' });
+  await editRouteAsAdmin({ id: 'added-stop', name: 'Added Stop' }, stops[0].id);
+
+  await page.goto('/admin/crawl');
+  await page.getByText('More: undo, +/- points, reset').click();
+  await page.getByText('Full reset', { exact: true }).click();
+  await submitAction(page, 'Yes, do a full reset');
+  await expect(page.getByRole('status')).toHaveText('Full reset. Route and teams are back to the plan.');
+  await expect(page.getByText('Teams are hidden.')).toBeVisible();
+
+  const content = crawlRows(stops, anytime);
+  const route = await routeNow();
+  expect(route.removed).toBeNull();
+  expect(route.stops).toEqual(
+    content.stops.map((st) => ({
+      name: st.name,
+      managed: false,
+      challenges: content.challenges.filter((c) => c.stop_id === st.id).map((c) => c.title),
+    })),
+  );
+  expect(await teamAwards('red')).toEqual([]);
 });

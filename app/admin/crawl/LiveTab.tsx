@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { AdminGroup } from '@/components/AdminGroup';
 import { Banner } from '@/components/Banner';
 import { crawlFinal, lastUndoable, loadRoute, loadStandings, teamsRevealed, toCrawlMode } from '@/lib/crawl';
-import { resetCrawl } from './actions';
+import { fullResetCrawl, resetCrawl } from './actions';
 import { AwardControls } from './AwardControls';
 import { ConfirmAction } from './ConfirmAction';
 import { CrawlSwitch } from './CrawlSwitch';
@@ -82,6 +82,14 @@ export async function LiveTab() {
             button="Yes, reset the crawl"
             done="Crawl reset. Every total is 0."
             action={resetCrawl}
+          />
+          <ConfirmAction
+            key="full-reset"
+            summary="Full reset"
+            body="Does everything Reset crawl does, then puts the route and teams back to the plan in content: stops and challenges added here are deleted, edited or deleted ones come back as planned, and every player goes back to their first team. Route edits made here are lost. Use it after a test run, not during the crawl."
+            button="Yes, do a full reset"
+            done="Full reset. Route and teams are back to the plan."
+            action={fullResetCrawl}
           />
         </div>
       </details>
