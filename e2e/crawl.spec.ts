@@ -129,7 +129,7 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   expect(JSON.stringify(await (await guest.request.get('/api/state')).json())).not.toContain('Test Stop B');
 
   // Award: pick the challenge, then tap the team.
-  await page.getByText('Photo with the bartender · +2').click();
+  await page.getByRole('button', { name: /^Photo with the bartender/ }).click();
   await submitAction(page, '+2 Red Team');
   await expect(toast).toHaveText('+2 Red Team: Photo with the bartender');
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-admin.png` });
@@ -141,7 +141,7 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   await expect(photo).toContainText('Scored', { timeout: 8_000 });
 
   // Placement: Gray 1st (+3), Red 2nd (+2). Then undo takes back both rows at once.
-  await page.getByText('Darts · 3/2/1').click();
+  await page.getByRole('button', { name: /^Darts/ }).click();
   await page.getByRole('group', { name: '1st (+3)' }).getByText('Gray Team').click();
   await page.getByRole('group', { name: '2nd (+2)' }).getByText('Red Team').click();
   await submitAction(page, 'Save placement');
@@ -182,7 +182,9 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   await guest.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-feed.png` });
 
   // A tie at the top blocks the final. A +1 tiebreaker clears it.
-  // The bonus form keeps the team and points after an award, and clears the note.
+  // The bonus form keeps the team and points after an award, and clears the note. It is folded
+  // under More, and stays open after each save.
+  await page.getByText('More: +/- points, reset').click();
   await page.getByRole('group', { name: 'Team' }).getByText('Gray Team').click();
   await page.getByRole('group', { name: 'Points' }).getByText('+2').click();
   await submitAction(page, 'Give points');
@@ -258,6 +260,7 @@ test('reset crawl hides everything and zeroes the totals, but keeps bingo head s
   await page.getByRole('button', { name: 'Reveal Test Stop A' }).click();
   await submitAction(page, 'Yes, reveal');
 
+  await page.getByText('More: +/- points, reset').click();
   await page.getByText('Reset crawl').click();
   await submitAction(page, 'Yes, reset the crawl');
   await expect(page.getByText('Teams are hidden.')).toBeVisible();
@@ -317,27 +320,33 @@ test('Dorian awards a first-to challenge once, and a per-member one up to its ca
   const toast = page.getByRole('status');
 
   // First to: one tap gives the points. After that it shows who took it, with no buttons.
-  await page.getByText('Stranger buys Zach a drink · First +3').click();
+  // Anytime is folded while a stop is current.
+  await page.getByText('Anytime (2)').click();
+  await page.getByRole('button', { name: /^Stranger buys Zach a drink/ }).click();
   await submitAction(page, '+3 Red Team');
   await expect(toast).toHaveText('+3 Red Team: Stranger buys Zach a drink');
-  await page.getByText('Stranger buys Zach a drink · First +3').click();
+  await expect(page.getByRole('button', { name: /^Stranger buys Zach a drink/ })).toContainText('Taken by Red Team');
+  await page.getByRole('button', { name: /^Stranger buys Zach a drink/ }).click();
   await expect(page.getByText('Taken by Red Team. Remove that award to free it.')).toBeVisible();
   await expect(page.getByRole('button', { name: '+3 Gray Team' })).toHaveCount(0);
+  // The sheet covers the page, so close it before the next challenge.
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 
   // Per member: each team row shows what it has, and only the counts still allowed.
-  await page.getByText('House drink · +1 each, max 3').click();
+  await page.getByRole('button', { name: /^House drink/ }).click();
   const row = (team: string) => page.getByRole('listitem', { name: team, exact: true });
   await expect(row('Red Team')).toContainText('0 of 3');
   await submitAction(page, '+2 Red Team');
   await expect(toast).toHaveText('+2 Red Team: House drink (2 of 3)');
-  await page.getByText('House drink · +1 each, max 3').click();
+  await page.getByRole('button', { name: /^House drink/ }).click();
   await expect(row('Red Team')).toContainText('2 of 3');
   await expect(row('Red Team').getByRole('button')).toHaveCount(1);
   await expect(row('Gray Team').getByRole('button')).toHaveCount(3);
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-admin-per-member.png` });
   await submitAction(page, '+1 Red Team');
   await expect(toast).toHaveText('+1 Red Team: House drink (3 of 3)');
-  await page.getByText('House drink · +1 each, max 3').click();
+  await page.getByRole('button', { name: /^House drink/ }).click();
   await expect(row('Red Team')).toContainText('3 of 3');
   await expect(row('Red Team').getByRole('button')).toHaveCount(0);
   const rows = await challengeAwards('b-drink');
@@ -359,18 +368,25 @@ test('on Scores, Dorian removes and gives points at an earlier stop, and bingo s
   const toast = page.getByRole('status');
 
   // Live shows only the current stop and Anytime, and points to Scores for the rest.
-  await expect(page.getByText('Darts · 3/2/1')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Darts/ })).toHaveCount(0);
   await page.getByRole('link', { name: 'Earlier stops are on Scores' }).click();
 
-  // Stop A is no longer current, but its points are all here. The placement is one entry.
-  const stopA = page.getByRole('region', { name: 'Test Stop A' });
-  const darts = stopA.getByRole('listitem', { name: 'Darts' });
-  await expect(darts.getByRole('listitem', { name: '1st Gray Team +3, 2nd Red Team +2' })).toBeVisible();
-  await expect(darts.getByText('To change the placement, remove it, then enter it again.')).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Bonus and adjustments' })).toContainText('-1 Red Team: Late to the bar');
+  // Every award is in one list, newest first. The placement is one entry.
+  const list = page.getByRole('list', { name: 'Points given' });
+  const darts = list.getByRole('listitem', { name: '1st Gray Team +3, 2nd Red Team +2' });
+  await expect(darts).toContainText('Darts · Test Stop A');
+  await expect(list.getByRole('listitem', { name: '-1 Red Team: Late to the bar' })).toContainText('Bonus');
+  // Newest first: the placement is dated Friday night, after the rows made just now.
+  await expect(list.getByRole('listitem').first()).toHaveAccessibleName('1st Gray Team +3, 2nd Red Team +2');
   const bingo = page.getByRole('region', { name: 'Bingo' });
   await expect(bingo).toContainText('Gray Team +3');
   await expect(bingo.getByRole('button')).toHaveCount(0);
+  // A chip narrows the list: Bonus shows only the bonus row.
+  const show = page.getByRole('group', { name: 'Show' });
+  await show.getByRole('button', { name: 'Bonus' }).click();
+  await expect(list.getByRole('listitem')).toHaveCount(1);
+  await show.getByRole('button', { name: 'Test Stop A' }).click();
+  await expect(list.getByRole('listitem')).toHaveCount(2);
 
   // Two taps: Remove, then Yes. Keep backs out.
   await darts.getByRole('button', { name: 'Remove' }).click();
@@ -379,23 +395,29 @@ test('on Scores, Dorian removes and gives points at an earlier stop, and bingo s
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-admin-scores.png` });
   await submitAction(page, 'Yes, remove');
   await expect(toast).toHaveText('Undid +3 Gray Team: 1st: Darts, +2 Red Team: 2nd: Darts');
-  await expect(darts.getByText('No points yet.')).toBeVisible();
+  await expect(darts).toHaveCount(0);
   expect(await challengeAwards('a-darts')).toEqual([]);
 
-  // Enter it again the other way round.
-  await darts.getByText('Give points').click();
-  await darts.getByRole('group', { name: '1st (+3)' }).getByText('Red Team').click();
-  await darts.getByRole('group', { name: '2nd (+2)' }).getByText('Gray Team').click();
+  // Enter it again the other way round, from the stop's own challenges.
+  await page.getByText('Give points at Test Stop A').click();
+  await page.getByRole('button', { name: /^Darts/ }).click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByRole('group', { name: '1st (+3)' }).getByText('Red Team').click();
+  await sheet.getByRole('group', { name: '2nd (+2)' }).getByText('Gray Team').click();
   await submitAction(page, 'Save placement');
   await expect(toast).toHaveText('Darts: 1st Red Team, 2nd Gray Team');
-  await expect(darts.getByRole('listitem', { name: '1st Red Team +3, 2nd Gray Team +2' })).toBeVisible();
+  await expect(list.getByRole('listitem', { name: '1st Red Team +3, 2nd Gray Team +2' })).toBeVisible();
+  // A placed challenge takes no second placement, which would give 3/2/1 twice.
+  await page.getByRole('button', { name: /^Darts/ }).click();
+  await expect(sheet).toContainText('Placed. To change it, remove it on Scores, then enter it again.');
+  await expect(sheet.getByRole('button', { name: 'Save placement' })).toHaveCount(0);
+  await sheet.getByRole('button', { name: 'Close' }).click();
 
   // Give an earlier-stop award to another team.
-  const photo = stopA.getByRole('listitem', { name: 'Photo with the bartender' });
-  await photo.getByText('Give points').click();
+  await page.getByRole('button', { name: /^Photo with the bartender/ }).click();
   await submitAction(page, '+2 Gray Team');
   await expect(toast).toHaveText('+2 Gray Team: Photo with the bartender');
-  await expect(photo.getByRole('listitem', { name: 'Gray Team +2' })).toBeVisible();
+  await expect(list.getByRole('listitem', { name: '+2 Gray Team' })).toBeVisible();
   expect((await challengeAwards('a-photo')).sort()).toEqual([['gray', 2], ['red', 2]]);
 });
 
@@ -409,12 +431,12 @@ test('on Scores, a placement whose challenge was deleted still removes whole', a
   await page.goto('/admin/crawl');
   await page.getByRole('link', { name: 'Scores' }).click();
 
-  const bonus = page.getByRole('region', { name: 'Bonus and adjustments' });
-  const first = bonus.getByRole('listitem', { name: '+3 Gray Team: 1st: Pinball' });
+  const list = page.getByRole('list', { name: 'Points given' });
+  const first = list.getByRole('listitem', { name: '+3 Gray Team: 1st: Pinball' });
   await first.getByRole('button', { name: 'Remove' }).click();
   await submitAction(page, 'Yes, remove');
   await expect(page.getByRole('status')).toHaveText('Undid +3 Gray Team: 1st: Pinball, +2 Red Team: 2nd: Pinball');
-  await expect(bonus).not.toContainText('Pinball');
+  await expect(page.getByText('No points yet.')).toBeVisible();
 });
 
 test('mid-crawl, the Crawl tab shows standings bars, the stop lists and what your team has', async ({ page }, testInfo) => {
