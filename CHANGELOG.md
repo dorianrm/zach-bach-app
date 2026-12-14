@@ -13,7 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Internal
 
-- **Tests:** the photo morph test in `e2e/motion.spec.ts` opens uploads itself. It failed at random when an earlier file on the same worker left Photos Hidden, so the gallery never showed.
+- **Tests:** the photo morph test in `e2e/motion.spec.ts` opens uploads itself. It failed at random when an earlier file on the same worker left Photos Hidden, so the gallery never showed. (#65)
 
 ## 2026-12-13
 
