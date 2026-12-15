@@ -97,12 +97,14 @@ export function CrawlView({ initial, myName, rules, teaser, hours, admin }: Prop
         </section>
       )}
 
+      {/* Also something to score now, so it sits with the stop. The strip above covers the race. */}
+      {state.anytime.length > 0 && <Bounties challenges={state.anytime} ctx={ctx} />}
+
       {standings}
 
       {/* The latest 3 awards, the rest folded under "Show all". */}
       <Feed lines={feed(state.standings)} final={false} />
 
-      {state.anytime.length > 0 && <Bounties challenges={state.anytime} ctx={ctx} />}
 
       {/* Reference, folded away: who is on which team, what happened earlier, the rules. */}
       <div className="flex flex-col rounded-xl bg-card px-4">
