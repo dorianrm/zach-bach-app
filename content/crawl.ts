@@ -47,7 +47,7 @@ export const rules: Rules = {
   points: [
     { kind: 'placement', title: 'Team vs team', text: 'Head-to-head games at each stop. 1st gets 3, 2nd gets 2, 3rd gets 1.' },
     { kind: 'open', title: 'Open points', text: 'Points your team can do any time at a stop.' },
-    { kind: 'bounty', title: 'Bounties', text: 'Open all night. Only the first team to do it scores.' },
+    { kind: 'bounty', title: 'Bounties', text: 'Open all night. Some are first team only, and the row says so.' },
   ],
   whenYouScore: [
     'Photo challenge? Post it to Photos with the challenge name as the caption.',

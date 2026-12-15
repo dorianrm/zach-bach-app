@@ -226,7 +226,10 @@ const RULE_PILLS: Record<PointsRule['kind'], { text: string; tone: string }[]> =
     { text: '+1', tone: 'bg-highlight/15 text-highlight' },
     { text: '+2', tone: 'bg-highlight/15 text-highlight' },
   ],
-  bounty: [{ text: '1st +3', tone: 'bg-live/15 text-live' }],
+  bounty: [
+    { text: '1st +3', tone: 'bg-live/15 text-live' },
+    { text: '+1 to +3', tone: 'bg-highlight/15 text-highlight' },
+  ],
 };
 
 // The card after dinner. Mid-crawl the same steps sit in a collapsed row at the bottom.
