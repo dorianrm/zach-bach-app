@@ -26,7 +26,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Fixed
 
-- **UI:** a button or field that scrolls into view now stops above the tab bar, not under it. On Photos the tag chips sit right under the title, so the Add photos button no longer covers them. Join and Change PIN open with the same big title as the tabs ("Sign in", "Change PIN").
+- **UI:** a button or field that scrolls into view now stops above the tab bar, not under it. On Photos the tag chips sit right under the title, so the Add photos button no longer covers them. Join and Change PIN open with the same big title as the tabs ("Sign in", "Change PIN"). (#73)
 
 ### Internal
 
