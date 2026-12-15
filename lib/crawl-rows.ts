@@ -15,6 +15,7 @@ export type ChallengeRow = {
   details: string | null;
   items: string[] | null;
   max_points: number | null;
+  skipped: boolean;
 };
 
 // 1st, 2nd and 3rd in a head-to-head challenge.
@@ -104,6 +105,7 @@ export function crawlRows(stops: Stop[], anytime: Challenge[]): { stops: StopRow
       details: c.details ?? null,
       items: c.items ?? null,
       max_points: c.kind === 'per_member' ? c.max! : null,
+      skipped: c.off ?? false,
     };
   };
 

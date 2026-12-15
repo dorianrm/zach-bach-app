@@ -67,6 +67,12 @@ describe('crawlRows', () => {
     expect(rows.stops.map((s) => s.skipped)).toEqual([false, true]);
   });
 
+  it('marks a challenge with off as skipped, and every other challenge as on', () => {
+    const c = (id: string, off?: boolean): Challenge => ({ id, title: id, kind: 'placement', category: 'bar_game', off });
+    const rows = crawlRows([{ id: 's', name: 'S', address: 'A', challenges: [c('a'), c('b', true)] }], []);
+    expect(rows.challenges.map((r) => r.skipped)).toEqual([false, true]);
+  });
+
   it('refuses an empty or blank hunt item list', () => {
     const at = (items: string[]) => () =>
       crawlRows([{ id: 's', name: 'S', address: 'A', challenges: [{ id: 'h', title: 'H', kind: 'placement', category: 'bar_game', items }] }], []);

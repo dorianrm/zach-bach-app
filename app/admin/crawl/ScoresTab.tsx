@@ -40,10 +40,10 @@ export async function ScoresTab() {
   const has = (group: string) => feed.entries.some((e) => e.group === group);
   const stops: Filter[] = route.stops
     .filter((s) => s.revealed || has(s.id))
-    .map((s) => ({ id: s.id, label: s.name, give: s.revealed ? s.challenges : null }));
+    .map((s) => ({ id: s.id, label: s.name, give: s.revealed ? s.challenges.filter((c) => !c.skipped) : null }));
   const filters: Filter[] = [
     { id: 'bonus', label: 'Bonus', give: null },
-    { id: 'anytime', label: 'Anytime', give: route.anytime },
+    { id: 'anytime', label: 'Anytime', give: route.anytime.filter((c) => !c.skipped) },
     ...(has('deleted') ? [{ id: 'deleted', label: 'Deleted challenges', give: null }] : []),
   ];
   const groupName = Object.fromEntries([...stops, ...filters].map((f) => [f.id, f.label]));

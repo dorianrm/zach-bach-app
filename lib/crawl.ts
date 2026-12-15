@@ -17,6 +17,7 @@ export type ChallengeView = {
   category: Category;
   details: string | null;
   items: string[] | null;
+  skipped: boolean; // Off: hidden from guests and from the award lists.
 };
 export type StopView = {
   id: string;
@@ -75,7 +76,7 @@ export async function loadStandings(): Promise<Standing[]> {
 export async function loadRoute(): Promise<{ stops: StopView[]; anytime: ChallengeView[] }> {
   const [stops, challenges] = await Promise.all([
     db().from('stops').select('id, name, address, note, revealed_at, skipped').order('skipped').order('sort'),
-    db().from('challenges').select('id, stop_id, title, points, kind, max_points, category, details, items').order('sort'),
+    db().from('challenges').select('id, stop_id, title, points, kind, max_points, category, details, items, skipped').order('sort'),
   ]);
   for (const r of [stops, challenges]) if (r.error) throw r.error;
   const view = (c: {
@@ -87,6 +88,7 @@ export async function loadRoute(): Promise<{ stops: StopView[]; anytime: Challen
     category: Category;
     details: string | null;
     items: string[] | null;
+    skipped: boolean;
   }): ChallengeView => ({
     id: c.id,
     title: c.title,
@@ -96,6 +98,7 @@ export async function loadRoute(): Promise<{ stops: StopView[]; anytime: Challen
     category: c.category,
     details: c.details,
     items: c.items,
+    skipped: c.skipped,
   });
   return {
     stops: (stops.data ?? []).map((s) => ({
@@ -116,8 +119,10 @@ export async function crawlState(): Promise<CrawlState> {
   if (!(await teamsRevealed())) return { teamsRevealed: false };
   const [standings, route, final] = await Promise.all([loadStandings(), loadRoute(), crawlFinal()]);
   // Upcoming stops never leave the server, not even their count.
-  const stops = route.stops.filter((s) => s.revealed);
-  return { teamsRevealed: true, standings, stops, anytime: route.anytime, crawlFinal: final };
+  // Challenges turned off never leave the server either.
+  const on = (list: ChallengeView[]) => list.filter((c) => !c.skipped);
+  const stops = route.stops.filter((s) => s.revealed).map((s) => ({ ...s, challenges: on(s.challenges) }));
+  return { teamsRevealed: true, standings, stops, anytime: on(route.anytime), crawlFinal: final };
 }
 
 // One award Dorian can take back: every row of it (a placement is up to three rows, written

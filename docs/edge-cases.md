@@ -127,6 +127,9 @@ A running list of edge cases found while building, and how each one is covered. 
 | A stop is turned off on the Route tab | "Reveal next stop" skips it. It drops below every on stop, with an "Off" label and a Turn on button. Live counts only on stops. Guests never see it. | E2E |
 | Turn on a stop | It joins the end of the on stops, so it can never land before a revealed stop. | E2E |
 | Turn off or on a revealed stop | Refused: "Hide it on Live first." Move arrows work only between on stops that are not revealed. | E2E |
+| A challenge is turned off on the Route tab | Guests never get it (`/api/state` drops it), and it leaves the Live and Scores award lists. The row shows "Off" and a Turn on button. A refused award on it says "Pick a challenge." | E2E |
+| A challenge with live points is turned off | Refused: "Remove them on Scores, then turn it off." Otherwise those points would lose their row on every phone | E2E |
+| Seed after a challenge was turned off | The switch marks it `admin_managed`, so the seed leaves it as it is. Full reset puts it back to content (`off` in `content/crawl.ts`) | Unit (`off` to `skipped`) |
 | Every unrevealed stop is off | Live shows no Reveal button. Turn one on to continue. | Not tested |
 | Stop revealed too early | Hide on the Now card (Hide, then "Yes, hide") takes it off phones. Points already given stay. | E2E |
 | Every stop revealed | No Reveal button on the Now card, only Hide | Not tested |

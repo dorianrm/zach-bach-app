@@ -10,6 +10,7 @@
 //   - 'per_member': +1 for each team member who does it, up to `max` per team.
 // - Category: 'bar_game', 'drink' or 'walk' at a stop. 'all_night' for anytime challenges.
 //   A walk challenge goes on the stop the group walks to, so it shows when that stop does.
+// - A challenge with `off: true` starts off: guests do not see it until Dorian turns it on, on the Route tab.
 // - `details`: one line of rules under the title. For a photo, end with "Post to Photos, captioned X."
 // - `items`: a checklist under the title, for a hunt. Guests tick items on their own phone.
 // - A stop's `note`: one line under its name, what the stop is about.
@@ -26,6 +27,7 @@ export type Challenge = {
   category: Category;
   points?: number;
   max?: number;
+  off?: boolean;
   details?: string;
   items?: string[];
 };
@@ -70,7 +72,7 @@ export const stops: Stop[] = [
         title: 'Split the G',
         kind: 'placement',
         category: 'drink',
-        details: 'One volunteer per team, one sip. Closest to the middle of the G wins.',
+        details: 'One champion per team, one sip. Closest to the middle of the G wins.',
       },
       {
         id: 'kells-jig',
@@ -78,14 +80,14 @@ export const stops: Stop[] = [
         kind: 'award',
         points: 2,
         category: 'bar_game',
-        details: 'Ask the performer first, between songs. Whole team, one fast song.',
+        details: 'Dance a jig during one of the songs.',
       },
       {
         id: 'kells-hunt',
         title: 'Scavenger hunt',
         kind: 'placement',
         category: 'bar_game',
-        details: 'The team that finds the most wins. Post to Photos, captioned Hunt.',
+        details: 'The team that finds the most wins. Post finds to Photos or tell Dorian.',
         items: [
           "Guinness item, not a glass",
           'Shamrock',
@@ -111,7 +113,7 @@ export const stops: Stop[] = [
         kind: 'award',
         points: 1,
         category: 'drink',
-        details: 'Once per team. Volunteers only.',
+        details: 'Only one per team.',
       },
     ],
   },
@@ -164,7 +166,7 @@ export const stops: Stop[] = [
         kind: 'award',
         points: 2,
         category: 'bar_game',
-        details: 'Whole team in a row, fighter poses, at a fighting game. Post to Photos, captioned Select.',
+        details: 'Whole team in a row, fighter poses, at a fighting game. Post to Photos, captioned Character select.',
       },
       {
         id: 'gk-action-shot',
@@ -172,7 +174,7 @@ export const stops: Stop[] = [
         kind: 'award',
         points: 1,
         category: 'bar_game',
-        details: 'A teammate mid-game, any cabinet. Post to Photos, captioned Action.',
+        details: 'A teammate mid-game, any cabinet. Post to Photos, captioned Action shot.',
       },
     ],
   },
@@ -196,14 +198,14 @@ export const stops: Stop[] = [
         kind: 'per_member',
         max: 3,
         category: 'drink',
-        details: 'Order a Castaway. Cock and Bull ginger beer counts. +1 per member, up to 3.',
+        details: 'Order a Castaway. Non-alcoholic: Cock and Bull ginger beer. +1 per member, up to 3.',
       },
       {
         id: 'st-jello-showdown',
         title: 'Jello shot showdown',
         kind: 'placement',
         category: 'drink',
-        details: 'One volunteer per team, one shot each, one race.',
+        details: 'One volunteer per team, one shot each. On "go", finish the shot and flip the empty cup upside down. First cup down wins.',
       },
       {
         id: 'st-mystery-tap',
@@ -244,7 +246,7 @@ export const stops: Stop[] = [
         kind: 'award',
         points: 2,
         category: 'bar_game',
-        details: 'One to all members sing. Scores only if the song comes up before we leave.',
+        details: 'One to all members sing.',
       },
       {
         id: 'hw-johnny',
@@ -260,7 +262,7 @@ export const stops: Stop[] = [
         kind: 'award',
         points: 1,
         category: 'drink',
-        details: 'The team takes a $3 jello shot together. Volunteers only.',
+        details: 'The team takes a $3 jello shot together.',
       },
     ],
   },
@@ -276,7 +278,7 @@ export const stops: Stop[] = [
         title: 'Pool point',
         kind: 'placement',
         category: 'bar_game',
-        details: 'Rack race if 3 tables are free, else killer pool on 1 table.',
+        details: 'Each round, a different member from each team takes one shot. 3 rounds, most balls sunk wins. A tie gets one more round.',
       },
       {
         id: 'rp-chug',
@@ -298,7 +300,7 @@ export const stops: Stop[] = [
         kind: 'award',
         points: 1,
         category: 'drink',
-        details: 'Every member finishes a glass of water, seen by Dorian.',
+        details: 'Every member finishes a glass of water.',
       },
       {
         id: 'rp-money-shot',
@@ -306,7 +308,7 @@ export const stops: Stop[] = [
         kind: 'award',
         points: 1,
         category: 'bar_game',
-        details: 'Video of a called pool shot. Post to Photos, captioned Called.',
+        details: 'Photo of a teammate lining up or taking a pool shot. Post to Photos, captioned Called.',
       },
     ],
   },
@@ -318,18 +320,26 @@ export const stops: Stop[] = [
     off: true,
     challenges: [
       {
-        id: 'lor-game-1',
-        title: 'Game 1',
+        id: 'lor-shuffleboard',
+        title: 'Shuffleboard showdown',
         kind: 'placement',
         category: 'bar_game',
-        details: 'Dorian picks by what is free: shuffleboard, darts or killer pool.',
+        details: 'One champion per team, 3 pucks each, taking turns. Score by zone after all 9. A tie: one more puck each, closest to the end wins.',
       },
       {
-        id: 'lor-game-2',
-        title: 'Game 2',
+        id: 'lor-darts',
+        title: 'Darts 3x3',
         kind: 'placement',
         category: 'bar_game',
-        details: 'Dorian picks by what is free: shuffleboard, darts or killer pool.',
+        details: '3 players per team, 3 darts each. Highest team total wins. A tie: one dart each, closest to the bull wins.',
+      },
+      {
+        id: 'lor-killer-pool',
+        title: 'Killer pool',
+        kind: 'placement',
+        category: 'bar_game',
+        off: true,
+        details: '2 players per team, 3 lives each. The team whose last player goes out last wins. A tie: next pot wins.',
       },
       {
         id: 'lor-draft-roulette',
@@ -349,11 +359,11 @@ export const stops: Stop[] = [
       },
       {
         id: 'lor-bullseye',
-        title: 'Bullseye video',
+        title: 'Action shot',
         kind: 'award',
         points: 1,
         category: 'bar_game',
-        details: 'Video of a bullseye.',
+        details: 'A teammate playing darts. Post to Photos, captioned Action shot.',
       },
       {
         id: 'lor-hydration',
@@ -361,7 +371,7 @@ export const stops: Stop[] = [
         kind: 'award',
         points: 1,
         category: 'drink',
-        details: 'Every member finishes a glass of water, seen by Dorian.',
+        details: 'Every member finishes a glass of water.',
       },
     ],
   },
@@ -409,7 +419,7 @@ export const stops: Stop[] = [
         kind: 'award',
         points: 1,
         category: 'drink',
-        details: 'Every member finishes a glass of water, seen by Dorian.',
+        details: 'Every member finishes a glass of water.',
       },
     ],
   },
@@ -430,7 +440,7 @@ export const stops: Stop[] = [
       },
       {
         id: 'td-describe-groom',
-        title: 'Describe the groom',
+        title: 'Custom groom cocktail',
         kind: 'award',
         points: 1,
         category: 'drink',
@@ -458,7 +468,7 @@ export const stops: Stop[] = [
         kind: 'award',
         points: 1,
         category: 'drink',
-        details: 'Every member finishes a glass of water, seen by Dorian.',
+        details: 'Every member finishes a glass of water.',
       },
     ],
   },
