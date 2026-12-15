@@ -47,6 +47,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Set PIN button on a small iPhone | Above the tab bar, no scroll | E2E |
 | `/join?next=//evil.example` | Goes to `/`, never off site | E2E |
 | `/join?next=/%09/evil.example` (a browser drops the tab and reads `//evil.example`) | Goes to `/`, never off site | E2E |
+| `/join?next=//%25` or `/admin?next=//[` (not a valid URL, so parsing it throws) | Goes to `/`, no error page. After the PIN, also no error | E2E (`/join`) |
 | `/join?next=/more` | Returns to `/more` | E2E |
 | Signed-out guest opens the Me tab | Name grid shows there. After joining, stays on Me. | E2E |
 | Tab tapped while signed out (sent to join), then tapped again after joining | Opens the tab. Joining ends with a full page load, so the hidden copy of the signed-out tab (its redirect to join) is gone. | E2E |
@@ -151,6 +152,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Locked with no stop revealed | The recap shows with no race chart | Unit |
 | Points of a deleted challenge in the recap | Under "Bonus points" with their saved label | Unit |
 | A stop hidden again after points were given, then Locked | The recap knows only revealed stops, so those points show under "Bonus points" with their challenge names, and count toward no stop or award. Accepted: Hide is for a reveal tapped too early, and a hidden stop's name never reaches phones | Accepted |
+| Reveal or Hide tapped after Locked (a stale tab, or a tap before Open) | Gone from the Now card ("The crawl is final. Stops are locked."), and the server refuses both, so the recap cannot change. Open brings them back | E2E (buttons gone after Locked, back after Open) |
 | Guest with no team views the recap | Every team card starts folded, no "You" | Not tested |
 | Bingo confirm, Change place or Clear all bingo after the crawl is Locked | Refused: "The crawl is final. Points are locked." Bingo places and the blackout are crawl points, so the winner cannot change | E2E (confirms) |
 | Final tapped by mistake | Live on the Crawl switch clears the final. Award controls come back, points stay. | E2E |
@@ -438,6 +440,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | A guest opens /admin/plan | "This page is for the organizer only." | E2E |
 | An event time or place changes during the weekend | Dorian edits it on Plan admin. Guests see it on their next load, with an "Edited" tag and the original on the admin row | E2E |
 | Edit with the end before the start | Refused with "The end must come after the start." Nothing is saved | Unit, E2E |
+| A refused edit | The fields keep what Dorian typed, so he fixes one field instead of all. React's form reset is not used, because it also runs when the action returns an error | E2E |
 | Edit that moves an event past its neighbor (Dinner to 10 PM, after the 9:15 crawl) | Refused with "This would start after Bar crawl (9:15 PM). Move that one first." Plan lists events in content order, so the start must stay between the timed events around it. Equal starts and TBD events in between are fine | Unit, E2E |
 | Edit with a start on another day | The phone's picker keeps the start on the event's day. The server refuses it too | Unit |
 | Edit with an end and no start | Refused with "Add a start time, or clear the end." | Unit |
