@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { AdminLink } from '@/components/AdminLink';
+import { PageTitle } from '@/components/PageTitle';
 import { SoonCard } from '@/components/SoonCard';
 import { useToast } from '@/components/Toast';
 import { teaser } from '@/content/bingo-tiles';
@@ -32,13 +32,7 @@ export function useBingoLive(initial: BingoLive): BingoLive {
 export function BingoTitle({ oneAway = false, admin }: { oneAway?: boolean; admin?: OrganizerPage }) {
   return (
     <div className="flex items-end justify-between gap-3">
-      <div className="flex flex-col gap-0.5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-highlight">Dinner · Fogo de Chao</p>
-        <div className="flex items-center gap-1.5">
-          <h2 className="text-[52px] leading-[0.9] font-black font-stretch-condensed uppercase">Bingo</h2>
-          <AdminLink page={admin} />
-        </div>
-      </div>
+      <PageTitle eyebrow="Dinner · Fogo de Chao" title="Bingo" admin={admin} />
       {oneAway && (
         <span className="mb-1.5 rounded-full bg-highlight px-3 py-[7px] text-xs font-extrabold text-on-highlight shadow-[0_0_24px_color-mix(in_srgb,var(--color-highlight)_55%,transparent)]">
           1 away!

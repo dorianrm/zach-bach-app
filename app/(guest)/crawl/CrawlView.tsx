@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore, type ReactNode } from 'react';
-import { AdminLink } from '@/components/AdminLink';
+import { PageTitle } from '@/components/PageTitle';
 import { PinIcon } from '@/components/PinIcon';
 import { SoonCard } from '@/components/SoonCard';
 import type { PointsRule, Rules } from '@/content/crawl';
@@ -34,7 +34,7 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
   if (!state.teamsRevealed) {
     return (
       <>
-        <Title admin={admin} />
+        <CrawlTitle admin={admin} />
         {/* A hint of the night for guests who look early. Teams, stops and rules come with the reveal. */}
         <SoonCard title="Teams are revealed after Friday dinner." hint={teaser} />
       </>
@@ -50,7 +50,7 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
   if (state.stops.length === 0 && !final) {
     return (
       <>
-        <Title progress={hours ?? undefined} admin={admin} />
+        <CrawlTitle progress={hours ?? undefined} admin={admin} />
         {mine && <YourTeam team={mine} />}
         <HowItWorks rules={rules} />
         {standings}
@@ -64,7 +64,7 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
     const n = state.stops.length;
     return (
       <>
-        <Title progress={`Final · ${n} ${n === 1 ? 'stop' : 'stops'}`} admin={admin} />
+        <CrawlTitle progress={`Final · ${n} ${n === 1 ? 'stop' : 'stops'}`} admin={admin} />
         <Recap standings={state.standings} stops={state.stops} anytime={state.anytime} myTeamId={myTeamId} />
         <Feed lines={feed(state.standings)} final />
       </>
@@ -78,7 +78,7 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
   return (
     <>
       <section className="flex flex-col gap-3.5">
-        <Title progress={`Stop ${state.stops.length}`} admin={admin} />
+        <CrawlTitle progress={`Stop ${state.stops.length}`} admin={admin} />
         <Route stops={state.stops} />
       </section>
 
@@ -123,19 +123,16 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
 // no team).
 type Ctx = { standings: Standing[]; mine: Standing | undefined };
 
-function Title({ progress, admin }: { progress?: string; admin?: OrganizerPage }) {
+// Also the loading state on page.tsx, so the title never pops in.
+export function CrawlTitle({ progress, admin }: { progress?: string; admin?: OrganizerPage }) {
   return (
     // The stop count sits on the yellow line's row, so "Bar crawl" keeps one line on a 375-point phone.
-    <div className="flex flex-col gap-0.5">
-      <div className="flex items-baseline justify-between gap-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-highlight">Old Town PDX</p>
-        {progress && <p className="font-mono text-xs whitespace-nowrap text-muted">{progress}</p>}
-      </div>
-      <div className="flex items-center gap-1.5">
-        <h2 className="whitespace-nowrap text-[52px] leading-[0.9] font-black font-stretch-condensed uppercase">Bar crawl</h2>
-        <AdminLink page={admin} />
-      </div>
-    </div>
+    <PageTitle
+      eyebrow="Old Town PDX"
+      title="Bar crawl"
+      aside={progress && <p className="font-mono text-xs whitespace-nowrap text-muted">{progress}</p>}
+      admin={admin}
+    />
   );
 }
 
