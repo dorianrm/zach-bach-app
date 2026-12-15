@@ -16,6 +16,8 @@ type Props = {
   // The row looks like a button: 'primary' for the main step on a card (Confirm), 'secondary'
   // for its alternative (Not a bingo). Without it, a quiet link row.
   look?: 'primary' | 'secondary';
+  // True for a step that wipes something (a card, every card): the confirm button is red.
+  danger?: boolean;
   children: ReactNode;
 };
 
@@ -50,7 +52,9 @@ export function ConfirmAction(props: Props) {
               <button
                 type="submit"
                 disabled={pending}
-                className="min-h-11 w-full rounded-full bg-primary px-[18px] text-sm font-semibold text-hero-text disabled:opacity-60"
+                className={`min-h-11 w-full rounded-full px-[18px] text-sm font-semibold disabled:opacity-60 ${
+                  props.danger ? 'bg-live text-on-highlight' : 'bg-primary text-hero-text'
+                }`}
               >
                 {pending ? props.pendingLabel : props.button}
               </button>

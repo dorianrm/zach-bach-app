@@ -103,7 +103,7 @@ async function PhotosAdmin() {
               <form action={deleteAllPhotos}>
                 <button
                   type="submit"
-                  className="min-h-11 w-full rounded-full bg-primary px-[18px] text-sm font-semibold text-hero-text"
+                  className="min-h-11 w-full rounded-full bg-live px-[18px] text-sm font-semibold text-on-highlight"
                 >
                   Yes, delete all {total}
                 </button>
