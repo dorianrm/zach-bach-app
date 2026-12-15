@@ -1,21 +1,22 @@
 import { Suspense } from 'react';
 import { PageShell } from '@/components/PageShell';
 import { DayHeading } from '@/components/DayHeading';
+import { PageTitle } from '@/components/PageTitle';
 import { currentGuest } from '@/lib/auth';
 import { organizerPages } from '@/lib/organizer';
 import { JoinForm } from '../join/JoinForm';
 import { joinOptions } from '../join/options';
 import { signOut } from './actions';
 
-// The heading depends on who is signed in, so it renders inside Suspense with the rest.
-const headingClass = 'text-[13px] font-semibold uppercase tracking-[0.16em] text-muted';
-const linkClass ='flex min-h-14 items-center rounded-xl bg-card px-[18px] text-base font-semibold text-link';
+const linkClass ='flex min-h-14 items-center rounded-xl bg-card px-4 text-base font-semibold text-link';
 
 // Shortcuts to pages that have no tab of their own. Add new organizer pages here.
 export default function MorePage() {
   return (
     <PageShell active="more">
       <section className="flex flex-col gap-4">
+        {/* The same title as the other tabs. It does not depend on who is signed in, so it shows at once. */}
+        <PageTitle eyebrow="Your account" title="Me" />
         <Suspense fallback={<p className="text-[15px] text-muted">Loading…</p>}>
           <MoreLinks />
         </Suspense>
@@ -31,7 +32,6 @@ async function MoreLinks() {
   if (!me) {
     return (
       <>
-        <h2 className={headingClass}>Who are you?</h2>
         <p className="text-[15px] text-body">Not signed in yet. Tap your name.</p>
         <JoinForm guests={await joinOptions(false)} next="/more" />
       </>
@@ -40,7 +40,6 @@ async function MoreLinks() {
 
   return (
     <>
-      <h2 className={headingClass}>Me</h2>
       <p className="text-[15px] text-body">
         Signed in as <span className="font-semibold text-text">{me.name}</span>.
       </p>

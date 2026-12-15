@@ -144,7 +144,8 @@ test('Route: a stop turned off drops below the on stops, "Reveal next" skips it,
   await openCard(page.getByRole('region', { name: 'Test Stop A' }));
   await submitAction(page, 'Turn Test Stop A off');
   await expect(toast).toHaveText('Test Stop A turned off.');
-  await expect(page.locator('h4')).toHaveText(['Test Stop B', 'Test Stop A']);
+  // Stop cards only: the Route notes card below them has an h4 too.
+  await expect(page.locator('h4').filter({ hasNotText: 'Route notes' })).toHaveText(['Test Stop B', 'Test Stop A']);
   await expect(page.getByRole('region', { name: 'Test Stop A' })).toContainText('Off');
   await expect(page.getByRole('button', { name: 'Move Test Stop A down' })).toHaveCount(0);
 

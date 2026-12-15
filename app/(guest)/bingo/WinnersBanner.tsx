@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { AdminLink } from '@/components/AdminLink';
+import { PageTitle } from '@/components/PageTitle';
 import { SoonCard } from '@/components/SoonCard';
 import { useToast } from '@/components/Toast';
 import { teaser } from '@/content/bingo-tiles';
@@ -32,13 +32,7 @@ export function useBingoLive(initial: BingoLive): BingoLive {
 export function BingoTitle({ oneAway = false, admin }: { oneAway?: boolean; admin?: OrganizerPage }) {
   return (
     <div className="flex items-end justify-between gap-3">
-      <div className="flex flex-col gap-0.5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-highlight">Dinner · Fogo de Chao</p>
-        <div className="flex items-center gap-1.5">
-          <h2 className="text-[52px] leading-[0.9] font-black font-stretch-condensed uppercase">Bingo</h2>
-          <AdminLink page={admin} />
-        </div>
-      </div>
+      <PageTitle eyebrow="Dinner · Fogo de Chao" title="Bingo" admin={admin} />
       {oneAway && (
         <span className="mb-1.5 rounded-full bg-highlight px-3 py-[7px] text-xs font-extrabold text-on-highlight shadow-[0_0_24px_color-mix(in_srgb,var(--color-highlight)_55%,transparent)]">
           1 away!
@@ -62,7 +56,7 @@ export function WhoIsClose({ progress, me }: { progress: BingoProgress[]; me: Bi
     .sort((a, b) => b.best - a.best || a.name.localeCompare(b.name));
   const rows = [{ ...me, you: true }, ...others];
   return (
-    <section className="mx-1.5 flex flex-col rounded-xl bg-card px-4 py-3.5">
+    <section className="flex flex-col rounded-xl bg-card px-4 py-3.5">
       <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Who is close</h3>
       <ol aria-label="Who is close">
         {rows.map((p) => {
@@ -100,7 +94,7 @@ const STEPS = [
 // full-width row under the podium once Dorian confirms it.
 export function Podium({ winners, blackout }: { winners: BingoWinner[]; blackout: string | null }) {
   return (
-    <section aria-live="polite" className="mx-1.5">
+    <section aria-live="polite">
       <ol aria-label="Bingo winners" className="grid grid-cols-3 items-end gap-2">
         {STEPS.map((step, i) => {
           const place = i + 1;

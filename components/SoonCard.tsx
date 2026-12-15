@@ -1,10 +1,11 @@
-// What a tab shows before Dorian opens it: one card with the "soon" line, then a one-line hint of
-// what the event is. Crawl, Bingo and Photos use it, so the three read the same.
-export function SoonCard({ title, hint }: { title: string; hint: string }) {
+// A tab's notice when it is not open: before Dorian opens it ("soon" line, then a one-line hint of
+// what the event is), or when it is closed again (Bingo locked, uploads paused). Crawl, Bingo and
+// Photos use it, so every such notice reads the same.
+export function SoonCard({ title, hint }: { title: string; hint?: string }) {
   return (
-    <div role="status" className="flex flex-col gap-1.5 rounded-xl bg-card p-[18px]">
+    <div role="status" className="flex flex-col gap-1.5 rounded-xl bg-card p-4">
       <p className="text-[15px] font-semibold text-text">{title}</p>
-      <p className="text-[15px] text-body">{hint}</p>
+      {hint && <p className="text-[15px] text-body">{hint}</p>}
     </div>
   );
 }

@@ -6,12 +6,20 @@ import { crawlState } from '@/lib/crawl';
 import { timeRange } from '@/lib/itinerary';
 import { loadItinerary } from '@/lib/itinerary-edits';
 import { adminPageFor } from '@/lib/organizer';
-import { CrawlView } from './CrawlView';
+import { CrawlTitle, CrawlView } from './CrawlView';
 
 export default function CrawlPage() {
   return (
     <PageShell active="crawl">
-      <Suspense fallback={<p className="text-[15px] text-muted">Loading…</p>}>
+      {/* The title while the state loads, like Bingo, so it never pops in. */}
+      <Suspense
+        fallback={
+          <>
+            <CrawlTitle />
+            <p className="text-[15px] text-muted">Loading…</p>
+          </>
+        }
+      >
         <CrawlContent />
       </Suspense>
     </PageShell>

@@ -1,12 +1,12 @@
 import { Suspense } from 'react';
-import { AdminLink } from '@/components/AdminLink';
 import { PageShell } from '@/components/PageShell';
+import { PageTitle } from '@/components/PageTitle';
 import { SoonCard } from '@/components/SoonCard';
 import { teaser } from '@/content/photos';
 import { requireGuest, type Guest } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { loadItinerary } from '@/lib/itinerary-edits';
-import { adminPageFor, type OrganizerPage } from '@/lib/organizer';
+import { adminPageFor } from '@/lib/organizer';
 import { photoTags } from '@/lib/photos';
 import { isBlocked, uploadStatus } from '@/lib/uploads';
 import { Gallery } from './Gallery';
@@ -16,7 +16,15 @@ import { UploadForm } from './UploadForm';
 export default function PhotosPage(props: PageProps<'/photos'>) {
   return (
     <PageShell active="photos">
-      <Suspense fallback={<p className="text-[15px] text-muted">Loading…</p>}>
+      {/* The title while the counts load, like Bingo, so it never pops in. */}
+      <Suspense
+        fallback={
+          <>
+            <PageTitle eyebrow="All weekend" title="Photos" />
+            <p className="text-[15px] text-muted">Loading…</p>
+          </>
+        }
+      >
         <PhotosContent searchParams={props.searchParams} />
       </Suspense>
     </PageShell>
@@ -31,7 +39,7 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
   if (mode === 'hidden') {
     return (
       <>
-        <Title eyebrow="All weekend" admin={admin} />
+        <PageTitle eyebrow="All weekend" title="Photos" admin={admin} />
         <SoonCard title="Photos open when the weekend starts." hint={teaser} />
       </>
     );
@@ -49,15 +57,14 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
   return (
     <>
       <section className="flex flex-col gap-3">
-        <Title
+        <PageTitle
+          title="Photos"
           eyebrow={`${total} ${total === 1 ? 'photo' : 'photos'}${people > 0 ? ` · ${people} ${people === 1 ? 'person' : 'people'}` : ''}`}
           admin={admin}
         />
         {!(open && !blocked) && (
-          <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">
-            {/* A blocked guest sees what everyone sees when uploads are paused, so a block is never singled out. */}
-            Uploads are paused.
-          </p>
+          // A blocked guest sees what everyone sees when uploads are paused, so a block is never singled out.
+          <SoonCard title="Uploads are paused." />
         )}
       </section>
       <Gallery
@@ -91,19 +98,6 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
       />
       {open && !blocked && <UploadForm tags={tags} cards={cards} />}
     </>
-  );
-}
-
-// The same title as Bingo and Crawl: a yellow line over the big name.
-function Title({ eyebrow, admin }: { eyebrow: string; admin?: OrganizerPage }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-highlight">{eyebrow}</p>
-      <div className="flex items-center gap-1.5">
-        <h2 className="text-[52px] leading-[0.9] font-black font-stretch-condensed uppercase">Photos</h2>
-        <AdminLink page={admin} />
-      </div>
-    </div>
   );
 }
 
