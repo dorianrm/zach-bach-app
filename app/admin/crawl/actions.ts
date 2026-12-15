@@ -192,10 +192,10 @@ async function revealedStops(): Promise<{ id: string; revealed_at: string | null
 }
 
 // Shows the next stop in route order on every phone. Stops turned off are skipped. Refused before the teams reveal,
-// because guests get no stops until then.
+// because guests get no stops until then, and after the final, because the recap is built from the revealed stops.
 export async function revealNextStop(): Promise<void> {
   await requireAdmin();
-  if (!(await teamsRevealed())) return;
+  if (!(await teamsRevealed()) || (await crawlFinal())) return;
   const next = (await revealedStops()).find((s) => s.revealed_at === null && !s.skipped);
   if (next) {
     const { error } = await db()
@@ -209,9 +209,10 @@ export async function revealNextStop(): Promise<void> {
   updateTag(CRAWL_TAG);
 }
 
-// Hides the newest revealed stop again, for a reveal tapped too early.
+// Hides the newest revealed stop again, for a reveal tapped too early. Refused after the final, like Reveal.
 export async function hideLastStop(): Promise<void> {
   await requireAdmin();
+  if (await crawlFinal()) return;
   const last = (await revealedStops()).filter((s) => s.revealed_at !== null).at(-1);
   if (last) {
     const { error } = await db().from('stops').update({ revealed_at: null }).eq('id', last.id);

@@ -9,6 +9,12 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 - Format: `- **Area:** what changed, in one or two short sentences. (#48)`. Areas: Plan, Join, Me, Crawl, Bingo, Photos, Admin, UI, Tests, Docs.
 - Say what a guest or Dorian notices, not how the code does it. Name a migration (`0009`) when there is one, because it must be pasted into both hosted projects.
 
+## 2026-12-15
+
+### Fixed
+
+- **Admin:** a refused Plan edit (for example an end before the start) keeps what Dorian typed instead of putting back the saved times. After the crawl is Locked, Reveal and Hide are gone from Crawl admin and refused, so the recap cannot change by mistake. A broken `next=` link on Join or the organizer PIN page now goes to the home page instead of an error page. (#74)
+
 ## 2026-12-14
 
 ### Added

@@ -53,6 +53,7 @@ export async function LiveTab() {
         current={current ? { id: current.id, name: current.name } : null}
         next={next ? { id: next.id, name: next.name } : null}
         teamsRevealed={revealed}
+        final={final}
       />
 
       <AdminGroup title="Give points">

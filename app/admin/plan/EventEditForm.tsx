@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { startTransition, useActionState } from 'react';
 import { Button } from '@/components/Button';
 import { Spinner } from '@/app/admin/crawl/ConfirmAction';
 import { saveCardEdit, type EditResult } from './actions';
@@ -21,7 +21,18 @@ const label = 'flex flex-col gap-1.5 text-sm text-body';
 export function EventEditForm({ tag, dayDate, values, edited }: Props) {
   const [state, action, pending] = useActionState<EditResult, FormData>(saveCardEdit, {});
   return (
-    <form action={action} className="flex flex-col gap-3 pt-3">
+    // onSubmit, not action={action}: React resets the fields after an action, also one that
+    // returns an error, so a refused save would wipe what was typed. A save puts the saved
+    // values back through the key below.
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        // The submitter adds intent (save or reset), which the button that was tapped sends.
+        const form = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
+        startTransition(() => action(form));
+      }}
+      className="flex flex-col gap-3 pt-3"
+    >
       <input type="hidden" name="tag" value={tag} />
       {/* A new key after each save or reset, so the fields show the saved values. */}
       <Fields key={Object.values(values).join('|')} dayDate={dayDate} values={values} />

@@ -7,7 +7,7 @@ import { teamButton } from './AwardControls';
 import { Spinner } from './ConfirmAction';
 
 type Stop = { id: string; name: string };
-type Props = { shown: number; total: number; current: Stop | null; next: Stop | null; teamsRevealed: boolean };
+type Props = { shown: number; total: number; current: Stop | null; next: Stop | null; teamsRevealed: boolean; final: boolean };
 
 const STEPS = {
   reveal: { body: 'Every phone shows this stop, its address and its challenges within a few seconds.', yes: 'Yes, reveal', run: revealNextStop },
@@ -16,7 +16,7 @@ const STEPS = {
 
 // The current stop with Reveal and Hide in one card. Each is two taps (the button, then Yes),
 // because every phone sees it. LiveTab keys this card by stop, so it opens closed after each change.
-export function NowCard({ shown, total, current, next, teamsRevealed }: Props) {
+export function NowCard({ shown, total, current, next, teamsRevealed, final }: Props) {
   const toast = useToast();
   const [asking, setAsking] = useState<'reveal' | 'hide' | null>(null);
   const [, run, pending] = useActionState(async () => {
@@ -38,7 +38,10 @@ export function NowCard({ shown, total, current, next, teamsRevealed }: Props) {
       {/* Guests get no stops until the teams are revealed, so a stop revealed earlier would show on no phone. */}
       {next && !teamsRevealed && <p className="text-[15px] text-muted">Set the crawl to Open first. Then you can reveal stops.</p>}
 
-      {asking ? (
+      {/* The recap is built from the revealed stops, so they stay as they are after the final. */}
+      {final ? (
+        <p className="text-[15px] text-muted">The crawl is final. Stops are locked.</p>
+      ) : asking ? (
         <form action={run} className="flex flex-col gap-3 border-t border-line pt-3">
           <p className="text-[15px] text-body">{STEPS[asking].body}</p>
           <div className="flex gap-2">

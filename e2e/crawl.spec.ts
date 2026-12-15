@@ -206,6 +206,9 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   await expect(page.getByRole('button', { name: 'Locked', pressed: true })).toBeVisible();
   await expect(page.getByText('The crawl is final. Points are locked.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Give points' })).toHaveCount(0);
+  // The recap is built from the revealed stops, so Reveal and Hide are gone too.
+  await expect(page.getByText('The crawl is final. Stops are locked.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^(Reveal|Hide) / })).toHaveCount(0);
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-crawl-admin-final.png` });
 
   // Every phone switches to the recap: the winner first, no stop, no challenges left to do.
@@ -225,6 +228,7 @@ test('a mock crawl runs end to end with a guest phone watching', async ({ page, 
   // The winner banner is a status too, so match the toast by its text.
   await expect(page.getByRole('status').filter({ hasText: 'Crawl reopened.' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Give points' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Hide / })).toBeVisible();
   await expect(guest.getByRole('region', { name: 'Winner' })).toHaveCount(0, { timeout: 8_000 });
   await expect(guest.getByRole('listitem', { name: /Gray Team: 3 points$/ })).toBeVisible();
   await guest.context().close();
