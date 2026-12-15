@@ -16,7 +16,15 @@ import { UploadForm } from './UploadForm';
 export default function PhotosPage(props: PageProps<'/photos'>) {
   return (
     <PageShell active="photos">
-      <Suspense fallback={<p className="text-[15px] text-muted">Loading…</p>}>
+      {/* The title while the counts load, like Bingo, so it never pops in. */}
+      <Suspense
+        fallback={
+          <>
+            <PageTitle eyebrow="All weekend" title="Photos" />
+            <p className="text-[15px] text-muted">Loading…</p>
+          </>
+        }
+      >
         <PhotosContent searchParams={props.searchParams} />
       </Suspense>
     </PageShell>
