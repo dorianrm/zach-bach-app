@@ -80,15 +80,11 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
       <section className="flex flex-col gap-3.5">
         <CrawlTitle progress={`Stop ${state.stops.length}`} admin={admin} />
         <Route stops={state.stops} />
+        <ScoreStrip rows={state.standings} myTeamId={myTeamId} />
       </section>
 
-      {standings}
-
-      {/* The latest 3 awards, the rest folded under "Show all". */}
-      <Feed lines={feed(state.standings)} final={false} />
-
-      {/* One block per stop: tighter gaps inside, the page's gap around it, so the stop's
-          challenges read as part of the stop. */}
+      {/* The stop comes first: at every bar the question is "what do we do here". One block per
+          stop: tighter gaps inside, the page's gap around it, so the challenges read as part of it. */}
       {current && (
         <section aria-label={`Stop ${state.stops.length}`} className="flex flex-col gap-3">
           <CurrentStop stop={current} number={state.stops.length} />
@@ -96,6 +92,11 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
           <OpenPoints challenges={current.challenges.filter((c) => c.kind !== 'placement')} ctx={ctx} />
         </section>
       )}
+
+      {standings}
+
+      {/* The latest 3 awards, the rest folded under "Show all". */}
+      <Feed lines={feed(state.standings)} final={false} />
 
       {state.anytime.length > 0 && <Bounties challenges={state.anytime} ctx={ctx} />}
 
@@ -300,6 +301,25 @@ function RuleText({ title, text }: { title: string; text: string }) {
     <div className="flex min-w-0 flex-col gap-[3px]">
       <p className="text-[15px] font-bold text-text">{title}</p>
       <p className="text-xs leading-[1.4] text-muted">{text}</p>
+    </div>
+  );
+}
+
+// Every team's total on one line under the route, so the race stays in view above the stop.
+// The full Standings below say the same, so screen readers skip this line.
+function ScoreStrip({ rows, myTeamId }: { rows: Standing[]; myTeamId: string | null }) {
+  return (
+    <div aria-hidden="true" className="flex items-center justify-between gap-2 rounded-xl bg-card px-4 py-2.5">
+      {rows.map((t) => (
+        <span
+          key={t.id}
+          className={`flex min-w-0 items-center gap-1.5 text-sm font-semibold text-text ${t.id === myTeamId ? '-mx-1.5 rounded-full px-1.5 shadow-[0_0_0_2px_var(--color-highlight)]' : ''}`}
+        >
+          <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: t.color }} />
+          <span className="truncate">{short(t.name)}</span>
+          <span className="font-mono font-bold text-highlight">{t.total}</span>
+        </span>
+      ))}
     </div>
   );
 }
