@@ -18,7 +18,9 @@ import { Recap } from './Recap';
 
 type Props = {
   initial: CrawlState;
-  myTeamId: string | null;
+  // The guest's own name. Their team is looked up in each poll's rosters, so a move on Crawl
+  // admin reaches this phone with the next poll, not only after a reload.
+  myName: string;
   rules: Rules;
   teaser: string;
   hours: string | null;
@@ -28,7 +30,7 @@ type Props = {
 // The feed shows this many awards. The rest are one tap away.
 const FEED_SIZE = 3;
 
-export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Props) {
+export function CrawlView({ initial, myName, rules, teaser, hours, admin }: Props) {
   const state = usePolled('/api/state', initial);
 
   if (!state.teamsRevealed) {
@@ -41,6 +43,8 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
     );
   }
 
+  // Names are unique (content/guests.ts). A guest with no team is in no roster.
+  const myTeamId = state.standings.find((t) => t.members.includes(myName))?.id ?? null;
   const final = state.crawlFinal;
   const mine = state.standings.find((t) => t.id === myTeamId);
   const others = state.standings.filter((t) => t.id !== myTeamId);
