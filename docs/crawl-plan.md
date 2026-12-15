@@ -225,11 +225,15 @@ As the last stop: add the crowning, no shot round.
 | Hallway is full | River Pool, then The Downbeat |
 | District is full or the line is long | Dixie Tavern, then Shake Bar |
 
-## Walks and all night *(proposed)*
+## All night *(proposed)*
 
-- Kells to Ground Kontrol: squad photo at Voodoo Doughnut (22 SW 3rd Ave) or the Keep Portland Weird sign (+2, check the sign is on the route). Under Plan B, on the Shanghai Tunnel to Ground Kontrol walk.
-- Ground Kontrol to stop 3: photo with a stranger in a Santa hat or ugly sweater (first to +2).
-- All night: a stranger buys Zach a drink (first to +3), photo with a Zach or Zachary (first to +2), photo with a bachelorette party (first to +2), a bartender names a drink after Zach (first to +2), cheers with a stranger group (first to).
+The walks have no challenges of their own. Their ideas moved into the all-night list.
+
+- A stranger buys Zach a drink (first to +3).
+- Photo with someone named Zach or Zachary (first to +2).
+- Old Town landmark trio: any 3 of Skidmore Fountain, Voodoo Doughnut, the Keep Portland Weird sign and the Chinatown Gateway. Whole squad in each photo (a selfie or a stranger's shot is fine). Shoot them while passing, no detours. Fixed +3 per squad.
+- Santa spotted: photo with a stranger in a Santa hat or ugly sweater (first to +2).
+- Ruled out: bartender names a drink after Zach, cheers with a stranger group, photo with a bachelorette party.
 - Not placed yet: Zach trivia on a printed card (Zach judges, Blue plays without him, 3/2/1, needs a quiet stop), recreate an old Zach photo (Dorian supplies 3 or 4, Zach picks), groom's choice (+3, not at Hallway).
 
 ## After the crawl (optional dancing, no points)
