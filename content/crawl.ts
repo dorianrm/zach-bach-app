@@ -124,14 +124,6 @@ export const stops: Stop[] = [
     note: 'Arcade bar. Games first, drinks second.',
     challenges: [
       {
-        id: 'walk-voodoo',
-        title: 'Voodoo Doughnut photo',
-        kind: 'award',
-        points: 2,
-        category: 'walk',
-        details: 'Whole team, on the walk over. Post to Photos, captioned Voodoo.',
-      },
-      {
         id: 'gk-squad-game',
         title: 'Killer Queen',
         kind: 'placement',
@@ -184,14 +176,6 @@ export const stops: Stop[] = [
     address: '211 SW Ankeny St, Portland, OR',
     note: 'The drink stop. Upstairs bar, no ticket needed.',
     challenges: [
-      {
-        id: 'walk-santa',
-        title: 'Santa hat or ugly sweater photo',
-        kind: 'first',
-        points: 2,
-        category: 'walk',
-        details: 'First team only. A stranger in a Santa hat or ugly sweater, on the walk over. Post to Photos, captioned Santa.',
-      },
       {
         id: 'st-castaway',
         title: 'Castaway round',
