@@ -6,7 +6,7 @@ import { currentGuest } from '@/lib/auth';
 import { organizerPages } from '@/lib/organizer';
 import { JoinForm } from '../join/JoinForm';
 import { joinOptions } from '../join/options';
-import { signOut } from './actions';
+import { SignOut } from './SignOut';
 
 const linkClass ='flex min-h-14 items-center rounded-xl bg-card px-4 text-base font-semibold text-link';
 
@@ -58,11 +58,7 @@ async function MoreLinks() {
           </a>
         </li>
         <li>
-          <form action={signOut}>
-            <button type="submit" className={`${linkClass} w-full`}>
-              Sign out
-            </button>
-          </form>
+          <SignOut linkClass={linkClass} />
         </li>
       </ul>
       {/* Only the organizer sees this section. Each page checks again on the server. */}
