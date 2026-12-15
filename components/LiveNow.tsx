@@ -86,6 +86,15 @@ export function LiveNow({
           </h2>
           {(hero.place ?? hero.address) && <p className="text-[15px] text-hero-muted">{hero.place ?? hero.address}</p>}
           {hero.arriveEarly && <p className="text-[13px] font-semibold text-highlight">{hero.arriveEarly}</p>}
+          {/* Same fields as the full card, so "Bring: ID" is on screen at dinner, not one tap away. */}
+          {hero.bring && <p className="text-[13px] font-semibold text-highlight">Bring: {hero.bring}</p>}
+          {hero.notes && hero.notes.length > 0 && (
+            <ul className="list-disc pl-4 text-[13px] text-hero-muted">
+              {hero.notes.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          )}
           {(action || hero.address) && (
             <div className="flex gap-2.5 pt-1">
               {action && (
