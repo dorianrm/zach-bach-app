@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-const heading = 'text-[13px] font-semibold uppercase tracking-[0.16em] text-muted';
+const heading = 'text-[11px] font-semibold uppercase tracking-[0.14em] text-muted';
 
 // The page switch on an admin page: what every guest sees. A darker tray with a border, so it
 // never blends into the tools below it.
