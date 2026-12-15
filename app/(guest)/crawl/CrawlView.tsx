@@ -662,6 +662,7 @@ function Bounties({ challenges, ctx }: { challenges: ChallengeView[]; ctx: Ctx }
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <p className={`text-sm ${taker ? 'text-muted line-through' : 'text-text'}`}>{c.title}</p>
                 {c.details && !taker && <p className="text-xs leading-[1.35] text-muted">{c.details}</p>}
+                {c.items && !taker && <Hunt id={c.id} items={c.items} color={ctx.mine?.color} />}
               </div>
               {taker ? (
                 <span className="flex shrink-0 items-center gap-[5px] text-[11px] text-body">

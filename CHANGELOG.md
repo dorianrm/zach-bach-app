@@ -20,7 +20,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Changed
 
-- **Crawl:** the all-night list is now four challenges: a stranger buys Zach a drink, photo with another Zach or Zachary, an Old Town landmark trio (any 3 of 4, +3 per squad) and Santa spotted. The bachelorette, bartender and cheers challenges are gone, and so are the two walk challenges (Voodoo Doughnut photo, Santa hat photo). Needs `npm run seed`. (#70)
+- **Crawl:** the all-night list is now four challenges: a stranger buys Zach a drink, photo with another Zach or Zachary, an Old Town landmark trio (any 3 of 4, +3 per squad, with a checklist) and Santa spotted. The bachelorette, bartender and cheers challenges are gone, and so are the two walk challenges (Voodoo Doughnut photo, Santa hat photo). Needs `npm run seed`. (#70)
 - **Admin:** Crawl admin's Live and Scores tabs are calmer on a phone. On Live each challenge is a row: tap it, then the team in a sheet over the page. Anytime folds into one row, and Undo (with the last award in it), +/- points and Reset fold under More. A placed challenge no longer takes a second placement on Live. Scores is one list of every award, newest first, with chips for Bonus and Anytime, a stop menu that fits all 9 bars, and Remove on each award. Picking a stop gives points there. (#64)
 
 ### Internal

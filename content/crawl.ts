@@ -12,7 +12,7 @@
 //   A walk challenge goes on the stop the group walks to, so it shows when that stop does.
 // - A challenge with `off: true` starts off: guests do not see it until Dorian turns it on, on the Route tab.
 // - `details`: one line of rules under the title. For a photo, end with "Post to Photos, captioned X."
-// - `items`: a checklist under the title, for a hunt. Guests tick items on their own phone.
+// - `items`: a checklist under the title, for a hunt or the landmark trio. Guests tick items on their own phone.
 // - A stop's `note`: one line under its name, what the stop is about.
 // - A stop with `off: true` starts off: "Reveal next stop" skips it until Dorian turns it on, on the Route tab.
 // - Ids are slugs. Keep an id when you edit a stop or a challenge, so its awards stay linked.
@@ -490,8 +490,8 @@ export const anytime: Challenge[] = [
     kind: 'award',
     points: 3,
     category: 'all_night',
-    details:
-      'Any 3 of Skidmore Fountain, Voodoo Doughnut, the Keep Portland Weird sign and the Chinatown Gateway. Whole squad in each photo. Shoot them while passing, no detours. Post to Photos, captioned Landmarks.',
+    details: 'Any 3 of 4. Whole squad in each photo. Shoot them while passing, no detours. Post to Photos, captioned Landmarks.',
+    items: ['Skidmore Fountain', 'Voodoo Doughnut', 'Keep Portland Weird sign', 'Chinatown Gateway'],
   },
   {
     id: 'any-photo-santa',
