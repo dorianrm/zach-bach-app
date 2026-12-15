@@ -20,6 +20,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Changed
 
+- **UI:** the tabs look more alike. Me opens with the same big title as Bingo, Crawl and Photos ("Your account" over "Me"). Section labels are one size on every page. Bingo's podium and "Who is close" line up with the page edge. Crawl and Photos show their title while they load, like Bingo.
 - **Crawl:** the all-night list is now five challenges: a stranger buys Zach a drink, photo with another Zach or Zachary, an Old Town landmark trio (any 3 of 4, +3 per squad, with a checklist) a Voodoo bite (+1 for every squad) and a Santa hat / ugly sweater sighting (+2 for every squad). The drink and Zach photo stay first team only, shown on their rows. The Live feed now sits under the standings, showing the latest 3 awards. The bachelorette, bartender and cheers challenges are gone, and so are the two walk challenges (Voodoo Doughnut photo, Santa hat photo). Needs `npm run seed`. (#70)
 - **Admin:** Crawl admin's Live and Scores tabs are calmer on a phone. On Live each challenge is a row: tap it, then the team in a sheet over the page. Anytime folds into one row, and Undo (with the last award in it), +/- points and Reset fold under More. A placed challenge no longer takes a second placement on Live. Scores is one list of every award, newest first, with chips for Bonus and Anytime, a stop menu that fits all 9 bars, and Remove on each award. Picking a stop gives points there. (#64)
 
