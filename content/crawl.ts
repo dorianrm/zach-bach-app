@@ -493,6 +493,14 @@ export const anytime: Challenge[] = [
     items: ['Skidmore Fountain', 'Voodoo Doughnut', 'Keep Portland Weird sign', 'Chinatown Gateway'],
   },
   {
+    id: 'any-voodoo-bite',
+    title: 'Voodoo bite',
+    kind: 'award',
+    points: 1,
+    category: 'all_night',
+    details: 'One team member eats a Voodoo doughnut. Skip it if the line is long. Post to Photos, captioned Voodoo.',
+  },
+  {
     id: 'any-photo-santa',
     title: 'Santa hat / ugly sweater sighting',
     kind: 'award',

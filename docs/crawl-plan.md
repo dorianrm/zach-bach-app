@@ -232,6 +232,7 @@ The walks have no challenges of their own. Their ideas moved into the all-night 
 - A stranger buys Zach a drink (first to +3).
 - Photo with another Zach or Zachary: a stranger, not the groom (first to +2).
 - Old Town landmark trio: any 3 of Skidmore Fountain, Voodoo Doughnut, the Keep Portland Weird sign and the Chinatown Gateway. Whole squad in each photo (a selfie or a stranger's shot is fine). Shoot them while passing, no detours. Fixed +3 per squad. The card has a 4-item checklist, ticks stay on each phone.
+- Voodoo bite: one team member eats a Voodoo doughnut, shown in a photo (+1 for every squad). Best at Shanghai Tunnel, a minute away. Skip it if the line is long. Not on the Kells to Ground Kontrol walk: a line could make the squad late for Ground Kontrol.
 - Santa hat / ugly sweater sighting: photo with a stranger in a Santa hat or ugly sweater (+2 for every squad that does it).
 - Ruled out: bartender names a drink after Zach, cheers with a stranger group, photo with a bachelorette party.
 - Not placed yet: Zach trivia on a printed card (Zach judges, Blue plays without him, 3/2/1, needs a quiet stop), recreate an old Zach photo (Dorian supplies 3 or 4, Zach picks), groom's choice (+3, not at Hallway).
