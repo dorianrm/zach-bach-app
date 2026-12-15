@@ -113,7 +113,7 @@ export const stops: Stop[] = [
         kind: 'award',
         points: 1,
         category: 'drink',
-        details: 'Only one per team.',
+        details: 'One team member orders and drinks an Irish slammer. Limit 1.',
       },
     ],
   },

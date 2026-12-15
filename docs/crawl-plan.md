@@ -59,7 +59,7 @@ The repo is public, so the Kells performer's name is left out on purpose: it is 
 | Dance a jig during one of the songs | Bar game | +2 |
 | Scavenger hunt (below) | Bar game | First to finish 3/2/1 |
 | Guinness round: +1 per member who finishes one, max 3. Guinness 0.0 and the Split the G pint count. *(proposed)* | Drink | Fixed, max 3 |
-| Irish slammer (not "car bomb": bartenders refuse the name), only one per squad *(proposed)* | Drink | +1 |
+| Irish slammer (not "car bomb": bartenders refuse the name): one team member orders and drinks an Irish slammer. Limit 1 *(proposed)* | Drink | +1 |
 
 - **Jig rule:** the squad asks the performer first, between songs. If no, or a quiet session: a song request for Zach or a one-chorus squad singalong (+2). A surprise jig can read as mocking.
 - **Hunt (8 items):** something Guinness-branded that isn't a glass, a shamrock, an Irish flag, a stranger in green, a bartender's name, the performer's name, a squad photo with the performer, a Celtic knot. The two names are told to Dorian, the rest are photos shown on a phone. Upload 1 or 2 with the caption "Hunt". If nobody finishes, rank by items found. The knot and flag are likely, not certain. Safe swap: a stranger says "Sláinte" on video.
