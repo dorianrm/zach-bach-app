@@ -175,7 +175,7 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial, a
         })}
       </ol>
       {!locked && (
-        <p className="-mt-1.5 mx-1 text-xs text-muted">
+        <p className="-mt-1.5 text-xs text-muted">
           Tap a square to mark the task completed. The first 3 bingos earn points for your team in the bar crawl, and a
           blackout earns big points.
         </p>

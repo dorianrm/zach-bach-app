@@ -56,7 +56,7 @@ export function WhoIsClose({ progress, me }: { progress: BingoProgress[]; me: Bi
     .sort((a, b) => b.best - a.best || a.name.localeCompare(b.name));
   const rows = [{ ...me, you: true }, ...others];
   return (
-    <section className="mx-1.5 flex flex-col rounded-xl bg-card px-4 py-3.5">
+    <section className="flex flex-col rounded-xl bg-card px-4 py-3.5">
       <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Who is close</h3>
       <ol aria-label="Who is close">
         {rows.map((p) => {
@@ -94,7 +94,7 @@ const STEPS = [
 // full-width row under the podium once Dorian confirms it.
 export function Podium({ winners, blackout }: { winners: BingoWinner[]; blackout: string | null }) {
   return (
-    <section aria-live="polite" className="mx-1.5">
+    <section aria-live="polite">
       <ol aria-label="Bingo winners" className="grid grid-cols-3 items-end gap-2">
         {STEPS.map((step, i) => {
           const place = i + 1;
