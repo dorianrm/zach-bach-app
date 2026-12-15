@@ -13,7 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Fixed
 
-- **Admin:** a refused Plan edit (for example an end before the start) keeps what Dorian typed instead of putting back the saved times. After the crawl is Locked, Reveal and Hide are gone from Crawl admin and refused, so the recap cannot change by mistake. A broken `next=` link on Join or the organizer PIN page now goes to the home page instead of an error page.
+- **Admin:** a refused Plan edit (for example an end before the start) keeps what Dorian typed instead of putting back the saved times. After the crawl is Locked, Reveal and Hide are gone from Crawl admin and refused, so the recap cannot change by mistake. A broken `next=` link on Join or the organizer PIN page now goes to the home page instead of an error page. (#74)
 
 ## 2026-12-14
 
