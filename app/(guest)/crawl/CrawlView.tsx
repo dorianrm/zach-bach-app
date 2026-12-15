@@ -84,6 +84,9 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
 
       {standings}
 
+      {/* The latest 3 awards, the rest folded under "Show all". */}
+      <Feed lines={feed(state.standings)} final={false} />
+
       {/* One block per stop: tighter gaps inside, the page's gap around it, so the stop's
           challenges read as part of the stop. */}
       {current && (
@@ -95,8 +98,6 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
       )}
 
       {state.anytime.length > 0 && <Bounties challenges={state.anytime} ctx={ctx} />}
-
-      <Feed lines={feed(state.standings)} final={false} />
 
       {/* Reference, folded away: who is on which team, what happened earlier, the rules. */}
       <div className="flex flex-col rounded-xl bg-card px-4">
