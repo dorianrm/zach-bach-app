@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Confetti, confettiPieces, type ConfettiPiece } from '@/components/Confetti';
+import { SoonCard } from '@/components/SoonCard';
 import { bestLine, finishedLines, finishingSquares, hasBlackout } from '@/lib/bingo-lines';
 import { ordinal } from '@/lib/ordinal';
 import type { OrganizerPage } from '@/lib/organizer';
@@ -100,11 +101,7 @@ export function BingoCard({ name, squares, initialMarks, initialLine, initial, a
       {burst && <Confetti pieces={burst} onDone={endBurst} />}
       <BingoTitle oneAway={near.size > 0} admin={admin} />
       {/* Above the card, so the tab bar never covers it. */}
-      {locked && (
-        <p role="status" className="rounded-xl bg-card p-[18px] text-[15px] font-semibold text-text">
-          Bingo is over. Cards are locked.
-        </p>
-      )}
+      {locked && <SoonCard title="Bingo is over. Cards are locked." />}
       {place ? (
         <p role="status" className="text-base font-semibold text-highlight">
           Bingo! You got {ordinal(place)}.

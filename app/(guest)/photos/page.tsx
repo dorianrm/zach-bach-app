@@ -63,10 +63,8 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photo
           admin={admin}
         />
         {!(open && !blocked) && (
-          <p className="rounded-xl bg-card p-[18px] text-[15px] text-body">
-            {/* A blocked guest sees what everyone sees when uploads are paused, so a block is never singled out. */}
-            Uploads are paused.
-          </p>
+          // A blocked guest sees what everyone sees when uploads are paused, so a block is never singled out.
+          <SoonCard title="Uploads are paused." />
         )}
       </section>
       <Gallery
