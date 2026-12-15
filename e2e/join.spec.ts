@@ -113,7 +113,8 @@ test('a signed-out guest joins straight from the Me tab', async ({ page }) => {
 });
 
 // A browser drops a tab (%09) from a URL, so `/%09/evil.example` would be `//evil.example`.
-for (const next of ['//evil.example', '/%09/evil.example']) {
+// `//%25` and `//[` are not valid URLs, so parsing them throws.
+for (const next of ['//evil.example', '/%09/evil.example', '//%25', '//[']) {
   test(`next=${next} cannot send a guest to another site`, async ({ page }) => {
     await page.goto(`/join?next=${next}`);
     await page.getByRole('button', { name: 'Chris Acosta', exact: true }).click();

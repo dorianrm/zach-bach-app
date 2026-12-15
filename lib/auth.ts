@@ -65,11 +65,16 @@ export async function requireGuest(next = '/'): Promise<Guest> {
 
 // Only same-site paths, so /join?next= cannot send a guest to another site. Parsed the way a
 // browser reads it: it drops tabs and newlines and takes `\` as `/`, so `/\t/evil.example` is
-// `//evil.example`, another site.
+// `//evil.example`, another site. A value that is not a valid URL (`//%`, `//[`) throws, so it
+// goes to `/` too.
 export function safeNext(value: unknown): string {
   if (typeof value !== 'string' || !value.startsWith('/')) return '/';
-  const url = new URL(value, 'http://same.site');
-  return url.origin === 'http://same.site' ? url.pathname + url.search + url.hash : '/';
+  try {
+    const url = new URL(value, 'http://same.site');
+    return url.origin === 'http://same.site' ? url.pathname + url.search + url.hash : '/';
+  } catch {
+    return '/';
+  }
 }
 
 // For admin pages and actions. Needs both: the guest row has is_admin, and the session
