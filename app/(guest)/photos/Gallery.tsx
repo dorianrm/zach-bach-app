@@ -22,8 +22,9 @@ export type GalleryPhoto = {
 
 // Every photo shown is on the wall. The newest is also a big card above it. Tap for full size.
 // Plain <img> tags: photos are already resized, and next/image would use Vercel's image quota.
-// `filter` (the tag chips) sits between the card and the wall. With a tag chosen the guest is
-// browsing, so the card is off and the wall stays.
+// `filter` (the tag chips) sits at the top, above the card and the wall, so the floating Add
+// photos button never covers it on first load. With a tag chosen the guest is browsing, so the
+// card is off and the wall stays.
 // The server sends the first page. "Show older photos" adds the next pages from the phone.
 export function Gallery(props: {
   first: GalleryPage;
@@ -88,8 +89,8 @@ export function Gallery(props: {
   return (
     // One block, so the viewer inside it does not get the rise-in animation of <main>'s children.
     <div className="-mt-3 flex flex-col gap-4">
-      {newest && <Hero photo={newest} opened={opened} onOpen={() => show(newest.id, 'card')} />}
       {filter}
+      {newest && <Hero photo={newest} opened={opened} onOpen={() => show(newest.id, 'card')} />}
       {photos.length === 0 && <p className="text-[15px] text-muted">{empty}</p>}
       {photos.length > 0 && (
         // Three square tiles per row, newest first, about 15 on a phone screen. Thumbnails are

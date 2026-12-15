@@ -38,3 +38,17 @@ test('phone screenshots', async ({ page }, testInfo) => {
   const change = await page.getByRole('button', { name: 'Change PIN' }).boundingBox();
   expect(change!.y + change!.height).toBeLessThanOrEqual(tabBar!.y);
 });
+
+// A control scrolled into view stops above the fixed tab bar, not under it (scroll-padding-bottom
+// in globals.css). Guest PINs is the last organizer link on Me, below the first screen.
+test('a link scrolled into view ends above the tab bar', async ({ page }) => {
+  await enter(page);
+  await signIn(page, 'Dorian Raboy');
+  await page.goto('/more');
+  const last = page.getByRole('link', { name: 'Guest PINs' });
+  // 'nearest' brings it in at the bottom edge, as a focused field or a click does.
+  await last.evaluate((el) => el.scrollIntoView({ block: 'nearest' }));
+  const link = (await last.boundingBox())!;
+  const tabBar = (await page.getByRole('navigation', { name: 'Main' }).boundingBox())!;
+  expect(link.y + link.height).toBeLessThanOrEqual(tabBar.y);
+});

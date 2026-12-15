@@ -24,6 +24,10 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 - **Crawl:** the all-night list is now five challenges: a stranger buys Zach a drink, photo with another Zach or Zachary, an Old Town landmark trio (any 3 of 4, +3 per squad, with a checklist) a Voodoo bite (+1 for every squad) and a Santa hat / ugly sweater sighting (+2 for every squad). The drink and Zach photo stay first team only, shown on their rows. The Live feed now sits under the standings, showing the latest 3 awards. The bachelorette, bartender and cheers challenges are gone, and so are the two walk challenges (Voodoo Doughnut photo, Santa hat photo). Needs `npm run seed`. (#70)
 - **Admin:** Crawl admin's Live and Scores tabs are calmer on a phone. On Live each challenge is a row: tap it, then the team in a sheet over the page. Anytime folds into one row, and Undo (with the last award in it), +/- points and Reset fold under More. A placed challenge no longer takes a second placement on Live. Scores is one list of every award, newest first, with chips for Bonus and Anytime, a stop menu that fits all 9 bars, and Remove on each award. Picking a stop gives points there. (#64)
 
+### Fixed
+
+- **UI:** a button or field that scrolls into view now stops above the tab bar, not under it. On Photos the tag chips sit right under the title, so the Add photos button no longer covers them. Join and Change PIN open with the same big title as the tabs ("Sign in", "Change PIN"). (#73)
+
 ### Internal
 
 - **Tests:** the Route edit test in `e2e/crawl-admin.spec.ts` now closes its guest phone. Left open, it kept polling until the worker ended, and slowed the iPhone browser so much that the Scores test in `e2e/crawl.spec.ts` ran out of time at random. (#72)
