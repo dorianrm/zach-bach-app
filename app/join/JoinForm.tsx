@@ -45,7 +45,7 @@ function PinEntry({ picked, next, onBack }: { picked: Option; next: string; onBa
 
   const settingUp = !picked.hasPin;
   return (
-    <form action={action} className="flex flex-col gap-4 rounded-xl bg-card p-[18px]">
+    <form action={action} className="flex flex-col gap-4 rounded-xl bg-card p-4">
       <input type="hidden" name="guestId" value={picked.id} />
       <input type="hidden" name="next" value={next} />
       <h3 className="text-xl font-semibold text-text">{picked.name}</h3>

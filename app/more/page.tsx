@@ -8,7 +8,7 @@ import { JoinForm } from '../join/JoinForm';
 import { joinOptions } from '../join/options';
 import { signOut } from './actions';
 
-const linkClass ='flex min-h-14 items-center rounded-xl bg-card px-[18px] text-base font-semibold text-link';
+const linkClass ='flex min-h-14 items-center rounded-xl bg-card px-4 text-base font-semibold text-link';
 
 // Shortcuts to pages that have no tab of their own. Add new organizer pages here.
 export default function MorePage() {

@@ -12,7 +12,7 @@ export function PinForm() {
 
   if (state.done) {
     return (
-      <div className="flex flex-col gap-4 rounded-xl bg-card p-[18px]">
+      <div className="flex flex-col gap-4 rounded-xl bg-card p-4">
         <p className="text-[15px] leading-normal text-body">
           Your PIN is changed. Your other phones are signed out. Use the new PIN there.
         </p>
@@ -22,7 +22,7 @@ export function PinForm() {
   }
 
   return (
-    <form action={action} className="flex flex-col gap-4 rounded-xl bg-card p-[18px]">
+    <form action={action} className="flex flex-col gap-4 rounded-xl bg-card p-4">
       <label className={field}>
         Current PIN
         <input name="current" type="password" inputMode="numeric" pattern="\d{4}" maxLength={4} autoComplete="off" required autoFocus className={pinInput} />
