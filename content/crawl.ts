@@ -494,11 +494,11 @@ export const anytime: Challenge[] = [
   },
   {
     id: 'any-photo-zach',
-    title: 'Photo with a Zach or Zachary',
+    title: 'Photo with another Zach or Zachary',
     kind: 'first',
     points: 2,
     category: 'all_night',
-    details: 'First team only. Post to Photos, captioned Zach.',
+    details: 'A stranger named Zach or Zachary, not the groom. First team only. Post to Photos, captioned Zach.',
   },
   {
     id: 'any-landmark-trio',

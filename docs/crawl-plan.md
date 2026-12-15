@@ -230,7 +230,7 @@ As the last stop: add the crowning, no shot round.
 The walks have no challenges of their own. Their ideas moved into the all-night list.
 
 - A stranger buys Zach a drink (first to +3).
-- Photo with someone named Zach or Zachary (first to +2).
+- Photo with another Zach or Zachary: a stranger, not the groom (first to +2).
 - Old Town landmark trio: any 3 of Skidmore Fountain, Voodoo Doughnut, the Keep Portland Weird sign and the Chinatown Gateway. Whole squad in each photo (a selfie or a stranger's shot is fine). Shoot them while passing, no detours. Fixed +3 per squad.
 - Santa spotted: photo with a stranger in a Santa hat or ugly sweater (first to +2).
 - Ruled out: bartender names a drink after Zach, cheers with a stranger group, photo with a bachelorette party.
