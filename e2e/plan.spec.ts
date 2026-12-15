@@ -285,6 +285,9 @@ test('Dorian moves an event from Plan admin, guests see it, and Reset puts it ba
   let row = await saveEvent(page, 'Airsoft', { start: '2026-12-19T21:00', end: '2026-12-19T20:00' });
   await expect(row.getByText('The end must come after the start.')).toBeVisible();
   await expect(row.getByText('Edited', { exact: true })).toHaveCount(0);
+  // What Dorian typed stays, so he fixes one field instead of typing both again.
+  await expect(row.getByLabel('Start', { exact: true })).toHaveValue('2026-12-19T21:00');
+  await expect(row.getByLabel('End', { exact: true })).toHaveValue('2026-12-19T20:00');
 
   // A start after the next event would put Plan out of time order.
   const dinner = await saveEvent(page, 'Dinner at Fogo de Chao', { start: '2026-12-18T22:00', end: '2026-12-18T23:00' });
