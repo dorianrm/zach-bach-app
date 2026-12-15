@@ -13,7 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Changed
 
-- **UI:** mid-crawl, the Crawl tab shows the current stop and its challenges right under the route, with a one-line score strip (your team outlined), then the standings and the feed. A player Dorian moves sees the new team with the next poll, not only after a reload. Steps that wipe data (Reset crawl, Full reset, Clear all bingo, Not a bingo, Not a blackout, Delete all photos) have a red confirm button, and Reset on Guest PINs and Sign out on Me now ask first. The Now card on Plan shows "Bring: …" and the notes. The PIN button says Sign in, and the form says "Forgot it? Ask Dorian to reset it." before a lock. (#75)
+- **UI:** mid-crawl, the Crawl tab shows the current stop and its challenges right under the route, with a one-line score strip (your team outlined), then the all-night bounties, the standings and the feed. A player Dorian moves sees the new team with the next poll, not only after a reload. Steps that wipe data (Reset crawl, Full reset, Clear all bingo, Not a bingo, Not a blackout, Delete all photos) have a red confirm button, and Reset on Guest PINs and Sign out on Me now ask first. The Now card on Plan shows "Bring: …" and the notes. The PIN button says Sign in, and the form says "Forgot it? Ask Dorian to reset it." before a lock. (#75)
 
 ### Fixed
 
