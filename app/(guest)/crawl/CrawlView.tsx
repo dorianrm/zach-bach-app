@@ -84,6 +84,9 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
 
       {standings}
 
+      {/* The latest 3 awards, the rest folded under "Show all". */}
+      <Feed lines={feed(state.standings)} final={false} />
+
       {/* One block per stop: tighter gaps inside, the page's gap around it, so the stop's
           challenges read as part of the stop. */}
       {current && (
@@ -95,8 +98,6 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
       )}
 
       {state.anytime.length > 0 && <Bounties challenges={state.anytime} ctx={ctx} />}
-
-      <Feed lines={feed(state.standings)} final={false} />
 
       {/* Reference, folded away: who is on which team, what happened earlier, the rules. */}
       <div className="flex flex-col rounded-xl bg-card px-4">
@@ -225,7 +226,10 @@ const RULE_PILLS: Record<PointsRule['kind'], { text: string; tone: string }[]> =
     { text: '+1', tone: 'bg-highlight/15 text-highlight' },
     { text: '+2', tone: 'bg-highlight/15 text-highlight' },
   ],
-  bounty: [{ text: '1st +3', tone: 'bg-live/15 text-live' }],
+  bounty: [
+    { text: '1st +3', tone: 'bg-live/15 text-live' },
+    { text: '+1 to +3', tone: 'bg-highlight/15 text-highlight' },
+  ],
 };
 
 // The card after dinner. Mid-crawl the same steps sit in a collapsed row at the bottom.
@@ -646,7 +650,6 @@ function Bounties({ challenges, ctx }: { challenges: ChallengeView[]; ctx: Ctx }
     <section className="flex flex-col gap-2.5 rounded-xl bg-card px-4 py-3.5">
       <div className="flex items-center justify-between gap-3">
         <h2 className={LABEL}>All night bounties</h2>
-        <p className="text-[11px] text-muted">First team only</p>
       </div>
       <ul aria-label="All night" className="flex flex-col gap-2.5">
         {challenges.map((c) => {
@@ -661,7 +664,9 @@ function Bounties({ challenges, ctx }: { challenges: ChallengeView[]; ctx: Ctx }
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <p className={`text-sm ${taker ? 'text-muted line-through' : 'text-text'}`}>{c.title}</p>
+                {c.kind === 'first' && !taker && <p className="text-[11px] font-bold text-live">First team only</p>}
                 {c.details && !taker && <p className="text-xs leading-[1.35] text-muted">{c.details}</p>}
+                {c.items && !taker && <Hunt id={c.id} items={c.items} color={ctx.mine?.color} />}
               </div>
               {taker ? (
                 <span className="flex shrink-0 items-center gap-[5px] text-[11px] text-body">

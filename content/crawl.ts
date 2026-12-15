@@ -12,7 +12,7 @@
 //   A walk challenge goes on the stop the group walks to, so it shows when that stop does.
 // - A challenge with `off: true` starts off: guests do not see it until Dorian turns it on, on the Route tab.
 // - `details`: one line of rules under the title. For a photo, end with "Post to Photos, captioned X."
-// - `items`: a checklist under the title, for a hunt. Guests tick items on their own phone.
+// - `items`: a checklist under the title, for a hunt or the landmark trio. Guests tick items on their own phone.
 // - A stop's `note`: one line under its name, what the stop is about.
 // - A stop with `off: true` starts off: "Reveal next stop" skips it until Dorian turns it on, on the Route tab.
 // - Ids are slugs. Keep an id when you edit a stop or a challenge, so its awards stay linked.
@@ -47,7 +47,7 @@ export const rules: Rules = {
   points: [
     { kind: 'placement', title: 'Team vs team', text: 'Head-to-head games at each stop. 1st gets 3, 2nd gets 2, 3rd gets 1.' },
     { kind: 'open', title: 'Open points', text: 'Points your team can do any time at a stop.' },
-    { kind: 'bounty', title: 'Bounties', text: 'Open all night. Only the first team to do it scores.' },
+    { kind: 'bounty', title: 'Bounties', text: 'Open all night. Some are first team only, and the row says so.' },
   ],
   whenYouScore: [
     'Photo challenge? Post it to Photos with the challenge name as the caption.',
@@ -124,14 +124,6 @@ export const stops: Stop[] = [
     note: 'Arcade bar. Games first, drinks second.',
     challenges: [
       {
-        id: 'walk-voodoo',
-        title: 'Voodoo Doughnut photo',
-        kind: 'award',
-        points: 2,
-        category: 'walk',
-        details: 'Whole team, on the walk over. Post to Photos, captioned Voodoo.',
-      },
-      {
         id: 'gk-squad-game',
         title: 'Killer Queen',
         kind: 'placement',
@@ -184,14 +176,6 @@ export const stops: Stop[] = [
     address: '211 SW Ankeny St, Portland, OR',
     note: 'The drink stop. Upstairs bar, no ticket needed.',
     challenges: [
-      {
-        id: 'walk-santa',
-        title: 'Santa hat or ugly sweater photo',
-        kind: 'first',
-        points: 2,
-        category: 'walk',
-        details: 'First team only. A stranger in a Santa hat or ugly sweater, on the walk over. Post to Photos, captioned Santa.',
-      },
       {
         id: 'st-castaway',
         title: 'Castaway round',
@@ -490,38 +474,38 @@ export const anytime: Challenge[] = [
     kind: 'first',
     points: 3,
     category: 'all_night',
-    details: 'First team only.',
   },
   {
     id: 'any-photo-zach',
-    title: 'Photo with a Zach or Zachary',
+    title: 'Photo with another Zach or Zachary',
     kind: 'first',
     points: 2,
     category: 'all_night',
-    details: 'First team only. Post to Photos, captioned Zach.',
+    details: 'A stranger named Zach or Zachary, not the groom. Post to Photos.',
   },
   {
-    id: 'any-photo-bachelorette',
-    title: 'Photo with a bachelorette party',
-    kind: 'first',
-    points: 2,
+    id: 'any-landmark-trio',
+    title: 'Old Town landmark trio',
+    kind: 'award',
+    points: 3,
     category: 'all_night',
-    details: 'First team only. Post to Photos, captioned Bachelorette.',
+    details: 'Any 3 of 4. Whole squad in each photo. Shoot them while passing, no detours. Post to Photos, captioned Landmarks.',
+    items: ['Skidmore Fountain', 'Voodoo Doughnut', 'Keep Portland Weird sign', 'Chinatown Gateway'],
   },
   {
-    id: 'any-drink-named-zach',
-    title: 'A bartender names a drink after Zach',
-    kind: 'first',
-    points: 2,
-    category: 'all_night',
-    details: 'First team only.',
-  },
-  {
-    id: 'any-cheers-strangers',
-    title: 'Cheers with a stranger group',
-    kind: 'first',
+    id: 'any-voodoo-bite',
+    title: 'Voodoo bite',
+    kind: 'award',
     points: 1,
     category: 'all_night',
-    details: 'First team only.',
+    details: 'One team member eats a Voodoo doughnut. Skip it if the line is long. Post to Photos, captioned Voodoo.',
+  },
+  {
+    id: 'any-photo-santa',
+    title: 'Santa hat / ugly sweater sighting',
+    kind: 'award',
+    points: 2,
+    category: 'all_night',
+    details: 'Photo with a stranger in a Santa hat or ugly sweater. Post to Photos, captioned Santa.',
   },
 ];
