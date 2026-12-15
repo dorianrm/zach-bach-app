@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { PageShell } from '@/components/PageShell';
+import { PageTitle } from '@/components/PageTitle';
 import { requireGuest } from '@/lib/auth';
 import { PinForm } from './PinForm';
 
@@ -7,7 +8,7 @@ export default function ChangePinPage() {
   return (
     <PageShell active="more">
       <section className="flex flex-col gap-4">
-        <h2 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-muted">Change PIN</h2>
+        <PageTitle eyebrow="Your account" title="Change PIN" />
         <Suspense fallback={<p className="text-[15px] text-muted">Loading…</p>}>
           <PinContent />
         </Suspense>

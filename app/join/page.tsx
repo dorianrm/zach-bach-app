@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { PageShell } from '@/components/PageShell';
+import { PageTitle } from '@/components/PageTitle';
 import { currentGuest, safeNext } from '@/lib/auth';
 import { JoinForm } from './JoinForm';
 import { joinOptions } from './options';
@@ -8,7 +9,7 @@ export default function JoinPage({ searchParams }: PageProps<'/join'>) {
   return (
     <PageShell active="more">
       <section className="flex flex-col gap-4">
-        <h2 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-muted">Who are you?</h2>
+        <PageTitle eyebrow="Who are you?" title="Sign in" />
         <Suspense fallback={<p className="text-[15px] text-muted">Loading the guest list…</p>}>
           <JoinContent searchParams={searchParams} />
         </Suspense>
