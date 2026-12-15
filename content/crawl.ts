@@ -474,7 +474,6 @@ export const anytime: Challenge[] = [
     kind: 'first',
     points: 3,
     category: 'all_night',
-    details: 'First team only.',
   },
   {
     id: 'any-photo-zach',
@@ -482,7 +481,7 @@ export const anytime: Challenge[] = [
     kind: 'first',
     points: 2,
     category: 'all_night',
-    details: 'A stranger named Zach or Zachary, not the groom. First team only. Post to Photos, captioned Zach.',
+    details: 'A stranger named Zach or Zachary, not the groom. Post to Photos, captioned Zach.',
   },
   {
     id: 'any-landmark-trio',
@@ -496,9 +495,9 @@ export const anytime: Challenge[] = [
   {
     id: 'any-photo-santa',
     title: 'Santa spotted',
-    kind: 'first',
+    kind: 'award',
     points: 2,
     category: 'all_night',
-    details: 'Photo with a stranger in a Santa hat or ugly sweater. First team only. Post to Photos, captioned Santa.',
+    details: 'Photo with a stranger in a Santa hat or ugly sweater. Post to Photos, captioned Santa.',
   },
 ];

@@ -646,7 +646,6 @@ function Bounties({ challenges, ctx }: { challenges: ChallengeView[]; ctx: Ctx }
     <section className="flex flex-col gap-2.5 rounded-xl bg-card px-4 py-3.5">
       <div className="flex items-center justify-between gap-3">
         <h2 className={LABEL}>All night bounties</h2>
-        <p className="text-[11px] text-muted">First team only</p>
       </div>
       <ul aria-label="All night" className="flex flex-col gap-2.5">
         {challenges.map((c) => {
@@ -661,6 +660,7 @@ function Bounties({ challenges, ctx }: { challenges: ChallengeView[]; ctx: Ctx }
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <p className={`text-sm ${taker ? 'text-muted line-through' : 'text-text'}`}>{c.title}</p>
+                {c.kind === 'first' && !taker && <p className="text-[11px] font-bold text-live">First team only</p>}
                 {c.details && !taker && <p className="text-xs leading-[1.35] text-muted">{c.details}</p>}
                 {c.items && !taker && <Hunt id={c.id} items={c.items} color={ctx.mine?.color} />}
               </div>
