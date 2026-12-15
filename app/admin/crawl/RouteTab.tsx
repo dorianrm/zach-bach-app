@@ -12,6 +12,31 @@ const Chevron = () => (
   </svg>
 );
 
+// Organizer-only reminders from the crawl research (docs/crawl-plan.md). Plain text, not guest content.
+const NOTES = {
+  route: [
+    '9:30 Kells: live Irish music till 11:30. Warm-up, mixing.',
+    '10:25 Ground Kontrol: Killer Queen + 2 champion games. Entry closes ~11.',
+    '11:40 Shanghai Tunnel: Castaway round, jello shots, tunnel legend.',
+    '12:40 Hallway PDX: Shining karaoke, shots and crowning.',
+    '~1:00 District (optional): dancing, 1 min from Shanghai.',
+  ],
+  swaps: [
+    'Kells full: swap stops 1 and 3 (Shanghai first, Kells third).',
+    'Shanghai upstairs needs a ticket: River Pool (1 min from Ground Kontrol, free).',
+    'River Pool off: The Downbeat (music, dancing, 5 min).',
+    'Want a true dive: Life of Riley, then Teardrop as ender (8 to 10 min walks).',
+    'Hallway full: River Pool, then The Downbeat. No karaoke backup nearby.',
+    'District long line: Dixie, then Shake Bar (both next to Hallway).',
+    'Rialto: dropped. Karaoke Thursdays only, too far.',
+  ],
+  why: [
+    'Energy builds: pub, games, drinks, karaoke.',
+    'Deadlines in order: Kells band ends 11:30, Ground Kontrol entry ~11.',
+    'Tight Old Town loop, every walk under 10 min.',
+  ],
+};
+
 // Every stop in guest order, then the anytime challenges. Each can be edited from here, and
 // new stops and challenges added. Only hidden stops move, turn off or delete: revealed ones are
 // on every phone, and "Reveal next" follows this order. Off stops sit below every on stop.
@@ -99,6 +124,40 @@ export async function RouteTab() {
           <div className="flex flex-col gap-2 pb-2.5">
             {challenges(route.anytime, null)}
             <ChallengeForm stopId={null} stops={picks} />
+          </div>
+        </details>
+      </section>
+      <section aria-label="Route notes" className="rounded-xl bg-card px-[18px] py-2">
+        <details className="group flex flex-col">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+            <h4 className="min-w-0 flex-1 text-lg font-semibold text-text">Route notes</h4>
+            <Chevron />
+          </summary>
+          <div className="flex flex-col gap-3 pb-2.5 text-[15px] text-body">
+            <div>
+              <h5 className="pb-1 text-sm font-semibold text-muted">Ideal route</h5>
+              <ul className="flex list-disc flex-col gap-1 pl-5">
+                {NOTES.route.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h5 className="pb-1 text-sm font-semibold text-muted">Swaps</h5>
+              <ul className="flex list-disc flex-col gap-1 pl-5">
+                {NOTES.swaps.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h5 className="pb-1 text-sm font-semibold text-muted">Why this order</h5>
+              <ul className="flex list-disc flex-col gap-1 pl-5">
+                {NOTES.why.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
           </div>
         </details>
       </section>
