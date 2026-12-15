@@ -26,6 +26,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Internal
 
+- **Tests:** the Route edit test in `e2e/crawl-admin.spec.ts` now closes its guest phone. Left open, it kept polling until the worker ended, and slowed the iPhone browser so much that the Scores test in `e2e/crawl.spec.ts` ran out of time at random. (#72)
 - **Tests:** the photo morph test in `e2e/motion.spec.ts` opens uploads itself. It failed at random when an earlier file on the same worker left Photos Hidden, so the gallery never showed. (#65)
 
 ## 2026-12-13

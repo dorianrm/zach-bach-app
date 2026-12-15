@@ -232,6 +232,7 @@ test('Route: an edit on a revealed stop reaches guests, and only hidden stops mo
   await signIn(guest, 'Alex Weirth');
   await guest.goto('/crawl');
   await expect(guest.getByRole('heading', { name: 'Test Stop A2' })).toBeVisible();
+  await guest.context().close();
 });
 
 // The test database holds fixture guests, not the content ones, so this checks the route half.
