@@ -8,7 +8,7 @@ import type { ChallengeView } from '@/lib/crawl';
 import { ANYTIME, KINDS, STOP_CATEGORIES } from '@/lib/route-edit';
 import type { AwardResult } from './actions';
 import { Spinner } from './ConfirmAction';
-import { deleteChallenge, deleteStop, moveStop, saveChallenge, saveStop, setStopSkipped } from './route-actions';
+import { deleteChallenge, deleteStop, moveStop, saveChallenge, saveStop, setChallengeSkipped, setStopSkipped } from './route-actions';
 
 type Action = (prev: AwardResult, form: FormData) => Promise<AwardResult>;
 
@@ -153,6 +153,25 @@ export function StopSwitch({ id, name, skipped }: { id: string; name: string; sk
         type="submit"
         disabled={pending}
         aria-label={`Turn ${name} ${skipped ? 'on' : 'off'}`}
+        className="min-h-11 rounded-full border border-line px-4 text-sm font-semibold text-text disabled:opacity-35"
+      >
+        {skipped ? 'Turn on' : 'Turn off'}
+      </button>
+    </form>
+  );
+}
+
+// Same switch for one challenge: a game the bar does not have free goes off, and back on later.
+export function ChallengeSwitch({ id, title, skipped }: { id: string; title: string; skipped: boolean }) {
+  const [, run, pending] = useRouteAction(setChallengeSkipped);
+  return (
+    <form action={run}>
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="skipped" value={String(!skipped)} />
+      <button
+        type="submit"
+        disabled={pending}
+        aria-label={`Turn ${title} ${skipped ? 'on' : 'off'}`}
         className="min-h-11 rounded-full border border-line px-4 text-sm font-semibold text-text disabled:opacity-35"
       >
         {skipped ? 'Turn on' : 'Turn off'}

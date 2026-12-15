@@ -164,6 +164,30 @@ test('Route: a stop turned off drops below the on stops, "Reveal next" skips it,
   await expect(page.getByRole('button', { name: 'Reveal Test Stop A' })).toBeVisible();
 });
 
+test('Route: a challenge turned off leaves guest phones, and one with points cannot be switched off', async ({ page }) => {
+  await setTeamsRevealed(true);
+  await revealStop('stop-a');
+  await page.goto('/admin/crawl?tab=route');
+  const toast = page.getByRole('status');
+  await openCard(page.getByRole('region', { name: 'Test Stop A' }));
+
+  await submitAction(page, 'Turn Photo with the bartender off');
+  await expect(toast).toHaveText('Photo with the bartender turned off.');
+  await expect(page.getByRole('listitem', { name: 'Photo with the bartender' })).toContainText('Off');
+  expect(JSON.stringify(await (await page.request.get('/api/state')).json())).not.toContain('Photo with the bartender');
+
+  await submitAction(page, 'Turn Photo with the bartender on');
+  await expect(toast).toHaveText('Photo with the bartender turned on.');
+  expect(JSON.stringify(await (await page.request.get('/api/state')).json())).toContain('Photo with the bartender');
+
+  // Once a team has points on it, it stays on: those points would lose their row.
+  await insertAward({ team_id: 'red', points: 2, source: 'challenge', challenge_id: 'a-photo', note: 'Photo with the bartender' });
+  await page.goto('/admin/crawl?tab=route');
+  await openCard(page.getByRole('region', { name: 'Test Stop A' }));
+  await submitAction(page, 'Turn Photo with the bartender off');
+  await expect(toast).toHaveText('Photo with the bartender already has points. Remove them on Scores, then turn it off.');
+});
+
 test('Route: an edit on a revealed stop reaches guests, and only hidden stops move or delete', async ({ page, browser }, testInfo) => {
   await setTeamsRevealed(true);
   await revealStop('stop-a');

@@ -159,6 +159,26 @@ export async function deleteChallenge(_prev: AwardResult, form: FormData): Promi
   return done(`${data[0].title} deleted. Points already given stay.`);
 }
 
+// Turns one challenge off or on. Off: guests do not see it and it leaves the award lists. A
+// challenge with live points stays on, since those points would lose their row on every
+// phone: remove them on Scores first.
+export async function setChallengeSkipped(_prev: AwardResult, form: FormData): Promise<AwardResult> {
+  await requireAdmin();
+  const skipped = form.get('skipped') === 'true';
+  const id = str(form.get('id'));
+  const { data: challenge, error } = await db().from('challenges').select('id, title').eq('id', id).maybeSingle();
+  if (error) throw error;
+  if (!challenge) return fail('That challenge is no longer on the route.');
+  if (skipped) {
+    const live = await db().from('awards').select('id', { count: 'exact', head: true }).eq('challenge_id', id).is('undone_at', null);
+    if (live.error) throw live.error;
+    if ((live.count ?? 0) > 0) return fail(`${challenge.title} already has points. Remove them on Scores, then turn it off.`);
+  }
+  const write = await db().from('challenges').update({ skipped, admin_managed: true }).eq('id', id);
+  if (write.error) throw write.error;
+  return done(`${challenge.title} turned ${skipped ? 'off' : 'on'}.`);
+}
+
 // Turns a stop off or on. Off: "Reveal next" skips it and it drops below every on stop. On: it
 // joins the end of the on stops (a new last sort), so it can never land before a revealed stop.
 // A revealed stop is on every phone, so it stays on.

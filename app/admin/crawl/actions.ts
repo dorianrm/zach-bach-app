@@ -100,13 +100,14 @@ export async function undoAward(_prev: AwardResult, form: FormData): Promise<Awa
   return undo(award);
 }
 
-type ChallengeRow = { id: string; title: string; points: number; kind: ChallengeKind; max_points: number | null };
+type ChallengeRow = { id: string; title: string; points: number; kind: ChallengeKind; max_points: number | null; skipped: boolean };
 
 async function challenge(id: unknown): Promise<ChallengeRow | null> {
   if (typeof id !== 'string' || id === '') return null;
-  const { data, error } = await db().from('challenges').select('id, title, points, kind, max_points').eq('id', id).maybeSingle();
+  const { data, error } = await db().from('challenges').select('id, title, points, kind, max_points, skipped').eq('id', id).maybeSingle();
   if (error) throw error;
-  return data;
+  // A challenge that is off cannot be scored: it is not on any phone or award list.
+  return data?.skipped ? null : data;
 }
 
 type Awarded = { status: 'ok' | 'taken' | 'over_cap' | 'bad_count' | 'wrong_kind'; given: number; total: number; holder: string | null };

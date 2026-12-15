@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { AdminGroup } from '@/components/AdminGroup';
 import { loadRoute, type ChallengeView } from '@/lib/crawl';
 import { badge, STOP_CATEGORIES } from '@/lib/route-edit';
-import { ChallengeForm, MoveButtons, StopForm, StopSwitch } from './RouteForms';
+import { ChallengeForm, ChallengeSwitch, MoveButtons, StopForm, StopSwitch } from './RouteForms';
 
 const typeLabel = (c: ChallengeView) => STOP_CATEGORIES.find((s) => s.value === c.category)?.label;
 
@@ -25,12 +25,16 @@ export async function RouteTab() {
   const challenges = (list: ChallengeView[], stopId: string | null) => (
     <ul className="flex flex-col divide-y divide-line border-t border-line">
       {list.map((c) => (
-        <li key={c.id} aria-label={c.title} className="flex flex-col py-1">
+        <li key={c.id} aria-label={c.title} className={`flex flex-col py-1 ${c.skipped ? 'opacity-70' : ''}`}>
           <div className="flex items-center gap-3 pt-2">
             <span className="min-w-0 flex-1 text-[15px] text-text">{c.title}</span>
+            {c.skipped && <span className="shrink-0 rounded-full bg-line px-2 py-0.5 font-mono text-[11px] font-bold text-muted">Off</span>}
             <span className="shrink-0 rounded-full bg-line px-2 py-0.5 font-mono text-[11px] font-bold text-body">
               {stopId === null ? badge(c) : `${typeLabel(c)} · ${badge(c)}`}
             </span>
+          </div>
+          <div className="flex justify-end pb-1">
+            <ChallengeSwitch id={c.id} title={c.title} skipped={c.skipped} />
           </div>
           <ChallengeForm challenge={c} stopId={stopId} stops={picks} />
         </li>

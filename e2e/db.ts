@@ -124,9 +124,10 @@ export async function setCrawlFinal(final: boolean) {
 // starts before the reveal.
 export async function resetCrawl() {
   // Separate tables, so the three calls run at the same time.
-  const [awards, stops, settings] = await Promise.all([
+  const [awards, stops, challenges, settings] = await Promise.all([
     db.from('awards').delete().not('id', 'is', null),
     db.from('stops').update({ revealed_at: null, skipped: false }).not('id', 'is', null),
+    db.from('challenges').update({ skipped: false }).not('id', 'is', null),
     db.from('settings').upsert([
       { key: 'teams_revealed', value: false },
       { key: 'crawl_final', value: false },
@@ -134,6 +135,7 @@ export async function resetCrawl() {
   ]);
   check('clear awards', awards.error);
   check('hide stops', stops.error);
+  check('turn challenges on', challenges.error);
   check('reset settings', settings.error);
 }
 

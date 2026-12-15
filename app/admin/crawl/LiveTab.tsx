@@ -56,7 +56,7 @@ export async function LiveTab() {
       />
 
       <AdminGroup title="Give points">
-        <AwardControls teams={teamList} current={current?.challenges ?? []} anytime={route.anytime} scored={scored} final={final} />
+        <AwardControls teams={teamList} current={(current?.challenges ?? []).filter((c) => !c.skipped)} anytime={route.anytime.filter((c) => !c.skipped)} scored={scored} final={final} />
         {shown.length > 1 && (
           <Link href={tabHref('scores')} className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-link">
             Earlier stops are on Scores
