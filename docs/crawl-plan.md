@@ -55,11 +55,11 @@ The repo is public, so the Kells performer's name is left out on purpose: it is 
 
 | Activity | Category | Scoring |
 |---|---|---|
-| Split the G: one volunteer per squad, one sip, closest to the middle of the G | Drink | 3/2/1 |
-| Dance a jig to a fast song | Bar game | +2 |
+| Split the G: one champion per squad, one sip, closest to the middle of the G | Drink | 3/2/1 |
+| Dance a jig during one of the songs | Bar game | +2 |
 | Scavenger hunt (below) | Bar game | First to finish 3/2/1 |
 | Guinness round: +1 per member who finishes one, max 3. Guinness 0.0 and the Split the G pint count. *(proposed)* | Drink | Fixed, max 3 |
-| Irish slammer (not "car bomb": bartenders refuse the name) *(proposed)* | Drink | +1, once per squad |
+| Irish slammer (not "car bomb": bartenders refuse the name), only one per squad *(proposed)* | Drink | +1 |
 
 - **Jig rule:** the squad asks the performer first, between songs. If no, or a quiet session: a song request for Zach or a one-chorus squad singalong (+2). A surprise jig can read as mocking.
 - **Hunt (8 items):** something Guinness-branded that isn't a glass, a shamrock, an Irish flag, a stranger in green, a bartender's name, the performer's name, a squad photo with the performer, a Celtic knot. The two names are told to Dorian, the rest are photos shown on a phone. Upload 1 or 2 with the caption "Hunt". If nobody finishes, rank by items found. The knot and flag are likely, not certain. Safe swap: a stranger says "Sláinte" on video.
@@ -113,8 +113,8 @@ Swap stops 1 and 3. Ground Kontrol stays 2nd, Hallway 4th. Every walk stays unde
 | Other points | Category | Scoring |
 |---|---|---|
 | Game-named drink: +1 per member who orders an arcade cocktail or mocktail | Drink | Max 3 |
-| Character select photo: whole squad in a row, fighter poses, at a fighting game cabinet. Caption "Select". No judge. | Bar game | +2 |
-| Action shot: a member mid-game, any cabinet. Caption "Action". | Bar game | +1 |
+| Character select photo: whole squad in a row, fighter poses, at a fighting game cabinet. Caption "Character select". No judge. | Bar game | +2 |
+| Action shot: a member mid-game, any cabinet. Caption "Action shot". | Bar game | +1 |
 
 Max per squad ~15.
 
@@ -124,8 +124,8 @@ Max per squad ~15.
 
 | Activity | Category | Scoring |
 |---|---|---|
-| Castaway round: +1 per member who orders one (non-alcoholic: Cock and Bull) | Drink | Max 3 |
-| Jello shot showdown: one champion per squad, one shot each, one race | Drink | 3/2/1 |
+| Castaway round: +1 per member who orders one (non-alcoholic alternative: Cock and Bull ginger beer) | Drink | Max 3 |
+| Jello shot showdown: one champion per squad, one shot each. On "go", finish the shot and flip the empty cup upside down. First cup down wins. | Drink | 3/2/1 |
 | Mystery tap cocktail: one member orders the tap cocktail without knowing what it is | Drink | +1 |
 | Shanghai a stranger: a stranger opts in to the squad photo as a new crew member. Caption "Shanghaied". | Bar game | +2 |
 
@@ -140,9 +140,9 @@ Max per squad ~15.
 | Activity | Category | Scoring |
 |---|---|---|
 | Shining cocktail round: +1 per member (soda or mocktail counts, covers the minimum) | Drink | Max 3 |
-| Squad song: 1 to all members sing. Scores only if it comes up before the group leaves. | Bar game | +2 |
+| Squad song: 1 to all members sing. | Bar game | +2 |
 | Here's Johnny: a member peeks through a door gap, Jack Nicholson face. Caption "Johnny". | Bar game | +1 |
-| Talking Tony toast: the squad takes a $3 jello shot together, volunteers only | Drink | +1 |
+| Talking Tony toast: the squad takes a $3 jello shot together | Drink | +1 |
 | Crowning: final standings, the winning squad is crowned | | No points |
 
 - **Queue plan:** squads pick songs at Ground Kontrol. On arrival each squad buys its first drink and queues its song at once. No scout.
@@ -164,17 +164,17 @@ Max per squad ~15.
 
 | Activity | Scoring |
 |---|---|
-| Pool point: rack race if 3 tables are free (squadmates take turns, one shot each, first to sink 15). Else killer pool on 1 table, 2 players per squad, 3 lives each. | 3/2/1 |
+| Pool point: each round, a different member from each squad takes one shot. 3 rounds, most balls sunk wins. A tie gets one more round. | 3/2/1 |
 | Pint chug: one volunteer per squad (soda pint counts) | 3/2/1 |
 | Buck Hunter showdown: one champion, one round each. Gone or broken: pinball, one ball each. | 3/2/1 |
-| Hydration round: every member finishes a glass of water, seen by Dorian | +1 |
-| Money shot: video of a called pool shot. Caption "Called". | +1 |
+| Hydration round: every member finishes a glass of water | +1 |
+| Money shot: photo of a teammate lining up or taking a pool shot. Caption "Called". | +1 |
 
 As the last stop: add the shot round and crowning, drop Buck Hunter if late. As stop 3: no shots.
 
 ### Life of Riley
 
-Basement game room with its own entrance: darts, table shuffleboard, tight pool area (all free). Peaks ~10 to 11 PM. ~23 drafts $5 to $9, N/A beers. No pitchers on the menu. Dorian runs 1 or 2 games by what is free; on the site they are "Game 1" and "Game 2". All 3/2/1.
+Basement game room with its own entrance: darts, table shuffleboard, tight pool area (all free). Peaks ~10 to 11 PM. ~23 drafts $5 to $9, N/A beers. No pitchers on the menu. Dorian runs 1 or 2 games by what is free; on the site each game is its own challenge, and Dorian turns off the ones that are not free (Route tab). All 3/2/1.
 
 | Game | Format | Tiebreak |
 |---|---|---|
