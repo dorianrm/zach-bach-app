@@ -14,6 +14,22 @@ test('the guest tabs ask a visitor to join first', { tag: '@one-device' }, async
   }
 });
 
+test('the PIN box takes 4 digits for a guest and 6 for the organizer', { tag: '@one-device' }, async ({ page }) => {
+  await page.goto('/join');
+  await page.getByRole('button', { name: 'Alex Weirth', exact: true }).click();
+  await expect(page.getByLabel('New 4-digit PIN')).toHaveAttribute('maxlength', '4');
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Dorian Raboy', exact: true }).click();
+  await expect(page.getByLabel('Your PIN')).toHaveAttribute('maxlength', '6');
+  await page.getByRole('button', { name: 'Back' }).click();
+
+  // A guest with a PIN already: 4 digits too.
+  await setPin('Benjamin Burton');
+  await page.goto('/join');
+  await page.getByRole('button', { name: 'Benjamin Burton', exact: true }).click();
+  await expect(page.getByLabel('Your PIN')).toHaveAttribute('maxlength', '4');
+});
+
 test('first visit sets a PIN, and a mismatch is caught', async ({ page }) => {
   // The setup screen shows the simple copy.
   await page.goto('/join');

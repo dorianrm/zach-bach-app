@@ -7,9 +7,11 @@ import { cards as contentCards } from '@/content/itinerary';
 import { requireAdmin } from '@/lib/auth';
 import { DAY_DATES, timeRange, type PlanView, weekendWindow } from '@/lib/itinerary';
 import { loadItinerary } from '@/lib/itinerary-edits';
+import { SURPRISE_KEY } from '@/lib/groom';
 import { planView } from '@/lib/plan-view';
+import { setting } from '@/lib/settings';
 import { formatInstant } from '@/lib/time';
-import { setPlanView } from './actions';
+import { setPlanView, setSurprise } from './actions';
 import { EventEditForm } from './EventEditForm';
 
 const fmt = (ms: number) => formatInstant(new Date(ms).toISOString());
@@ -49,13 +51,31 @@ export default function AdminPlanPage() {
 
 async function PlanAdmin() {
   await requireAdmin('/admin/plan');
-  const [view, { cards, edits }] = await Promise.all([planView(), loadItinerary()]);
+  const [view, { cards, edits }, surprise] = await Promise.all([planView(), loadItinerary(), setting(SURPRISE_KEY)]);
   return (
     <>
       <GuestsSee>
         <ModeSwitch label="Plan view" choices={choices(weekendWindow(cards))} current={view} action={setPlanView} />
         <p className="px-1 text-sm text-muted">Phones pick up a change on their next load.</p>
       </GuestsSee>
+
+      <AdminGroup title="Zach's surprise">
+        <ModeSwitch
+          label="Zach's surprise"
+          choices={[
+            {
+              value: 'on',
+              label: 'On',
+              detail:
+                'Before the weekend Zach sees each event with its time and a vague title, and only Plan and Me. Once Plan is live he sees the event happening now, and the other tabs open. After the weekend he sees everything.',
+            },
+            { value: 'off', label: 'Off', detail: 'Zach sees the real plan and every tab, like any guest.' },
+          ]}
+          current={surprise === false ? 'off' : 'on'}
+          action={setSurprise}
+        />
+        <p className="px-1 text-sm text-muted">The live switch above also moves Zach: Live opens his tabs, Itinerary hides them.</p>
+      </AdminGroup>
 
       <AdminGroup title="Times and places">
         <p className="text-[15px] text-body">

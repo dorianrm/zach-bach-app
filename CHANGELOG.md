@@ -11,6 +11,14 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ## 2026-12-15
 
+### Added
+
+- **Join:** the PIN box takes 4 digits for a guest and 6 for Dorian, instead of 4 to 6 for every name.
+- **Crawl:** Shanghai Tunnel Bar has a Hydration round (+1: every member finishes a glass of water), like River Pool, Life of Riley, The Downbeat and Teardrop. Needs `npm run seed`.
+- **Plan:** the Dinner card tells every guest to bring a charged phone, next to the ID.
+- **Plan:** Zach's surprise. Before the weekend Zach sees each event with its real time but a vague title and city ("Mystery activity", "Hillsboro"), and his tab bar has only Plan and Me. Bingo, Crawl and Photos, their links and their data are closed to him. Once Plan is live he gets every tab and the same live view as everyone (now, up next, the weekend timeline), with every event name and place still vague. After the weekend he sees everything. A visitor who has not signed in gets the same vague plan, since it could be Zach, with a link to sign in. Every other signed-in guest is unchanged. The tab bar remembers this between pages, so a switch between tabs shows no flash of the hidden ones.
+- **Admin:** Plan admin has a Zach's surprise On/Off switch. Off gives Zach the plain site. The vague text for each event is `hidden` in `content/itinerary.ts`.
+
 ### Changed
 
 - **UI:** mid-crawl, the Crawl tab shows the current stop and its challenges right under the route, with a one-line score strip (your team outlined), then the all-night bounties, the standings and the feed. A player Dorian moves sees the new team with the next poll, not only after a reload. Steps that wipe data (Reset crawl, Full reset, Clear all bingo, Not a bingo, Not a blackout, Delete all photos) have a red confirm button, and Reset on Guest PINs and Sign out on Me now ask first. The Now card on Plan shows "Bring: …" and the notes. The PIN button says Sign in, and the form says "Forgot it? Ask Dorian to reset it." before a lock. Crawl challenge texts are clearer after an audit (champion and round robin rules, at least one member for the Kells slammer and the Hallway jello shots, eyes closed instead of a blindfold), the Hallway jello shot challenge is now "Jello shots", and Killer pool is gone from Life of Riley. Needs `npm run seed`. (#75)

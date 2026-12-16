@@ -199,3 +199,11 @@ body:has(dialog[open]) {
     filter: blur(3px);
   }
 }
+
+/* Tabs hidden from this guest (Zach's surprise). The attribute is set by the script in layout.tsx
+   and by lib/hidden-tabs-store.ts. It hides them before React runs, so a reload never shows them. */
+html[data-hidden-tabs~="bingo"] [data-tab="bingo"],
+html[data-hidden-tabs~="crawl"] [data-tab="crawl"],
+html[data-hidden-tabs~="photos"] [data-tab="photos"] {
+  display: none;
+}

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import type { Card } from '@/content/itinerary';
-import { cardStatuses, mapUrl, timeRange, type CardStatus } from '@/lib/itinerary';
+import { bringLines, cardStatuses, mapUrl, timeRange, type CardStatus } from '@/lib/itinerary';
 import { useNow } from '@/lib/now';
 import type { OrganizerPage } from '@/lib/organizer';
 import { formatClock, pacificToUtc, startsIn } from '@/lib/time';
@@ -87,7 +87,11 @@ export function LiveNow({
           {(hero.place ?? hero.address) && <p className="text-[15px] text-hero-muted">{hero.place ?? hero.address}</p>}
           {hero.arriveEarly && <p className="text-[13px] font-semibold text-highlight">{hero.arriveEarly}</p>}
           {/* Same fields as the full card, so "Bring: ID" is on screen at dinner, not one tap away. */}
-          {hero.bring && <p className="text-[13px] font-semibold text-highlight">Bring: {hero.bring}</p>}
+          {bringLines(hero).map((item) => (
+            <p key={item} className="text-[13px] font-semibold text-highlight">
+              Bring: {item}
+            </p>
+          ))}
           {hero.notes && hero.notes.length > 0 && (
             <ul className="list-disc pl-4 text-[13px] text-hero-muted">
               {hero.notes.map((note) => (

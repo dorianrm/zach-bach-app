@@ -31,7 +31,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${archivo.variable} ${jetbrains.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Zach's hidden tabs (lib/hidden-tabs-store.ts), set before the first paint so a reload
+            never flashes them. The server cannot know who is signed in at that point. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var h=localStorage.getItem('hidden-tabs');if(h)document.documentElement.dataset.hiddenTabs=JSON.parse(h).join(' ')}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-full font-sans">{children}</body>
     </html>
   );

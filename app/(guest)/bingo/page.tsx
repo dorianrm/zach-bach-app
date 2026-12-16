@@ -3,6 +3,7 @@ import { PageShell } from '@/components/PageShell';
 import { ToastProvider } from '@/components/Toast';
 import { bingoTiles, zachTiles } from '@/content/bingo-tiles';
 import { requireGuest } from '@/lib/auth';
+import { keepGroomOut } from '@/lib/groom';
 import { cardSquares, hasLine } from '@/lib/bingo';
 import { adminPageFor } from '@/lib/organizer';
 import { bingoMode, cardFor, loadBingoBlackout, loadBingoProgress, loadBingoWinners } from '@/lib/bingo-card';
@@ -33,6 +34,7 @@ export default function BingoPage() {
 
 async function BingoContent() {
   const [me, mode] = await Promise.all([requireGuest('/bingo'), bingoMode()]);
+  await keepGroomOut(me);
   // Before Dorian opens bingo: no card is made, so no one sees their tiles early.
   const admin = adminPageFor('bingo', me.isAdmin);
   if (mode === 'hidden') return <BingoClosed admin={admin} />;

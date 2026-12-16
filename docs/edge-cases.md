@@ -73,6 +73,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Admin gear on Plan, Bingo, Crawl and Photos | Dorian sees a gear beside the page title to that tab's admin page. Plan: beside Friday, on the Now card while live, on "The weekend" when no event is left. Guests see none. | E2E |
 | Admin window ended, Dorian opens an organizer page | PIN prompt, then back to that page | E2E |
 | Dorian on `/join` | Same label ("Your PIN") and messages as any guest | E2E |
+| PIN box length at `/join` | 4 digits for a guest (setting up or signing in), 6 for Dorian. Only the length marks the organizer | E2E |
 | Wrong admin PIN at `/join` | "Wrong PIN." | E2E |
 | 10 wrong tries at `/join` on Dorian | Locked 10 minutes | E2E |
 | Troll locks Dorian at `/join` | Admin re-prompt on Dorian's signed-in phone still unlocks | E2E |
@@ -454,6 +455,28 @@ A running list of edge cases found while building, and how each one is covered. 
 | Photo uploaded during an edited event | The tag guess uses the edited times | Not tested |
 | Malformed `settings.itinerary_edits` row | Ignored entry by entry, Plan shows the content | Unit |
 | Live dot on the Plan tab | Shows on every tab while Plan shows the live view (clock or switch). Hidden otherwise. Static with Reduce Motion on | E2E |
+
+## Zach's surprise
+
+| Edge case | Expected | Status |
+|---|---|---|
+| Zach opens Plan before the weekend | Real times, vague titles and cities ("Mystery activity"), no tags, no description, no calendar button. Only the vague text is sent to his phone | E2E |
+| A card has no `hidden` text | Shows as "Surprise" with no place | Unit |
+| Any real title, place, address, description or note | Never in a censored card (checked for every content card) | Unit |
+| Zach's tab bar before the weekend | Plan and Me only. No Bingo, Crawl or Photos, no icon, no title | E2E |
+| Zach opens `/bingo`, `/crawl` or `/photos` by URL before the weekend | Sent back to Plan | E2E |
+| Zach calls `/api/state`, `/api/bingo` or `/api/calendar.ics` before the weekend | 403, nothing sent | E2E |
+| Plan goes live (Auto at the first start, or the Live switch) | Tabs appear and follow Dorian's Hidden/Open/Locked switches. Plan is the same live view as every guest (Now, Up next, timeline, full plan), but every event keeps its vague title and city, also the one happening now | E2E |
+| The phone is open while the weekend starts, or an event ends | The page reloads its server data at each start and end, and when the phone wakes up | Not tested (clock) |
+| Weekend over (Auto, after the last end) | Zach sees everything, like any guest | Unit |
+| Dorian sets Plan view to Itinerary after the weekend | Zach is hidden again. The switch wins over the clock | Unit |
+| Dorian turns "Zach's surprise" Off in Plan admin | Zach sees the real plan and every tab on his next load | E2E |
+| A visitor who has not signed in (could be Zach) | The same surprise: vague plan, a "Sign in to see the full plan." link, Plan and Me only, no calendar button or file | E2E |
+| That visitor signs in as another guest | Real plan and every tab, also on the same phone that stored the hidden tabs | E2E |
+| Another guest | Full plan and every tab, unchanged | E2E |
+| Zach switches tabs (client-side) while the bar loads | The fallback bar uses the last answer, kept in `localStorage`, so no hidden tab flashes | E2E |
+| Zach reloads the page | A script in `<head>` reads the same answer and hides the tabs with CSS before the first paint | E2E |
+| Zach's very first page load on a phone (nothing stored yet) | The full bar shows for a moment, then shrinks to two tabs | Accepted |
 
 ## Motion
 

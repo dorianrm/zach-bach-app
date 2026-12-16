@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Suspense } from 'react';
 import { connection } from 'next/server';
 import { CalendarPicker, type CalendarEvent } from '@/components/CalendarPicker';
@@ -5,14 +6,18 @@ import { Countdown } from '@/components/Countdown';
 import { Itinerary } from '@/components/Itinerary';
 import { LiveNow } from '@/components/LiveNow';
 import { PageShell } from '@/components/PageShell';
+import { RefreshAt } from '@/components/RefreshAt';
 import { PhaseSwitch } from '@/components/PhaseSwitch';
 import { TonightTiles } from '@/components/TonightTiles';
-import { cards as contentCards, type Card } from '@/content/itinerary';
+import type { Card } from '@/content/itinerary';
 import { currentGuest } from '@/lib/auth';
 import { bingoMode } from '@/lib/bingo-card';
+import { surpriseOf } from '@/lib/groom';
 import { googleCalendarUrl } from '@/lib/ics';
+import { weekendWindow } from '@/lib/itinerary';
 import { loadItinerary } from '@/lib/itinerary-edits';
 import { adminPageFor } from '@/lib/organizer';
+import { hideCards } from '@/lib/surprise';
 import { loadTonight } from '@/lib/tonight';
 import { formatClock, formatStamp } from '@/lib/time';
 
@@ -37,8 +42,9 @@ export default function PlanPage() {
       header="full"
       headerNote={<Countdown />}
       headerAside={
-        // Same button with the content's times until the edits arrive, so the header never jumps.
-        <Suspense fallback={<CalendarPicker events={calendarEvents(contentCards)} variant="primary" />}>
+        // The same button until the edits arrive, so the header never jumps. It has no events: a
+        // calendar entry names the event, and Zach must not see that, even for a moment.
+        <Suspense fallback={<CalendarPicker events={[]} variant="primary" />}>
           <PlanCalendar />
         </Suspense>
       }
@@ -52,36 +58,51 @@ export default function PlanPage() {
 }
 
 async function PlanCalendar() {
-  const { cards } = await loadItinerary();
+  const [{ cards }, me] = await Promise.all([loadItinerary(), currentGuest()]);
+  // A calendar entry names the event, so Zach has none until the weekend is over.
+  if (await surpriseOf(me)) return null;
   return <CalendarPicker events={calendarEvents(cards)} variant="primary" />;
 }
 
 async function PlanContent() {
   // The guest read is shared with the live tiles below (React cache).
-  const [{ cards, lastUpdated }, bingo, me] = await Promise.all([loadItinerary(), bingoMode(), currentGuest()]);
+  const [{ cards: real, lastUpdated }, bingo, me] = await Promise.all([loadItinerary(), bingoMode(), currentGuest()]);
   const admin = adminPageFor('plan', me?.isAdmin ?? false);
+  // Zach's surprise: the same Plan as everyone, with every event vague. The page reloads when
+  // the weekend starts and ends, so his tabs follow (the server decides those).
+  const surprise = await surpriseOf(me);
+  const cards = surprise ? hideCards(real) : real;
+  const { startMs, endMs } = weekendWindow(real);
   // Before (and after) the weekend: the full itinerary. During it: the live view.
   return (
-    <PhaseSwitch
-      before={
-        <>
-          <Itinerary cards={cards} admin={admin} />
-          <p className="text-center font-mono text-[11px] text-muted">Updated {formatStamp(lastUpdated)}</p>
-        </>
-      }
-      during={
-        <LiveNow
-          cards={cards}
-          bingoHidden={bingo === 'hidden'}
-          admin={admin}
-          tiles={
-            <Suspense fallback={null}>
-              <Tiles />
-            </Suspense>
-          }
-        />
-      }
-    />
+    <>
+      {surprise && !me && (
+        <Link href="/join?next=%2F" className="rounded-xl bg-card p-4 text-[15px] font-semibold text-text no-underline">
+          Sign in to see the full plan.
+        </Link>
+      )}
+      <PhaseSwitch
+        before={
+          <>
+            <Itinerary cards={cards} admin={admin} />
+            <p className="text-center font-mono text-[11px] text-muted">Updated {formatStamp(lastUpdated)}</p>
+          </>
+        }
+        during={
+          <LiveNow
+            cards={cards}
+            bingoHidden={bingo === 'hidden'}
+            admin={admin}
+            tiles={
+              <Suspense fallback={null}>
+                <Tiles />
+              </Suspense>
+            }
+          />
+        }
+      />
+      {surprise && <RefreshAt times={[startMs, endMs]} />}
+    </>
   );
 }
 

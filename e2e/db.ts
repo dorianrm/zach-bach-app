@@ -28,6 +28,8 @@ export async function loadFixtures(target = db) {
   check('insert stops', (await target.from('stops').insert(route.stops)).error);
   check('insert challenges', (await target.from('challenges').insert(route.challenges)).error);
   // Open, so every file that visits /bingo finds a card. Tests of the closed tab close it.
+  // Zach's surprise is off for every suite but its own, so Zach sees a plain site.
+  check('surprise off', (await target.from('settings').upsert({ key: 'groom_surprise', value: false })).error);
   check('open bingo', (await target.from('settings').upsert({ key: 'bingo_mode', value: 'open' })).error);
 }
 
@@ -167,6 +169,11 @@ async function listAll(folder: string): Promise<string[]> {
 // The organizer's Plan view switch (settings.plan_view).
 export async function setPlanView(view: 'auto' | 'live' | 'before') {
   check('plan view', (await db.from('settings').upsert({ key: 'plan_view', value: view })).error);
+}
+
+// Zach's surprise switch (settings.groom_surprise).
+export async function setSurprise(on: boolean) {
+  check('surprise', (await db.from('settings').upsert({ key: 'groom_surprise', value: on })).error);
 }
 
 // The organizer's itinerary edits (settings.itinerary_edits). Null removes the row: no edits.

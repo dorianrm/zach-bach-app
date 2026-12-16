@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Card } from '@/content/itinerary';
-import { mapUrl } from '@/lib/itinerary';
+import { bringLines, mapUrl } from '@/lib/itinerary';
 import { formatClock } from '@/lib/time';
 import { PinIcon } from './PinIcon';
 import { Tag } from './Tag';
@@ -72,7 +72,8 @@ export function EventCard({ card, mark }: Props) {
           {card.label ? (
             <Tag>{card.label}</Tag>
           ) : (
-            <span className="rounded-full bg-link/15 px-2.5 py-[3px] text-[11px] font-semibold text-link">{card.tag}</span>
+            // No tag on Zach's hidden cards: the tag names the event.
+            card.tag && <span className="rounded-full bg-link/15 px-2.5 py-[3px] text-[11px] font-semibold text-link">{card.tag}</span>
           )}
         </div>
       </div>
@@ -91,12 +92,12 @@ export function EventCard({ card, mark }: Props) {
         </p>
       )}
       {/* Same yellow as arrive early: both are things to act on before you go. */}
-      {card.bring && (
-        <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-highlight">
+      {bringLines(card).map((item) => (
+        <p key={item} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-highlight">
           {bag}
-          Bring: {card.bring}
+          Bring: {item}
         </p>
-      )}
+      ))}
       {card.notes && card.notes.length > 0 && (
         <ul className="list-disc pl-4 text-[13px] text-muted">
           {card.notes.map((note) => (

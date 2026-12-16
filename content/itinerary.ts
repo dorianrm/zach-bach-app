@@ -17,11 +17,14 @@ export type Card = {
   address?: string; // Map link is built from this.
   description?: string;
   gettingThere?: string;
-  bring?: string;
+  bring?: string | string[]; // A list shows one 'Bring:' line each.
   cost?: string; // Shown with '(estimate)'.
   arriveEarly?: string;
   notes?: string[]; // ID, waivers, shoes.
   tag: string; // Gallery tag (T9).
+  // What Zach sees before the weekend (lib/surprise.ts). Only the time stays real. Every card
+  // needs one: a card without it shows as 'Surprise'.
+  hidden?: { title: string; place: string; bring?: string[] };
 };
 
 export const lastUpdated = '2026-12-03T12:00';
@@ -39,8 +42,9 @@ export const cards: Card[] = [
     end: '2026-12-18T21:00',
     address: '930 SW 6th Ave, Portland, OR',
     description: 'All-you-can-eat Brazilian steakhouse. The party starts here.',
-    bring: 'ID for the bar crawl after.',
+    bring: ['ID for the bar crawl after.', 'a charged phone'],
     tag: 'Dinner',
+    hidden: { title: 'Dinner', place: 'Downtown Portland', bring: ['your ID', 'a charged phone'] },
   },
   {
     day: 'fri',
@@ -51,6 +55,7 @@ export const cards: Card[] = [
     place: 'Old Town Portland',
     description: 'Team bar crawl through Old Town, with points for challenges at every stop. Top team takes the night.',
     tag: 'Crawl',
+    hidden: { title: 'Night out', place: 'Portland' },
   },
   {
     day: 'sat',
@@ -61,6 +66,7 @@ export const cards: Card[] = [
     address: 'Topgolf Hillsboro, OR',
     description: 'Two hours of Topgolf with a Southwest buffet lunch and fountain drinks.',
     tag: 'Topgolf',
+    hidden: { title: 'Mystery activity + lunch', place: 'Hillsboro' },
   },
   {
     day: 'sat',
@@ -71,6 +77,7 @@ export const cards: Card[] = [
     address: '5834 NE Pinefarm Ct, Hillsboro, OR 97124',
     description: 'Optional: pizza and beer at a local brewery. Come hang with the group before airsoft.',
     tag: 'Pub',
+    hidden: { title: 'Food and drinks', place: 'Hillsboro' },
   },
   {
     day: 'sat',
@@ -82,5 +89,6 @@ export const cards: Card[] = [
     description: 'Private indoor airsoft, team vs team, with the arena to ourselves. The last event of the weekend.',
     notes: ['All gear is provided.'],
     tag: 'Airsoft',
+    hidden: { title: 'Mystery activity', place: 'Hillsboro' },
   },
 ];

@@ -1,5 +1,8 @@
+'use client';
+
 import Link from 'next/link';
 import { ViewTransition, type ReactNode } from 'react';
+import { useHiddenTabs } from '@/lib/hidden-tabs-store';
 import { LiveDot } from './LiveDot';
 
 export type Tab = 'plan' | 'crawl' | 'bingo' | 'photos' | 'more';
@@ -48,15 +51,20 @@ const tabs: { id: Tab; label: string; href: string; ready: boolean; icon: ReactN
 
 // `soon` lists the tabs Dorian has not opened yet (see TabBarLoader). Each gets a small
 // "Soon" pill on its icon. The tab still opens: its page says what is coming.
-export function TabBar({ active, soon = [] }: { active: Tab; soon?: Tab[] }) {
+// `hide` removes tabs from the bar altogether (Zach's surprise: no title, no icon). Left out (the
+// fallback, before the server answers), it uses what the last page said.
+export function TabBar({ active, soon = [], hide }: { active: Tab; soon?: Tab[]; hide?: Tab[] }) {
+  const remembered = useHiddenTabs();
+  const hidden = hide ?? remembered;
+  const shown = tabs.filter((tab) => !hidden.includes(tab.id));
   return (
     <nav
       aria-label="Main"
       // Frosted glass: page content shows faintly through the bar as it scrolls under.
       className="fixed inset-x-0 bottom-0 border-t border-line bg-bar/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg"
     >
-      <div className="mx-auto grid h-[72px] max-w-xl grid-cols-5">
-        {tabs.map((tab) => {
+      <div className="mx-auto grid h-[72px] max-w-xl grid-flow-col auto-cols-fr">
+        {shown.map((tab) => {
           const className = `relative flex flex-col items-center justify-center gap-1 text-xs font-semibold no-underline transition-transform duration-150 active:scale-90 ${
             tab.id === active ? 'text-link' : 'text-muted'
           }`;
@@ -73,6 +81,7 @@ export function TabBar({ active, soon = [] }: { active: Tab; soon?: Tab[] }) {
           return (
             <Link
               key={tab.id}
+              data-tab={tab.id}
               href={tab.href}
               aria-current={tab.id === active ? 'page' : undefined}
               aria-label={soon.includes(tab.id) ? `${tab.label}, opens soon` : undefined}

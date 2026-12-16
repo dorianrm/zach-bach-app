@@ -1,4 +1,5 @@
 import { cards as contentCards, type Card } from '../content/itinerary';
+import { bringLines } from './itinerary';
 import { pacificToUtc, TIME_ZONE } from './time';
 
 // RFC 5545 text escaping.
@@ -36,7 +37,7 @@ function utcStamp(ms: number): string {
 // Shared by the calendar file and the Google Calendar links.
 function details(card: Card): { description: string; location: string } {
   return {
-    description: [card.description, card.arriveEarly, card.gettingThere, card.bring, ...(card.notes ?? [])]
+    description: [card.description, card.arriveEarly, card.gettingThere, ...bringLines(card), ...(card.notes ?? [])]
       .filter(Boolean)
       .join('\n'),
     location: [card.place, card.address].filter(Boolean).join(', '),
