@@ -153,6 +153,7 @@ test('a signed-in phone can switch only to names that have a PIN', async ({ page
   await page.goto('/join');
   await expect(page.getByRole('button', { name: 'Chris Acosta', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Benjamin Burton', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Alex Weirth', exact: true })).toHaveCount(0);
 
   // The server refuses too, not only the list.
   await tab1.getByLabel('New 4-digit PIN').fill('2468');
@@ -178,7 +179,8 @@ test('the groom is the last name, centered when alone on the last row', async ({
   await expect(names.last()).toHaveText('Zach Luis');
   expect(await centerOf(names.last())).toBeGreaterThan((await centerOf(grid)) + 50);
 
-  // Signed in, only names with a PIN show: Dorian, Alex, Chris and Zach. Zach is alone on row 2.
+  // Signed in, only names with a PIN show, without your own: Dorian, Benjamin, Chris and Zach. Zach is alone on row 2.
+  await setPin('Benjamin Burton');
   await setPin('Chris Acosta');
   await setPin('Zach Luis');
   await signIn(page, 'Alex Weirth');
