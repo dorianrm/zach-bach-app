@@ -127,6 +127,7 @@ Max per squad ~15.
 | Castaway round: +1 per member who orders one (non-alcoholic alternative: Cock and Bull ginger beer) | Drink | Max 3 |
 | Jello shot showdown: one champion per squad, one shot each. On "go", finish the shot and flip the empty cup upside down. First cup down wins. | Drink | 3/2/1 |
 | Mystery tap cocktail: one member orders the tap cocktail without knowing what it is | Drink | +1 |
+| Hydration round: every member finishes a glass of water | Drink | +1 |
 | Shanghai a stranger: a stranger opts in to the squad photo as a new crew member. Caption "Shanghaied". | Bar game | +2 |
 
 - Site text: "Portland legend says sailors were 'shanghaied' (tricked onto ships) through tunnels under Old Town bars like this one. Recruit a stranger into your crew photo."

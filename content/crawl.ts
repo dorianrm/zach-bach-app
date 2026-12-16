@@ -200,6 +200,14 @@ export const stops: Stop[] = [
         details: 'One member orders the tap cocktail without knowing what it is.',
       },
       {
+        id: 'st-hydration',
+        title: 'Hydration round',
+        kind: 'award',
+        points: 1,
+        category: 'drink',
+        details: 'Every member finishes a glass of water.',
+      },
+      {
         id: 'st-shanghaied',
         title: 'Shanghai a stranger',
         kind: 'award',
