@@ -167,7 +167,7 @@ async function listAll(folder: string): Promise<string[]> {
 }
 
 // The organizer's Plan view switch (settings.plan_view).
-export async function setPlanView(view: 'auto' | 'live' | 'before') {
+export async function setPlanView(view: 'live' | 'before') {
   check('plan view', (await db.from('settings').upsert({ key: 'plan_view', value: view })).error);
 }
 

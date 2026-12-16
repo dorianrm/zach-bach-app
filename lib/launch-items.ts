@@ -133,6 +133,12 @@ export const launchSections: LaunchSection[] = [
         href: '/admin/photos',
       },
       {
+        id: 'fri-plan-live',
+        title: '7:00 PM at dinner: set Plan to Live',
+        detail: 'On Plan admin. Nothing follows the clock, so guests see the live view and the Now card only after you tap Live. It also opens Zach\'s tabs.',
+        href: '/admin/plan',
+      },
+      {
         id: 'fri-bingo',
         title: '7:00 PM at dinner: set Bingo to Open',
         detail: 'On Bingo admin. Confirm each line as guests call bingo, and give places in order.',
@@ -166,6 +172,12 @@ export const launchSections: LaunchSection[] = [
   {
     title: 'After the weekend',
     steps: [
+      {
+        id: 'after-plan',
+        title: 'Sat Dec 19, after airsoft: set Plan back to Itinerary',
+        detail: 'On Plan admin. Until you do, guests keep the live view.',
+        href: '/admin/plan',
+      },
       {
         id: 'after-photos',
         title: 'Lock uploads on Dec 27',

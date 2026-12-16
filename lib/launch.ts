@@ -4,7 +4,7 @@ import { guests as contentGuests } from '@/content/guests';
 import { db } from './db';
 import { parseBingoMode } from './bingo';
 import { SURPRISE_KEY } from './groom';
-import { parseEdits } from './itinerary';
+import { parseEdits, parsePlanView } from './itinerary';
 import { parseTicks, LAUNCH_KEY } from './launch-items';
 import { parseUploadMode, parseBlocked } from './photos';
 import { setting } from './settings';
@@ -132,10 +132,10 @@ export async function loadLaunch(): Promise<{ checks: LiveCheck[]; ticks: string
       href: '/admin/photos',
     },
     {
-      id: 'plan-auto',
-      title: 'Plan view is on Auto',
-      detail: view === undefined || view === 'auto' ? 'Plan goes live on its own when the weekend starts.' : `Plan is forced to ${view === 'live' ? 'Live' : 'Itinerary'}. Set it to Auto so the live view opens by itself.`,
-      status: view === undefined || view === 'auto' ? 'ok' : 'todo',
+      id: 'plan-itinerary',
+      title: 'Plan is on Itinerary',
+      detail: parsePlanView(view) === 'before' ? 'Guests see the full itinerary. Tap Live on Plan admin when dinner starts.' : 'Plan is Live. Set it to Itinerary until the weekend starts.',
+      status: parsePlanView(view) === 'before' ? 'ok' : 'todo',
       href: '/admin/plan',
     },
     {

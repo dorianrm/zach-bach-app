@@ -72,7 +72,7 @@ async function PlanContent() {
   // the weekend starts and ends, so his tabs follow (the server decides those).
   const surprise = await surpriseOf(me);
   const cards = surprise ? hideCards(real) : real;
-  const { startMs, endMs } = weekendWindow(real);
+  const { endMs } = weekendWindow(real);
   // Before (and after) the weekend: the full itinerary. During it: the live view.
   return (
     <>
@@ -101,7 +101,7 @@ async function PlanContent() {
           />
         }
       />
-      {surprise && <RefreshAt times={[startMs, endMs]} />}
+      {surprise && <RefreshAt times={[endMs]} />}
     </>
   );
 }

@@ -25,10 +25,11 @@ export function hideCard(card: Card): Card {
 export const hideCards = (cards: Card[]): Card[] => cards.map(hideCard);
 
 // 'hidden': before the weekend. 'live': the weekend is on. 'open': it is over.
-// The Plan view switch wins: Live forces 'live', Before forces 'hidden'. On Auto it follows the clock.
+// The Plan view switch decides: Live is 'live'. Itinerary is 'hidden' until the weekend is over by
+// the clock, then 'open', so Zach sees everything without Dorian remembering to turn it off.
 export type SurprisePhase = 'hidden' | 'live' | 'open';
 
-export function surprisePhase(view: PlanView, nowMs: number, window: { startMs: number; endMs: number }): SurprisePhase {
-  if (showsLive(view, nowMs, window)) return 'live';
-  return view === 'auto' && nowMs >= window.endMs ? 'open' : 'hidden';
+export function surprisePhase(view: PlanView, nowMs: number, window: { endMs: number }): SurprisePhase {
+  if (showsLive(view)) return 'live';
+  return nowMs >= window.endMs ? 'open' : 'hidden';
 }

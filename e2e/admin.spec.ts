@@ -19,9 +19,9 @@ test.beforeEach(async ({ page }) => {
   await enter(page);
 });
 
-// The defaults other files expect: bingo open, teams hidden, uploads hidden, Plan on Auto.
+// The defaults other files expect: bingo open, teams hidden, uploads hidden, Plan on Itinerary.
 test.afterEach(() =>
-  Promise.all([setBingoMode('open'), setTeamsRevealed(false), setUploadMode('hidden'), setPlanView('auto'), clearLaunchTicks()]),
+  Promise.all([setBingoMode('open'), setTeamsRevealed(false), setUploadMode('hidden'), setPlanView('before'), clearLaunchTicks()]),
 );
 
 test('a guest cannot reach admin or any organizer page', { tag: '@one-device' }, async ({ page }) => {
@@ -101,12 +101,12 @@ test('each tab has a gear to its admin page, for the organizer only', async ({ p
   // Plan during the weekend: the gear moves onto the big card, or onto "The weekend" when no
   // event is left (Plan admin forced live after the last one).
   const gear = page.getByRole('link', { name: 'Plan admin' });
+  await setPlanView('live');
   await page.clock.setFixedTime(new Date('2026-12-18T19:30:00-08:00'));
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'Happening now' }).getByRole('link', { name: 'Plan admin' })).toBeVisible();
   await expect(gear).toHaveCount(1);
   await page.screenshot({ path: `test-results/screens/${test.info().project.name}-admin-gear-plan-live.png` });
-  await setPlanView('live');
   await page.clock.setFixedTime(new Date('2026-12-21T12:00:00-08:00'));
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'The weekend' }).getByRole('link', { name: 'Plan admin' })).toBeVisible();

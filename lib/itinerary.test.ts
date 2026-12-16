@@ -109,27 +109,16 @@ describe('timeRange', () => {
 });
 
 describe('Plan view switch', () => {
-  const window = weekendWindow(cards);
-  const before = at('2026-12-01T12:00');
-  const during = at('2026-12-18T22:00');
-
-  it('follows the clock on auto', () => {
-    expect(showsLive('auto', before, window)).toBe(false);
-    expect(showsLive('auto', during, window)).toBe(true);
-    expect(showsLive('auto', window.endMs, window)).toBe(false);
-    expect(showsLive('auto', null, window)).toBe(false);
+  it('is live only when Dorian sets Live', () => {
+    expect(showsLive('live')).toBe(true);
+    expect(showsLive('before')).toBe(false);
   });
 
-  it('forces the live view or the itinerary', () => {
-    expect(showsLive('live', before, window)).toBe(true);
-    expect(showsLive('live', null, window)).toBe(true);
-    expect(showsLive('before', during, window)).toBe(false);
-  });
-
-  it('reads anything unknown as auto', () => {
+  it('reads anything unknown, and the old auto, as the itinerary', () => {
     expect(parsePlanView('live')).toBe('live');
-    expect(parsePlanView(undefined)).toBe('auto');
-    expect(parsePlanView('nope')).toBe('auto');
+    expect(parsePlanView(undefined)).toBe('before');
+    expect(parsePlanView('auto')).toBe('before');
+    expect(parsePlanView('nope')).toBe('before');
   });
 });
 

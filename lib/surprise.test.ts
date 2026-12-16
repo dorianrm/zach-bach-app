@@ -37,15 +37,14 @@ describe('hideCards', () => {
 });
 
 describe('surprisePhase', () => {
-  it('on Auto: hidden, then live, then open', () => {
-    expect(surprisePhase('auto', at('2026-12-18T18:59'), window)).toBe('hidden');
-    expect(surprisePhase('auto', at('2026-12-18T19:00'), window)).toBe('live');
-    expect(surprisePhase('auto', window.endMs, window)).toBe('open');
+  it('is live only when Dorian sets Live, whatever the clock says', () => {
+    expect(surprisePhase('live', at('2026-12-10T12:00'), window)).toBe('live');
+    expect(surprisePhase('live', window.endMs + 1, window)).toBe('live');
   });
 
-  it('the Plan view switch wins over the clock', () => {
-    expect(surprisePhase('live', at('2026-12-10T12:00'), window)).toBe('live');
+  it('on Itinerary: hidden during the weekend, open once it is over', () => {
+    expect(surprisePhase('before', at('2026-12-18T18:59'), window)).toBe('hidden');
     expect(surprisePhase('before', at('2026-12-18T20:00'), window)).toBe('hidden');
-    expect(surprisePhase('before', window.endMs + 1, window)).toBe('hidden');
+    expect(surprisePhase('before', window.endMs, window)).toBe('open');
   });
 });
