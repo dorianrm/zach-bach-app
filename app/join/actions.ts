@@ -29,7 +29,7 @@ export async function joinAsGuest(_prev: JoinState, form: FormData): Promise<Joi
     .maybeSingle();
   if (error) throw error;
   if (!guest) return { error: 'That name is not on the list. Ask Dorian.' };
-  // Same form and messages for every name, so nothing shows which one is the organizer.
+  // Same messages for every name. Only the length of the PIN box marks the organizer (options.ts).
   if (!/^\d{4,6}$/.test(pin)) return { error: 'Wrong PIN.' };
 
   const locked = lockedMessage(guest.locked_until);

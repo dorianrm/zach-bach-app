@@ -73,6 +73,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Admin gear on Plan, Bingo, Crawl and Photos | Dorian sees a gear beside the page title to that tab's admin page. Plan: beside Friday, on the Now card while live, on "The weekend" when no event is left. Guests see none. | E2E |
 | Admin window ended, Dorian opens an organizer page | PIN prompt, then back to that page | E2E |
 | Dorian on `/join` | Same label ("Your PIN") and messages as any guest | E2E |
+| PIN box length at `/join` | 4 digits for a guest (setting up or signing in), 6 for Dorian. Only the length marks the organizer | E2E |
 | Wrong admin PIN at `/join` | "Wrong PIN." | E2E |
 | 10 wrong tries at `/join` on Dorian | Locked 10 minutes | E2E |
 | Troll locks Dorian at `/join` | Admin re-prompt on Dorian's signed-in phone still unlocks | E2E |

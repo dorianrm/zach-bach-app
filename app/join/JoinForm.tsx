@@ -62,10 +62,9 @@ function PinEntry({ picked, next, onBack }: { picked: Option; next: string; onBa
             name="pin"
             type="password"
             inputMode="numeric"
-            // Entry takes 4 to 6 digits for every name, so the organizer's 6-digit PIN fits
-            // without the form looking different.
-            pattern={settingUp ? '\\d{4}' : '\\d{4,6}'}
-            maxLength={settingUp ? 4 : 6}
+            // 4 digits for a guest, 6 for the organizer (the admin PIN).
+            pattern={`\\d{${picked.pinLength}}`}
+            maxLength={picked.pinLength}
             autoComplete="off"
             required
             autoFocus
