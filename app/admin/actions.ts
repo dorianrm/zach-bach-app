@@ -36,7 +36,7 @@ export async function adminLogin(_prev: AdminLoginState, form: FormData): Promis
 
 // Ticks or unticks one step of the launch checklist (settings.launch_checklist).
 export async function toggleLaunchStep(form: FormData): Promise<void> {
-  await requireAdmin('/admin/launch');
+  await requireAdmin('/more');
   const id = String(form.get('id') ?? '');
   if (!launchStepIds.includes(id)) return;
   const { data, error } = await db().from('settings').select('value').eq('key', LAUNCH_KEY).maybeSingle();

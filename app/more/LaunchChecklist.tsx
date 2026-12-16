@@ -1,11 +1,11 @@
 import { AdminGroup } from '@/components/AdminGroup';
 import { launchSections } from '@/lib/launch-items';
 import { loadLaunch, type LiveCheck } from '@/lib/launch';
-import { toggleLaunchStep } from '../actions';
+import { toggleLaunchStep } from '../admin/actions';
 
 const mark = 'flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-bold';
 
-// The launch checklist on /admin/launch. "Check now" rows read the app's own state, so
+// The launch checklist, a folded card in the Organizer section on Me. "Check now" rows read the app's own state, so
 // they turn green by themselves once Dorian fixes the thing. The other rows are ticked by hand.
 export async function LaunchChecklist() {
   const { checks, ticks } = await loadLaunch();
@@ -15,10 +15,15 @@ export async function LaunchChecklist() {
   const total = gating.length + manual.length;
 
   return (
-    <section aria-label="Launch checklist" className="flex flex-col gap-3 rounded-2xl border border-line bg-bar p-4">
-      <p className="text-sm font-semibold text-highlight">
-        {done} of {total} done
-      </p>
+    // Not opened by code: a tap on a step refreshes the page, and the card stays as it was.
+    <details className="rounded-2xl border border-line bg-bar p-4">
+      <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-base font-semibold text-link">
+        Launch checklist
+        <span className="text-sm text-highlight">
+          {done} of {total} done
+        </span>
+      </summary>
+      <div className="flex flex-col gap-3 pt-3">
       <p className="text-[15px] text-body">
         Work top to bottom. The first group checks the live site by itself. Tap a step in the other groups when you finish it.
       </p>
@@ -62,7 +67,8 @@ export async function LaunchChecklist() {
           </ul>
         </AdminGroup>
       ))}
-    </section>
+      </div>
+    </details>
   );
 }
 

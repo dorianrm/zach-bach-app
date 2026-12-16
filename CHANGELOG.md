@@ -13,7 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Added
 
-- **Admin:** a Launch checklist page, last in the Organizer list on Me. "Check now" rows read the live site: env vars, seed, Crawl, Bingo and Photos Hidden, no test awards, cards or photos, no blocked uploader, Plan on Auto, Zach's surprise On, no leftover itinerary edits. The groups below are steps you tick: before Friday, real-phone checks, sending the link, Friday night and after the weekend. No migration.
+- **Admin:** a Launch checklist, a folded card at the bottom of the Organizer section on Me, with its count on the summary. It asks for the admin PIN first when the 12-hour window has ended. "Check now" rows read the live site: env vars, seed, Crawl, Bingo and Photos Hidden, no test awards, cards or photos, no blocked uploader, Plan on Auto, Zach's surprise On, no leftover itinerary edits. The groups below are steps you tick: before Friday, real-phone checks, sending the link, Friday night and after the weekend. No migration.
 - **Join:** the PIN box takes 4 digits for a guest and 6 for Dorian, instead of 4 to 6 for every name.
 - **Crawl:** Shanghai Tunnel Bar has a Hydration round (+1: every member finishes a glass of water), like River Pool, Life of Riley, The Downbeat and Teardrop. Needs `npm run seed`.
 - **Plan:** the Dinner card tells every guest to bring a charged phone, next to the ID.

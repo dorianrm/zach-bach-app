@@ -184,16 +184,18 @@ test('reset clears the PIN and signs the guest out on their phone', async ({ pag
 test('the launch checklist reads the live state and keeps what Dorian ticks', async ({ page }) => {
   await Promise.all([setTeamsRevealed(true), setBingoMode('hidden')]);
   await signInAsOrganizer(page);
-  await page.getByRole('link', { name: 'Launch checklist' }).click();
-  await expect(page).toHaveURL('/admin/launch');
-  const card = page.getByRole('region', { name: 'Launch checklist' });
-  await expect(card).toBeVisible();
+  // A folded card on Me, under the Organizer links, with the count on its summary.
+  const card = page.locator('details').filter({ hasText: 'Launch checklist' });
+  await expect(card.locator('summary')).toContainText(/\d+ of \d+ done/);
+  await card.locator('summary').click();
+  await expect(card.getByText('Crawl is Hidden: Needs work')).toBeVisible();
   await expect(card.getByText('Crawl is Hidden: Needs work')).toBeVisible();
   await expect(card.getByText('Bingo is Hidden: Ready')).toBeVisible();
 
   // The live rows follow the app: hide the crawl and the row turns ready on the next load.
   await setTeamsRevealed(false);
   await page.reload();
+  await card.locator('summary').click();
   await expect(card.getByText('Crawl is Hidden: Ready')).toBeVisible();
 
   // A step Dorian ticks stays ticked after a reload, and a second tap takes it back.
@@ -202,6 +204,7 @@ test('the launch checklist reads the live state and keeps what Dorian ticks', as
   await step.click();
   await expect(step).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
+  await card.locator('summary').click();
   await expect(step).toHaveAttribute('aria-pressed', 'true');
   await step.click();
   await expect(step).toHaveAttribute('aria-pressed', 'false');
