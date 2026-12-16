@@ -31,6 +31,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Fixed
 
+- **Plan:** when you are not signed in, switching from Me to Plan no longer flashes the Add to calendar button at the top.
 - **Me:** Switch guest no longer lists the guest who is signed in on that phone.
 - **Crawl:** on "How tonight works", the Bounties pills no longer run into the title. Each rule's pills stack in a column.
 - **Admin:** a refused Plan edit (for example an end before the start) keeps what Dorian typed instead of putting back the saved times. After the crawl is Locked, Reveal and Hide are gone from Crawl admin and refused, so the recap cannot change by mistake. A broken `next=` link on Join or the organizer PIN page now goes to the home page instead of an error page. (#74)
