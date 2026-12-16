@@ -11,10 +11,11 @@ import { surprisePhase, type SurprisePhase } from './surprise';
 export const SURPRISE_KEY = 'groom_surprise';
 
 // Zach's surprise phase right now, by the server's clock, or null when none applies: another
-// guest, the switch is off, or the weekend is over. 'hidden' is before the weekend, 'live' is
+// signed-in guest, the switch is off, or the weekend is over. 'hidden' is before the weekend, 'live' is
 // during it. Pages and routes use this to decide what Zach may see.
 export async function surpriseOf(me: Guest | null): Promise<Exclude<SurprisePhase, 'open'> | null> {
-  if (!me?.isGroom) return null;
+  // Nobody signed in could be Zach, so a signed-out visitor gets the same surprise.
+  if (me && !me.isGroom) return null;
   const [on, view, { cards }] = await Promise.all([setting(SURPRISE_KEY), planView(), loadItinerary()]);
   if (on === false) return null;
   const phase = surprisePhase(view, Date.now(), weekendWindow(cards));

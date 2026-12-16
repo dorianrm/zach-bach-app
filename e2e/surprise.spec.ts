@@ -35,6 +35,8 @@ test('switching tabs never flashes the hidden tabs on Zach\'s bar', async ({ pag
   await page.goto('/');
   const bar = page.getByRole('navigation', { name: 'Main' });
   await expect(bar.getByRole('link')).toHaveCount(2);
+  // The page hands its answer over after it hydrates. Until then a tap is a full page load.
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('hidden-tabs'))).toBe('["bingo","crawl","photos"]');
   // Watch the bar across client-side tab changes. The fallback must not list another tab.
   await page.evaluate(() => {
     const w = window as unknown as { seen: string[] };
@@ -85,6 +87,24 @@ test('before the weekend Zach is kept out of the tabs, the polls and the calenda
   expect((await page.request.get('/api/state')).status()).toBe(403);
   expect((await page.request.get('/api/bingo')).status()).toBe(403);
   expect((await page.request.get('/api/calendar.ics')).status()).toBe(403);
+});
+
+test('a visitor who has not signed in gets the same surprise, and the real plan after signing in', { tag: '@one-device' }, async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Mystery activity + lunch' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign in to see the full plan.' })).toBeVisible();
+  for (const text of REAL) await expect(page.locator('body')).not.toContainText(text);
+  await expect(page.getByRole('button', { name: 'Add to calendar' })).toHaveCount(0);
+  const bar = page.getByRole('navigation', { name: 'Main' });
+  await expect(bar.getByRole('link')).toHaveText(['Plan', 'Me']);
+  expect((await page.request.get('/api/calendar.ics')).status()).toBe(403);
+
+  // The same phone, now signed in as another guest: the real plan and every tab.
+  await signIn(page, 'Alex Weirth');
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Dinner at Fogo de Chao' })).toBeVisible();
+  await expect(bar.getByRole('link')).toHaveCount(5);
+  await expect(page.getByRole('link', { name: 'Sign in to see the full plan.' })).toHaveCount(0);
 });
 
 test('another guest sees the full plan and every tab', { tag: '@one-device' }, async ({ page }) => {

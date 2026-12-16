@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Suspense } from 'react';
 import { connection } from 'next/server';
 import { CalendarPicker, type CalendarEvent } from '@/components/CalendarPicker';
@@ -75,6 +76,11 @@ async function PlanContent() {
   // Before (and after) the weekend: the full itinerary. During it: the live view.
   return (
     <>
+      {surprise && !me && (
+        <Link href="/join?next=%2F" className="rounded-xl bg-card p-4 text-[15px] font-semibold text-text no-underline">
+          Sign in to see the full plan.
+        </Link>
+      )}
       <PhaseSwitch
         before={
           <>

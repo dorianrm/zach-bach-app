@@ -470,6 +470,8 @@ A running list of edge cases found while building, and how each one is covered. 
 | Weekend over (Auto, after the last end) | Zach sees everything, like any guest | Unit |
 | Dorian sets Plan view to Itinerary after the weekend | Zach is hidden again. The switch wins over the clock | Unit |
 | Dorian turns "Zach's surprise" Off in Plan admin | Zach sees the real plan and every tab on his next load | E2E |
+| A visitor who has not signed in (could be Zach) | The same surprise: vague plan, a "Sign in to see the full plan." link, Plan and Me only, no calendar button or file | E2E |
+| That visitor signs in as another guest | Real plan and every tab, also on the same phone that stored the hidden tabs | E2E |
 | Another guest | Full plan and every tab, unchanged | E2E |
 | Zach switches tabs (client-side) while the bar loads | The fallback bar uses the last answer, kept in `localStorage`, so no hidden tab flashes | E2E |
 | Zach reloads the page | A script in `<head>` reads the same answer and hides the tabs with CSS before the first paint | E2E |
