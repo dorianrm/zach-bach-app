@@ -22,6 +22,8 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Changed
 
+- **Crawl:** every stop's description now says what the bar is and what points it offers. No stop is called a backup or the finale. Needs `npm run seed`.
+- **Plan:** the Dinner card reads "A charged phone." with a capital A.
 - **UI:** mid-crawl, the Crawl tab shows the current stop and its challenges right under the route, with a one-line score strip (your team outlined), then the all-night bounties, the standings and the feed. A player Dorian moves sees the new team with the next poll, not only after a reload. Steps that wipe data (Reset crawl, Full reset, Clear all bingo, Not a bingo, Not a blackout, Delete all photos) have a red confirm button, and Reset on Guest PINs and Sign out on Me now ask first. The Now card on Plan shows "Bring: …" and the notes. The PIN button says Sign in, and the form says "Forgot it? Ask Dorian to reset it." before a lock. Crawl challenge texts are clearer after an audit (champion and round robin rules, at least one member for the Kells slammer and the Hallway jello shots, eyes closed instead of a blindfold), the Hallway jello shot challenge is now "Jello shots", and Killer pool is gone from Life of Riley. Needs `npm run seed`. (#75)
 
 ### Fixed
