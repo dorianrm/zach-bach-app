@@ -46,7 +46,7 @@ The repo is public, so the Kells performer's name is left out on purpose: it is 
 | 11:30-11:40 | Walk (~6 min) | |
 | 11:40-12:35 | 3. Shanghai Tunnel | Themed drinks, jello shots, Shanghai a stranger |
 | 12:35-12:40 | Walk (~4 min) | |
-| 12:40-1:00+ | 4. Hallway PDX (optional) | Shining cocktails, squad songs, toast, crowning |
+| 12:40-1:00+ | 4. Hallway PDX (optional) | Shining cocktails, squad songs, jello shots, crowning |
 | ~1:00-2:30 | After the crawl (optional) | Dancing |
 
 ## Stop 1: Kells Irish Restaurant & Pub
@@ -139,10 +139,10 @@ Max per squad ~15.
 
 | Activity | Category | Scoring |
 |---|---|---|
-| Shining cocktail round: +1 per member (soda or mocktail counts, covers the minimum) | Drink | Max 3 |
+| Shining cocktail round: +1 per member (mocktail counts) | Drink | Max 3 |
 | Squad song: 1 to all members sing. | Bar game | +2 |
 | Here's Johnny: a member peeks through a door gap, Jack Nicholson face. Caption "Johnny". | Bar game | +1 |
-| Talking Tony toast: the squad takes a $3 jello shot together | Drink | +1 |
+| Jello shots: at least one squad member takes a jello shot, the rest are optional | Drink | +1 |
 | Crowning: final standings, the winning squad is crowned | | No points |
 
 - **Queue plan:** squads pick songs at Ground Kontrol. On arrival each squad buys its first drink and queues its song at once. No scout.
@@ -164,8 +164,8 @@ Max per squad ~15.
 
 | Activity | Scoring |
 |---|---|
-| Pool point: each round, a different member from each squad takes one shot. 3 rounds, most balls sunk wins. A tie gets one more round. | 3/2/1 |
-| Pint chug: one volunteer per squad (soda pint counts) | 3/2/1 |
+| Pool point: squad vs squad round robin of single games. A different member plays each game. Most games won wins. A tie gets one more game. | 3/2/1 |
+| Pint chug: one volunteer per squad, fastest to finish wins (soda pint counts) | 3/2/1 |
 | Buck Hunter showdown: one champion, one round each. Gone or broken: pinball, one ball each. | 3/2/1 |
 | Hydration round: every member finishes a glass of water | +1 |
 | Money shot: photo of a teammate lining up or taking a pool shot. Caption "Called". | +1 |
@@ -180,9 +180,8 @@ Basement game room with its own entrance: darts, table shuffleboard, tight pool 
 |---|---|---|
 | Shuffleboard showdown | One champion per squad, 3 pucks each, rotating. Score by zone after all 9. | One extra puck each, closest to the end |
 | Darts 3x3 | 3 players per squad, 3 darts each, board score, highest squad total | One dart each, closest to the bull |
-| Killer pool | 2 players per squad, 3 lives, rank by when the last player goes out | Next pot wins |
 
-- Default: shuffleboard and darts (~11 min). Killer pool only if a table and space are free.
+- Default: shuffleboard and darts (~11 min).
 - Optional drink races (3/2/1, volunteers): pint chug; pitcher race (only if they pour pitchers).
 - *Proposed* background points: draft roulette (+1 per member with a draft no squadmate ordered, max 3), the Life of Riley photo (squad lounges like royalty around Zach, caption "Riley", +2), bullseye video (+1), hydration (+1).
 - Last stop only: the Fugly (High Life tall boy and a shot, +1 once per squad) and the crowning.
@@ -207,10 +206,10 @@ Craft cocktail bar, ~30 cocktails by flavor profile, ~$20 to $30 per person. Cal
 
 | Activity | Scoring |
 |---|---|
-| Flavor flight: +1 per different menu flavor section the squad orders from (mocktail counts) | Max 3 |
+| Flavor flight: each member orders from a different menu flavor section, +1 per member (mocktail counts) | Max 3 |
 | Describe the groom: a member gives the bartender 3 words about Zach and orders what they make. Zach tastes. | +1 |
-| Name the spirit: a blindfolded member names the base spirit of a squadmate's cocktail | +2 if right |
-| The family meeting: mob boss photo, Zach as the don on the sofa. Caption "Family". | +2 |
+| Name the spirit: a member with eyes closed names the base spirit of a squadmate's cocktail | +2 if right |
+| The family meeting: mob boss photo, a squadmate as the don, on a sofa or in a booth. Caption "Family". | +2 |
 | Hydration round *(optional)* | +1 |
 
 As the last stop: add the crowning, no shot round.
