@@ -42,7 +42,7 @@ export const cards: Card[] = [
     end: '2026-12-18T21:00',
     address: '930 SW 6th Ave, Portland, OR',
     description: 'All-you-can-eat Brazilian steakhouse. The party starts here.',
-    bring: 'ID for the bar crawl after.',
+    bring: ['ID for the bar crawl after.', 'a charged phone'],
     tag: 'Dinner',
     hidden: { title: 'Dinner', place: 'Downtown Portland', bring: ['your ID', 'a charged phone'] },
   },

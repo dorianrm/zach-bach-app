@@ -35,8 +35,11 @@ test('switching tabs never flashes the hidden tabs on Zach\'s bar', async ({ pag
   await page.goto('/');
   const bar = page.getByRole('navigation', { name: 'Main' });
   await expect(bar.getByRole('link')).toHaveCount(2);
-  // The page hands its answer over after it hydrates. Until then a tap is a full page load.
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('hidden-tabs'))).toBe('["bingo","crawl","photos"]');
+  // Until React has hydrated the links, a tap is a full page load and loses the observer below.
+  await page.waitForFunction(() => {
+    const link = document.querySelector('nav[aria-label="Main"] a');
+    return !!link && Object.keys(link).some((k) => k.startsWith('__reactProps'));
+  });
   // Watch the bar across client-side tab changes. The fallback must not list another tab.
   await page.evaluate(() => {
     const w = window as unknown as { seen: string[] };
