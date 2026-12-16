@@ -2,17 +2,17 @@ import { expect, test } from '@playwright/test';
 import { resetPins, setBingoMode, setPlanView, setSurprise } from './db';
 import { enter, signIn } from './helpers';
 
-// The real server clock is before the weekend, so Auto means "hidden" for Zach here. The Plan
+// The real server clock is before the weekend, so Itinerary means "hidden" for Zach here. The Plan
 // view switch moves him to live.
 const REAL = ['Fogo', 'Bar crawl', 'Topgolf', 'Steeplejack', 'Airsoft', 'Brazilian'];
 
 test.beforeEach(async ({ page }) => {
-  await Promise.all([resetPins(), setPlanView('auto'), setSurprise(true), setBingoMode('open')]);
+  await Promise.all([resetPins(), setPlanView('before'), setSurprise(true), setBingoMode('open')]);
   await enter(page);
 });
 
 test.afterAll(async () => {
-  await Promise.all([setPlanView('auto'), setSurprise(false)]);
+  await Promise.all([setPlanView('before'), setSurprise(false)]);
 });
 
 test('before the weekend Zach sees the censored plan and only Plan and Me', async ({ page }) => {

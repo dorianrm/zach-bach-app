@@ -58,14 +58,14 @@ export const rules: Rules = {
 // What guests see on the Crawl tab before Dorian reveals the teams: what the crawl is, with no
 // teams, stops or rules yet. Read on every page load, so an edit needs no seed.
 export const teaser =
-  'We split into teams for an Old Town bar crawl. Teams score points for challenges at each stop, and the top team wins.';
+  'We split into teams for an Old Town bar crawl. Teams score points for challenges at each stop, and the top team wins a prize.';
 
 export const stops: Stop[] = [
   {
     id: 'kells',
     name: 'Kells Irish Pub',
     address: '112 SW 2nd Ave, Portland, OR',
-    note: 'Live Irish music until 11:30. Head for the floor near the stage.',
+    note: 'Irish pub with live Irish music. Irish-themed points.',
     challenges: [
       {
         id: 'kells-split-the-g',
@@ -121,7 +121,7 @@ export const stops: Stop[] = [
     id: 'ground-kontrol',
     name: 'Ground Kontrol',
     address: '115 NW 5th Ave, Portland, OR',
-    note: 'Arcade bar. Games first, drinks second.',
+    note: 'Barcade with classic arcade games and game-named cocktails. Points for games and drinks.',
     challenges: [
       {
         id: 'gk-squad-game',
@@ -174,7 +174,7 @@ export const stops: Stop[] = [
     id: 'shanghai-tunnel',
     name: 'Shanghai Tunnel Bar',
     address: '211 SW Ankeny St, Portland, OR',
-    note: 'The drink stop. Upstairs bar, no ticket needed.',
+    note: 'Old Town dive bar with a sailor-and-tunnels legend, tap cocktails and jello shots.',
     challenges: [
       {
         id: 'st-castaway',
@@ -222,7 +222,7 @@ export const stops: Stop[] = [
     id: 'hallway',
     name: 'Hallway PDX',
     address: '20 NW 3rd Ave, Portland, OR',
-    note: 'The finale. Karaoke in a Shining-themed corridor.',
+    note: 'Karaoke in a Shining-themed corridor. Points for songs, cocktails and photos.',
     challenges: [
       {
         id: 'hw-shining-cocktail',
@@ -262,7 +262,7 @@ export const stops: Stop[] = [
     id: 'river-pool',
     name: 'River Pool and Sports Bar',
     address: '19 NW 5th Ave, Portland, OR',
-    note: 'Backup stop. Mellow sports bar with free pool.',
+    note: 'Mellow sports bar with free pool tables, pinball and arcade games. Points for pool, a pint chug and photos.',
     off: true,
     challenges: [
       {
@@ -308,7 +308,7 @@ export const stops: Stop[] = [
     id: 'life-of-riley',
     name: 'Life of Riley Tavern',
     address: '300 NW 10th Ave, Portland, OR',
-    note: 'Backup stop. Basement game room.',
+    note: 'Basement tavern with shuffleboard, darts and a long draft list. Points for games, drafts and photos.',
     off: true,
     challenges: [
       {
@@ -363,7 +363,7 @@ export const stops: Stop[] = [
     id: 'the-downbeat',
     name: 'The Downbeat',
     address: '433 NW 4th Ave, Portland, OR',
-    note: 'Backup stop. Music bar. Order on separate tabs.',
+    note: 'Music bar with a stage and song-named cocktails. Points for name that tune, dancing and cocktails. Order on separate tabs.',
     off: true,
     challenges: [
       {
@@ -411,7 +411,7 @@ export const stops: Stop[] = [
     id: 'teardrop-lounge',
     name: 'Teardrop Lounge',
     address: '1015 NW Everett, Portland, OR',
-    note: 'Backup stop. Calm craft cocktail bar.',
+    note: 'Calm craft cocktail bar with a menu by flavor. Points for cocktails, naming the spirit and a mob boss photo.',
     off: true,
     challenges: [
       {
@@ -460,7 +460,7 @@ export const stops: Stop[] = [
     id: 'rialto',
     name: 'Rialto Pool Room',
     address: '529 SW 4th Ave, Portland, OR',
-    note: 'Backup stop. No challenges planned yet.',
+    note: 'Pool hall and bar. No challenges planned yet.',
     off: true,
     challenges: [
     ],

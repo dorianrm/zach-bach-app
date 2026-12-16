@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { resetBingo, resetPhotos, resetPins, seedPhoto, setUploadMode } from './db';
+import { resetBingo, resetPhotos, resetPins, seedPhoto, setPlanView, setUploadMode } from './db';
 import { enter, signIn } from './helpers';
 
 // The rest of the suite runs with Reduce Motion on, for steady screenshots. These run with
@@ -7,7 +7,7 @@ import { enter, signIn } from './helpers';
 test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
 test.beforeEach(async ({ page }) => {
-  await Promise.all([resetPins(), resetBingo(), resetPhotos()]);
+  await Promise.all([resetPins(), resetBingo(), resetPhotos(), setPlanView('before')]);
   await enter(page);
 });
 
@@ -17,7 +17,9 @@ const countdown = (page: Page) => page.getByRole('timer');
 const shot = (page: Page, name: string) =>
   page.screenshot({ path: `test-results/screens/${test.info().project.name}-${name}.png` });
 
-test('the plan header counts down to the first card, then Plan goes live', async ({ page }) => {
+test.afterEach(() => setPlanView('before'));
+
+test('the plan header counts down to the first card, then Plan goes live when Dorian taps Live', async ({ page }) => {
   // 4 h 12 min before the 7:00 PM dinner.
   await page.clock.setFixedTime(new Date('2026-12-18T14:48:00-08:00'));
   await page.goto('/');
@@ -25,7 +27,11 @@ test('the plan header counts down to the first card, then Plan goes live', async
   await expect(countdown(page).getByText('04', { exact: true })).toBeVisible();
   await expect(countdown(page).getByText('12', { exact: true })).toBeVisible();
 
+  // The clock alone changes nothing: Dorian's Live does.
   await page.clock.setFixedTime(new Date('2026-12-18T19:01:00-08:00'));
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Happening now' })).toHaveCount(0);
+  await setPlanView('live');
   await page.reload();
   // The weekend is live: Plan shows dinner big, and the countdown is gone.
   await expect(page.getByRole('region', { name: 'Happening now' }).getByRole('heading', { name: 'Dinner at Fogo de Chao' })).toBeVisible();

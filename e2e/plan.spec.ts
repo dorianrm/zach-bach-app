@@ -14,12 +14,12 @@ import {
 } from './db';
 import { enter, secondPhone, signIn, submitAction } from './helpers';
 
-// Plan follows the phone's clock, so tests set it.
+// The live view needs Dorian's Live switch, and the times shown follow the phone's clock, so tests set both.
 const at = (page: import('@playwright/test').Page, pacific: string) => page.clock.setFixedTime(new Date(`${pacific}-08:00`));
 
-// Leave the switch on Auto for the suites that run after this one.
+// Leave the switch on Itinerary for the suites that run after this one.
 test.afterAll(async () => {
-  await Promise.all([setPlanView('auto'), setItineraryEdits(null), setUploadMode('open')]);
+  await Promise.all([setPlanView('before'), setItineraryEdits(null), setUploadMode('open')]);
 });
 
 test.beforeEach(async ({ page }) => {
@@ -28,7 +28,7 @@ test.beforeEach(async ({ page }) => {
     resetPins(),
     resetBingo(),
     resetPhotos(),
-    setPlanView('auto'),
+    setPlanView('before'),
     setItineraryEdits(null),
     setUploadMode('open'),
   ]);
@@ -127,6 +127,7 @@ test('the calendar sheet: ticks and one file on Apple, one button per event on G
 });
 
 test('during the crawl, Plan shows it big with the scoreboard, what is next, and your tiles', async ({ page }) => {
+  await setPlanView('live');
   await setTeamsRevealed(true);
   await insertAward({ team_id: 'red', points: 3, source: 'bonus' });
   await signIn(page, 'Alex Weirth');
@@ -153,6 +154,7 @@ test('during the crawl, Plan shows it big with the scoreboard, what is next, and
 
 test('the live tiles follow the switches: a lone tile takes the row, Hidden and Locked change the text', async ({ page }, testInfo) => {
   // Teams not revealed, Photos Hidden: Bingo is alone in its row, and Photos says it opens soon.
+  await setPlanView('live');
   await setUploadMode('hidden');
   await signIn(page, 'Alex Weirth');
   await page.goto('/bingo'); // Creates the bingo card the tile reads.
@@ -178,6 +180,7 @@ test('the live tiles follow the switches: a lone tile takes the row, Hidden and 
 });
 
 test('at dinner, the big button opens bingo only once Dorian opens it', { tag: '@one-device' }, async ({ page }) => {
+  await setPlanView('live');
   await setBingoMode('hidden');
   await at(page, '2026-12-18T19:30:00');
   await page.goto('/');
@@ -191,6 +194,7 @@ test('at dinner, the big button opens bingo only once Dorian opens it', { tag: '
 });
 
 test('between events, Plan shows what is next', async ({ page }) => {
+  await setPlanView('live');
   await signIn(page, 'Alex Weirth');
   await at(page, '2026-12-19T10:00:00');
   await page.goto('/');
@@ -201,13 +205,14 @@ test('between events, Plan shows what is next', async ({ page }) => {
 });
 
 test('a visitor who has not signed in gets a sign-in tile during the weekend', async ({ page }) => {
+  await setPlanView('live');
   await at(page, '2026-12-18T19:30:00');
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'Happening now' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Sign in to see your team/ })).toHaveAttribute('href', '/join?next=%2F');
 });
 
-test('after the weekend, Plan goes back to the full itinerary', async ({ page }) => {
+test('on Itinerary, Plan shows the full itinerary after the weekend too', async ({ page }) => {
   await at(page, '2026-12-19T23:00:00');
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Saturday, Dec 19' })).toBeVisible();
@@ -215,14 +220,16 @@ test('after the weekend, Plan goes back to the full itinerary', async ({ page })
   await expect(page.getByRole('timer')).toHaveCount(0);
 });
 
-test('Dorian forces the live view and the itinerary from Plan admin, then sets Auto back', async ({ page, browser }, testInfo) => {
+test('Dorian taps Live and Itinerary on Plan admin, and guests follow', async ({ page, browser }, testInfo) => {
   const guest = await secondPhone(browser, testInfo);
   await signIn(guest, 'Alex Weirth');
 
   await signIn(page, 'Dorian Raboy');
   await page.goto('/more');
   await page.getByRole('link', { name: 'Plan admin' }).click();
-  await expect(page.getByRole('button', { name: 'Auto', pressed: true })).toBeVisible();
+  // Itinerary is the default: no Auto, nothing follows the clock.
+  await expect(page.getByRole('button', { name: 'Itinerary', pressed: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Auto' })).toHaveCount(0);
 
   // Before the weekend (the suite runs before Dec 18), Live shows what is next.
   await submitAction(page, 'Live');
@@ -232,14 +239,14 @@ test('Dorian forces the live view and the itinerary from Plan admin, then sets A
   await expect(guest.getByRole('region', { name: 'Next up' }).getByRole('heading', { name: 'Dinner at Fogo de Chao' })).toBeVisible();
   await expect(guest.getByRole('timer')).toHaveCount(0);
 
-  // During the weekend, Itinerary keeps the full plan.
+  // During the weekend, Itinerary keeps the full plan, and the clock alone never makes it live.
   await submitAction(page, 'Itinerary');
   await at(guest, '2026-12-18T22:00:00');
   await guest.goto('/');
   await expect(guest.getByRole('heading', { name: 'Friday, Dec 18' })).toBeVisible();
   await expect(guest.getByRole('region', { name: 'Happening now' })).toHaveCount(0);
 
-  await submitAction(page, 'Auto');
+  await submitAction(page, 'Live');
   await guest.reload();
   await expect(guest.getByRole('region', { name: 'Happening now' })).toBeVisible();
   await guest.context().close();
@@ -253,11 +260,14 @@ test('the Plan tab gets a live dot while Plan shows the live view, on every tab'
   await expect(page.getByText('Next', { exact: true })).toBeVisible();
   await expect(dot).toHaveCount(0);
 
+  // The clock alone never turns it on. Dorian's Live does, on other tabs too.
   await at(page, '2026-12-18T22:00:00');
   await page.goto('/more');
+  await expect(dot).toHaveCount(0);
+  await setPlanView('live');
+  await page.reload();
   await expect(dot).toBeVisible();
 
-  // The switch wins over the clock, on other tabs too.
   await setPlanView('before');
   await page.reload();
   await expect(page.getByRole('heading', { name: /^(Me|Who are you\?)$/ })).toBeVisible();
@@ -345,18 +355,11 @@ test('a TBD event gets a time and a place, and Reset puts back the original', as
   await expect(card).toContainText('Steeplejack Brewing, Hillsboro');
 });
 
-test('an edited end keeps Plan live and moves the calendar file', { tag: '@one-device' }, async ({ page }) => {
+test('an edited end moves the calendar file', { tag: '@one-device' }, async ({ page }) => {
   await setItineraryEdits({
     updatedAt: '2026-12-01T09:00',
     cards: { Airsoft: { start: '2026-12-19T21:00', end: '2026-12-19T23:30', place: null, address: null } },
   });
-
-  // 11:00 PM Saturday is after the code's last end (10:30), but before the edited one.
-  await at(page, '2026-12-19T23:00:00');
-  await page.goto('/more');
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByTestId('live-dot')).toBeVisible();
-  await page.goto('/');
-  await expect(page.getByRole('region', { name: 'Happening now' }).getByRole('heading', { name: 'Airsoft', exact: true })).toBeVisible();
 
   // Same UID as before the edit, so a calendar app can match the event.
   const ics = (await (await page.request.get('/api/calendar.ics')).text()).replace(/\r\n /g, '');

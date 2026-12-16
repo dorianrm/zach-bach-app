@@ -2,10 +2,12 @@ import { Suspense } from 'react';
 import { PageShell } from '@/components/PageShell';
 import { DayHeading } from '@/components/DayHeading';
 import { PageTitle } from '@/components/PageTitle';
-import { currentGuest } from '@/lib/auth';
+import { currentGuest, getSession } from '@/lib/auth';
 import { organizerPages } from '@/lib/organizer';
+import { isAdmin } from '@/lib/session';
 import { JoinForm } from '../join/JoinForm';
 import { joinOptions } from '../join/options';
+import { LaunchChecklist } from './LaunchChecklist';
 import { SignOut } from './SignOut';
 
 const linkClass ='flex min-h-14 items-center rounded-xl bg-card px-4 text-base font-semibold text-link';
@@ -74,8 +76,24 @@ async function MoreLinks() {
               </li>
             ))}
           </ul>
+          <Suspense fallback={null}>
+            <Launch />
+          </Suspense>
         </div>
       )}
     </>
   );
+}
+
+// The launch checklist needs the 12-hour admin window, like every organizer page. Without it, a
+// link asks for the admin PIN and comes back here.
+async function Launch() {
+  if (!isAdmin(await getSession())) {
+    return (
+      <a href="/admin?next=%2Fmore" className={linkClass}>
+        Unlock the launch checklist
+      </a>
+    );
+  }
+  return <LaunchChecklist />;
 }

@@ -1,7 +1,7 @@
 import type { Tab } from '@/components/TabBar';
 
 // Every organizer page, in the order of the tab bar (Plan, Bingo, Crawl, Photos), then Guest PINs.
-// More lists them in its Organizer section, and /admin lists them after the PIN. Add each new admin page here.
+// Me lists them in its Organizer section. Add each new admin page here.
 // `tab`: the guest tab whose page title shows a gear to this admin page for the organizer (AdminLink).
 export const organizerPages: { href: string; label: string; tab?: Tab }[] = [
   { href: '/admin/plan', label: 'Plan admin', tab: 'plan' },

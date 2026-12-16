@@ -7,9 +7,9 @@ import { weekendWindow, type PlanView } from './itinerary';
 export type LiveWindow = { startMs: number; endMs: number };
 
 // The organizer's Plan view and the live window, shared by the header, the content and the
-// live dot. They start as 'auto' and the content's times, and take the saved values (with the
+// live dot. They start as 'before' and the content's times, and take the saved values (with the
 // organizer's itinerary edits) once the server sends them (PlanViewSync).
-let current: PlanView = 'auto';
+let current: PlanView = 'before';
 let currentWindow: LiveWindow = weekendWindow(cards);
 const listeners = new Set<() => void>();
 
@@ -28,7 +28,7 @@ function subscribe(onChange: () => void) {
 }
 
 export function usePlanView(): PlanView {
-  return useSyncExternalStore(subscribe, () => current, () => 'auto');
+  return useSyncExternalStore(subscribe, () => current, () => 'before');
 }
 
 const serverWindow = currentWindow;

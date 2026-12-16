@@ -272,8 +272,8 @@ function RuleList({ rules }: { rules: Rules }) {
         <h3 className={partTitle}>Points</h3>
         <ul className="flex flex-col gap-3.5">
           {rules.points.map((r) => (
-            <li key={r.title} className="grid grid-cols-[62px_1fr] gap-x-3">
-              <span className="flex gap-1 pt-0.5">
+            <li key={r.title} className="grid grid-cols-[72px_1fr] gap-x-3">
+              <span className="flex flex-col items-start gap-1 pt-0.5">
                 {RULE_PILLS[r.kind].map((p) => (
                   <span key={p.text} className={`self-start rounded-full px-1.5 py-px font-mono text-[11px] font-bold whitespace-nowrap ${p.tone}`}>
                     {p.text}

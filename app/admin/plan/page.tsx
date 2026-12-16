@@ -16,17 +16,16 @@ import { EventEditForm } from './EventEditForm';
 
 const fmt = (ms: number) => formatInstant(new Date(ms).toISOString());
 
-// The Auto line shows the live window with the itinerary edits, so it moves with them.
-// Short labels, so the three fit in one row. The line under the switch says the rest.
+// Nothing follows the clock: Dorian taps Live when the weekend starts and Itinerary after it. The
+// Live line shows the first start with the itinerary edits, so it moves with them.
 function choices(window: { startMs: number; endMs: number }): { value: PlanView; label: string; detail: string }[] {
   return [
+    { value: 'before', label: 'Itinerary', detail: 'The full itinerary, with no live view. Set it again after the weekend.' },
     {
-      value: 'auto',
-      label: 'Auto',
-      detail: `The itinerary until Fri ${fmt(window.startMs)}, the live view until Sat ${fmt(window.endMs)}, then the itinerary again.`,
+      value: 'live',
+      label: 'Live',
+      detail: `The live view: Now, Up next and the guest's tiles. Tap it when the weekend starts (Fri ${fmt(window.startMs)}).`,
     },
-    { value: 'live', label: 'Live', detail: 'The live view now, for testing on your phone before the weekend. Set back to Auto after.' },
-    { value: 'before', label: 'Itinerary', detail: 'The full itinerary all weekend, with no live view.' },
   ];
 }
 
@@ -37,8 +36,8 @@ export default function AdminPlanPage() {
       <section className="flex flex-col gap-4">
         <div className="flex items-baseline justify-between">
           <h2 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-muted">Plan admin</h2>
-          <a href="/admin" className="text-sm text-link">
-            Admin
+          <a href="/more" className="text-sm text-link">
+            Me
           </a>
         </div>
         <Suspense fallback={<p className="text-[15px] text-muted">Loading…</p>}>

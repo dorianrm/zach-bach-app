@@ -82,6 +82,9 @@ A running list of edge cases found while building, and how each one is covered. 
 | New `ADMIN_PIN_HASH` in Vercel | Dorian signed out on every device | Not tested |
 | `$` in the hash read from `.env` | Hash uses `:` separators, so Next.js does not expand it | Unit (hash format) |
 | Dorian on the Guest PINs page | Not listed | E2E |
+| `/admin` while the admin window is open | Goes to Me (or to `?next=`). It never lists pages. `?next=/admin` also goes to Me, never in a loop. | E2E (`/admin`) |
+| Launch checklist (a folded card on Me, under Organizer) | The live rows read the app's own state and turn ready by themselves. Hand steps stay ticked after a reload, on every phone (`settings.launch_checklist`). Unknown ids in the row are ignored. | Unit, E2E |
+| Launch checklist reads a table or setting that is missing | The page fails to load, so Dorian sees the error before the weekend, not during it | Accepted |
 
 ## Crawl
 
@@ -423,7 +426,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | During the weekend | The yellow border and a "Now" badge move to the event happening now | E2E |
 | Final round card | Keeps its badge and violet glow, never the border on its own | E2E |
 | Countdown, a minute or more left | Three tiles: days, hours, minutes. Screen readers hear one line ("Starts in 4h 12m") | Unit, E2E |
-| Weekend live (first start to last end, by the phone's clock) | Plan shows the Now card, Up next, tiles and a short timeline. The header is compact | E2E |
+| Weekend live (Dorian set Plan to Live) | Plan shows the Now card, Up next, tiles and a short timeline. The header is compact | E2E |
 | Between events (Saturday morning) | The big card shows the next event as "Next up" | E2E |
 | After the weekend | Plan goes back to the full itinerary, with no countdown | E2E |
 | Visitor not signed in, during the weekend | One tile asks them to sign in | E2E |
@@ -433,10 +436,11 @@ A running list of edge cases found while building, and how each one is covered. 
 | Bingo Locked | The bingo tile says "Bingo is over" in place of "N to go". "Bingo!" stays for a guest with a line | E2E |
 | Photos Hidden | The photos tile says "Photos open soon." and shows no photo, like the closed gallery | E2E |
 | Bingo Hidden at Friday dinner | The Now card has a Directions button, not "Open bingo" (the Bingo tab only says "Soon") | E2E |
-| First load during the weekend | The page shows the itinerary for a moment, then the live view once the page script runs | Accepted |
-| Plan view set to Live | Every phone shows the live view, even before or after the weekend (Next up before it starts) | E2E |
+| First load while Plan is Live | The page shows the itinerary for a moment, then the live view once the page script runs | Accepted |
+| Plan view set to Live | Every phone shows the live view, even before or after the weekend (Next up before it starts). It is the only way in: the clock never turns it on | E2E |
 | Plan view set to Itinerary | Every phone shows the itinerary, even during the weekend | E2E |
-| Plan view back to Auto | Plan follows the clock again on the next load | E2E |
+| The clock reaches the weekend and Plan is on Itinerary | Nothing changes: the itinerary stays, no Now card and no live dot. Dorian must tap Live | E2E |
+| Old stored value `auto` or no row | Read as Itinerary | Unit |
 | Plan view changed while a guest has Plan open | The guest sees it on their next load | Accepted |
 | A guest opens /admin/plan | "This page is for the organizer only." | E2E |
 | An event time or place changes during the weekend | Dorian edits it on Plan admin. Guests see it on their next load, with an "Edited" tag and the original on the admin row | E2E |
@@ -466,10 +470,10 @@ A running list of edge cases found while building, and how each one is covered. 
 | Zach's tab bar before the weekend | Plan and Me only. No Bingo, Crawl or Photos, no icon, no title | E2E |
 | Zach opens `/bingo`, `/crawl` or `/photos` by URL before the weekend | Sent back to Plan | E2E |
 | Zach calls `/api/state`, `/api/bingo` or `/api/calendar.ics` before the weekend | 403, nothing sent | E2E |
-| Plan goes live (Auto at the first start, or the Live switch) | Tabs appear and follow Dorian's Hidden/Open/Locked switches. Plan is the same live view as every guest (Now, Up next, timeline, full plan), but every event keeps its vague title and city, also the one happening now | E2E |
-| The phone is open while the weekend starts, or an event ends | The page reloads its server data at each start and end, and when the phone wakes up | Not tested (clock) |
-| Weekend over (Auto, after the last end) | Zach sees everything, like any guest | Unit |
-| Dorian sets Plan view to Itinerary after the weekend | Zach is hidden again. The switch wins over the clock | Unit |
+| Plan goes live (the Live switch) | Tabs appear and follow Dorian's Hidden/Open/Locked switches. Plan is the same live view as every guest (Now, Up next, timeline, full plan), but every event keeps its vague title and city, also the one happening now | E2E |
+| The phone is open while an event starts or ends, or the weekend ends | The page reloads its server data at each of those times, and when the phone wakes up | Not tested (clock) |
+| Weekend over (Plan on Itinerary, after the last end) | Zach sees everything, like any guest | Unit |
+| Plan is Live after the last end | Zach keeps the live view until Dorian sets Itinerary, then sees everything | Unit |
 | Dorian turns "Zach's surprise" Off in Plan admin | Zach sees the real plan and every tab on his next load | E2E |
 | A visitor who has not signed in (could be Zach) | The same surprise: vague plan, a "Sign in to see the full plan." link, Plan and Me only, no calendar button or file | E2E |
 | That visitor signs in as another guest | Real plan and every tab, also on the same phone that stored the hidden tabs | E2E |

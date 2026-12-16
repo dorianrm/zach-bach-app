@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 
 // Reloads the page's server data at each given time (ms since epoch) and when the phone wakes
 // up. Zach's Plan needs it: the server decides what he may see, and that changes as the
-// weekend starts and as each event starts and ends. Renders nothing.
+// weekend ends and as each event starts and ends. Renders nothing.
 export function RefreshAt({ times }: { times: number[] }) {
   const router = useRouter();
   const key = times.join(',');

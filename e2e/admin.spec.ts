@@ -2,14 +2,16 @@ import { expect, test, type Page } from '@playwright/test';
 import { organizerPages } from '../lib/organizer';
 import { pinFingerprint } from '../lib/pin';
 import { signSession, SESSION_COOKIE } from '../lib/session';
-import { guestId, resetPins, setBingoMode, setFailedAttempts, setPlanView, setTeamsRevealed, setUploadMode } from './db';
+import { clearLaunchTicks, guestId, resetPins, setBingoMode, setFailedAttempts, setPlanView, setTeamsRevealed, setUploadMode } from './db';
 import { ADMIN_PIN, ADMIN_PIN_HASH, SESSION_SECRET } from './env';
 import { enter, expectSignedInAs, joinAsOrganizer, secondPhone, setPin, signIn, submitAction } from './helpers';
 
 async function signInAsOrganizer(page: Page) {
   await joinAsOrganizer(page, ADMIN_PIN);
+  // Unlocked, /admin has nothing to show: it sends the organizer on to Me, which lists the pages.
   await page.goto('/admin');
-  await expect(page.getByText('Admin is unlocked on this device for 12 hours.')).toBeVisible();
+  await expect(page).toHaveURL('/more');
+  await expect(page.getByRole('heading', { name: 'Organizer' })).toBeVisible();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -17,9 +19,9 @@ test.beforeEach(async ({ page }) => {
   await enter(page);
 });
 
-// The defaults other files expect: bingo open, teams hidden, uploads hidden, Plan on Auto.
+// The defaults other files expect: bingo open, teams hidden, uploads hidden, Plan on Itinerary.
 test.afterEach(() =>
-  Promise.all([setBingoMode('open'), setTeamsRevealed(false), setUploadMode('hidden'), setPlanView('auto')]),
+  Promise.all([setBingoMode('open'), setTeamsRevealed(false), setUploadMode('hidden'), setPlanView('before'), clearLaunchTicks()]),
 );
 
 test('a guest cannot reach admin or any organizer page', { tag: '@one-device' }, async ({ page }) => {
@@ -99,12 +101,12 @@ test('each tab has a gear to its admin page, for the organizer only', async ({ p
   // Plan during the weekend: the gear moves onto the big card, or onto "The weekend" when no
   // event is left (Plan admin forced live after the last one).
   const gear = page.getByRole('link', { name: 'Plan admin' });
+  await setPlanView('live');
   await page.clock.setFixedTime(new Date('2026-12-18T19:30:00-08:00'));
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'Happening now' }).getByRole('link', { name: 'Plan admin' })).toBeVisible();
   await expect(gear).toHaveCount(1);
   await page.screenshot({ path: `test-results/screens/${test.info().project.name}-admin-gear-plan-live.png` });
-  await setPlanView('live');
   await page.clock.setFixedTime(new Date('2026-12-21T12:00:00-08:00'));
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'The weekend' }).getByRole('link', { name: 'Plan admin' })).toBeVisible();
@@ -177,4 +179,34 @@ test('reset clears the PIN and signs the guest out on their phone', async ({ pag
 
   await expectSignedInAs(phone2, null);
   await phone2.context().close();
+});
+
+test('the launch checklist reads the live state and keeps what Dorian ticks', async ({ page }) => {
+  await Promise.all([setTeamsRevealed(true), setBingoMode('hidden')]);
+  await signInAsOrganizer(page);
+  // A folded card on Me, under the Organizer links, with the count on its summary.
+  const card = page.locator('details').filter({ hasText: 'Launch checklist' });
+  await expect(card.locator('summary')).toContainText(/\d+ of \d+ done/);
+  await card.locator('summary').click();
+  await expect(card.getByText('Crawl is Hidden: Needs work')).toBeVisible();
+  await expect(card.getByText('Crawl is Hidden: Needs work')).toBeVisible();
+  await expect(card.getByText('Bingo is Hidden: Ready')).toBeVisible();
+
+  // The live rows follow the app: hide the crawl and the row turns ready on the next load.
+  await setTeamsRevealed(false);
+  await page.reload();
+  await card.locator('summary').click();
+  await expect(card.getByText('Crawl is Hidden: Ready')).toBeVisible();
+
+  // A step Dorian ticks stays ticked after a reload, and a second tap takes it back.
+  const step = card.getByRole('button', { name: /Run the seed after the last content edit/ });
+  await expect(step).toHaveAttribute('aria-pressed', 'false');
+  await step.click();
+  await expect(step).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await card.locator('summary').click();
+  await expect(step).toHaveAttribute('aria-pressed', 'true');
+  await step.click();
+  await expect(step).toHaveAttribute('aria-pressed', 'false');
+  await page.screenshot({ path: `test-results/screens/${test.info().project.name}-launch-checklist.png` });
 });

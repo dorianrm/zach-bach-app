@@ -167,7 +167,7 @@ async function listAll(folder: string): Promise<string[]> {
 }
 
 // The organizer's Plan view switch (settings.plan_view).
-export async function setPlanView(view: 'auto' | 'live' | 'before') {
+export async function setPlanView(view: 'live' | 'before') {
   check('plan view', (await db.from('settings').upsert({ key: 'plan_view', value: view })).error);
 }
 
@@ -192,6 +192,11 @@ export async function setUploadMode(mode: 'hidden' | 'open' | 'locked') {
 // The organizer's upload block list (settings.uploads_blocked). Empty blocks nobody.
 export async function setUploadBlocked(ids: string[]) {
   check('upload blocked', (await db.from('settings').upsert({ key: 'uploads_blocked', value: ids })).error);
+}
+
+// The launch checklist ticks (settings.launch_checklist). Removes the row: nothing ticked.
+export async function clearLaunchTicks() {
+  check('launch ticks', (await db.from('settings').delete().eq('key', 'launch_checklist')).error);
 }
 
 export async function photosOf(name: string) {
