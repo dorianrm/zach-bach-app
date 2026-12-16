@@ -51,6 +51,31 @@ test('switching tabs never flashes the hidden tabs on Zach\'s bar', async ({ pag
   expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([]);
 });
 
+test('reloading never flashes the hidden tabs on Zach\'s bar', async ({ page }) => {
+  await signIn(page, 'Zach Luis');
+  await page.goto('/');
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(2);
+  // The phone remembers the answer once the page has handed it over.
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('hidden-tabs'))).toBe('["bingo","crawl","photos"]');
+  // From the start of the next load, look at every frame for a visible Bingo, Crawl or Photos tab.
+  await page.addInitScript(() => {
+    const w = window as unknown as { shown: string[] };
+    w.shown = [];
+    const look = () => {
+      for (const tab of ['bingo', 'crawl', 'photos']) {
+        const el = document.querySelector(`nav [data-tab="${tab}"]`);
+        if (el && (el as HTMLElement).offsetParent !== null) w.shown.push(tab);
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await page.reload();
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(2);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => (window as unknown as { shown: string[] }).shown)).toEqual([]);
+});
+
 test('before the weekend Zach is kept out of the tabs, the polls and the calendar file', { tag: '@one-device' }, async ({ page }) => {
   await signIn(page, 'Zach Luis');
   for (const path of ['/bingo', '/crawl', '/photos']) {

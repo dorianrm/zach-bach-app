@@ -63,7 +63,7 @@ export function TabBar({ active, soon = [], hide }: { active: Tab; soon?: Tab[];
       // Frosted glass: page content shows faintly through the bar as it scrolls under.
       className="fixed inset-x-0 bottom-0 border-t border-line bg-bar/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg"
     >
-      <div className="mx-auto grid h-[72px] max-w-xl" style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}>
+      <div className="mx-auto grid h-[72px] max-w-xl grid-flow-col auto-cols-fr">
         {shown.map((tab) => {
           const className = `relative flex flex-col items-center justify-center gap-1 text-xs font-semibold no-underline transition-transform duration-150 active:scale-90 ${
             tab.id === active ? 'text-link' : 'text-muted'
@@ -81,6 +81,7 @@ export function TabBar({ active, soon = [], hide }: { active: Tab; soon?: Tab[];
           return (
             <Link
               key={tab.id}
+              data-tab={tab.id}
               href={tab.href}
               aria-current={tab.id === active ? 'page' : undefined}
               aria-label={soon.includes(tab.id) ? `${tab.label}, opens soon` : undefined}
