@@ -48,15 +48,17 @@ const tabs: { id: Tab; label: string; href: string; ready: boolean; icon: ReactN
 
 // `soon` lists the tabs Dorian has not opened yet (see TabBarLoader). Each gets a small
 // "Soon" pill on its icon. The tab still opens: its page says what is coming.
-export function TabBar({ active, soon = [] }: { active: Tab; soon?: Tab[] }) {
+// `hide` removes tabs from the bar altogether (Zach's surprise: no title, no icon).
+export function TabBar({ active, soon = [], hide = [] }: { active: Tab; soon?: Tab[]; hide?: Tab[] }) {
+  const shown = tabs.filter((tab) => !hide.includes(tab.id));
   return (
     <nav
       aria-label="Main"
       // Frosted glass: page content shows faintly through the bar as it scrolls under.
       className="fixed inset-x-0 bottom-0 border-t border-line bg-bar/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg"
     >
-      <div className="mx-auto grid h-[72px] max-w-xl grid-cols-5">
-        {tabs.map((tab) => {
+      <div className="mx-auto grid h-[72px] max-w-xl" style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}>
+        {shown.map((tab) => {
           const className = `relative flex flex-col items-center justify-center gap-1 text-xs font-semibold no-underline transition-transform duration-150 active:scale-90 ${
             tab.id === active ? 'text-link' : 'text-muted'
           }`;

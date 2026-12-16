@@ -4,6 +4,7 @@ import { PageTitle } from '@/components/PageTitle';
 import { SoonCard } from '@/components/SoonCard';
 import { teaser } from '@/content/photos';
 import { requireGuest, type Guest } from '@/lib/auth';
+import { keepGroomOut } from '@/lib/groom';
 import { db } from '@/lib/db';
 import { loadItinerary } from '@/lib/itinerary-edits';
 import { adminPageFor } from '@/lib/organizer';
@@ -33,6 +34,7 @@ export default function PhotosPage(props: PageProps<'/photos'>) {
 
 async function PhotosContent({ searchParams }: { searchParams: PageProps<'/photos'>['searchParams'] }) {
   const [me, { mode, open }] = await Promise.all([requireGuest('/photos'), uploadStatus()]);
+  await keepGroomOut(me);
   // Before Dorian opens uploads: no gallery, no tags and no counts, like Bingo and Crawl.
   // No photo leaves the server, so a test photo left behind stays out of sight.
   const admin = adminPageFor('photos', me.isAdmin);

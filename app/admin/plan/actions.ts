@@ -5,6 +5,7 @@ import { requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { cards } from '@/content/itinerary';
 import { applyEdits, PLAN_VIEWS, sameAsContent, validateEdit, withEdit, type CardEdit } from '@/lib/itinerary';
+import { SURPRISE_KEY } from '@/lib/groom';
 import { readEdits } from '@/lib/itinerary-edits';
 
 // Sets what Plan shows every guest. Guest phones pick it up on their next load.
@@ -13,6 +14,17 @@ export async function setPlanView(form: FormData): Promise<void> {
   const view = PLAN_VIEWS.find((v) => v === form.get('mode'));
   if (!view) return;
   const { error } = await db().from('settings').upsert({ key: 'plan_view', value: view });
+  if (error) throw error;
+  refresh();
+}
+
+// Zach's surprise: On hides the plan and the tabs from him until the weekend starts. Off shows
+// him everything, for a wrong reveal or if he asks. His phone picks it up on its next load.
+export async function setSurprise(form: FormData): Promise<void> {
+  await requireAdmin('/admin/plan');
+  const mode = form.get('mode');
+  if (mode !== 'on' && mode !== 'off') return;
+  const { error } = await db().from('settings').upsert({ key: SURPRISE_KEY, value: mode === 'on' });
   if (error) throw error;
   refresh();
 }

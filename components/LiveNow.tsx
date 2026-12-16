@@ -34,11 +34,14 @@ export function LiveNow({
   tiles,
   bingoHidden,
   admin,
+  groom,
 }: {
   cards: Card[];
   tiles: ReactNode;
   bingoHidden: boolean;
   admin?: OrganizerPage;
+  // Zach's surprise: only the big card. No "Up next", no timeline, no full plan.
+  groom?: boolean;
 }) {
   const now = useNow();
   if (now === null) return null;
@@ -128,7 +131,7 @@ export function LiveNow({
         </section>
       )}
 
-      {next && (
+      {next && !groom && (
         <section aria-label="Up next" className="flex items-center justify-between gap-3 rounded-xl bg-card px-4 py-3.5">
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
@@ -144,6 +147,7 @@ export function LiveNow({
 
       {tiles}
 
+      {!groom && (
       <section aria-label="The weekend" className="rounded-xl bg-card px-4 pt-4 pb-1.5">
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">The weekend</h2>
@@ -177,7 +181,9 @@ export function LiveNow({
           ))}
         </ol>
       </section>
+      )}
 
+      {!groom && (
       <details className="group rounded-xl bg-card px-4 py-3.5 [&_summary::-webkit-details-marker]:hidden">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-[15px] font-semibold text-link">
           See the full plan
@@ -187,6 +193,7 @@ export function LiveNow({
           <Itinerary cards={cards} />
         </div>
       </details>
+      )}
     </div>
   );
 }

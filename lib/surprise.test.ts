@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cards as contentCards, type Card } from '../content/itinerary';
-import { hideCard, hideCards, surprisePhase } from './surprise';
+import { hideCard, hideCards, liveCards, surprisePhase } from './surprise';
 import { bringLines, weekendWindow } from './itinerary';
 import { pacificToUtc } from './time';
 
@@ -47,5 +47,17 @@ describe('surprisePhase', () => {
     expect(surprisePhase('live', at('2026-12-10T12:00'), window)).toBe('live');
     expect(surprisePhase('before', at('2026-12-18T20:00'), window)).toBe('hidden');
     expect(surprisePhase('before', window.endMs + 1, window)).toBe('hidden');
+  });
+});
+
+describe('liveCards', () => {
+  it('shows only the event happening now as real', () => {
+    const shown = liveCards(contentCards, at('2026-12-19T13:00'));
+    expect(shown.map((c) => c.title)).toEqual(['Dinner', 'Night out', 'Topgolf', 'Food and drinks', 'Mystery activity']);
+  });
+
+  it('shows no real event between events', () => {
+    const shown = liveCards(contentCards, at('2026-12-19T09:00'));
+    expect(shown.map((c) => c.title)).not.toContain('Topgolf');
   });
 });
