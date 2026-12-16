@@ -8,8 +8,10 @@ import { enter, expectSignedInAs, joinAsOrganizer, secondPhone, setPin, signIn, 
 
 async function signInAsOrganizer(page: Page) {
   await joinAsOrganizer(page, ADMIN_PIN);
+  // Unlocked, /admin has nothing to show: it sends the organizer on to Me, which lists the pages.
   await page.goto('/admin');
-  await expect(page.getByText('Admin is unlocked on this device for 12 hours.')).toBeVisible();
+  await expect(page).toHaveURL('/more');
+  await expect(page.getByRole('heading', { name: 'Organizer' })).toBeVisible();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -182,6 +184,8 @@ test('reset clears the PIN and signs the guest out on their phone', async ({ pag
 test('the launch checklist reads the live state and keeps what Dorian ticks', async ({ page }) => {
   await Promise.all([setTeamsRevealed(true), setBingoMode('hidden')]);
   await signInAsOrganizer(page);
+  await page.getByRole('link', { name: 'Launch checklist' }).click();
+  await expect(page).toHaveURL('/admin/launch');
   const card = page.getByRole('region', { name: 'Launch checklist' });
   await expect(card).toBeVisible();
   await expect(card.getByText('Crawl is Hidden: Needs work')).toBeVisible();

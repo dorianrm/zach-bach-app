@@ -1,10 +1,9 @@
+import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { PageShell } from '@/components/PageShell';
 import { getSession, requireGuest, safeNext } from '@/lib/auth';
-import { organizerPages } from '@/lib/organizer';
 import { isAdmin } from '@/lib/session';
 import { AdminLoginForm } from './AdminLoginForm';
-import { LaunchChecklist } from './LaunchChecklist';
 
 export default function AdminPage({ searchParams }: PageProps<'/admin'>) {
   return (
@@ -19,8 +18,8 @@ export default function AdminPage({ searchParams }: PageProps<'/admin'>) {
   );
 }
 
-// The PIN prompt for the 12-hour admin window. ?next= is the organizer page that sent
-// Dorian here, and the PIN returns there.
+// Only the PIN prompt for the 12-hour admin window. ?next= is the organizer page that sent
+// Dorian here, and the PIN returns there. It lists nothing: Me lists the organizer pages.
 async function AdminHome({ searchParams }: Pick<PageProps<'/admin'>, 'searchParams'>) {
   const next = safeNext((await searchParams).next);
   const here = next === '/' ? '/admin' : `/admin?next=${encodeURIComponent(next)}`;
@@ -28,19 +27,7 @@ async function AdminHome({ searchParams }: Pick<PageProps<'/admin'>, 'searchPara
   if (!guest.isAdmin) return <p className="text-[15px] text-body">This page is for the organizer only.</p>;
   if (!isAdmin(await getSession())) return <AdminLoginForm next={next === '/' ? '/admin' : next} />;
 
-  return (
-    <>
-      <p className="text-[15px] text-body">Admin is unlocked on this device for 12 hours.</p>
-      <ul className="flex flex-col gap-3">
-        {organizerPages.map((p) => (
-          <li key={p.href}>
-            <a href={p.href} className="flex min-h-14 items-center rounded-xl bg-card px-[18px] text-base font-semibold text-link">
-              {p.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-      <LaunchChecklist />
-    </>
-  );
+  // Already unlocked: nothing to show here. Back to the page that asked, or to Me, where the
+  // organizer pages are listed.
+  redirect(next === '/' || next === '/admin' ? '/more' : next);
 }

@@ -37,8 +37,8 @@ export default function AdminPlanPage() {
       <section className="flex flex-col gap-4">
         <div className="flex items-baseline justify-between">
           <h2 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-muted">Plan admin</h2>
-          <a href="/admin" className="text-sm text-link">
-            Admin
+          <a href="/more" className="text-sm text-link">
+            Me
           </a>
         </div>
         <Suspense fallback={<p className="text-[15px] text-muted">Loading…</p>}>

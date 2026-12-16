@@ -13,7 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Added
 
-- **Admin:** a Launch checklist card at the bottom of `/admin`. "Check now" rows read the live site: env vars, seed, Crawl, Bingo and Photos Hidden, no test awards, cards or photos, no blocked uploader, Plan on Auto, Zach's surprise On, no leftover itinerary edits. The groups below are steps you tick: before Friday, real-phone checks, sending the link, Friday night and after the weekend. No migration.
+- **Admin:** a Launch checklist page, last in the Organizer list on Me. "Check now" rows read the live site: env vars, seed, Crawl, Bingo and Photos Hidden, no test awards, cards or photos, no blocked uploader, Plan on Auto, Zach's surprise On, no leftover itinerary edits. The groups below are steps you tick: before Friday, real-phone checks, sending the link, Friday night and after the weekend. No migration.
 - **Join:** the PIN box takes 4 digits for a guest and 6 for Dorian, instead of 4 to 6 for every name.
 - **Crawl:** Shanghai Tunnel Bar has a Hydration round (+1: every member finishes a glass of water), like River Pool, Life of Riley, The Downbeat and Teardrop. Needs `npm run seed`.
 - **Plan:** the Dinner card tells every guest to bring a charged phone, next to the ID.
@@ -23,6 +23,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 ### Changed
 
 - **Crawl:** every stop's description now says what the bar is and what points it offers. No stop is called a backup or the finale. Needs `npm run seed`.
+- **Admin:** `/admin` is only the PIN prompt now. Once unlocked it opens Me, and each admin page links back to Me instead of `/admin`.
 - **Plan:** the Dinner card reads "A charged phone." with a capital A.
 - **UI:** mid-crawl, the Crawl tab shows the current stop and its challenges right under the route, with a one-line score strip (your team outlined), then the all-night bounties, the standings and the feed. A player Dorian moves sees the new team with the next poll, not only after a reload. Steps that wipe data (Reset crawl, Full reset, Clear all bingo, Not a bingo, Not a blackout, Delete all photos) have a red confirm button, and Reset on Guest PINs and Sign out on Me now ask first. The Now card on Plan shows "Bring: …" and the notes. The PIN button says Sign in, and the form says "Forgot it? Ask Dorian to reset it." before a lock. Crawl challenge texts are clearer after an audit (champion and round robin rules, at least one member for the Kells slammer and the Hallway jello shots, eyes closed instead of a blindfold), the Hallway jello shot challenge is now "Jello shots", and Killer pool is gone from Life of Riley. Needs `npm run seed`. (#75)
 

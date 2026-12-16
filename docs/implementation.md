@@ -303,7 +303,7 @@ If missed: paper passports for the route and challenges, and Zach's tally sheet 
 1. `EVENT_CODE` in the link (`/?c=...`) sets an `event` cookie.
 2. `/join`: the guest picks their name. First time: they set a 4-digit PIN. Later, on any device: they enter it. Dorian enters the 6-digit admin PIN instead.
 3. A server action checks the PIN, updates `failed_attempts` and `locked_until`, then sets the `session` cookie for 30 days. For Dorian, the session also opens a 12-hour admin window.
-4. `/admin`: after 12 hours, Dorian enters the admin PIN again on the same phone. It is checked against `ADMIN_PIN_HASH` and opens a new 12-hour window.
+4. `/admin`: a PIN prompt only. After 12 hours, Dorian enters the admin PIN again on the same phone. It is checked against `ADMIN_PIN_HASH` and opens a new 12-hour window.
 
 **Rules**
 
