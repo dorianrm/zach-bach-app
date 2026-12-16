@@ -179,7 +179,8 @@ test('the groom is the last name, centered when alone on the last row', async ({
   await expect(names.last()).toHaveText('Zach Luis');
   expect(await centerOf(names.last())).toBeGreaterThan((await centerOf(grid)) + 50);
 
-  // Signed in, only names with a PIN show: Dorian, Alex, Chris and Zach. Zach is alone on row 2.
+  // Signed in, only names with a PIN show, without your own: Dorian, Benjamin, Chris and Zach. Zach is alone on row 2.
+  await setPin('Benjamin Burton');
   await setPin('Chris Acosta');
   await setPin('Zach Luis');
   await signIn(page, 'Alex Weirth');
