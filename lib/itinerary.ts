@@ -202,6 +202,11 @@ export function itineraryUpdated(contentUpdated: string, edits: ItineraryEdits):
   return pacificToUtc(edits.updatedAt) > pacificToUtc(contentUpdated) ? edits.updatedAt : contentUpdated;
 }
 
+// The card's 'Bring' lines: none, one, or one per item.
+export function bringLines(card: Card): string[] {
+  return card.bring === undefined ? [] : [card.bring].flat();
+}
+
 export function mapUrl(address: string): string {
   return `https://maps.google.com/?q=${encodeURIComponent(address)}`;
 }
