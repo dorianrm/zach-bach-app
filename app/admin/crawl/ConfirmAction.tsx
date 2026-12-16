@@ -5,8 +5,8 @@ import { useToast } from '@/components/Toast';
 
 type Props = { summary: string; body: string; button: string; done: string; action: () => Promise<void> };
 
-// Two taps for anything every phone sees: open the panel, then confirm. While the server
-// works the button says so. When it is done, the panel closes and a toast says what changed.
+// Two taps for anything every phone sees: open the panel, then confirm. The confirm button is
+// red, because it is used only for resets that wipe the night. While the server works the button says so. When it is done, the panel closes and a toast says what changed.
 export function ConfirmAction({ summary, body, button, done, action }: Props) {
   const toast = useToast();
   const panel = useRef<HTMLDetailsElement>(null);
@@ -26,7 +26,7 @@ export function ConfirmAction({ summary, body, button, done, action }: Props) {
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-[18px] text-sm font-semibold text-hero-text transition active:scale-[0.97] disabled:opacity-60"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-live px-[18px] text-sm font-semibold text-on-highlight transition active:scale-[0.97] disabled:opacity-60"
           >
             {pending && <Spinner />}
             {pending ? 'Working…' : button}

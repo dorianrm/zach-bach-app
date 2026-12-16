@@ -166,7 +166,13 @@ test('reset clears the PIN and signs the guest out on their phone', async ({ pag
   await signIn(page, 'Dorian Raboy');
   await page.goto('/admin/pins');
   const casey = page.getByRole('listitem').filter({ hasText: 'Chris Acosta' });
+  // The first tap only asks. Keep backs out and the PIN stays.
   await casey.getByRole('button', { name: 'Reset' }).click();
+  await casey.getByRole('button', { name: 'Keep' }).click();
+  await expect(casey.getByText('Show PIN')).toBeVisible();
+
+  await casey.getByRole('button', { name: 'Reset' }).click();
+  await casey.getByRole('button', { name: 'Yes, sign out Chris Acosta' }).click();
   await expect(casey.getByText('No PIN yet')).toBeVisible();
 
   await expectSignedInAs(phone2, null);

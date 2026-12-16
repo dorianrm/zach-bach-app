@@ -20,7 +20,7 @@ export async function join(page: Page, name: string, pin: string, opts: { setup?
   } else {
     await page.getByLabel('Your PIN').fill(pin);
   }
-  await submitAction(page, opts.setup ? 'Set PIN' : 'Join');
+  await submitAction(page, opts.setup ? 'Set PIN' : 'Sign in');
   // A right PIN ends with a full page load away from /join (JoinForm.tsx), a wrong one with a
   // message. Wait for either, or the test's next goto races that page load and loses.
   await expect(async () => {

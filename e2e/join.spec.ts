@@ -94,7 +94,7 @@ test('a visitor sent to join by a tab can then open that tab', async ({ page }) 
   await expect(page).toHaveURL('/join?next=%2Fcrawl');
   await page.getByRole('button', { name: 'Chris Acosta', exact: true }).click();
   await page.getByLabel('Your PIN').fill('1111');
-  await submitAction(page, 'Join');
+  await submitAction(page, 'Sign in');
   await expect(page).toHaveURL('/crawl');
 
   await tab(/^Bingo/).click();
@@ -175,7 +175,9 @@ test('the groom is the last name, centered when alone on the last row', async ({
 test('sign out on Me clears the session and shows the name grid', async ({ page }) => {
   await signIn(page, 'Alex Weirth');
   await page.goto('/more');
-  await submitAction(page, 'Sign out');
+  // The first tap only asks, so a stray tap does not sign the guest out.
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await submitAction(page, 'Yes, sign out');
   await expect(page).toHaveURL('/more');
   await expect(page.getByText('Not signed in yet.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Alex Weirth', exact: true })).toBeVisible();

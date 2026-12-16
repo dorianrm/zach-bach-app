@@ -18,8 +18,14 @@ test.afterEach(async () => {
   await resetRouteAndTeams();
 });
 
-test('Teams: Dorian moves a player to another team and to no team, and points stay put', async ({ page }, testInfo) => {
+test('Teams: Dorian moves a player to another team and to no team, and points stay put', async ({ page, browser }, testInfo) => {
   await setTeamsRevealed(true);
+  // The player's own phone has the Crawl tab open the whole time.
+  const alex = await secondPhone(browser, testInfo);
+  await signIn(alex, 'Alex Weirth');
+  await alex.goto('/crawl');
+  await expect(alex.getByRole('listitem', { name: /Red Team: 0 points, your team/ })).toBeVisible();
+
   await page.goto('/admin/crawl?tab=teams');
   const red = page.getByRole('listitem', { name: 'Red Team', exact: true });
   const gray = page.getByRole('listitem', { name: 'Gray Team', exact: true });
@@ -32,6 +38,10 @@ test('Teams: Dorian moves a player to another team and to no team, and points st
   await expect(gray.getByRole('listitem', { name: 'Alex Weirth' })).toBeVisible();
   await expect(red.getByRole('listitem', { name: 'Alex Weirth' })).toHaveCount(0);
   expect(await guestTeam('Alex Weirth')).toBe('gray');
+  // The move reaches the open phone with the next poll, no reload.
+  await expect(alex.getByRole('listitem', { name: /Gray Team: \d+ points, your team/ })).toBeVisible({ timeout: 8_000 });
+  await expect(alex.getByRole('region', { name: 'Your team' }).getByRole('heading', { name: 'Gray Team' })).toBeVisible();
+  await alex.context().close();
 
   // No team: the player shows under "No team", next to Pat.
   await gray.getByRole('listitem', { name: 'Alex Weirth' }).getByRole('button', { name: 'Move' }).click();

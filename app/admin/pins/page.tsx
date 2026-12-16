@@ -3,7 +3,7 @@ import { PageShell } from '@/components/PageShell';
 import { lockedMessage, pinKey, requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { decryptPin } from '@/lib/pin';
-import { resetPin } from '../actions';
+import { ResetPin } from './ResetPin';
 
 export default function PinsPage() {
   return (
@@ -54,15 +54,7 @@ async function PinList() {
               {locked && <span className="text-sm font-semibold text-highlight">Locked</span>}
             </div>
             {(g.pin_enc || locked) && (
-              <form action={resetPin}>
-                <input type="hidden" name="guestId" value={g.id} />
-                <button
-                  type="submit"
-                  className="min-h-11 rounded-full border border-line px-4 text-sm font-semibold text-text"
-                >
-                  Reset
-                </button>
-              </form>
+              <ResetPin guestId={g.id} name={g.name} />
             )}
           </li>
         );

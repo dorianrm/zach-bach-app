@@ -18,7 +18,9 @@ import { Recap } from './Recap';
 
 type Props = {
   initial: CrawlState;
-  myTeamId: string | null;
+  // The guest's own name. Their team is looked up in each poll's rosters, so a move on Crawl
+  // admin reaches this phone with the next poll, not only after a reload.
+  myName: string;
   rules: Rules;
   teaser: string;
   hours: string | null;
@@ -28,7 +30,7 @@ type Props = {
 // The feed shows this many awards. The rest are one tap away.
 const FEED_SIZE = 3;
 
-export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Props) {
+export function CrawlView({ initial, myName, rules, teaser, hours, admin }: Props) {
   const state = usePolled('/api/state', initial);
 
   if (!state.teamsRevealed) {
@@ -41,6 +43,8 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
     );
   }
 
+  // Names are unique (content/guests.ts). A guest with no team is in no roster.
+  const myTeamId = state.standings.find((t) => t.members.includes(myName))?.id ?? null;
   const final = state.crawlFinal;
   const mine = state.standings.find((t) => t.id === myTeamId);
   const others = state.standings.filter((t) => t.id !== myTeamId);
@@ -80,15 +84,11 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
       <section className="flex flex-col gap-3.5">
         <CrawlTitle progress={`Stop ${state.stops.length}`} admin={admin} />
         <Route stops={state.stops} />
+        <ScoreStrip rows={state.standings} myTeamId={myTeamId} />
       </section>
 
-      {standings}
-
-      {/* The latest 3 awards, the rest folded under "Show all". */}
-      <Feed lines={feed(state.standings)} final={false} />
-
-      {/* One block per stop: tighter gaps inside, the page's gap around it, so the stop's
-          challenges read as part of the stop. */}
+      {/* The stop comes first: at every bar the question is "what do we do here". One block per
+          stop: tighter gaps inside, the page's gap around it, so the challenges read as part of it. */}
       {current && (
         <section aria-label={`Stop ${state.stops.length}`} className="flex flex-col gap-3">
           <CurrentStop stop={current} number={state.stops.length} />
@@ -97,7 +97,14 @@ export function CrawlView({ initial, myTeamId, rules, teaser, hours, admin }: Pr
         </section>
       )}
 
+      {/* Also something to score now, so it sits with the stop. The strip above covers the race. */}
       {state.anytime.length > 0 && <Bounties challenges={state.anytime} ctx={ctx} />}
+
+      {standings}
+
+      {/* The latest 3 awards, the rest folded under "Show all". */}
+      <Feed lines={feed(state.standings)} final={false} />
+
 
       {/* Reference, folded away: who is on which team, what happened earlier, the rules. */}
       <div className="flex flex-col rounded-xl bg-card px-4">
@@ -300,6 +307,25 @@ function RuleText({ title, text }: { title: string; text: string }) {
     <div className="flex min-w-0 flex-col gap-[3px]">
       <p className="text-[15px] font-bold text-text">{title}</p>
       <p className="text-xs leading-[1.4] text-muted">{text}</p>
+    </div>
+  );
+}
+
+// Every team's total on one line under the route, so the race stays in view above the stop.
+// The full Standings below say the same, so screen readers skip this line.
+function ScoreStrip({ rows, myTeamId }: { rows: Standing[]; myTeamId: string | null }) {
+  return (
+    <div aria-hidden="true" className="flex items-center justify-between gap-2 rounded-xl bg-card px-4 py-2.5">
+      {rows.map((t) => (
+        <span
+          key={t.id}
+          className={`flex min-w-0 items-center gap-1.5 text-sm font-semibold text-text ${t.id === myTeamId ? '-mx-1.5 rounded-full px-1.5 shadow-[0_0_0_2px_var(--color-highlight)]' : ''}`}
+        >
+          <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: t.color }} />
+          <span className="truncate">{short(t.name)}</span>
+          <span className="font-mono font-bold text-highlight">{t.total}</span>
+        </span>
+      ))}
     </div>
   );
 }

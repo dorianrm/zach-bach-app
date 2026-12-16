@@ -34,7 +34,7 @@ async function CrawlContent() {
   return (
     <CrawlView
       initial={initial}
-      myTeamId={me.teamId}
+      myName={me.name}
       rules={rules}
       teaser={teaser}
       hours={card ? timeRange(card) : null}

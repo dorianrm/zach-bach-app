@@ -137,6 +137,7 @@ async function BingoAdmin() {
               </ConfirmAction>
               <ConfirmAction
                 summary="Not a bingo"
+                danger
                 look="secondary"
                 button={`Yes, clear ${p.name}'s card`}
                 show={waits(p)}
@@ -160,6 +161,7 @@ async function BingoAdmin() {
               </ConfirmAction>
               <ConfirmAction
                 summary="Not a blackout"
+                danger
                 look="secondary"
                 button={`Yes, clear ${p.name}'s card`}
                 show={waitsBlackout(p)}
@@ -197,6 +199,7 @@ async function BingoAdmin() {
       <AdminGroup title="Reset">
         <ConfirmAction
           summary="Clear all bingo"
+          danger
           button="Yes, clear every card"
           pendingLabel="Clearing…"
           action={clearAllBingo}

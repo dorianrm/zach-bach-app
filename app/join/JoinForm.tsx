@@ -90,16 +90,23 @@ function PinEntry({ picked, next, onBack }: { picked: Option; next: string; onBa
         )}
       </div>
 
-      <p aria-live="polite" className="min-h-5 text-sm font-semibold text-highlight">
-        {state.error}
-      </p>
+      {/* One line: the error, or with none the PIN hint, so a guest reads "ask Dorian" before a
+          lock and the form keeps its height (the submit button stays above the tab bar). */}
+      <div className="min-h-5 text-sm">
+        <p aria-live="polite" className="font-semibold text-highlight">
+          {state.error}
+        </p>
+        {!state.error && (
+          <p className="text-muted">{settingUp ? 'Remember it. You need it to sign in again.' : 'Forgot it? Ask Dorian to reset it.'}</p>
+        )}
+      </div>
 
       <div className="flex gap-3">
         <Button variant="secondary" onClick={onBack} className="flex-1">
           Back
         </Button>
         <Button type="submit" disabled={pending || !!state.done} className="flex-1">
-          {pending || state.done ? 'Checking…' : settingUp ? 'Set PIN' : 'Join'}
+          {pending || state.done ? 'Checking…' : settingUp ? 'Set PIN' : 'Sign in'}
         </Button>
       </div>
     </form>
