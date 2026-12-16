@@ -465,8 +465,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Zach's tab bar before the weekend | Plan and Me only. No Bingo, Crawl or Photos, no icon, no title | E2E |
 | Zach opens `/bingo`, `/crawl` or `/photos` by URL before the weekend | Sent back to Plan | E2E |
 | Zach calls `/api/state`, `/api/bingo` or `/api/calendar.ics` before the weekend | 403, nothing sent | E2E |
-| Plan goes live (Auto at the first start, or the Live switch) | Tabs appear and follow Dorian's Hidden/Open/Locked switches. Zach sees the event happening now, real | E2E (tabs), Unit (current card) |
-| Live, and no event is on (Saturday morning) | The big card is the vague next event. No "Up next", no weekend timeline, no full plan | E2E |
+| Plan goes live (Auto at the first start, or the Live switch) | Tabs appear and follow Dorian's Hidden/Open/Locked switches. Plan is the same live view as every guest (Now, Up next, timeline, full plan), but every event keeps its vague title and city, also the one happening now | E2E |
 | The phone is open while the weekend starts, or an event ends | The page reloads its server data at each start and end, and when the phone wakes up | Not tested (clock) |
 | Weekend over (Auto, after the last end) | Zach sees everything, like any guest | Unit |
 | Dorian sets Plan view to Itinerary after the weekend | Zach is hidden again. The switch wins over the clock | Unit |

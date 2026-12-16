@@ -70,18 +70,23 @@ test('another guest sees the full plan and every tab', { tag: '@one-device' }, a
   expect((await page.request.get('/api/state')).status()).toBe(200);
 });
 
-test('once Plan is live Zach gets every tab but no "Up next" or timeline', async ({ page }) => {
+test('once Plan is live Zach gets every tab and the live view, with every event vague', async ({ page }) => {
   await setPlanView('live');
   await signIn(page, 'Zach Luis');
   await page.clock.setFixedTime(new Date('2026-12-19T09:00:00-08:00'));
   await page.goto('/');
   const hero = page.getByRole('region', { name: 'Next up' });
   await expect(hero.getByRole('heading', { name: 'Mystery activity + lunch' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Up next' })).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'The weekend' })).toHaveCount(0);
-  await expect(page.getByText('See the full plan')).toHaveCount(0);
+  // The same live view as every guest: Up next, the weekend timeline and the full plan.
+  await expect(page.getByRole('region', { name: 'Up next' })).toContainText('Food and drinks');
+  const weekend = page.getByRole('region', { name: 'The weekend' });
+  await expect(weekend).toContainText('Night out');
+  await expect(weekend).toContainText('Mystery activity');
+  await page.getByText('See the full plan').click();
+  await expect(page.getByRole('heading', { name: 'Saturday, Dec 19' })).toBeVisible();
   for (const text of REAL) await expect(page.locator('body')).not.toContainText(text);
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(5);
+  await expect(page.getByRole('button', { name: 'Add to calendar' })).toHaveCount(0);
   await page.goto('/bingo');
   await expect(page).toHaveURL(/\/bingo$/);
   await page.goto('/crawl');

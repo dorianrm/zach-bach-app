@@ -1,9 +1,9 @@
 import type { Card } from '../content/itinerary';
-import { currentCardIndex, showsLive, type PlanView } from './itinerary';
+import { showsLive, type PlanView } from './itinerary';
 
 // Zach's surprise mode. Before the weekend he sees each card with its real time and a vague
-// title and city (content/itinerary.ts `hidden`). Once Plan is live he sees the real event
-// that is happening, never the ones after it. After the weekend he sees everything.
+// title and city (content/itinerary.ts `hidden`). Once Plan is live he gets the same live view
+// as everyone, with the same vague text, and the other tabs open. After the weekend he sees everything.
 
 // A card with no `hidden` text fails closed: it shows as 'Surprise', with no place.
 export function hideCard(card: Card): Card {
@@ -31,10 +31,4 @@ export type SurprisePhase = 'hidden' | 'live' | 'open';
 export function surprisePhase(view: PlanView, nowMs: number, window: { startMs: number; endMs: number }): SurprisePhase {
   if (showsLive(view, nowMs, window)) return 'live';
   return view === 'auto' && nowMs >= window.endMs ? 'open' : 'hidden';
-}
-
-// Zach's cards while the weekend is live: the one happening at `nowMs` is real, the rest are vague.
-export function liveCards(cards: Card[], nowMs: number): Card[] {
-  const current = currentCardIndex(cards, nowMs);
-  return cards.map((card, i) => (i === current ? card : hideCard(card)));
 }
