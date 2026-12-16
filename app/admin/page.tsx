@@ -4,6 +4,7 @@ import { getSession, requireGuest, safeNext } from '@/lib/auth';
 import { organizerPages } from '@/lib/organizer';
 import { isAdmin } from '@/lib/session';
 import { AdminLoginForm } from './AdminLoginForm';
+import { LaunchChecklist } from './LaunchChecklist';
 
 export default function AdminPage({ searchParams }: PageProps<'/admin'>) {
   return (
@@ -39,6 +40,7 @@ async function AdminHome({ searchParams }: Pick<PageProps<'/admin'>, 'searchPara
           </li>
         ))}
       </ul>
+      <LaunchChecklist />
     </>
   );
 }

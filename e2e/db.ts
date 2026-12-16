@@ -194,6 +194,11 @@ export async function setUploadBlocked(ids: string[]) {
   check('upload blocked', (await db.from('settings').upsert({ key: 'uploads_blocked', value: ids })).error);
 }
 
+// The launch checklist ticks (settings.launch_checklist). Removes the row: nothing ticked.
+export async function clearLaunchTicks() {
+  check('launch ticks', (await db.from('settings').delete().eq('key', 'launch_checklist')).error);
+}
+
 export async function photosOf(name: string) {
   const { data, error } = await db
     .from('photos')

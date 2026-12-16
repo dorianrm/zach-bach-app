@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { adminPinHash, claimPinTry, requireAdmin, requireGuest, safeNext, sessionSecret } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { LAUNCH_KEY, launchStepIds, parseTicks, withTick } from '@/lib/launch-items';
 import { adminPinMatches, isAdminPin, pinFingerprint } from '@/lib/pin';
 import { ADMIN_TTL, cookieOptions, SESSION_COOKIE, SESSION_TTL, signSession } from '@/lib/session';
 
@@ -31,6 +32,20 @@ export async function adminLogin(_prev: AdminLoginState, form: FormData): Promis
   (await cookies()).set(SESSION_COOKIE, token, cookieOptions(SESSION_TTL));
   // Back to the organizer page that asked (safeNext keeps it on this site).
   redirect(safeNext(form.get('next')));
+}
+
+// Ticks or unticks one step of the launch checklist (settings.launch_checklist).
+export async function toggleLaunchStep(form: FormData): Promise<void> {
+  await requireAdmin('/admin');
+  const id = String(form.get('id') ?? '');
+  if (!launchStepIds.includes(id)) return;
+  const { data, error } = await db().from('settings').select('value').eq('key', LAUNCH_KEY).maybeSingle();
+  if (error) throw error;
+  const saved = await db()
+    .from('settings')
+    .upsert({ key: LAUNCH_KEY, value: withTick(parseTicks(data?.value), id, form.get('done') === 'true') });
+  if (saved.error) throw saved.error;
+  refresh();
 }
 
 // Clears the PIN and any lock. The guest sets a new PIN on their next /join.
