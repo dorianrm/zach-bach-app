@@ -22,6 +22,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Changed
 
+- **Crawl:** the teaser before the teams are revealed ends "and the top team wins a prize."
 - **Crawl:** every stop's description now says what the bar is and what points it offers. No stop is called a backup or the finale. Needs `npm run seed`.
 - **Admin:** `/admin` is only the PIN prompt now. Once unlocked it opens Me, and each admin page links back to Me instead of `/admin`.
 - **Plan:** Plan admin has Itinerary and Live only. Auto is gone: nothing follows the clock, so tap Live when dinner starts and Itinerary after the weekend. Zach's tabs open when Plan goes Live. A stored `auto` reads as Itinerary.
