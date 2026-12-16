@@ -42,9 +42,10 @@ export default function PlanPage() {
       header="full"
       headerNote={<Countdown />}
       headerAside={
-        // The same button until the edits arrive, so the header never jumps. It has no events: a
-        // calendar entry names the event, and Zach must not see that, even for a moment.
-        <Suspense fallback={<CalendarPicker events={[]} variant="primary" />}>
+        // An empty box of the button's size until we know who is looking, so the header never
+        // jumps. Not the button: signed-out visitors get Zach's surprise and have none, and
+        // the button must not flash for them while the page loads.
+        <Suspense fallback={<div aria-hidden className="h-12 w-full" />}>
           <PlanCalendar />
         </Suspense>
       }
