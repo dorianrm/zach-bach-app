@@ -30,6 +30,27 @@ test('before the weekend Zach sees the censored plan and only Plan and Me', asyn
   await page.screenshot({ path: `test-results/screens/${test.info().project.name}-zach-hidden.png`, animations: 'disabled' });
 });
 
+test('switching tabs never flashes the hidden tabs on Zach\'s bar', async ({ page }) => {
+  await signIn(page, 'Zach Luis');
+  await page.goto('/');
+  const bar = page.getByRole('navigation', { name: 'Main' });
+  await expect(bar.getByRole('link')).toHaveCount(2);
+  // Watch the bar across client-side tab changes. The fallback must not list another tab.
+  await page.evaluate(() => {
+    const w = window as unknown as { seen: string[] };
+    w.seen = [];
+    new MutationObserver(() => {
+      const text = document.querySelector('nav[aria-label="Main"]')?.textContent ?? '';
+      if (/Bingo|Crawl|Photos/.test(text)) w.seen.push(text);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+  for (const tab of ['Me', 'Plan', 'Me', 'Plan']) {
+    await bar.getByRole('link', { name: tab }).click();
+    await expect(bar.getByRole('link', { name: tab })).toHaveAttribute('aria-current', 'page');
+  }
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([]);
+});
+
 test('before the weekend Zach is kept out of the tabs, the polls and the calendar file', { tag: '@one-device' }, async ({ page }) => {
   await signIn(page, 'Zach Luis');
   for (const path of ['/bingo', '/crawl', '/photos']) {

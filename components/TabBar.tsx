@@ -1,5 +1,8 @@
+'use client';
+
 import Link from 'next/link';
 import { ViewTransition, type ReactNode } from 'react';
+import { useHiddenTabs } from '@/lib/hidden-tabs-store';
 import { LiveDot } from './LiveDot';
 
 export type Tab = 'plan' | 'crawl' | 'bingo' | 'photos' | 'more';
@@ -48,9 +51,12 @@ const tabs: { id: Tab; label: string; href: string; ready: boolean; icon: ReactN
 
 // `soon` lists the tabs Dorian has not opened yet (see TabBarLoader). Each gets a small
 // "Soon" pill on its icon. The tab still opens: its page says what is coming.
-// `hide` removes tabs from the bar altogether (Zach's surprise: no title, no icon).
-export function TabBar({ active, soon = [], hide = [] }: { active: Tab; soon?: Tab[]; hide?: Tab[] }) {
-  const shown = tabs.filter((tab) => !hide.includes(tab.id));
+// `hide` removes tabs from the bar altogether (Zach's surprise: no title, no icon). Left out (the
+// fallback, before the server answers), it uses what the last page said.
+export function TabBar({ active, soon = [], hide }: { active: Tab; soon?: Tab[]; hide?: Tab[] }) {
+  const remembered = useHiddenTabs();
+  const hidden = hide ?? remembered;
+  const shown = tabs.filter((tab) => !hidden.includes(tab.id));
   return (
     <nav
       aria-label="Main"

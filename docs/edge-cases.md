@@ -472,7 +472,8 @@ A running list of edge cases found while building, and how each one is covered. 
 | Dorian sets Plan view to Itinerary after the weekend | Zach is hidden again. The switch wins over the clock | Unit |
 | Dorian turns "Zach's surprise" Off in Plan admin | Zach sees the real plan and every tab on his next load | E2E |
 | Another guest | Full plan and every tab, unchanged | E2E |
-| First paint of the tab bar, before the guest is read | The full bar shows for a moment, for every guest, then Zach's shrinks to two tabs | Accepted |
+| Zach switches tabs (client-side) while the bar loads | The fallback bar uses the last answer, kept in `sessionStorage`, so no hidden tab flashes | E2E |
+| Zach's very first page load in a browser tab | The full bar shows for a moment, then shrinks to two tabs | Accepted |
 
 ## Motion
 

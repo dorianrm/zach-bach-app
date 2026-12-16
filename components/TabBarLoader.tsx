@@ -4,6 +4,7 @@ import { surpriseOf } from '@/lib/groom';
 import { parseBingoMode } from '@/lib/bingo';
 import { parseUploadMode } from '@/lib/photos';
 import { setting } from '@/lib/settings';
+import { HiddenTabsSync } from './HiddenTabsSync';
 import { TabBar, type Tab } from './TabBar';
 
 // The tabs Dorian has not opened yet. Each follows the switch that locks its page, so the
@@ -24,5 +25,10 @@ export async function TabBarLoader({ active }: { active: Tab }) {
   await connection();
   // Zach sees only Plan and Me until the weekend starts.
   const hide: Tab[] = (await surpriseOf(await currentGuest())) === 'hidden' ? ['bingo', 'crawl', 'photos'] : [];
-  return <TabBar active={active} soon={await soonTabs()} hide={hide} />;
+  return (
+    <>
+      <TabBar active={active} soon={await soonTabs()} hide={hide} />
+      <HiddenTabsSync hide={hide} />
+    </>
+  );
 }
