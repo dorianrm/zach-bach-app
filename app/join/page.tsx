@@ -21,7 +21,8 @@ export default function JoinPage({ searchParams }: PageProps<'/join'>) {
 async function JoinContent({ searchParams }: Pick<PageProps<'/join'>, 'searchParams'>) {
   const next = safeNext((await searchParams).next);
   const me = await currentGuest();
-  const guests = await joinOptions(me !== null);
+  // Switching to yourself makes no sense, so a signed-in phone does not see its own name.
+  const guests = (await joinOptions(me !== null)).filter((g) => g.id !== me?.id);
 
   return (
     <>

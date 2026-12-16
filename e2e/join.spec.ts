@@ -153,6 +153,7 @@ test('a signed-in phone can switch only to names that have a PIN', async ({ page
   await page.goto('/join');
   await expect(page.getByRole('button', { name: 'Chris Acosta', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Benjamin Burton', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Alex Weirth', exact: true })).toHaveCount(0);
 
   // The server refuses too, not only the list.
   await tab1.getByLabel('New 4-digit PIN').fill('2468');
