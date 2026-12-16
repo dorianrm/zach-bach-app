@@ -8,8 +8,8 @@ The repo is public, so the Kells performer's name is left out on purpose: it is 
 
 - **Dinner:** Fogo de Chao 7:00 to 9:00 PM. Check at ~8:45, leave ~9:15.
 - **Crawl:** 9:15 PM to ~1:00 AM, then Uber home. Remind the group: Topgolf is 12:30 PM Saturday.
-- **Group:** 14 confirmed (RSVP sheet, Dec 4). Aiden, John G and Drew are out. Squads Orange, Blue (Zach), Pink. Dorian judges and awards every point.
-- **Squad split** *(open)*: 5/5/4 with Dorian on a squad, or 5/4/4 if he only judges. In summed games, count each squad's top 4.
+- **Group:** 15 playing. Aiden skips Friday and John G is out. Drew is in (confirmed Dec 15, after the Dec 4 RSVP sheet). Squads Orange, Blue (Zach), Pink. Dorian judges and awards every point.
+- **Squad split:** 5/5/5, picked Dec 12 (`content/guests.ts`). Dorian is on Pink and also judges. In summed games, count each squad's top 4.
 - **Shape:** 3 stops, an optional 4th, flex stops. Optional dancing after, with no points.
 - **Walking:** no Ubers between stops. Max ~10 min, except Fogo to Kells (~12 min).
 - **Money:** no paid bookings, minimums, covers or tickets. Free reservations are fine. Separate tabs, no group tab. Guests buy what challenges need.
