@@ -105,7 +105,7 @@ export const stops: Stop[] = [
         kind: 'per_member',
         max: 3,
         category: 'drink',
-        details: 'One Guinness each. Guinness 0.0 counts. +1 per member, up to 3.',
+        details: 'Guinness/Guinness 0.0 consumed per team member, up to 3.',
       },
       {
         id: 'kells-slammer',
@@ -128,21 +128,21 @@ export const stops: Stop[] = [
         title: 'Killer Queen',
         kind: 'placement',
         category: 'bar_game',
-        details: 'Whole team, up to 5 a side. Round robin of single games. Fastest win breaks a tie.',
+        details: '5v5 round robin of single games. Fastest win breaks a tie.',
       },
       {
         id: 'gk-champion-2',
         title: 'Pac-Man Battle Royale',
         kind: 'placement',
         category: 'bar_game',
-        details: 'One champion per team, a new one for each game. 3 rounds, last Pac-Man left wins a round. Total score breaks a tie.',
+        details: 'One champion per team, 3 rounds, one game. Last Pac-Man left wins a round. Total score breaks a tie.',
       },
       {
         id: 'gk-champion-3',
         title: 'Mario Kart Arcade GP 2',
         kind: 'placement',
         category: 'bar_game',
-        details: 'One champion per team, a new one for each game. One race, first across the line wins.',
+        details: 'One champion per team, one race, first across the finish line wins.',
       },
       {
         id: 'gk-game-drink',
@@ -182,14 +182,14 @@ export const stops: Stop[] = [
         kind: 'per_member',
         max: 3,
         category: 'drink',
-        details: 'Order a Castaway. Non-alcoholic: Cock and Bull ginger beer. +1 per member, up to 3.',
+        details: 'Order a Castaway (or NA Cock and Bull ginger beer). +1 per member, up to 3.',
       },
       {
         id: 'st-jello-showdown',
         title: 'Jello shot showdown',
         kind: 'placement',
         category: 'drink',
-        details: 'One volunteer per team, one shot each. On "go", finish the shot and flip the empty cup upside down. First cup down wins.',
+        details: 'One champion per team, one shot each. On "go", finish the shot and flip the empty cup upside down. First cup down wins.',
       },
       {
         id: 'st-mystery-tap',
@@ -222,7 +222,7 @@ export const stops: Stop[] = [
         kind: 'per_member',
         max: 3,
         category: 'drink',
-        details: 'A Shining cocktail or mocktail. Soda counts. +1 per member, up to 3.',
+        details: 'A Shining cocktail or mocktail. +1 per member, up to 3.',
       },
       {
         id: 'hw-squad-song',
@@ -242,11 +242,11 @@ export const stops: Stop[] = [
       },
       {
         id: 'hw-talking-tony',
-        title: 'Talking Tony toast',
+        title: 'Jello shots',
         kind: 'award',
         points: 1,
         category: 'drink',
-        details: 'The team takes a $3 jello shot together.',
+        details: 'At least one team member takes a jello shot. The rest are optional.',
       },
     ],
   },
@@ -262,14 +262,14 @@ export const stops: Stop[] = [
         title: 'Pool point',
         kind: 'placement',
         category: 'bar_game',
-        details: 'Each round, a different member from each team takes one shot. 3 rounds, most balls sunk wins. A tie gets one more round.',
+        details: 'Team vs team round robin of single games. A different member plays each game. Most games won wins. A tie gets one more game.',
       },
       {
         id: 'rp-chug',
         title: 'Pint chug',
         kind: 'placement',
         category: 'drink',
-        details: 'One volunteer per team. A soda pint counts.',
+        details: 'One volunteer per team. Fastest to finish wins. A soda pint counts.',
       },
       {
         id: 'rp-buck-hunter',
@@ -316,14 +316,6 @@ export const stops: Stop[] = [
         kind: 'placement',
         category: 'bar_game',
         details: '3 players per team, 3 darts each. Highest team total wins. A tie: one dart each, closest to the bull wins.',
-      },
-      {
-        id: 'lor-killer-pool',
-        title: 'Killer pool',
-        kind: 'placement',
-        category: 'bar_game',
-        off: true,
-        details: '2 players per team, 3 lives each. The team whose last player goes out last wins. A tie: next pot wins.',
       },
       {
         id: 'lor-draft-roulette',
@@ -420,7 +412,7 @@ export const stops: Stop[] = [
         kind: 'per_member',
         max: 3,
         category: 'drink',
-        details: 'Order from different menu flavor sections. A mocktail counts. +1 per section, up to 3.',
+        details: 'Each member orders from a different flavor section of the menu. A mocktail counts. +1 per member, up to 3.',
       },
       {
         id: 'td-describe-groom',
@@ -436,7 +428,7 @@ export const stops: Stop[] = [
         kind: 'award',
         points: 2,
         category: 'bar_game',
-        details: "A blindfolded member names the base spirit of a teammate's cocktail. Only if right.",
+        details: "A member with eyes closed names the base spirit of a teammate's cocktail. Only if right.",
       },
       {
         id: 'td-family-meeting',
@@ -444,7 +436,7 @@ export const stops: Stop[] = [
         kind: 'award',
         points: 2,
         category: 'bar_game',
-        details: 'Mob boss photo, Zach as the don on the sofa. Post to Photos, captioned Family.',
+        details: 'Mob boss photo, a teammate as the don, on a sofa or in a booth. Post to Photos, captioned Family.',
       },
       {
         id: 'td-hydration',
@@ -474,6 +466,7 @@ export const anytime: Challenge[] = [
     kind: 'first',
     points: 3,
     category: 'all_night',
+    details: 'Get a stranger to buy Zach a drink.',
   },
   {
     id: 'any-photo-zach',
@@ -489,7 +482,7 @@ export const anytime: Challenge[] = [
     kind: 'award',
     points: 3,
     category: 'all_night',
-    details: 'Any 3 of 4. Whole squad in each photo. Shoot them while passing, no detours. Post to Photos, captioned Landmarks.',
+    details: 'Any 3 of 4. Whole team in each photo. Shoot them while passing, no detours. Post to Photos, captioned Landmarks.',
     items: ['Skidmore Fountain', 'Voodoo Doughnut', 'Keep Portland Weird sign', 'Chinatown Gateway'],
   },
   {
@@ -498,7 +491,7 @@ export const anytime: Challenge[] = [
     kind: 'award',
     points: 1,
     category: 'all_night',
-    details: 'One team member eats a Voodoo doughnut. Skip it if the line is long. Post to Photos, captioned Voodoo.',
+    details: 'One team member eats a Voodoo doughnut. Post to Photos, captioned Voodoo.',
   },
   {
     id: 'any-photo-santa',
