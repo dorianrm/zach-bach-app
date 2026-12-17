@@ -13,7 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Added
 
-- **Admin:** Crawl admin, Teams has a folded "Team rules" card at the top, with the six rules used to pick the teams and the top rowdiest and top introverts. It is reference only. No migration.
+- **Admin:** Crawl admin, Teams has a folded "Team rules" card at the top, with the six rules used to pick the teams and the top rowdiest and top introverts. It is reference only. No migration. (#81)
 
 ## 2026-12-16
 
