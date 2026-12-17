@@ -169,6 +169,7 @@ A running list of edge cases found while building, and how each one is covered. 
 | Re-seed after Dorian edits on Crawl admin | Stops and challenges he added or edited keep his version (`admin_managed`). Ones he deleted stay deleted (`route_removed`). Players he moved keep their team: the seed sets `team` only for new guests. | Unit (plan), checked by hand (seed rehearsal) |
 | A content stop deleted on Crawl admin | Its challenges are marked removed too, so a re-seed does not bring them back on their own | Unit (plan) |
 | Dorian moves a player to another team | Their phone shows the new team from the next poll. Points already won stay with the old team. "No team" is a choice too. Allowed after Locked. The phone finds its team by the guest's name in each poll's rosters. | E2E (admin, database and an open guest phone). After Locked not tested. |
+| Team rules card on Crawl admin, Teams | Folded by default, at the top of the tab. Opens to the 6 team rules and the rowdiest and introverts notes. Reference only: it reads and changes no data. | E2E (iPhone only) |
 | Dorian takes points away on Teams or Live | Needs a reason ("Say why you take points away."), stored as a negative bonus with the reason, shown in the team's history. Up to 10. | Unit, E2E |
 | Dorian adds a stop | It goes last, hidden, so "Reveal next" reaches it after the content stops | E2E |
 | Dorian deletes or moves a revealed stop | Refused: "{name} is revealed. Hide it on Live first." Only hidden stops show Move and Delete. A hidden stop never moves above a revealed one. | E2E |
