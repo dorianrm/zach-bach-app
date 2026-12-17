@@ -9,6 +9,16 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 - Format: `- **Area:** what changed, in one or two short sentences. (#48)`. Areas: Plan, Join, Me, Crawl, Bingo, Photos, Admin, UI, Tests, Docs.
 - Say what a guest or Dorian notices, not how the code does it. Name a migration (`0009`) when there is one, because it must be pasted into both hosted projects.
 
+## 2026-12-16
+
+### Changed
+
+- **Crawl:** Scott is on Orange and Chris is on Pink in `content/guests.ts`, so Chris and Nic are on different teams. The live teams change on Crawl admin, Teams: the seed does not move existing guests. Guest PINs are not touched. (#80)
+
+### Internal
+
+- **Docs:** `docs/team-rules.md` lists the rules used to pick the teams, with a check of the current teams. (#80)
+
 ## 2026-12-15
 
 ### Added
