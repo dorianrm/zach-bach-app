@@ -62,8 +62,12 @@ test('Teams: the team rules card starts folded and shows the rules and notes whe
   await expect(page.getByRole('list', { name: 'Team rules' })).toBeHidden();
   await rules.getByText('Team rules', { exact: true }).click();
   await expect(page.getByRole('list', { name: 'Team rules' }).getByRole('listitem')).toHaveCount(6);
-  await expect(page.getByRole('list', { name: 'Team notes' })).toContainText('Top rowdiest: Ben, Alex, Chiron');
-  await expect(page.getByRole('list', { name: 'Team notes' })).toContainText('Top introverts: Chris, Nic');
+  const notes = page.getByRole('list', { name: 'Team notes' });
+  await expect(notes.getByRole('listitem')).toHaveCount(4);
+  await expect(notes).toContainText('Rowdiest: Ben, Alex, Chiron');
+  await expect(notes).toContainText('Introverts: Chris, Nic');
+  await expect(notes).toContainText('Skips the crawl: Nic');
+  await expect(notes).toContainText('Not drinking: Justus');
 });
 
 test('Teams: +/- points adds, and taking away needs a reason', async ({ page }) => {

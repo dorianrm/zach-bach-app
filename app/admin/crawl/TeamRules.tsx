@@ -9,9 +9,11 @@ const RULES = [
   'Alex and Chiron are not on the same team. One of them is on Zach’s team.',
 ];
 
-const POINTS = [
-  { label: 'Top rowdiest', names: 'Ben, Alex, Chiron' },
-  { label: 'Top introverts', names: 'Chris, Nic' },
+const NOTES = [
+  { label: 'Rowdiest', names: 'Ben, Alex, Chiron' },
+  { label: 'Introverts', names: 'Chris, Nic' },
+  { label: 'Skips the crawl', names: 'Nic' },
+  { label: 'Not drinking', names: 'Justus' },
 ];
 
 export function TeamRules() {
@@ -25,7 +27,7 @@ export function TeamRules() {
           ))}
         </ol>
         <ul aria-label="Team notes" className="flex flex-col gap-1.5 text-[15px] text-body">
-          {POINTS.map((p) => (
+          {NOTES.map((p) => (
             <li key={p.label}>
               <span className="font-semibold">{p.label}:</span> {p.names}
             </li>
