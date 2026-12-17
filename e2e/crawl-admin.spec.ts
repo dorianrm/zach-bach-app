@@ -56,6 +56,20 @@ test('Teams: Dorian moves a player to another team and to no team, and points st
   expect(await guestTeam('Alex Weirth')).toBe('red');
 });
 
+test('Teams: the team rules card starts folded and shows the rules and notes when opened', { tag: '@one-device' }, async ({ page }) => {
+  await page.goto('/admin/crawl?tab=teams');
+  const rules = page.getByRole('group').filter({ hasText: 'Team rules' }).first();
+  await expect(page.getByRole('list', { name: 'Team rules' })).toBeHidden();
+  await rules.getByText('Team rules', { exact: true }).click();
+  await expect(page.getByRole('list', { name: 'Team rules' }).getByRole('listitem')).toHaveCount(6);
+  const notes = page.getByRole('list', { name: 'Team notes' });
+  await expect(notes.getByRole('listitem')).toHaveCount(4);
+  await expect(notes).toContainText('Rowdiest: Ben, Alex, Chiron');
+  await expect(notes).toContainText('Introverts: Chris, Nic');
+  await expect(notes).toContainText('Skips the crawl: Nic');
+  await expect(notes).toContainText('Not drinking: Justus');
+});
+
 test('Teams: +/- points adds, and taking away needs a reason', async ({ page }) => {
   await setTeamsRevealed(true);
   await page.goto('/admin/crawl?tab=teams');

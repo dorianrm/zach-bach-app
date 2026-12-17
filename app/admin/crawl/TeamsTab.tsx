@@ -5,6 +5,7 @@ import { crawlFinal, loadStandings } from '@/lib/crawl';
 import { db } from '@/lib/db';
 import { PointsForm } from './PointsForm';
 import { Roster } from './Roster';
+import { TeamRules } from './TeamRules';
 
 // Rosters and totals, with a move for each player and +/- points for each team. Dorian sees
 // them before the reveal too, to check them. Moving a player keeps the points the team
@@ -23,6 +24,7 @@ export async function TeamsTab() {
 
   return (
     <AdminGroup title="Teams">
+      <TeamRules />
       <p className="text-[15px] text-body">Moving a player changes their team from now on. Points already won stay with the old team.</p>
       <ul className="flex flex-col gap-3">
         {teams.map((team) => (

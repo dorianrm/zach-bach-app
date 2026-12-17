@@ -2,6 +2,10 @@
 
 The rules Dorian used to pick the three teams (Dec 12). Teams live in `content/guests.ts`. "Jon" is read as Jonathan (John C. is a different guest). Confirm this.
 
+The rules also show as a folded card at the top of Crawl admin, Teams (`app/admin/crawl/TeamRules.tsx`). Edit both when a rule changes.
+
+Notes on the card: rowdiest are Ben, Alex and Chiron. Introverts are Chris and Nic. Nic skips the crawl. Justus is not drinking.
+
 ## Rules
 
 1. Zach, Benjamin and Dorian are on different teams.
