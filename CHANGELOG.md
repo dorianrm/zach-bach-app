@@ -15,6 +15,10 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 - **Admin:** Crawl admin, Teams has a folded "Team rules" card at the top, with the six rules used to pick the teams and four short notes (rowdiest, introverts, who skips the crawl, who is not drinking). It is reference only. No migration. (#81)
 
+### Changed
+
+- **Admin:** on Crawl admin, the sheet that gives points for a challenge shows its rules under the title, tiebreak included, so a close game is settled without switching to the Crawl tab. No migration. (#82)
+
 ## 2026-12-16
 
 ### Changed
