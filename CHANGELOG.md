@@ -17,7 +17,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Changed
 
-- **Admin:** on Crawl admin, the sheet that gives points for a challenge shows its rules under the title, tiebreak included, so a close game is settled without switching to the Crawl tab. No migration.
+- **Admin:** on Crawl admin, the sheet that gives points for a challenge shows its rules under the title, tiebreak included, so a close game is settled without switching to the Crawl tab. No migration. (#82)
 
 ## 2026-12-16
 
