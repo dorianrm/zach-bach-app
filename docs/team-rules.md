@@ -4,7 +4,7 @@ The rules Dorian used to pick the three teams (Dec 12). Teams live in `content/g
 
 The rules also show as a folded card at the top of Crawl admin, Teams (`app/admin/crawl/TeamRules.tsx`). Edit both when a rule changes.
 
-Notes: top rowdiest are Ben, Alex and Chiron. Top introverts are Chris, Nic and John G.
+Notes: top rowdiest are Ben, Alex and Chiron. Top introverts are Chris and Nic.
 
 ## Rules
 

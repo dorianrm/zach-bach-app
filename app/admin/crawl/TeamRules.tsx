@@ -11,7 +11,7 @@ const RULES = [
 
 const POINTS = [
   { label: 'Top rowdiest', names: 'Ben, Alex, Chiron' },
-  { label: 'Top introverts', names: 'Chris, Nic, John G' },
+  { label: 'Top introverts', names: 'Chris, Nic' },
 ];
 
 export function TeamRules() {
