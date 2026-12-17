@@ -143,6 +143,8 @@ function AwardSheet({ challenge, teams, scored, onClose }: { challenge: Challeng
             </svg>
           </button>
         </div>
+        {/* The rules, tiebreak included, so a close call is settled without leaving the sheet. */}
+        {challenge.details && <p className="-mt-2 text-sm leading-[1.4] text-muted">{challenge.details}</p>}
         <GiveControls
           challenge={challenge}
           teams={teams}
