@@ -13,7 +13,7 @@ What changed on the live site (`main`, deployed by Vercel on every merge), newes
 
 ### Internal
 
-- **Docs:** `docs/weekend-traffic.md` reviews how the live app handled the weekend on Vercel and Supabase (no errors, every quota well under its limit) and what we learned from it.
+- **Docs:** `docs/weekend-traffic.md` reviews how the live app handled the weekend on Vercel and Supabase (no errors, every quota well under its limit) and what we learned from it. (#83)
 
 ## 2026-12-17
 
